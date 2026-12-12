@@ -6,7 +6,7 @@ Documents, JSON, SVG).
 
 ## Select a provider
 
-- `init -P <provider>` scaffolds a `providers.<name>` block and sets `provider`.
+- `init -P <provider>` requires a built-in preset (`ai-i18n-tools init --help`). For a custom provider, edit the scaffold's `providers` and `provider` before running translation.
 - With exactly one provider configured, `provider` is optional.
 - The global `-P` / `--provider` flag overrides the configured `provider` for a
   single run. Use it to A/B a provider without editing config.
@@ -44,9 +44,13 @@ serves:
 
 - Supply the API key through the provider's documented environment variable, not
   in config, logs, or commits.
-- The CLI loads `.env` from the working directory without overriding existing
-  environment variables. From a subdirectory with no `.env`, load the repo-root
-  `.env` in the shell first.
+- The CLI looks beside the resolved config, including a custom `-c` path. If **any**
+  recognized provider key is already non-empty in the environment (including an
+  alias or configured `apiKeyEnv`), it skips both `.env` and `.env.local`, even
+  if the key belongs to another provider.
+- Otherwise, for variables the tool uses, non-empty values win in this order:
+  environment, `.env.local`, `.env`. No manual sourcing is needed. Diagnose a
+  missing key with `ai-i18n-tools doctor --local` and variable names, not values.
 
 ## Inspect and verify
 

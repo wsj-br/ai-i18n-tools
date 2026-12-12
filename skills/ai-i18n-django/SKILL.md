@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Django and gettext
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only the gettext, Django, and Flask-Babel sections of `references/python.md`.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [native gettext](../ai-i18n-tools/references/python.md#native-gettext) instructions.
 
 Keep the existing gettext imports, template tags, and catalogs. Do not introduce `t()` or a second translation helper.
 
@@ -21,5 +21,5 @@ Keep the existing gettext imports, template tags, and catalogs. Do not introduce
 ## Verify
 
 - Preserve existing `.po` translations; they can seed the catalog.
-- Run `ai-i18n-tools sync` only when translation is authorized. Enable `compileMo` and confirm the `.mo` files are in the deployed artifact.
-- Use Django locale middleware or Flask-Babel's selector. Do not install translations process-wide for a web app. One target-locale test must change a shown message while a stored value stays. A clean extract is not coverage.
+- Enable `compileMo`, run `ai-i18n-tools sync-ui` when UI translation is authorized, and confirm the `.mo` files are in the deployed artifact.
+- Use Django locale middleware or Flask-Babel's selector. Do not install translations process-wide for a web app. Test a visible target-locale message and confirm any stored value stays unchanged.

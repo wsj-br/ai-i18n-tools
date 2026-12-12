@@ -12,13 +12,13 @@
 <a id="what-migrate-intlayer-does"></a>
 ## `migrate-intlayer`의 기능
 
-1. `*.content.ts` 기본 내보내기를 구문 분석합니다(`key` + `content` + `t({ locale: '…' })` 리프).
-2. 소스 로케일 텍스트와 사전에 이미 있는 번역을 기반으로 `ui.stringsJson` 및 `ui.flatOutputDir` 아래의 로케일별 파일을 시딩합니다. 가져온 행에는 `models` 필드가 없습니다(이 실행에서 기계 번역되지 않음).
-3. **안전한** 호출 사이트를 다시 작성합니다:
+1. `*.content.ts` 기본 내보내기(`key` + `content` + `t({ locale: '…' })` 리프)를 구문 분석합니다.
+2. 원본 로케일 텍스트와 사전에 이미 있는 번역을 사용하여 `ui.flatOutputDir` 아래에 `ui.stringsJson` 및 로케일별 파일을 시드합니다. 가져온 행에는 `models` 필드가 없습니다(이번 실행에서 기계 번역되지 않았습니다).
+3. **안전한** 호출 사이트를 다시 작성합니다.
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. 나머지 모든 항목(동적 키, JSX 스프레드, 체인 `.replace().replace()`, 구조 분해)은 변경하지 않고 그대로 둡니다. 보고서는 정확한 표현식, 구체적인 `t()` 또는 JSX 대체 항목, 추가할 `import { t } from '…';` 줄과 함께 이러한 각 사이트를 나열합니다.
-5. 기본적으로 드라이 런을 실행합니다. 카탈로그 시딩 및 안전한 재작성을 적용하려면 `--write`을(를) 전달하십시오. 보고서는 항상 작성됩니다. 또한 수동 재작성 후 삭제할 사전 파일과 남은 `useIntlayer` / `IntlayerProvider` 사용법, 여전히 `extract` 그 다음 `translate-ui`이(가) 필요한 카탈로그 키, 앱의 i18n 모듈에 붙여넣을 런타임 부트스트랩을 나열합니다.
+4. 다른 사용 사례(동적 키, JSX 스프레드, 연결된 `.replace().replace()`, 구조 분해)는 수동 검토를 위해 남겨둡니다. 보고서는 원본 텍스트를 해결할 수 있는 경우 대체 제안과 가져오기를 제공합니다. 지원되지 않는 사전 리프는 별도로 보고됩니다.
+5. 기본적으로 드라이 런(시험 실행)입니다. 카탈로그 시딩 및 안전한 다시 쓰기를 적용하려면 `--write`를 전달하세요. 보고서는 항상 작성됩니다. 여기에는 정리 후보, 새 카탈로그 키 및 런타임 부트스트랩 예제가 포함됩니다.
 
 <a id="migrate-your-project"></a>
 ## 프로젝트 마이그레이션
@@ -34,10 +34,11 @@ Intlayer 사전에 이미 있는 로캘과 일치하도록 `sourceLocale` 및 `t
 3. `ui.stringsJson` / `ui.flatOutputDir`을(를) 시드하고 안전한 호출 사이트를 다시 작성하려면 `ai-i18n-tools migrate-intlayer --write`을(를) 실행합니다.
 4. 재생성된 보고서 `migrate-intlayer-report.md`을(를) AI 코딩 에이전트에게 전달하거나(권장), 다음 단계에 따라 직접 처리합니다.
 
-- 보고서는 **단계별 TODO**로 끝납니다. 여기에 표시된 구체적인 `t('…')`/JSX로 각 수동 검토 사이트를 완료하고, `import { t } from '…';` 줄을 추가한 다음, 보고서에 나열된 남은 `*.content.ts` 파일과 `useIntlayer` / `IntlayerProvider` 사용을 삭제합니다.
-   - 보고서의 런타임 부트스트랩을 앱의 i18n 모듈 위에 붙여넣습니다. 로캘 제어에서 `loadLocale(next)`을(를) 호출한 다음 `i18n.changeLanguage(next)`을(를) 호출합니다. `loadLocale`은(는) 플랫 번들만 등록하고 활성 언어를 전환하지 않습니다.
-   - 보고서에서 새 문자열로 표시된 모든 소스 문자열에 대해 `ai-i18n-tools extract`을(를) 실행한 다음 `ai-i18n-tools translate-ui` (또는 `sync`)을(를) 실행합니다. `extract`은(는) 부트스트랩이 가져오는 `ui-languages.json`도 작성하므로, 새 문자열이 추가되지 않았더라도 앱을 시작하기 전에 실행하세요. `strings.json`, 플랫 로캘 파일 또는 `ui-languages.json`을(를) 수동으로 편집하지 마세요. 해당 명령어가 이를 관리합니다.
-   - 보고서의 정리 목록이 완료되고 앱이 ai-i18n-tools에서 실행되면 `intlayer` / `react-intlayer` 종속성과 사전 파일을 제거합니다.
+- 감지된 모든 호출 사이트가 다시 작성되었더라도 **수동 검토**와 **지원되지 않는 사전 리프**를 모두 확인하세요. 동작이나 기존 번역을 잃지 않고 지원되지 않는 콘텐츠를 포팅하세요. 매핑이 해결되지 않은 경우, 사전과 종속 코드를 유지하고 정리 또는 추출 전에 중지하세요.
+   - 스캔된 경로 외부에 있는 소비자를 확인하세요. 확인된 사용되지 않는 사전 파일, 훅 및 프로바이더만 제거하세요.
+   - 부트스트랩을 앱의 i18n 모듈로 병합하여 기존 초기화를 유지하세요. 로케일 제어에서 `loadLocale(next)`를 기다린 다음 `i18n.changeLanguage(next)`를 기다리세요. 첫 번째 호출은 플랫 번들만 등록합니다.
+   - 빌드하기 전에 항상 `ai-i18n-tools extract`를 실행하세요. 새 문자열이 추가되지 않았더라도 부트스트랩이 가져오는 `ui-languages.json`를 작성합니다. 카탈로그 차이를 검토하세요. 승인된 경우에만 누락된 번역에 대해 `ai-i18n-tools translate-ui`를 실행하세요. 전체 `sync`는 기본 README 블록을 포함하여 관련 없는 파일도 번역할 수 있습니다.
+   - 원본 로케일과 마이그레이션된 로케일을 테스트하세요. `intlayer` 또는 `react-intlayer`를 아무것도 가져오지 않으면 해당 종속성을 제거하고 다시 빌드하세요.
 
 <a id="run-the-example"></a>
 ## 예제 실행
@@ -53,7 +54,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-AI 코딩 에이전트에게 `migrate-intlayer-report.md`을(를) 전달하십시오(또는 플래그가 지정된 파일을 직접 편집하십시오). 보고서에는 `src/i18n.ts` 위에 붙여넣을 런타임 모듈이 포함되어 있습니다. 로케일 제어에서 `loadLocale(next)`을(를) 호출한 다음 `i18n.changeLanguage(next)`을(를) 호출하십시오. `loadLocale`은(는) 플랫 번들만 등록합니다.
+`migrate-intlayer-report.md`를 AI 코딩 에이전트에 전달하거나(또는 플래그가 지정된 파일을 직접 편집하세요) `src/i18n.ts`에 맞게 보고서의 런타임 모듈을 조정하고 위의 정리 확인 사항을 따르세요. 예제의 번역 스크립트가 프로바이더를 호출할 수 있습니다.
 
 ```bash
 pnpm i18n:sync
@@ -83,6 +84,6 @@ ai-i18n-tools migrate-intlayer [paths...] [--write] [--report <path>] [--content
 | `--content-glob <glob>` | 사전 파일명 글롭(기본값: `**/*.content.ts`) |
 | `--t-import <specifier>` | 생성된 `t()`의 가져오기 지정자(기본값: `src/i18n.ts`가 존재하면 상대적 `./i18n`, 그렇지 않으면 `i18next`) |
 
-`--write` 실행 후에는 보고서의 수동 검토 사이트 작업을 완료하고, 보고서에 나열된 미사용 `*.content.ts` 파일 및 `IntlayerProvider` 래퍼를 삭제한 뒤 런타임 부트스트랩을 붙여넣고 로케일 컨트롤에서 `i18n.changeLanguage`을 호출하십시오. 보고서에서 신규로 표시된 소스 문자열에 대해 `extract`를 실행한 다음 `translate-ui`(또는 `sync`)를 실행하십시오. `extract`에서는 `ui-languages.json`도 생성하며, 부트스트랩에서 이를 불러옵니다. `strings.json`, 플랫 로케일 파일 또는 `ui-languages.json`은 수동으로 편집하지 마십시오.
+`--write` 후에 [프로젝트 마이그레이션](#migrate-your-project)을 따르세요. `strings.json`, 플랫 로케일 파일 또는 `ui-languages.json`를 수동으로 편집하지 마세요.
 
 **참고 항목:** [CLI — UI 문자열](/ko/reference/cli-commands/ui-strings#migrate-intlayer), [i18next 연결](/ko/guide/ui-strings/i18next-runtime)

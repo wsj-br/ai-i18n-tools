@@ -1,7 +1,7 @@
 <a id="coding-agent-skill"></a>
 # Habilidade de agente de codificação
 
-Uma instalação copia todas as habilidades de consumidor. A [habilidade compartilhada](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) ensina um agente a instalar e manter `ai-i18n-tools` com `sync`, e carrega apenas a referência que corresponde à tarefa. Cada fluxo de trabalho é um comando de barra separado, como `/ai-i18n-vitepress`.
+A [habilidade compartilhada](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) contém as instruções e referências comuns. Cada fluxo de trabalho é um comando de barra separado, como `/ai-i18n-vitepress`. Instale a habilidade compartilhada junto com quaisquer fluxos de trabalho que você selecionar, ou instale o conjunto completo.
 
 A instalação do pacote npm ou do executável autônomo não registra as habilidades. Use um método de instalação para cada agente.
 
@@ -16,18 +16,18 @@ No projeto em que você deseja que o agente trabalhe:
 npx skills add wsj-br/ai-i18n-tools
 ```
 
-O comando instala todos os diretórios em `skills/`, incluindo a habilidade compartilhada e cada comando de fluxo de trabalho. Ele não deixa um checkout deste repositório em seu projeto. O escopo padrão é o projeto atual. Adicione `-g` para instalar para seu usuário, em todos os projetos.
+Quando solicitado, selecione `ai-i18n-tools` e os fluxos de trabalho que você precisa. O instalador não deixa um checkout deste repositório em seu projeto. O escopo padrão é o projeto atual. Adicione `-g` para instalar para seu usuário, em todos os projetos.
 
 ```bash
 npx skills add wsj-br/ai-i18n-tools --all -y
 npx skills add wsj-br/ai-i18n-tools --list
-npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-vitepress -a cursor
+npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-tools ai-i18n-vitepress -a cursor
 npx skills update
 ```
 
-`--all -y` é a instalação em uma etapa: todas as habilidades, sem prompt. Sem `--all`, o instalador pergunta quais habilidades copiar. `--list` imprime as habilidades e não instala nada. `--skill` e `-a` ignoram os prompts para uma habilidade e um agente. `npx skills update` atualiza as habilidades instaladas desta forma. Execute `add` novamente para detectar uma habilidade que foi adicionada após a primeira instalação.
+`--all -y` instala todas as habilidades sem solicitar. `--list` imprime as habilidades e não instala nada. O exemplo `--skill` seleciona a habilidade compartilhada e o fluxo de trabalho VitePress para o Cursor. Instalar o fluxo de trabalho sozinho deixa suas referências ausentes. `npx skills update` atualiza as habilidades instaladas. Execute `add` novamente para reconhecer uma nova habilidade.
 
-Para imprimir a habilidade como um prompt, ou para iniciar um agente compatível com ela, sem instalar:
+Para imprimir a habilidade compartilhada como um prompt, ou para iniciar um agente compatível com ela, sem instalar os comandos do fluxo de trabalho:
 
 ```bash
 npx skills use wsj-br/ai-i18n-tools@ai-i18n-tools
@@ -42,7 +42,7 @@ Após a instalação, inicie uma nova sessão de agente se esse produto exigir u
 <a id="slash-commands"></a>
 ## Comandos de barra
 
-A habilidade compartilhada `ai-i18n-tools` permanece disponível para o agente. As outras habilidades são comandos explícitos. Cada um segue a habilidade compartilhada, então aplica apenas seu modelo e verificações.
+A habilidade compartilhada `ai-i18n-tools` permanece disponível para o agente. As outras habilidades são comandos explícitos. Cada uma segue a habilidade compartilhada, então aplica apenas seu modelo e verificações. Por exemplo, o trabalho apenas de UI pode usar `sync-ui` sem traduzir um README. Um fluxo de trabalho apenas para documentação verifica páginas, links e rotas sem exigir testes de UI do aplicativo. Os dois comandos Intlayer usam suas próprias prévias em vez de `sync`.
 
 | Comando | Fluxo de trabalho |
 | --- | --- |

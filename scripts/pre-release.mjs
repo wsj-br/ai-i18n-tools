@@ -33,14 +33,41 @@ function banner(message) {
 }
 
 /**
+ * Node 25+ exposes `localStorage` and warns when `--localstorage-file` is unset.
+ * Docusaurus touches that global during `docusaurus build`. Turning the
+ * experimental API off keeps `localStorage` undefined, which is what those
+ * builds already see, without the warning. Node 22 and 24 do not print it.
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {NodeJS.ProcessEnv}
+ */
+function withoutExperimentalWebStorage(env) {
+  const major = Number.parseInt(process.versions.node.split(".")[0] ?? "", 10);
+  if (!Number.isFinite(major) || major < 25) {
+    return env;
+  }
+  const existing = env.NODE_OPTIONS ?? "";
+  if (existing.includes("webstorage") || existing.includes("localstorage-file")) {
+    return env;
+  }
+  return { ...env, NODE_OPTIONS: `${existing} --no-experimental-webstorage`.trim() };
+}
+
+const DOCUSAURUS_EXAMPLE_DIRS = new Set([
+  "examples/docusaurus-docs",
+  "examples/nextjs-app/docs-site",
+]);
+
+/**
  * Run pnpm with the given args. Uses `$npm_execpath` when set (native binary or
  * JS CLI); falls back to a shell `pnpm` so Windows resolves `pnpm.cmd`.
+ * @param {string[]} args
+ * @param {NodeJS.ProcessEnv} [env]
  */
-function runPnpm(args) {
+function runPnpm(args, env = process.env) {
   const result = spawnPackageManager(args, {
     cwd: root,
     stdio: "inherit",
-    env: process.env,
+    env,
   });
 
   if (result.error) {
@@ -126,7 +153,10 @@ runPnpm(["run", "docs:build"]);
 // Build the examples to check if they are working
 for (const [dir, script] of EXAMPLE_BUILDS) {
   banner(`Building ${dir} (${script})`);
-  runPnpm(["--dir", dir, "run", script]);
+  const env = DOCUSAURUS_EXAMPLE_DIRS.has(dir)
+    ? withoutExperimentalWebStorage(process.env)
+    : process.env;
+  runPnpm(["--dir", dir, "run", script], env);
 }
 
 console.log("================================================");

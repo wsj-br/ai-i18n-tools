@@ -19,7 +19,7 @@ Update `strings.json` from `t("…")` / `i18n.t("…")` literals, optional `pack
 
 Import Intlayer `*.content.ts` dictionaries into `strings.json` and flat locale files, and rewrite simple `useIntlayer` / `getIntlayer` call sites to `t('source string')`. The string is written in `sourceLocale`, which can be any language. Dry run by default (the report is still written). `--write` seeds the catalog and applies safe rewrites. Does not call an LLM.
 
-The report is the handoff for everything `--write` leaves behind, and it ends with a **Step-by-step TODO** that orders the rest of the work: a concrete `t()` or JSX call for each manual site, the `import { t }` line, dictionary files and `IntlayerProvider` leftovers to delete afterwards, source strings that need `extract` then `translate-ui`, and an i18next runtime bootstrap to paste over the app's i18n module. The locale control must call `i18n.changeLanguage` as well as `loadLocale`. `extract` writes `ui-languages.json`, which that bootstrap imports. Do not edit `strings.json`, the flat locale files, or `ui-languages.json` by hand.
+The report ends with a **Step-by-step TODO**. Resolve both manual sites and unsupported dictionary leaves before cleanup. Check for consumers outside the scanned paths and keep any unresolved dictionaries. Adapt the i18next bootstrap to the app; the locale control must call `i18n.changeLanguage` after `loadLocale`. Always run `extract` before building: the bootstrap imports the generated `ui-languages.json`. Run `translate-ui` only for missing translations when authorized. Do not edit `strings.json`, flat locale files or `ui-languages.json` by hand.
 
 **Key options:** `--write`, `--report`, `--content-glob` (default `**/*.content.ts`), `--t-import`
 

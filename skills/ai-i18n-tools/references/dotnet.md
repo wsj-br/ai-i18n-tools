@@ -1,40 +1,43 @@
 # .NET
 
-Source-string catalogs for C#, Razor, XAML, and AXAML. The helper is a single file, `I18n.cs`, copied by `init -t ui-dotnet`. It targets .NET 6 or newer and uses inbox `System.Text.Json`. There is no NuGet package.
+For C#, Razor, XAML and AXAML, choose **one** lookup strategy. Existing `ResourceManager` or `IStringLocalizer` apps use [RESX](#resx). Apps without an existing loader can use [embedded JSON](#embedded-json). The templates provide source files, not a NuGet package.
 
 ## Calls
 
 - `T("Sign in")`, `T("Saved to {0}", path)` — lookup, then `string.Format`.
 - `Tn("1 sample", "{0} samples", count)` — plural. `{0}` is the count.
-- `Tp("menu", "Open")` — context plus source. The flat JSON key joins them with U+0004.
+- `Tp("menu", "Open")` — context plus source. Let the helper encode the key.
 - `N("Light")` — extracted, not looked up. Display with `T(label)`.
-- `I18n.Loc["Show token"]` — indexer for code that already uses a localizer shape. `Loc` is a static field, not a static class.
-- `{loc:Tr 'Sign in'}` in `.xaml` and `.axaml`. The prefix does not matter. The type name must be in `funcNames` (default includes `Tr`).
+- `{loc:Tr 'Sign in'}` in `.xaml` and `.axaml` requires an app-provided markup extension calling the selected helper's `T`. Register its type name in `ui.uiExtractor.funcNames` (default includes `Tr`). Keep bindings and resource references intact.
 
 Do not catalog `$"..."`, concatenation, `string.Format(...)` passed into `T`, or an arbitrary `T(variable)`. `T(label)` is valid when `label` is an `N("literal")` result. `extract` warns. `{name}` fails extraction. `placeholderStyle` is `dotnet`: `%` is literal, `{{` and `}}` are literal braces, and `{0}`, `{0,-10}`, `{0:C}` are preserved. A clean extract or migrate report is not coverage. Also review returned labels, shown validation text, progress, dictionaries, and XAML element content. Do not store `T(...)` results in a static dictionary.
 
-`StringFormat` on a binding is invisible. Use `T("Cursor {0}", value)` on the view model. An enum combo keeps the enum and returns `T("Light")` from its caption, then rebuilds the items on `LocaleChanged`. A tray item uses `Tp("tray", "Open")` and a stable command parameter. Match the parameter, not the header. A service stores the English error sentence. The display site maps known sentences through `T`. `T()` at the failure freezes that language. Linux `.desktop` `Name=` and `Comment=` stay in the source language. Duration tokens that are compared (`2d`, `7h 47m`) stay untranslated. Translate `T("now")` and `T("in {0}", duration)` at the display site. Move a leading or trailing space into the format string or the layout. `Tn` may correct a source sentence that was always plural (`1 samples`).
+Translate at display time. For example, keep an enum value stable and recompute its caption on `LocaleChanged`. Binding `StringFormat` is not extracted; format the translated string in the view model. Leave logs, identifiers and machine values alone.
 
-## Load
+`migrate-dotnet-i18n` previews unsafe `T()` argument rewrites. `--wrap` audits unmarked XAML attributes and high-confidence C# sinks. Review the diff before applying `--write`. `extract` skips generated helpers with the `ai-i18n-tools-i18n-cs:` marker.
 
-Embed `locales/*.json`. `SetLocale` walks parent cultures (`pt-BR` can load `pt.json`). `Configure` can set `OpenLocale`, `FlatDirectory`, `Strict`, and `Locales`. Every call replaces `Strict`, `FlatDirectory`, and `OpenLocale`. A null `Locales` array leaves the current list in place and does not restore `BuiltInLocales`. Open order is `OpenLocale`, otherwise `FlatDirectory` with no embedded fallback, otherwise embedded resources. A missing key returns the source string unless `Strict` is set. A bad translated format can throw. Set both cultures before `SetLocale`, which raises `LocaleChanged` immediately. Persist the locale code.
+## Embedded JSON
 
-Before the first `T()`, search upward from `AppContext.BaseDirectory`, then from the current directory, at most 8 directories each, for `locales/ui-languages.json`. The first file wins. Map `code`, `label`, and `englishName` to `LocaleInfo` (`label` is `NativeName`) and pass that array as `Locales`, with `FlatDirectory` set to that `locales` directory in the same `Configure` call. If the file is missing, pass a one-element source-language list and do not set `FlatDirectory`. Do not show `BuiltInLocales`. Development then reads the catalogs `sync` just wrote, with no rebuild. A published build with no manifest nearby uses the embedded catalogs and shows the source language only. An installer that should follow `sync` ships `ui-languages.json` and the locale JSON next to the app.
+`ui-dotnet` generates `I18n.cs` (.NET 6+, `System.Text.Json`). Embed the configured flat bundles, e.g. `<EmbeddedResource Include="locales/*.json" />` in a `.csproj` item group. Rebuild after translation. `I18n.Loc["Show token"]` is also available. Context keys use U+0004.
 
-Label the control `T("Language")`. On `LocaleChanged`, refresh view-model properties that call `T`. For Avalonia, WPF, and MAUI, `TrExtension` returns `I18n.T(Text)` and updates the target on `LocaleChanged`. Unsubscribe when the control leaves the visual tree. Keep Avalonia types out of `I18n.cs`. Add `**/TrExtension.cs` to `ui.uiExtractor.exclude`. Avalonia only: ignore `SelectionChanged` unless `e.Source` is the owning control. Do not assign `ItemsSource` or `SelectedItem` inside that handler, or inside a `LocaleChanged` that this combo's `SetLocale` raised. Post the refresh with `Dispatcher.UIThread.Post` and guard the handler while code sets `SelectedItem`. A parent `TabControl` that sets `ItemsSource` again from the bubbled event crashes the process (exit 139, empty `crash.log`). Set flow direction from `IsRightToLeft` when the framework has one. The JSON helper's locale and map are static. Do not use them as a per-user server locale.
+For a language menu, load the deployed `ui-languages.json` or the app's equivalent. Map `code`, `label` and `englishName` to `LocaleInfo`. Set `Locales` and any loader overrides together via `I18n.Configure(I18nOptions)`. Each call replaces `Strict`, `FlatDirectory` and `OpenLocale`; null `Locales` keeps the current list. The loader uses `OpenLocale` first, otherwise `FlatDirectory`, otherwise embedded resources. Do not set `FlatDirectory` unless shipping loose catalogs: it disables embedded fallback.
 
-`I18n` and the two cultures are process-global. xUnit runs test classes in parallel by default. When a test calls `SetLocale`, turn assembly parallelization off and restore `CurrentCulture`, `CurrentUICulture`, the locale, and the previous `Locales` array before it returns. One test sets a target locale and checks a caption, a shown validation message, and an unchanged stored value. Do not add a test that only checks the menu against `ui-languages.json` unless the user asks. Do not run `glossary-generate`. It only writes an empty CSV. The user fills `glossary-user.csv` before the first `translate-ui`. Follow that project's changelog and user-doc rules when visible behaviour changes. The full prompt is `docs/guide/add-i18n-to-dotnet.md`.
+Set both cultures before `I18n.SetLocale`, which raises `LocaleChanged` immediately. Parent cultures are tried (`pt-BR` can load `pt.json`). A missing key returns source text unless strict mode is enabled. The map and locale are static: isolate tests that mutate them and restore state. Never switch them per request on a shared server.
 
-`extract` skips a file whose first bytes contain `ai-i18n-tools-i18n-cs:`.
+[Embedded JSON guide](https://wsj-br.github.io/ai-i18n-tools/guide/add-i18n-to-dotnet)
 
-`migrate-dotnet-i18n` rewrites `T($"...")`, `"a" + b`, and `string.Format` inside `T()` into `T("...{0}...", arg)`. It is a dry run until `--write`. `--wrap` audits unmarked XAML attributes and high-confidence C# sinks. Do not edit logs, attributes, `nameof`, comparisons, or `Path` calls. A second run is a no-op.
+## RESX
 
-## resx
+`ui-dotnet-resx` generates `I18nResx.cs` and sets `ui.flatOutput: false`. Keep the existing loader. Align `ui.resx.outputDir` and `baseName` with the app. If the neutral catalog is elsewhere, set `ui.resx.neutralFile`. Preserve existing resources and review the generated diff before accepting rewrites.
 
-`init -t ui-dotnet-resx` writes `I18nResx.cs` and `ui.resx`. `translate-ui` emits `Resources/SharedResource.resx` and `SharedResource.<culture>.resx`. Keys are the source strings. Context uses U+2404. Plurals are `{singular}[{form}]`. Legacy `LoginButton` rows are ingested through the neutral value when `neutralFile` is set. Do not rewrite `Resources.LoginButton` call sites. `extract` lists those sites in `migrate-dotnet-i18n-report.md` as `Resources.LoginButton` → `T("Sign in")`. That section is a suggestion; the lines are not edited. Guide: `docs/guide/add-i18n-to-dotnet-resourcemanager.md`.
+`translate-ui` writes `Resources/SharedResource.resx` and `Resources/SharedResource.<culture>.resx` by default. The SDK builds satellite assemblies; verify they ship in the publish output. Match `I18nResx.ResourceBaseName` to the manifest name, e.g. `MyApp.Resources.SharedResource`. Override it with `I18nResx.Configure(string resourceBaseName)` if necessary. Do not add JSON loader options or a second helper.
 
-## What not to translate
+Keys are source strings; context uses U+2404 and plurals use `{singular}[{form}]`. Register custom indexer names such as `_localizer` in `ui.uiExtractor.funcNames`. Existing `Resources.LoginButton` references can be mapped via the neutral value. Treat suggestions in `migrate-dotnet-i18n-report.md` as review items, not permission to rewrite named keys.
 
-Logs, JSON property names, file names, `nameof`, attribute arguments, and exception text that the operating system already localized.
+On desktop `I18nResx.SetLocale` sets both cultures. On a server keep request-local culture and the framework localizer; the helper's plural locale is static.
 
-Guide: `docs/guide/ui-strings/dotnet.md` and `docs/guide/add-i18n-to-dotnet.md` in the ai-i18n-tools repository.
+[ResourceManager guide](https://wsj-br.github.io/ai-i18n-tools/guide/add-i18n-to-dotnet-resourcemanager)
+
+## Optional desktop integration
+
+For live switching, refresh view-model properties and markup extensions on `LocaleChanged` and unsubscribe when detached. Keep UI types out of the helper. Exclude `**/TrExtension.cs` from extraction. In Avalonia, defer combo item refreshes until after `SelectionChanged` to avoid re-entry.

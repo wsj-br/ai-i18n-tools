@@ -6,14 +6,14 @@ disable-model-invocation: true
 
 # Astro Starlight
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only the Starlight section of `references/documentation.md`.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [Starlight routing example](../ai-i18n-tools/references/documentation.md#starlight).
 
-This command is for Starlight docs, as in `examples/astro-docs`. Stop when the project is a vanilla Astro marketing site and ask the user to run `/ai-i18n-astro-website`.
+For a vanilla Astro site, use [Astro website](../ai-i18n-tools/references/documentation.md#astro-website) instead.
 
 ## Configure
 
 - New config: `ai-i18n-tools init -t ui-starlight -P <provider>`. Do not rerun `init` over an existing config.
-- Use Documents with `docsOutput.style: "astro-starlight"`. Source pages live in `src/content/docs/`; translations are locale subfolders beside them.
+- Use Documents with `docsOutput.style: "astro-starlight"`. Replace sample `contentPaths` with the site's source pages under `src/content/docs/`. Exclude generated locale folders and remove any unused sample screenshot rewrite.
 - Starlight locale paths default to lowercase. Map those route codes to the BCP-47 catalog codes when they differ.
 - Starlight ships its own UI translations. A custom override uses a separate Documents block with `jsonPathTemplate`, not `json[]`.
 

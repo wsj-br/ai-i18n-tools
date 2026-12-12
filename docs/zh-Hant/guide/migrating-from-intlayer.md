@@ -12,13 +12,13 @@
 <a id="what-migrate-intlayer-does"></a>
 ## `migrate-intlayer` 的功能
 
-1. 解析 `*.content.ts` 預設匯出 (`key` + `content` + `t({ locale: '…' })` 葉節點)。
-2. 從來源語言文字與字典中已有的翻譯，植入 `ui.stringsJson` 以及 `ui.flatOutputDir` 下的各語言檔案。匯入的列沒有 `models` 欄位 (它們並非由此執行階段機器翻譯)。
-3. 重寫**安全**的呼叫點：
+1. 解析 `*.content.ts` 預設匯出 (`key` + `content` + `t({ locale: '…' })` 葉子)。
+2. 從來源語系文字和字典中已有的任何翻譯，將 `ui.stringsJson` 和每個語系的檔案植入 `ui.flatOutputDir` 之下。匯入的行沒有 `models` 欄位 (它們未經本次執行進行機器翻譯)。
+3. 重寫 **安全** 呼叫點：
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. 保持其他所有項目 (動態索引鍵、JSX 展開、鏈式 `.replace().replace()`、解構) 不變。報告會列出每個這些位置的確切運算式、具體的 `t()` 或 JSX 取代項目，以及要新增的 `import { t } from '…';` 行。
-5. 預設為試執行。傳遞 `--write` 以套用目錄植入與安全重寫。報告一定會寫入。它也會列出字典檔案，以及在手動重寫後要刪除的殘留 `useIntlayer` / `IntlayerProvider` 用法、仍需要 `extract` 然後 `translate-ui` 的目錄索引鍵，以及要貼上覆蓋應用程式 i18n 模組的執行階段啟動程式。
+4. 保留其他用法 (動態鍵、JSX 展開、鏈接的 `.replace().replace()`、解構) 以供手動審查。報告會提供替換建議，並在可以解析來源文字的地方進行匯入。不支援的字典葉子會單獨報告。
+5. 預設為模擬執行。傳遞 `--write` 以應用目錄植入和安全重寫。報告總是會寫入。它包含清理候選項目、新的目錄鍵和一個執行時啟動程式範例。
 
 <a id="migrate-your-project"></a>
 ## 遷移您的專案
@@ -34,10 +34,11 @@
 3. 執行 `ai-i18n-tools migrate-intlayer --write` 以植入 `ui.stringsJson` / `ui.flatOutputDir` 並重寫安全的呼叫站點。
 4. 將重新產生的報告 `migrate-intlayer-report.md` 提供給 AI 程式碼代理程式（建議），或依照以下步驟自行處理：
 
-- 報告結尾附有 **逐步待辦事項**：使用其中顯示的具體 `t('…')`/JSX 完成每個手動檢閱站點，新增 `import { t } from '…';` 行，然後刪除報告中列出的剩餘 `*.content.ts` 檔案與 `useIntlayer` / `IntlayerProvider` 用法。
-   - 將報告的執行階段啟動程式碼貼上並覆蓋您應用程式的 i18n 模組。在地區設定控制項中，呼叫 `loadLocale(next)` 然後呼叫 `i18n.changeLanguage(next)`——`loadLocale` 只會註冊扁平套件組合，並不會切換作用中的語言。
-   - 針對報告標記為新增的任何來源字串，執行 `ai-i18n-tools extract` 然後執行 `ai-i18n-tools translate-ui`（或 `sync`）。`extract` 也會寫入 `ui-languages.json`（啟動程式碼會匯入此檔案），因此即使沒有新增字串，也請在啟動應用程式前執行它。請勿手動編輯 `strings.json`、扁平地區設定檔案或 `ui-languages.json`——這些檔案由這些命令管理。
-   - 一旦報告的清理清單完成，且應用程式在 ai-i18n-tools 上執行，請移除 `intlayer` / `react-intlayer` 相依性以及字典檔案。
+- 檢查 **手動審查** 和 **不支援的字典葉子**，即使每個偵測到的呼叫點都已重寫。移植不支援的內容，同時不遺失行為或現有翻譯。如果映射未解析，請保留字典和依賴的程式碼，並在清理或提取之前停止。
+   - 檢查掃描路徑之外的消費者。僅移除已確認未使用的字典檔案、hook 和 provider。
+   - 將啟動程式合併到您的應用程式的 i18n 模組中，保留現有的初始化。在語系控制中，等待 `loadLocale(next)` 然後 `i18n.changeLanguage(next)` — 第一次呼叫只註冊平面套件。
+   - 在建置之前總是執行 `ai-i18n-tools extract`。它會寫入 `ui-languages.json`，啟動程式會匯入它，即使沒有新增字串。審查目錄差異。僅在授權時才執行 `ai-i18n-tools translate-ui` 以處理遺失的翻譯。完整的 `sync` 也可能翻譯不相關的檔案，包括預設的 README 區塊。
+   - 測試來源語系和已遷移的語系。一旦沒有任何東西匯入 `intlayer` 或 `react-intlayer`，請移除這些依賴項並重新建置。
 
 <a id="run-the-example"></a>
 ## 執行範例
@@ -53,7 +54,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-將 `migrate-intlayer-report.md` 交給 AI 程式設計代理程式 (或自行編輯標記的檔案)。報告包含要貼上覆蓋 `src/i18n.ts` 的執行階段模組。在語言控制項中，呼叫 `loadLocale(next)` 然後呼叫 `i18n.changeLanguage(next)`。`loadLocale` 只會註冊扁平套件。
+將 `migrate-intlayer-report.md` 交給 AI 編碼代理 (或自行編輯標記的檔案)。調整報告的執行時模組以用於 `src/i18n.ts`，並遵循上述清理檢查。範例的翻譯腳本可以呼叫您的 provider。
 
 ```bash
 pnpm i18n:sync
@@ -83,6 +84,6 @@ ai-i18n-tools migrate-intlayer [paths...] [--write] [--report <path>] [--content
 | `--content-glob <glob>` | 字典檔名萬用字元（預設：`**/*.content.ts`） |
 | `--t-import <specifier>` | 產生的 `t()` 的匯入指定子（預設：若 `src/i18n.ts` 存在則為相對 `./i18n`，否則為 `i18next`） |
 
-在 `--write` 完成後，請完成報告中需手動審查的網站，刪除報告列出的未使用 `*.content.ts` 檔案與 `IntlayerProvider` 包裝器，貼上執行階段啟動程序，並從語系控制項呼叫 `i18n.changeLanguage`。針對報告中標記為新增的來源字串，請執行 `extract` 接著執行 `translate-ui`（或 `sync`）。`extract` 也會寫入 `ui-languages.json`，供啟動程序匯入。請勿手動編輯 `strings.json`、扁平語系檔案或 `ui-languages.json`。
+在 `--write` 之後，遵循 [遷移您的專案](#migrate-your-project)。請勿手動編輯 `strings.json`、平面語系檔案或 `ui-languages.json`。
 
 **另請參閱：** [CLI — UI 字串](/zh-Hant/reference/cli-commands/ui-strings#migrate-intlayer)、[接入 i18next](/zh-Hant/guide/ui-strings/i18next-runtime)

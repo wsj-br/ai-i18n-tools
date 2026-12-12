@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 # JavaScript / TypeScript UI
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only `references/javascript.md`.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [JavaScript reference](../ai-i18n-tools/references/javascript.md).
 
-This command is for literal `t()` or `i18n.t()` calls. An existing nested-key i18next setup stays on the JSON pipeline in `references/json.md`.
+This command is for literal source-string `t()` or `i18n.t()` calls. Keep existing nested-key i18next calls such as `t("nav.home")` on the [JSON pipeline](../ai-i18n-tools/references/json.md) instead.
 
 ## Configure
 
@@ -19,7 +19,7 @@ This command is for literal `t()` or `i18n.t()` calls. An existing nested-key i1
 
 ## Verify
 
-- Run `ai-i18n-tools sync` only when translation is authorized.
+- Run `ai-i18n-tools sync-ui` for authorized UI-only work. The default `sync` would also translate the scaffold's README block.
 - Load the startup locale before the first render. Switch with `loadLocale(code)` and then `i18n.changeLanguage(code)`.
 - Isolate mutable i18next state per SSR request.
-- Build the app and test source fallback, interpolation, plurals, and RTL where those are used. One target-locale test must show a validation message, a returned label, and an option caption change while the stored value stays put.
+- Build the app and test source fallback, interpolation, plurals, and RTL where used. Test a visible target-locale change without changing the stored value.

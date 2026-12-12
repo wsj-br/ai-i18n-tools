@@ -12,13 +12,13 @@
 <a id="what-migrate-intlayer-does"></a>
 ## `migrate-intlayer`の機能
 
-1. `*.content.ts`のデフォルトエクスポートを解析します（`key` + `content` + `t({ locale: '…' })`の葉）。
-2. ソースロケールのテキストと辞書にすでにある翻訳から、`ui.stringsJson`および`ui.flatOutputDir`配下のロケールごとのファイルにシードします。インポートされた行には`models`フィールドがありません（今回の実行では機械翻訳されていません）。
-3. **安全**な呼び出しサイトを書き換えます：
+1. `*.content.ts` のデフォルトエクスポート（`key` + `content` + `t({ locale: '…' })` リーフ）を解析します。
+2. ソースロケールのテキストと、辞書にすでに存在する翻訳から、`ui.stringsJson` および `ui.flatOutputDir` 配下のロケールごとのファイルをシードします。インポートされた行には `models` フィールドがありません（これらは今回の実行で機械翻訳されたものではありません）。
+3. **安全な**呼び出しサイトを書き換えます。
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. その他のすべて（動的キー、JSXスプレッド、連鎖する`.replace().replace()`、分割代入）はそのままにします。レポートには、それらの各サイトについて、正確な式、具体的な`t()`またはJSXの置換、および追加する`import { t } from '…';`行がリストされます。
-5. デフォルトではドライランです。カタログのシードと安全な書き換えを適用するには、`--write`を渡します。レポートは常に書き込まれます。また、手動での書き換え後に削除する残った`useIntlayer` / `IntlayerProvider`の使用や辞書ファイル、まだ`extract`と`translate-ui`が必要なカタログキー、そしてアプリのi18nモジュールに貼り付けるランタイムブートストラップもリストされます。
+4. その他の使用箇所（動的キー、JSXスプレッド、チェーンされた `.replace().replace()`、分割代入）は手動レビューのために残します。レポートは、ソーステキストを解決できる場合に置換候補とインポートを提供します。サポートされていない辞書リーフは別途報告されます。
+5. デフォルトではドライランです。カタログのシードと安全な書き換えを適用するには `--write` を渡します。レポートは常に書き込まれます。これには、クリーンアップ候補、新しいカタログキー、およびランタイムブートストラップの例が含まれます。
 
 <a id="migrate-your-project"></a>
 ## プロジェクトの移行
@@ -34,10 +34,11 @@
 3. `ai-i18n-tools migrate-intlayer --write`を実行して`ui.stringsJson` / `ui.flatOutputDir`をシードし、安全な呼び出し箇所を書き換えます。
 4. 再生成されたレポート`migrate-intlayer-report.md`をAIコーディングエージェントに渡す（推奨）か、以下の手順に従って自分で作業します:
 
-- レポートの最後には**ステップバイステップのTODO**があります: そこに示されている具体的な`t('…')`/JSXを使用して各手動レビュー箇所を完了し、`import { t } from '…';`行を追加し、その後、レポートにリストされている残りの`*.content.ts`ファイルと`useIntlayer` / `IntlayerProvider`の使用箇所を削除します。
-   - レポートのランタイムブートストラップをアプリのi18nモジュールに貼り付けます。ロケール制御で、`loadLocale(next)`を呼び出してから`i18n.changeLanguage(next)`を呼び出します。`loadLocale`はフラットバンドルを登録するだけで、アクティブな言語は切り替えません。
-   - レポートで新規としてマークされているソース文字列に対して、`ai-i18n-tools extract`を実行してから`ai-i18n-tools translate-ui`（または`sync`）を実行します。`extract`はブートストラップがインポートする`ui-languages.json`も書き込むため、新しい文字列が追加されていない場合でも、アプリを起動する前に実行してください。`strings.json`、フラットロケールファイル、または`ui-languages.json`を手動で編集しないでください。それらはこれらのコマンドが管理しています。
-   - レポートのクリーンアップリストが完了し、アプリがai-i18n-tools上で実行されたら、`intlayer` / `react-intlayer`の依存関係と辞書ファイルを削除します。
+- 検出されたすべての呼び出しサイトが書き換えられた場合でも、**手動レビュー**と**サポートされていない辞書リーフ**の両方を確認してください。動作や既存の翻訳を失うことなく、サポートされていないコンテンツを移植してください。マッピングが解決されない場合は、辞書と依存コードを保持し、クリーンアップまたは抽出の前に停止してください。
+   - スキャンされたパス外のコンシューマーを確認してください。確認済みの未使用の辞書ファイル、フック、プロバイダーのみを削除してください。
+   - 既存の初期化を保持しながら、ブートストラップをアプリのi18nモジュールにマージしてください。ロケール制御では、`loadLocale(next)` を待機してから `i18n.changeLanguage(next)` を実行してください。最初の呼び出しはフラットバンドルを登録するだけです。
+   - ビルドする前に必ず `ai-i18n-tools extract` を実行してください。新しい文字列が追加されなかった場合でも、ブートストラップがインポートする `ui-languages.json` を書き込みます。カタログの差分を確認してください。許可されている場合にのみ、不足している翻訳に対して `ai-i18n-tools translate-ui` を実行してください。完全な `sync` は、デフォルトのREADMEブロックを含む、関連性のないファイルも翻訳する可能性があります。
+   - ソースロケールと移行されたロケールをテストしてください。`intlayer` または `react-intlayer` をインポートするものがなくなったら、それらの依存関係を削除して再ビルドしてください。
 
 <a id="run-the-example"></a>
 ## サンプルを実行する
@@ -53,7 +54,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-`migrate-intlayer-report.md`をAIコーディングエージェントに渡します（またはフラグが立てられたファイルを自分で編集します）。レポートには、`src/i18n.ts`に貼り付けるランタイムモジュールが含まれています。ロケールコントロールで、`loadLocale(next)`を呼び出してから`i18n.changeLanguage(next)`を呼び出します。`loadLocale`はフラットバンドルのみを登録します。
+`migrate-intlayer-report.md` をAIコーディングエージェントに渡すか（またはフラグが付けられたファイルを自分で編集する）かしてください。`src/i18n.ts` 用にレポートのランタイムモジュールを適応させ、上記のクリーンアップチェックに従ってください。例の翻訳スクリプトは、あなたのプロバイダーを呼び出すことができます。
 
 ```bash
 pnpm i18n:sync
@@ -83,6 +84,6 @@ ai-i18n-tools migrate-intlayer [paths...] [--write] [--report <path>] [--content
 | `--content-glob <glob>` | 辞書ファイル名のglob（デフォルト: `**/*.content.ts`） |
 | `--t-import <specifier>` | 生成された`t()`のインポート指定子（デフォルト：`src/i18n.ts`が存在する場合は相対`./i18n`、それ以外は`i18next`） |
 
-`--write` の実行後、レポートに記載された手動レビュー対象サイトの確認を完了し、リストに記載されている未使用の `*.content.ts` ファイルと `IntlayerProvider` ラッパーを削除し、ランタイムブートストラップを貼り付けて、ロケールコントロールから `i18n.changeLanguage` を呼び出してください。レポートで新規とマークされたソース文字列については、`extract` を実行してから `translate-ui` (または `sync`) を実行します。`extract` は `ui-languages.json` も書き込み、ブートストラップがこれをインポートします。`strings.json`、フラットロケールファイル、または `ui-languages.json` を手動で編集しないでください。
+`--write` の後、[プロジェクトを移行する](#migrate-your-project) に従ってください。`strings.json`、フラットロケールファイル、または `ui-languages.json` を手動で編集しないでください。
 
 **関連項目：** [CLI — UI文字列](/ja/reference/cli-commands/ui-strings#migrate-intlayer)、[i18nextの組み込み](/ja/guide/ui-strings/i18next-runtime)

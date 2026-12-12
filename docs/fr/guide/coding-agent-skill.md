@@ -1,7 +1,7 @@
 <a id="coding-agent-skill"></a>
 # Compétence d'agent de codage
 
-Une seule installation copie toutes les compétences du consommateur. La [compétence partagée](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) enseigne à un agent comment installer et maintenir `ai-i18n-tools` avec `sync`, et ne charge que la référence qui correspond à la tâche. Chaque workflow est une commande slash distincte, telle que `/ai-i18n-vitepress`.
+La [compétence partagée](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) contient les instructions et références communes. Chaque flux de travail est une commande slash distincte, telle que `/ai-i18n-vitepress`. Installez la compétence partagée en même temps que les flux de travail que vous sélectionnez, ou installez l'ensemble complet.
 
 L'installation du package npm ou de l'exécutable autonome n'enregistre pas les compétences. Utilisez une méthode d'installation pour chaque agent.
 
@@ -16,18 +16,18 @@ Depuis le projet dans lequel vous souhaitez que l'agent travaille :
 npx skills add wsj-br/ai-i18n-tools
 ```
 
-La commande installe chaque répertoire sous `skills/`, y compris la compétence partagée et chaque commande de workflow. Elle ne laisse pas de copie de ce dépôt dans votre projet. La portée par défaut est le projet actuel. Ajoutez `-g` pour installer pour votre utilisateur, sur tous les projets.
+Lorsque vous y êtes invité, sélectionnez `ai-i18n-tools` et les flux de travail dont vous avez besoin. L'installateur ne laisse pas de copie locale de ce dépôt dans votre projet. La portée par défaut est le projet actuel. Ajoutez `-g` pour installer pour votre utilisateur, sur tous les projets.
 
 ```bash
 npx skills add wsj-br/ai-i18n-tools --all -y
 npx skills add wsj-br/ai-i18n-tools --list
-npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-vitepress -a cursor
+npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-tools ai-i18n-vitepress -a cursor
 npx skills update
 ```
 
-`--all -y` est l'installation en une étape : toutes les compétences, sans invite. Sans `--all`, l'installateur demande quelles compétences copier. `--list` affiche les compétences et n'installe rien. `--skill` et `-a` ignorent les invites pour une compétence et un agent. `npx skills update` actualise les compétences installées de cette manière. Exécutez `add` à nouveau pour prendre en compte une compétence qui a été ajoutée après la première installation.
+`--all -y` installe toutes les compétences sans invite. `--list` affiche les compétences et n'installe rien. L'exemple `--skill` sélectionne la compétence partagée et le flux de travail VitePress pour Cursor. L'installation du flux de travail seul entraîne l'absence de ses références. `npx skills update` actualise les compétences installées. Exécutez `add` à nouveau pour prendre en compte une nouvelle compétence.
 
-Pour afficher la compétence comme une invite, ou pour lancer un agent pris en charge avec elle, sans installer :
+Pour afficher la compétence partagée sous forme d'invite, ou pour lancer un agent pris en charge avec celle-ci, sans installer les commandes de flux de travail :
 
 ```bash
 npx skills use wsj-br/ai-i18n-tools@ai-i18n-tools
@@ -42,7 +42,7 @@ Après l'installation, démarrez une nouvelle session d'agent si ce produit néc
 <a id="slash-commands"></a>
 ## Commandes slash
 
-La compétence partagée `ai-i18n-tools` reste disponible pour l'agent. Les autres compétences sont des commandes explicites. Chacune suit la compétence partagée, puis applique uniquement son modèle et ses vérifications.
+La compétence partagée `ai-i18n-tools` reste disponible pour l'agent. Les autres compétences sont des commandes explicites. Chacune suit la compétence partagée, puis applique uniquement son modèle et ses vérifications. Par exemple, un travail d'interface utilisateur uniquement peut utiliser `sync-ui` sans traduire un README. Un flux de travail uniquement dédié à la documentation vérifie les pages, les liens et les routes sans nécessiter de tests d'interface utilisateur d'application. Les deux commandes Intlayer utilisent leurs propres aperçus au lieu de `sync`.
 
 | Commande | Workflow |
 | --- | --- |

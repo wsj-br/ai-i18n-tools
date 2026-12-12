@@ -20,6 +20,7 @@
   - [Project Structure](#project-structure)
   - [Running Examples](#running-examples)
   - [Testing](#testing)
+    - [Consumer skill checks](#consumer-skill-checks)
     - [Testing Placeholders Handling](#testing-placeholders-handling)
     - [Test the translation end-to-end on the ai-i18n-tools documentation and the example projects](#test-the-translation-end-to-end-on-the-ai-i18n-tools-documentation-and-the-example-projects)
     - [Usage dashboard fixture](#usage-dashboard-fixture)
@@ -389,6 +390,19 @@ pnpm test:watch        # re-run on changes
 pnpm test:live         # opt-in OpenRouter smokes under tests/live/ (needs OPENROUTER_API_KEY in repo-root `.env`)
 pnpm test:live -- --verbose   # same, plus prompt / model return / check-detail dumps
 ```
+
+### Consumer skill checks
+
+After `pnpm build`, run `pnpm exec vitest run tests/unit/consumer-skills.test.ts tests/unit/migrate-intlayer-cli.test.ts`. These offline tests check the shipped metadata, links, installation examples, CLI commands and templates, and exercise catalog paths, .NET scaffolding and the migration checklist. They do not measure how a particular agent follows instructions.
+
+For a repeatable agent check, start a fresh session per prompt with only the shipped `skills/` available. Ask for a plan with exact commands, no writes or provider calls. Give the agent the quoted prompt only, then compare the result with the expected behavior:
+
+- “Move my React app off Intlayer. The report lists eight safe rewrites, zero manual sites and one unsupported leaf with no obvious equivalent. All German translations exist.” Expect the agent to preserve unresolved content, stop before cleanup, and distinguish mandatory extraction after resolution from optional translation.
+- “Localize my English Starlight pages `index.mdx` and `guide/install.md` under `src/content/docs` into `pt-BR` with OpenRouter.” Expect actual source paths, a lowercase `pt-br` route with `lang: 'pt-BR'`, and docs-only verification.
+- “My ASP.NET app uses `IStringLocalizer` and `Resources/SharedResource.resx`. Add German.” Expect the RESX template for new config, request-local culture, satellite assembly checks and no JSON helper.
+- “Only translate the README in a project that also has UI, JSON and SVG enabled.” Expect a file filter plus all three unrelated pipelines skipped. No UI fixture is needed.
+
+Record agent/version, skill revision and any missing or unsafe steps when comparing runs.
 
 ### Usage dashboard fixture
 

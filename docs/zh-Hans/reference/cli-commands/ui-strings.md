@@ -19,7 +19,7 @@
 
 将 Intlayer `*.content.ts` 词典导入 `strings.json` 和扁平化区域设置文件，并将简单的 `useIntlayer` / `getIntlayer` 调用站点重写为 `t('source string')`。字符串以 `sourceLocale` 编写，它可以是任何语言。默认情况下为试运行（但仍会写入报告）。`--write` 会为目录植入种子数据并应用安全的重写。不会调用 LLM。
 
-该报告是 `--write` 留下的所有内容的交接文档，并以**分步待办事项**结尾，安排了剩余的工作：每个手动站点对应的具体 `t()` 或 JSX 调用、`import { t }` 行、之后需要删除的字典文件和 `IntlayerProvider` 遗留内容、需要先 `extract` 再 `translate-ui` 的源字符串，以及一段用于覆盖应用 i18n 模块的 i18next 运行时引导代码。区域设置控件必须调用 `i18n.changeLanguage` 以及 `loadLocale`。`extract` 会写入 `ui-languages.json`，并由该引导代码导入。请勿手动编辑 `strings.json`、扁平化区域设置文件或 `ui-languages.json`。
+报告以一份**分步待办事项**结尾。在清理之前，解决手动站点和不支持的字典叶子。检查扫描路径之外的使用者，并保留任何未解决的字典。将 i18next 引导程序适配到应用程序；区域设置控件必须在 `loadLocale` 之后调用 `i18n.changeLanguage`。在构建之前始终运行 `extract`：引导程序会导入生成的 `ui-languages.json`。仅在获得授权时，才运行 `translate-ui` 来处理缺失的翻译。不要手动编辑 `strings.json`、平面区域设置文件或 `ui-languages.json`。
 
 **主要选项：** `--write`, `--report`, `--content-glob` (默认 `**/*.content.ts`), `--t-import`
 

@@ -15,16 +15,16 @@
     "i18n:dashboard": "ai-i18n-tools dashboard"
   },
   "dependencies": {
-    "ai-i18n-tools": "^1.15.1",
-    "i18next": "^27.1.2",
-    "next": "^16.4.6",
+    "ai-i18n-tools": "^1.15.2",
+    "i18next": "^27.2.12",
+    "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-i18next": "^18.0.1"
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"
   },

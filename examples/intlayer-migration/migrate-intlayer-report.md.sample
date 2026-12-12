@@ -4,7 +4,7 @@
 
 You are finishing a migration from Intlayer `.content.ts` dictionaries to ai-i18n-tools `t("English source")` calls (key-as-default).
 
-Work the **Step-by-step TODO** at the end of this report in order. Each box points at the section that has the exact text to write. Do not invent English copy. Do not edit `strings.json`, flat locale bundles, or `ui-languages.json` by hand.
+Work the **Step-by-step TODO** at the end of this report in order. Preserve the original source text. Do not edit `strings.json`, flat locale bundles, or `ui-languages.json` by hand.
 
 This report was generated with `--write`: catalog/flat bundles were seeded and safe call sites were rewritten.
 
@@ -120,7 +120,7 @@ Write:
 import { t } from '../i18n';
 ```
 
-Seeded text for this leaf is still `Hello {name}, you have {count} alerts`. `Hello {{name}}, you have {{count}} alerts` is a new source string, so the seeded translations do not apply. Do not edit `strings.json` or the flat locale files by hand. Run `ai-i18n-tools extract` then `ai-i18n-tools translate-ui`.
+Seeded text for this leaf is still `Hello {name}, you have {count} alerts`. `Hello {{name}}, you have {{count}} alerts` is a new source string, so the seeded translations do not apply. Do not edit `strings.json` or the flat locale files by hand. Follow the extraction and translation steps below.
 
 ```ts
 content.greeting.value
@@ -160,13 +160,13 @@ Write:
 
 Safe `.replace()` rewrites already store i18next `{{token}}` strings in the catalog (see **Interpolation conversions**). Those keys are not listed here.
 
-These manual rewrites change the source string. Seeded translations stay on the old string and do not apply. Do not patch `strings.json`, the flat locale bundles, or `ui-languages.json` by hand. After rewriting, run `ai-i18n-tools extract` then `ai-i18n-tools translate-ui`. `extract` records the new source string and writes `ui-languages.json`; `translate-ui` fills the new string.
+These manual rewrites change the source string. Seeded translations stay on the old string and do not apply. Do not patch `strings.json`, the flat locale bundles, or `ui-languages.json` by hand. Follow the extraction and translation steps below.
 
 - `src/components/MultiPlaceholderBanner.tsx:5` `multi-placeholder.greeting` — seeded `Hello {name}, you have {count} alerts`. The new source string is `Hello {{name}}, you have {{count}} alerts`.
 
 ## Cleanup
 
-After every manual-review site is rewritten, remove these leftovers. The manual sites still read the dictionaries until then.
+Resolve every manual-review site and unsupported dictionary leaf before cleanup. Verify that all translations and behavior are preserved and check consumers outside the scan roots. Keep any dictionary still in use or containing unresolved content.
 
 Remove these Intlayer hook imports:
 
@@ -178,7 +178,7 @@ Remove `IntlayerProvider`. It is not rewritten automatically:
 
 - `src/app.tsx` lines 2, 21 — delete the import and the `<IntlayerProvider>` wrapper
 
-Then delete these unused `*.content.ts` files:
+Only delete `*.content.ts` files confirmed unused from this list:
 
 - `src/common.content.ts`
 - `src/components/Dashboard.content.ts`
@@ -189,7 +189,7 @@ Then delete these unused `*.content.ts` files:
 
 ## Runtime bootstrap
 
-Replace `src/i18n.ts` with:
+Merge this bootstrap into `src/i18n.ts`, preserving existing app initialization:
 
 ```ts
 import i18n from "i18next";
@@ -245,15 +245,15 @@ Without `i18n.changeLanguage(next)`, the control moves and the strings stay on t
 
 Work these in order. Finish each box before starting the next.
 
-- [ ] **1. Rewrite the 3 manual-review sites.** Use the exact `t('…')` or JSX and the `import { t }` line from **Manual review**. Add that import when `t` is not already imported. Do not invent English copy.
+- [ ] **1. Rewrite the 3 manual-review sites.** Use the `t('…')` or JSX replacement from **Manual review** where provided. Add the import if needed. If a site cannot be resolved, keep the original code and dictionary and stop before cleanup.
   - [ ] `src/components/DynamicLabel.tsx:11` — `dynamic-member` (`dynamic-key`). Add `import { t } from '../i18n';` when `t` is not already imported.
   - [ ] `src/components/MultiPlaceholderBanner.tsx:5` — `chained-transform` (`multi-placeholder.greeting`). Add `import { t } from '../i18n';` when `t` is not already imported.
   - [ ] `src/components/SpreadWidget.tsx:18` — `spread` (`spread-props`). Add `import { t } from '../i18n';` when `t` is not already imported.
-- [ ] **2. Clear the Intlayer leftovers.** Under **Cleanup**: 3 hook imports and `IntlayerProvider` in `src/app.tsx`, then delete the 6 `*.content.ts` files.
-- [ ] **3. Replace `src/i18n.ts`.** Paste the module under **Runtime bootstrap**.
+- [ ] **2. Clear the Intlayer leftovers.** Under **Cleanup**: 3 hook imports and `IntlayerProvider` in `src/app.tsx`, then check the 6 `*.content.ts` files and delete only confirmed unused files.
+- [ ] **3. Update `src/i18n.ts`.** Adapt **Runtime bootstrap** without discarding app-specific wiring.
 - [ ] **4. Wire the locale control.** Call `await loadLocale(next)` and then `await i18n.changeLanguage(next)`. `loadLocale` only registers the flat bundle.
 - [ ] **5. Run `ai-i18n-tools extract`.** It records every `t('…')` literal and writes `src/locales/ui-languages.json`, which the bootstrap imports. Run it before compiling, even when no new copy was introduced.
-- [ ] **6. Run `ai-i18n-tools translate-ui`.** It will translate all new strings, if any.
+- [ ] **6. Check for missing UI translations.** Run `ai-i18n-tools translate-ui` only if translations are missing and authorized.
 - [ ] **7. Verify.** `rg -n "intlayer" src` returns nothing, and the app builds.
 - [ ] **8. Remove the Intlayer packages.** Drop `intlayer` and `react-intlayer` once nothing imports them.
 

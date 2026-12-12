@@ -6,9 +6,7 @@ disable-model-invocation: true
 
 # VitePress
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only the VitePress section of `references/documentation.md`.
-
-This command is only for a VitePress docs site.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [VitePress layout](../ai-i18n-tools/references/documentation.md#vitepress).
 
 ## Configure
 

@@ -6,9 +6,7 @@ disable-model-invocation: true
 
 # Fumadocs
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only the Fumadocs section of `references/documentation.md`.
-
-This command is only for a Fumadocs site.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [Fumadocs layout](../ai-i18n-tools/references/documentation.md#fumadocs).
 
 ## Configure
 

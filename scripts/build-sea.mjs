@@ -91,6 +91,63 @@ function binaryName() {
   return `ai-i18n-tools-${platform}-${arch}${ext}`;
 }
 
+/**
+ * LIEF, inside postject, warns while it rewrites the ELF section table. The
+ * names `.note` and `.note.100` are synthetic; the injected binary still runs.
+ * On macOS the same step can report a signature that `codesign` replaces next.
+ * Drop only those lines.
+ */
+const BENIGN_POSTJECT_LINE =
+  /^warning: (?:The signature seems corrupted!|Can't find string offset for section name '\.note(?:\.\d+)?')\s*$/;
+
+/**
+ * @param {string | Uint8Array} chunk
+ * @param {BufferEncoding | undefined} encoding
+ * @returns {string}
+ */
+function stderrChunkText(chunk, encoding) {
+  return Buffer.isBuffer(chunk) ? chunk.toString(encoding) : String(chunk);
+}
+
+/**
+ * @param {() => Promise<void>} fn
+ * @returns {Promise<void>}
+ */
+async function withoutBenignPostjectWarnings(fn) {
+  const originalWrite = process.stderr.write;
+  let pending = "";
+
+  process.stderr.write = (chunk, encoding, callback) => {
+    /** @type {BufferEncoding | undefined} */
+    let enc = typeof encoding === "string" ? encoding : undefined;
+    /** @type {((error?: Error | null) => void) | undefined} */
+    let cb = typeof encoding === "function" ? encoding : callback;
+    pending += stderrChunkText(chunk, enc);
+    const lines = pending.split(/\r?\n/);
+    pending = lines.pop() ?? "";
+    const kept = lines.filter((line) => !BENIGN_POSTJECT_LINE.test(line));
+    const done = () => {
+      if (typeof cb === "function") {
+        cb();
+      }
+    };
+    if (kept.length === 0) {
+      done();
+      return true;
+    }
+    return originalWrite.call(process.stderr, `${kept.join("\n")}\n`, done);
+  };
+
+  try {
+    await fn();
+  } finally {
+    process.stderr.write = originalWrite;
+    if (pending !== "" && !BENIGN_POSTJECT_LINE.test(pending)) {
+      originalWrite.call(process.stderr, pending);
+    }
+  }
+}
+
 function smoke(binary, args, cwd) {
   const result = spawnSync(binary, args, {
     cwd,
@@ -164,10 +221,12 @@ if (process.platform === "darwin") {
 stripHostBinary(binary);
 
 const blob = fs.readFileSync(path.join(outDir, "sea-prep.blob"));
-await inject(binary, "NODE_SEA_BLOB", blob, {
-  sentinelFuse: SENTINEL_FUSE,
-  ...(process.platform === "darwin" ? { machoSegmentName: "NODE_SEA" } : {}),
-});
+await withoutBenignPostjectWarnings(() =>
+  inject(binary, "NODE_SEA_BLOB", blob, {
+    sentinelFuse: SENTINEL_FUSE,
+    ...(process.platform === "darwin" ? { machoSegmentName: "NODE_SEA" } : {}),
+  })
+);
 
 if (process.platform === "darwin") {
   run("codesign", ["--sign", "-", binary]);

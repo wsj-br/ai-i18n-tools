@@ -231,7 +231,7 @@ export function App() {
     expect(report).toContain("await i18n.changeLanguage(next)");
     expect(report).toContain("makeLoadLocale");
     expect(report).toContain("ui-languages.json");
-    expect(report).toContain("Replace `src/i18n.ts` with:");
+    expect(report).toContain("Merge this bootstrap into `src/i18n.ts`");
     const pageNameSection = report.split("## New catalog keys")[1]?.split("## Cleanup")[0] ?? "";
     expect(pageNameSection).not.toContain("pageName");
     expect(pageNameSection).toContain("Hello {name}, you have {count} alerts");
@@ -241,7 +241,7 @@ export function App() {
     expect(todo).toContain("Clear the Intlayer leftovers.");
     expect(todo).toContain("Run `ai-i18n-tools extract`.");
     expect(todo).toContain(
-      "**6. Run `ai-i18n-tools translate-ui`.** It will translate all new strings, if any."
+      "Run `ai-i18n-tools translate-ui` only if translations are missing and authorized."
     );
     expect(todo).not.toContain("Re-run with");
     expect(report.indexOf("## Catalog locations")).toBeLessThan(
@@ -284,16 +284,33 @@ describe("buildMigrateIntlayerReport TODO", () => {
     const todo = report.split("## Step-by-step TODO")[1] ?? "";
     expect(todo).not.toContain("manual-review");
     expect(todo).not.toContain("leftovers");
-    expect(todo).toContain(
-      "**4. Run `ai-i18n-tools translate-ui`.** It will translate all new strings, if any."
-    );
+    expect(todo).toContain("**4. Check for missing UI translations.**");
     expect(todo).not.toContain("unsupported");
-    expect(todo).toContain("**1. Replace `src/i18n.ts`.**");
+    expect(todo).toContain("**1. Update `src/i18n.ts`.**");
     expect(todo).toContain("**2. Wire the locale control.**");
     expect(todo).toContain("**3. Run `ai-i18n-tools extract`.**");
     expect(todo).toContain("**5. Verify.**");
     expect(todo).toContain('`rg -n "intlayer" src`');
     expect(todo).toContain("**6. Remove the Intlayer packages.**");
+  });
+
+  it("blocks cleanup for an unsupported leaf even when every call site was rewritten", () => {
+    const file = "src/content/app.content.ts";
+    const report = buildMigrateIntlayerReport(
+      reportInput({
+        contentFiles: [file],
+        unsupportedLeaves: [
+          { dictKey: "app", dotPath: "title", file, line: 4, reason: "function" },
+        ],
+      })
+    );
+    const todo = report.split("## Step-by-step TODO")[1] ?? "";
+    expect(todo).toContain("stop before cleanup or extraction");
+    expect(todo.indexOf("stop before cleanup")).toBeLessThan(
+      todo.indexOf("Clear the Intlayer leftovers")
+    );
+    expect(todo).toContain("delete only confirmed unused files");
+    expect(report).toContain("check consumers outside the scan roots");
   });
 
   it("prints the scanned paths on a dry-run re-run command", () => {

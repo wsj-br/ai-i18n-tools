@@ -6,9 +6,7 @@ disable-model-invocation: true
 
 # Nextra
 
-Follow the installed `ai-i18n-tools` skill for inspection, credentials, `sync`, and generated-output rules. From that skill, read only the Nextra section of `references/documentation.md`.
-
-This command is for Nextra docs. A `t()` component beside the docs also needs `references/javascript.md`.
+Follow the [shared skill](../ai-i18n-tools/SKILL.md) and [Nextra layout](../ai-i18n-tools/references/documentation.md#nextra). For `t()` components beside the docs, also read the [JS reference](../ai-i18n-tools/references/javascript.md).
 
 ## Configure
 

@@ -14,7 +14,7 @@ Read these files relative to this skill directory, not the project working direc
 
 - [JavaScript / TypeScript](references/javascript.md): literal UI messages, i18next, browser/SSR wiring, HTML markers.
 - [Python](references/python.md): generated helper, gettext, Django, Flask-Babel, deployment.
-- [.NET](references/dotnet.md): generated `I18n.cs`, C# and XAML calls, embedded flat JSON.
+- [.NET](references/dotnet.md): C# and XAML calls, embedded JSON (`I18n.cs`) or ResourceManager satellites (`I18nResx.cs`).
 - [Documentation](references/documentation.md): README, docs frameworks, static pages, framework shell catalogs.
 - [Assets, links, and SVG](references/assets-and-links.md): localized media, SVG labels, anchors, broken translated links.
 - [JSON](references/json.md): nested source-locale JSON, i18next namespaces, key policies and output layouts.
@@ -26,24 +26,32 @@ Read [providers and models](references/providers.md) when choosing or changing a
 
 ## Workflow commands
 
-Installed workflow skills are explicit slash commands. Follow this skill first, then only the invoked workflow. A prose request that names one workflow reads the same reference:
+Workflow skills are explicit slash commands. Use the same routing for prose requests. Read the matching section, not every framework. If a workflow is missing, use the reference here or the matching release's `skills/` tree.
 
 | Workflow skill | Read |
 | --- | --- |
-| `ai-i18n-js` | `references/javascript.md` |
-| `ai-i18n-python` | `references/python.md`, generated-helper sections |
-| `ai-i18n-dotnet` | `references/dotnet.md` |
-| `ai-i18n-django` | `references/python.md`, gettext, Django, and Flask-Babel sections |
-| `ai-i18n-vitepress`, `ai-i18n-starlight`, `ai-i18n-docusaurus`, `ai-i18n-nextra`, `ai-i18n-fumadocs`, `ai-i18n-readme`, `ai-i18n-plain-html-docs` | `references/documentation.md`, that workflow's section |
-| `ai-i18n-plain-html` | `references/javascript.md`, HTML marker section |
-| `ai-i18n-astro-website` | `references/javascript.md` and `references/documentation.md` |
+| `ai-i18n-js` | [JS/TS UI](references/javascript.md) or [existing namespace JSON](references/json.md) |
+| `ai-i18n-python` | [Generated helper](references/python.md#generated-helper) |
+| `ai-i18n-dotnet` | [Embedded JSON](references/dotnet.md#embedded-json) or [ResourceManager](references/dotnet.md#resx) |
+| `ai-i18n-django` | [Native gettext, Django and Flask-Babel](references/python.md#native-gettext) |
+| `ai-i18n-vitepress` | [VitePress](references/documentation.md#vitepress) |
+| `ai-i18n-starlight` | [Starlight](references/documentation.md#starlight) |
+| `ai-i18n-docusaurus` | [Docusaurus](references/documentation.md#docusaurus) |
+| `ai-i18n-nextra` | [Nextra](references/documentation.md#nextra) |
+| `ai-i18n-fumadocs` | [Fumadocs](references/documentation.md#fumadocs) |
+| `ai-i18n-readme` | [Repository Markdown](references/documentation.md#repository-markdown) |
+| `ai-i18n-plain-html-docs` | [Per-locale HTML](references/documentation.md#plain-html-documents) |
+| `ai-i18n-plain-html` | [Browser markers](references/javascript.md#html-markers) |
+| `ai-i18n-astro-website` | [Build-time UI](references/javascript.md#astro) and [static pages](references/documentation.md#astro-website) |
 
-Migrating an app off Intlayer follows `ai-i18n-migrate-intlayer`: dry-run `ai-i18n-tools migrate-intlayer`, then `--write` only after reviewing the report. `sync` is not the migration command. Filling Intlayer dictionaries while Intlayer stays at runtime follows `ai-i18n-translate-intlayer`: dry-run `ai-i18n-tools translate-intlayer <paths> --dry-run`, then run it without `--dry-run` when authorized. Do not rewrite those call sites to `t()`. JSON bundles and SVG labels stay on the references above when the request is for those pipelines.
+Intlayer is an exception to the normal `sync` workflow:
+
+- Leaving Intlayer (`ai-i18n-migrate-intlayer`): dry-run `ai-i18n-tools migrate-intlayer`, review the report before `--write`, and resolve manual sites and unsupported leaves before cleanup. Always run `extract` before building. Translate only missing UI strings when authorized.
+- Keeping Intlayer (`ai-i18n-translate-intlayer`): preview `ai-i18n-tools translate-intlayer <paths> --dry-run`, then omit `--dry-run` when authorized. Keep the dictionaries and call sites.
 
 ## 1. Inspect before changing
 
-- Check the installed CLI version with `ai-i18n-tools --version` and inspect project scripts/lockfiles.
-- Run `ai-i18n-tools doctor` and fix failures before `sync`. Use `--local` when the provider catalog and the GitHub release check should be skipped. A missing `.gitignore` pattern is a warning; `ai-i18n-tools doctor --fix-gitignore` appends those lines under `# ai-i18n-tools doctor fix`.
+- Inspect project scripts and lockfiles. If installed, check `ai-i18n-tools --version`.
 - Locate `ai-i18n-tools.config.json` or the project's custom `-c <path>` configuration.
 - Identify source content, existing localization runtime, source locale, target locales, and deployment layout.
 - Preserve established gettext, i18next namespace JSON, routing, and provider choices rather than migrating them unnecessarily.
@@ -57,7 +65,7 @@ A standalone executable is available for Python/docs-only projects without Node.
 A global CLI or executable does not supply application imports: projects importing `ai-i18n-tools/runtime` need a local package dependency available wherever that code runs/builds.
 Use the project's script, local executable, or configured PATH; do not silently fetch a different CLI version.
 
-For a new configuration, choose a template from the relevant reference and run:
+For a new configuration, choose a template from the relevant reference and a built-in provider preset from `init --help`:
 
 ```bash
 ai-i18n-tools init -P <provider> -t <template>
@@ -67,8 +75,9 @@ ai-i18n-tools init -P <provider> -t <template>
 
 Configure `providers.<name>` and select `provider` (optional with one configured provider); see [providers and models](references/providers.md) for fallback chains, per-locale models, and cost.
 Use the provider's documented API-key environment variable; never paste secrets into config, logs, or commits.
-The CLI loads `.env` from the working directory without overriding existing environment variables.
-Keep source content transmission and provider costs within the user's authorization.
+If any recognized provider key is already set, the CLI skips both dotenv files. Otherwise it reads `.env` and `.env.local` beside the resolved config, with non-empty environment values taking precedence.
+
+Once config exists, run `ai-i18n-tools doctor` and address relevant failures before translating. Use `doctor --local` to skip the provider catalog and release checks. Use the same `-c <path>` for diagnostics and translation.
 
 ## 3. Choose pipelines and prepare sources
 
@@ -81,7 +90,7 @@ One project may configure all four. Feature flags are `translateUIStrings`, `tra
 Align config `sourceLocale` with the actual runtime source locale; no particular exported constant name is required.
 Keep `targetLocales`, runtime locale loaders, language manifests, and framework routes aligned.
 Use literal messages; interpolate values after lookup. Do not expect extraction to discover unmarked prose or arbitrary dynamic keys.
-For consistent product names, domain terms, and do-not-translate words across pipelines, curate the glossary; see [glossary](references/glossary.md).
+Before translating, review any existing glossary. If terminology matters, agree on terms and add a [user glossary](references/glossary.md). Do not create an empty CSV as a prerequisite.
 
 ### Artifact contract
 
@@ -97,27 +106,33 @@ For consistent product names, domain terms, and do-not-translate words across pi
 ai-i18n-tools sync
 ```
 
-This is the default installation and maintenance command. It runs configured/enabled UI extraction and translation, SVG, documents, then JSON. No separate extraction command is needed.
+Run this only for an authorized refresh of all enabled pipelines: UI extraction and translation, SVG, documents, then JSON. No separate extraction command is needed.
 For custom config, use `ai-i18n-tools -c <path> sync`.
-Use `--no-ui`, `--no-svg`, `--no-docs`, or `--no-json` only for an explicitly narrower request or project policy.
-Do not substitute `translate-ui` and assume it extracts first; individual commands belong in targeted diagnosis.
+Narrow the command to the authorized scope, even if a workflow shows plain `sync`. Use `-l de,fr` for selected locales. In a mixed project:
+
+- UI only: `ai-i18n-tools sync-ui`. `translate-ui` alone does not extract.
+- Documents only: `ai-i18n-tools sync --no-ui --no-svg --no-json`. Add `--path README.md` for just that file.
+- Standalone JSON only: `ai-i18n-tools translate-json`.
+- SVG only: `ai-i18n-tools translate-svg`.
+
+For setup or review without translation authorization, stop before model calls and report the command to run later.
 
 ## 5. Verify and maintain
 
-A clean extract, a clean migration report, or a second migration that changes nothing proves call shape, not coverage.
+Review the diff for scope, secrets and locale paths. Run relevant tests and builds. Check a source and target example in the packaged output when available. Apply only the checks for the affected pipelines:
 
-- Audit every surface a person reads: returned labels, validation and error text shown in the UI, progress and status, accessibility text, tables, menus, and labels stored in a variable. Leave diagnostic logs and machine or API contracts unchanged.
-- Report remaining candidates with file, line, surface, and one of wrapped, intentionally skipped, or unresolved, plus the skip reason. On a rewrap, name the previous source message. A sentence skeleton is a review aid only. Do not merge keys or reuse a translation because two sentences share a skeleton.
-- Keep stored codes, enum values, and comparisons in the source language. Translate the label when it is shown.
-- Review or create `glossary-user.csv` before the first authorized translation. Ordinary rows steer wording. Force copies a matched term. Neither makes a whole sentence deterministic. A normal `translate-ui` skips cached and `user-edited` rows. `--force` retranslates them on purpose.
-- Keep text sent to a model in the language that model should read, even when the prompt is built from labels. Use a source-locale translator for that operation. Do not switch a process-global locale around asynchronous work.
-- `translate-ui` checks UI placeholder counts. `status`, `doctor`, and `translate-ui --dry-run` report stored mismatches. The check is not a complete parser for every runtime, and it does not prove that positional tokens stayed in order. Document-cache edits are not judged with the UI placeholder rules.
-- Require one deterministic target-locale fixture: a validation message, a returned label, and an option caption change, the stored value does not, interpolation works, and the source locale comes back. Locale-selection tests alone are not enough. Check the packaged artifact.
+- UI: a clean extract or migration report is not coverage. Audit visible text, including accessibility labels, progress, returned labels and errors. Report unresolved sites with file, line and reason. Test actual text changes, not just locale selection: exercise a validation message, returned label and option caption where present, keep stored values unchanged, then switch back. Check interpolation, plurals, fallback and RTL where used. Placeholder counts do not prove positional order.
+- Documents: check the translated page, links, assets and anchors. On framework sites check routing and shell labels; for a README check filenames and the language list if configured.
+- JSON: compare keys, structure, skipped values and placeholders; load the target namespace in the existing runtime.
+- SVG: inspect the rendered labels, clipping, fonts and direction. Confirm the consuming page loads the intended file.
 
-- Review the diff: intended source/config changes and generated artifacts only; no secrets or accidental locale-path churn.
-- Test source fallback, at least one target locale, interpolation/plurals where used, and RTL where supported.
-- Run project tests and the app/docs build. Verify bundles, images, and gettext `.mo` files in the installed/deployed artifact, not only the source checkout.
-- After source edits or adding target locales, use `sync` again and check language manifests/routing when applicable.
+### UI safeguards
+
+Keep machine values, logs and API contracts stable. Translate labels at display time. Keep model prompts in their intended language with a separate translator; never switch a global locale around async work. Do not merge similar-looking messages without checking meaning. `translate-ui --force` can overwrite `user-edited` translations; use it only when explicitly intended.
+
+### Maintenance
+
+- After source or target changes, refresh only the authorized pipelines and check manifests/routing when applicable.
 - Before upgrades, record/pin the current version and preserve config, cache, and customized helpers. Review release changes; do not rerun `init` as an upgrade mechanism.
 - Update copied skills/references from the same release as the CLI. An npm upgrade does not refresh a separately copied skill or generated Python helper.
 - Report changes, validation results, and anything not run. Do not claim live model translations or cross-agent compatibility testing without executing them.

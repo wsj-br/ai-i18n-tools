@@ -51,8 +51,8 @@ minimumReleaseAgeExclude:
   - "@img/sharp-win32-x64@0.35.4"
   - sharp@0.35.4
   - i18next@26.3.6 || 26.4.2 || 26.5.5 || 26.6.0 || 27.1.2
-  - "@ai-sdk/gateway@4.0.74"
-  - ai@7.0.92
+  - "@ai-sdk/gateway@4.0.74 || 4.0.167"
+  - ai@7.0.92 || 7.1.5
   - ignore@7.0.8
   - fumadocs-core@16.15.5 || 16.15.13 || 16.16.0 || 16.18.3
   - fumadocs-ui@16.15.5 || 16.15.13 || 16.16.0 || 16.18.3
@@ -86,7 +86,7 @@ minimumReleaseAgeExclude:
   - "@vitest/mocker@5.0.0"
   - "@vitest/spy@5.0.0"
   - vitest@5.0.0
-  - astro@7.3.1 || 7.4.2
+  - astro@7.3.1 || 7.4.2 || 7.5.1
   - "@types/react-dom@19.2.7"
   - image-size-next@2.1.1
   - vitepress@2.0.0-alpha.19
@@ -110,59 +110,29 @@ minimumReleaseAgeExclude:
   - globals@17.14.0
   - hyparquet@1.33.0
   - fumadocs-mdx@15.5.2
+  - "@ai-sdk/openai-compatible@3.0.105"
+  - "@ai-sdk/provider-utils@5.0.92"
+  - "@babel/parser@8.1.7"
+  - "@fontsource-variable/bricolage-grotesque@5.3.2"
+  - "@astrojs/vite-plugin-astro@0.1.6"
 overrides:
   ai-i18n-tools: workspace:*
-  # Tailwind 4.3 pins lightningcss 1.32, which warns on the CSS Custom Highlight
-  # pseudo-element `::highlight()` that Fumadocs emits. 1.33 parses it.
-  "@tailwindcss/node>lightningcss": 1.33.0
-  postcss@<8.5.10: ^8.5.10
   serialize-javascript@<7.0.5: ^7.0.5
   uuid@<14.0.0: ">=14.0.0"
   express: ^5.2.1
-  gray-matter: npm:@11ty/gray-matter@^3.0.0
   image-size: npm:image-size-next@2.1.1
-  esbuild@>=0.27.3 <0.28.1: ^0.28.1
   http-proxy-middleware@>=0.16.0 <3.0.6: ^3.0.6
-  encoding-sniffer@<1.0.0: ^1.0.2
   better-react-mathjax: ^3.0.1
   mathjax-full: "-"
-  '@xmldom/xmldom@>=0.9.0 <=0.9.11': ^0.9.12
-  brace-expansion@<1.1.16: ^1.1.16
-  brace-expansion@<1.1.17: ^1.1.17
-  brace-expansion@<1.1.18: ^1.1.18
-  brace-expansion@>=4.0.0 <5.0.9: ^5.0.9
-  browserslist@<=4.28.6: ^4.28.7
-  dompurify@<=3.4.11: ^3.4.12
-  dompurify@<=3.4.12: ^3.4.13
-  fast-uri@>=3.0.0 <3.1.3: ^3.1.3
-  fast-uri@>=3.0.0 <3.1.5: ^3.1.5
-  fast-uri@>=3.0.0 <3.1.6: ^3.1.6
-  fast-uri@>=3.0.0 <=3.1.3: ^3.1.4
-  fast-uri@>=3.1.2 <3.1.6: ^3.1.6
-  js-yaml@>=4.0.0 <4.3.1: ^4.3.1
-  mermaid@>=11.0.0-alpha.1 <11.16.1: ^11.16.1
-  mermaid@>=11.5.0 <11.16.1: ^11.16.1
-  mermaid@>=11.6.0 <11.16.1: ^11.16.1
-  qs@>=2.2.5 <6.16.0: ^6.16.0
-  qs@>=6.14.2 <=6.15.3: ^6.16.0
-  shell-quote@<=1.8.4: ^1.9.0
-  svgo@>=3.0.0 <3.3.4: ^3.3.4
-  webpack-dev-server@<=5.2.5: ^5.2.6
-  katex@>=0.11.0 <0.18.2: ^0.18.2
-  launch-editor@<=2.14.1: ^2.14.2
   postcss-selector-parser@<7.1.6: ^7.1.6
   tinypool@<2.1.2: ^2.1.2
-  # got/cacheable-request still accepts 4.2.0. 4.3.0 is outside GHSA-ch52-4w7c-c8xp
-  # (<=4.2.0). The patch below still blocks max-stale reuse that 4.3.0 left open.
-  http-cache-semantics@<=4.2.0: 4.3.0
-  zod@<4.6.6: ^4.6.6
-  follow-redirects@>=1.16.0 <=1.16.1: ^1.16.2
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
-  joi@>=17.1.1 <17.13.9: ^17.13.9
+  katex@>=0.11.0 <0.18.2: ^0.18.2
   minimatch@<11.0.1: ^11.0.1
-# zod-to-ts@2.1.0 peers typescript ^5 || ^6 but resolved TypeScript 7 from the
-# intlayer-translate example, whose native compiler has no JS `factory` API.
-# Give @intlayer/engine its own TypeScript 6 so zod-to-ts resolves a working one.
+  css-what@>=2.0.0 <8.1.0: ^8.1.0
+  websocket-driver@<0.8.3: ^0.8.3
+  # Starlight 0.43.3 depends on @astrojs/markdown-satteri ^0.4.3 and on
+  # @astrojs/mdx ^8, which resolves to 8.2 and peers on satteri ^0.5.0.
+  "@astrojs/starlight>@astrojs/markdown-satteri": ^0.5.0
 packageExtensions:
   "@intlayer/engine":
     dependencies:
@@ -171,13 +141,23 @@ patchedDependencies:
   nextra-theme-docs@4.6.1: patches/nextra-theme-docs@4.6.1.patch
   # No release past braces <=3.0.3 (GHSA-vfj7-8cjw-p6xm). The patch is the fix.
   braces@3.0.3: patches/braces@3.0.3.patch
+  # 4.3.0 is outside GHSA-ch52-4w7c-c8xp (<=4.2.0). The patch still blocks
+  # max-stale reuse that 4.3.0 left open.
   http-cache-semantics@4.3.0: patches/http-cache-semantics@4.3.0.patch
 # braces has no release outside the advisory range. The patch above is the fix;
 # ignore the GHSA so `pnpm audit` does not keep matching the version.
 # deepmerge <=4.3.1 has no patched release (GHSA-gcqx-w48m-w2h4, low). It is only
 # declared by @svgr/plugin-svgo@8.1.0 (Docusaurus examples) and never imported
 # by its dist, so the vulnerable mergeObject() is unreachable.
-auditConfig:
-  ignoreGhsas:
+audit:
+  ignore:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-gcqx-w48m-w2h4
+permissions:
+  ai:
+    skills: true
+  ai-i18n-tools:
+    skills: [ai-i18n-django, ai-i18n-docusaurus, ai-i18n-dotnet, ai-i18n-fumadocs, ai-i18n-js, ai-i18n-migrate-intlayer, ai-i18n-nextra, ai-i18n-plain-html, ai-i18n-plain-html-docs, ai-i18n-python, ai-i18n-readme, ai-i18n-starlight, ai-i18n-tools, ai-i18n-translate-intlayer, ai-i18n-vitepress]
+skills:
+  dirs:
+    - .agents/skills

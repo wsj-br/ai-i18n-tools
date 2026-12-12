@@ -1,7 +1,7 @@
 <a id="coding-agent-skill"></a>
 # 编码代理技能
 
-一次安装会复制所有消费者技能。[共享技能](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) 教会代理如何使用 `sync` 安装和维护 `ai-i18n-tools`，并且只加载与任务匹配的引用。每个工作流都是一个单独的斜杠命令，例如 `/ai-i18n-vitepress`。
+该[共享技能](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools)包含通用的说明和参考资料。每个工作流都是一个独立的斜杠命令，例如 `/ai-i18n-vitepress`。请将共享技能与您选择的任何工作流一起安装，或者安装整个集合。
 
 安装 npm 包或独立可执行文件不会注册技能。每个代理使用一种安装方法。
 
@@ -16,18 +16,18 @@
 npx skills add wsj-br/ai-i18n-tools
 ```
 
-该命令会安装 `skills/` 下的所有目录，包括共享技能和每个工作流命令。它不会在您的项目中留下此仓库的检出。默认范围是当前项目。添加 `-g` 以便为您的用户在所有项目中进行安装。
+当出现提示时，选择 `ai-i18n-tools` 和您需要的工作流。安装程序不会在您的项目中留下此仓库的检出。默认范围是当前项目。添加 `-g` 以便为您的用户在所有项目中安装。
 
 ```bash
 npx skills add wsj-br/ai-i18n-tools --all -y
 npx skills add wsj-br/ai-i18n-tools --list
-npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-vitepress -a cursor
+npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-tools ai-i18n-vitepress -a cursor
 npx skills update
 ```
 
-`--all -y` 是一步式安装：安装所有技能，无需提示。如果没有 `--all`，安装程序会询问要复制哪些技能。`--list` 会打印技能但什么都不安装。`--skill` 和 `-a` 会跳过一个技能和一个代理的提示。`npx skills update` 会刷新以此方式安装的技能。再次运行 `add` 以获取首次安装后添加的技能。
+`--all -y` 会在不提示的情况下安装所有技能。`--list` 会打印技能列表，但不安装任何内容。`--skill` 示例为 Cursor 选择了共享技能和 VitePress 工作流。单独安装工作流会导致其引用缺失。`npx skills update` 刷新已安装的技能。再次运行 `add` 以获取新技能。
 
-要将技能作为提示打印，或使用它启动受支持的代理，而无需安装：
+要将共享技能作为提示打印出来，或使用它启动受支持的代理，而无需安装工作流命令：
 
 ```bash
 npx skills use wsj-br/ai-i18n-tools@ai-i18n-tools
@@ -42,7 +42,7 @@ CLI 会检测机器上安装的编码代理。每个代理的安装路径都在[
 <a id="slash-commands"></a>
 ## 斜杠命令
 
-共享的 `ai-i18n-tools` 技能对代理保持可用。其他技能是显式命令。每个技能都遵循共享技能，然后只应用其模板和检查。
+共享的 `ai-i18n-tools` 技能对代理保持可用。其他技能是显式命令。每个技能都遵循共享技能，然后仅应用其模板和检查。例如，仅限 UI 的工作可以使用 `sync-ui` 而无需翻译 README。仅限文档的工作流会检查页面、链接和路由，而无需应用程序 UI 测试。这两个 Intlayer 命令使用它们自己的预览，而不是 `sync`。
 
 | 命令 | 工作流 |
 | --- | --- |

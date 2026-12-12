@@ -13,11 +13,7 @@ Read this for source-string UI or HTML markers. Preserve an existing nested-key 
 - Do not wrap paths, IDs, machine values, or already translated content. Variables passed as keys are not discovered automatically. Name placeholders (`{{when}}`). `status` and `translate-ui --dry-run` report a count mismatch. The check does not prove positional order.
 - Keep model-bound text on a source-locale translator. Do not change a shared instance around asynchronous work.
 
-Run the configured workflow:
-
-```bash
-ai-i18n-tools sync
-```
+For an authorized UI-only refresh, run `ai-i18n-tools sync-ui`. The default `ui-markdown` scaffold also enables README translation, so use `sync` only if all enabled pipelines are in scope.
 
 ## i18next wiring
 
@@ -56,16 +52,21 @@ Ordinary flat lookup is `flat[sourceMessage] ?? sourceMessage`, never lookup by 
 
 For source-string plural handling, use the supported `t('…', { plurals: true, count })` pattern and `setupKeyAsDefaultT`; do not manually construct suffix mappings. When plural strings exist, UI translation writes a source-locale plural flat file. Load it and pass `sourcePluralFlatBundle: { lng: sourceLocale, bundle: sourcePluralFlat }` when setting up the helper. Without plurals, omit that option and do not import a nonexistent source-locale JSON file.
 
-## HTML and Astro
+## HTML markers
 
 - HTML UI extraction recognizes `data-i18n` and supported attribute markers such as `data-i18n-title`, `data-i18n-placeholder`, `data-i18n-alt`, and `data-i18n-aria-label`. Include `.html`/`.htm` in extractor extensions.
 - `mark-html` previews marker insertion; `--write` edits source. The browser runtime is `ai-i18n-tools/html-runtime/i18n.js` and must be served/bundled for the browser, not assumed to resolve as a bare browser import.
 - `data-i18n-locale-src` and `data-i18n-locale-href` are runtime-only asset/link behavior, not extracted messages.
-- Per-locale HTML pages belong to Documents, not HTML UI markers. Astro may combine Documents for page markup and UI for `t()` data. Documents protects `t()` arguments and does not translate Astro frontmatter.
+- Per-locale HTML pages belong to [Documents](documentation.md#plain-html-documents), not HTML UI markers.
+
+## Astro
+
+- `ui-astro-website` extracts literal `t()` calls from `.astro` and JS/TS files. A static site can read the flat bundle at build time with `flat[sourceMessage] ?? sourceMessage` for ordinary strings. Keep any existing runtime.
+- Use [Documents](documentation.md#astro-website) for page markup. Documents protects `t()` arguments and does not translate Astro frontmatter.
 - In Astro/static helpers, map route locale codes to actual BCP-47 bundle filenames; do not assume `pt-br` and `pt-BR` paths are interchangeable.
 
 ## Verification and maintenance
 
-After source or target-locale changes, run `sync`, review artifacts, and build. Test startup/switching, source fallback, interpolation, plural categories, and RTL. Ensure runtime bundles are included in production packaging. Pin upgrades through the project's package manager; preserve bootstrap customizations and refresh copied skill references from the matching release.
+After an authorized refresh, review artifacts and build. Test startup/switching, source fallback, interpolation, plural categories, and RTL where applicable. Ensure runtime bundles are included in production packaging. Pin upgrades through the project's package manager; preserve bootstrap customizations and refresh copied skill references from the matching release.
 
 Details: [JS/TS onboarding](https://wsj-br.github.io/ai-i18n-tools/guide/add-i18n-to-js), [i18next runtime](https://wsj-br.github.io/ai-i18n-tools/guide/ui-strings/i18next-runtime), [runtime helpers](https://wsj-br.github.io/ai-i18n-tools/guide/runtime-helpers), [Astro hybrid](https://wsj-br.github.io/ai-i18n-tools/guide/ui-strings/astro-website).

@@ -12,13 +12,13 @@ Cette page fait passer votre application d'Intlayer vers les appels de chaînes 
 <a id="what-migrate-intlayer-does"></a>
 ## Ce que fait `migrate-intlayer`
 
-1. Analyse les exports par défaut de `*.content.ts` (`key` + `content` + `t({ locale: '…' })` feuilles).
-2. Initialise `ui.stringsJson` et les fichiers par locale sous `ui.flatOutputDir` à partir du texte de la locale source et des traductions déjà présentes dans le dictionnaire. Les lignes importées n'ont pas de champ `models` (elles n'ont pas été traduites automatiquement lors de cette exécution).
-3. Réécrit les points d'appel **sûrs** :
+1. Analyse les exportations par défaut de `*.content.ts` (feuilles `key` + `content` + `t({ locale: '…' })`).
+2. Alimente `ui.stringsJson` et les fichiers par langue sous `ui.flatOutputDir` à partir du texte de la langue source et de toute traduction déjà présente dans le dictionnaire. Les lignes importées n'ont pas de champ `models` (elles n'ont pas été traduites automatiquement lors de cette exécution).
+3. Réécrit les sites d'appel **sûrs** :
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. Laisse tout le reste (clés dynamiques, spreads JSX, `.replace().replace()` chaînés, déstructuration) intact. Le rapport liste chacun de ces sites avec l'expression exacte, un remplacement `t()` ou JSX concret, et la ligne `import { t } from '…';` à ajouter.
-5. Exécution à blanc par défaut. Transmettez `--write` pour appliquer l'initialisation du catalogue et les réécritures sûres. Le rapport est toujours généré. Il liste également les fichiers de dictionnaire et les utilisations résiduelles de `useIntlayer` / `IntlayerProvider` à supprimer après les réécritures manuelles, les clés de catalogue qui nécessitent encore `extract` puis `translate-ui`, ainsi qu'un bootstrap d'exécution à coller pour remplacer le module i18n de l'application.
+4. Laisse les autres utilisations (clés dynamiques, décompositions JSX, `.replace().replace()` chaînés, déstructuration) pour une révision manuelle. Le rapport fournit des suggestions de remplacement et des importations lorsqu'il peut résoudre le texte source. Les feuilles de dictionnaire non prises en charge sont signalées séparément.
+5. Exécution à blanc par défaut. Transmettez `--write` pour appliquer l'alimentation du catalogue et les réécritures sûres. Le rapport est toujours généré. Il inclut des candidats au nettoyage, de nouvelles clés de catalogue et un exemple d'amorçage d'exécution.
 
 <a id="migrate-your-project"></a>
 ## Migrer votre projet
@@ -34,10 +34,11 @@ Modifiez `sourceLocale` et `targetLocales` pour qu'ils correspondent aux locales
 3. `ai-i18n-tools migrate-intlayer --write` pour initialiser `ui.stringsJson` / `ui.flatOutputDir` et réécrire les sites d'appel sûrs.
 4. Transmettez le rapport régénéré `migrate-intlayer-report.md` à un agent de codage IA (recommandé), ou traitez-le vous-même en suivant les étapes :
 
-- Le rapport se termine par un **TODO étape par étape** : finalisez chaque site à revoir manuellement avec le `t('…')`/JSX concret qui y est indiqué, ajoutez la ligne `import { t } from '…';`, puis supprimez les fichiers `*.content.ts` restants et les utilisations de `useIntlayer` / `IntlayerProvider` répertoriées dans le rapport.
-   - Collez le bootstrap d'exécution du rapport par-dessus le module i18n de votre application. Dans le contrôle des locales, appelez `loadLocale(next)` puis `i18n.changeLanguage(next)` — `loadLocale` ne fait qu'enregistrer le bundle plat et ne change pas la langue active.
-   - Exécutez `ai-i18n-tools extract` puis `ai-i18n-tools translate-ui` (ou `sync`) pour toutes les chaînes source que le rapport marque comme nouvelles. `extract` écrit également `ui-languages.json`, qui est importé par le bootstrap, exécutez-le donc avant de démarrer l'application même si aucune nouvelle chaîne n'a été ajoutée. Ne modifiez pas manuellement `strings.json`, les fichiers de locales plats, ou `ui-languages.json` — ces commandes en assurent la gestion.
-   - Une fois la liste de nettoyage du rapport terminée et l'application fonctionnant avec ai-i18n-tools, supprimez les dépendances `intlayer` / `react-intlayer` et les fichiers de dictionnaire.
+- Vérifiez à la fois les sections **Révision manuelle** et **Feuilles de dictionnaire non prises en charge**, même si chaque site d'appel détecté a été réécrit. Portez le contenu non pris en charge sans perdre le comportement ou les traductions existantes. Si un mappage n'est pas résolu, conservez le dictionnaire et le code dépendant, puis arrêtez-vous avant le nettoyage ou l'extraction.
+   - Recherchez les consommateurs en dehors des chemins analysés. Ne supprimez que les fichiers de dictionnaire, les hooks et les fournisseurs confirmés comme étant inutilisés.
+   - Fusionnez l'amorçage dans le module i18n de votre application, en préservant l'initialisation existante. Dans le contrôle de la langue, attendez `loadLocale(next)` puis `i18n.changeLanguage(next)` — le premier appel ne fait qu'enregistrer le bundle plat.
+   - Exécutez toujours `ai-i18n-tools extract` avant la compilation. Il écrit `ui-languages.json`, que l'amorçage importe, même si aucune nouvelle chaîne n'a été ajoutée. Examinez le diff du catalogue. Exécutez `ai-i18n-tools translate-ui` uniquement pour les traductions manquantes lorsque vous y êtes autorisé. Un `sync` complet pourrait également traduire des fichiers non liés, y compris le bloc README par défaut.
+   - Testez la langue source et une langue migrée. Une fois que plus rien n'importe `intlayer` ou `react-intlayer`, supprimez ces dépendances et recompilez.
 
 <a id="run-the-example"></a>
 ## Exécuter l'exemple
@@ -53,7 +54,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-Transmettez `migrate-intlayer-report.md` à un agent de codage IA (ou modifiez vous-même les fichiers signalés). Le rapport inclut le module d'exécution à coller pour remplacer `src/i18n.ts`. Dans le gestionnaire de locale, appelez `loadLocale(next)` puis `i18n.changeLanguage(next)`. `loadLocale` enregistre uniquement le bundle plat.
+Transmettez `migrate-intlayer-report.md` à un agent de codage IA (ou modifiez vous-même les fichiers signalés). Adaptez le module d'exécution du rapport pour `src/i18n.ts` et suivez les vérifications de nettoyage ci-dessus. Le script de traduction de l'exemple peut appeler votre fournisseur.
 
 ```bash
 pnpm i18n:sync
@@ -83,6 +84,6 @@ Nécessite `ui.stringsJson` et `ui.flatOutputDir` dans la configuration (identiq
 | `--content-glob <glob>` | Motif glob de nom de fichier de dictionnaire (par défaut : `**/*.content.ts`) |
 | `--t-import <specifier>` | Spécificateur d'importation pour `t()` généré (par défaut : `./i18n` relatif si `src/i18n.ts` existe, sinon `i18next`) |
 
-Après `--write`, finalisez les sites à révision manuelle indiqués dans le rapport, supprimez les fichiers `*.content.ts` inutilisés et le wrapper `IntlayerProvider` qu'il répertorie, insérez le bootstrap d'exécution et appelez `i18n.changeLanguage` depuis le contrôle des paramètres régionaux. Exécutez `extract` puis `translate-ui` (ou `sync`) pour les chaînes source que le rapport signale comme nouvelles. `extract` écrit également `ui-languages.json`, que le bootstrap importe. Ne modifiez pas manuellement `strings.json`, les fichiers de paramètres régionaux à plat, ni `ui-languages.json`.
+Après `--write`, suivez les instructions de la section [Migrer votre projet](#migrate-your-project). Ne modifiez pas manuellement `strings.json`, les fichiers de langue plats ou `ui-languages.json`.
 
 **Voir aussi :** [CLI — Chaînes d'interface utilisateur](/fr/reference/cli-commands/ui-strings#migrate-intlayer), [Connecter i18next](/fr/guide/ui-strings/i18next-runtime)

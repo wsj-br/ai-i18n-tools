@@ -190,7 +190,7 @@ function renderManualSite(site: ManualReviewSite, changes: CatalogKeyChange[]): 
   for (const change of siteChanges) {
     lines.push("");
     lines.push(
-      `Seeded text for this leaf is still \`${change.seededSource}\`. \`${change.nextSource}\` is a new source string, so the seeded translations do not apply. Do not edit \`strings.json\` or the flat locale files by hand. Run \`ai-i18n-tools extract\` then \`ai-i18n-tools translate-ui\`.`
+      `Seeded text for this leaf is still \`${change.seededSource}\`. \`${change.nextSource}\` is a new source string, so the seeded translations do not apply. Do not edit \`strings.json\` or the flat locale files by hand. Follow the extraction and translation steps below.`
     );
   }
   lines.push("");
@@ -229,7 +229,7 @@ function renderCatalogKeyChanges(changes: CatalogKeyChange[]): string[] {
     return lines;
   }
   lines.push(
-    "These manual rewrites change the source string. Seeded translations stay on the old string and do not apply. Do not patch `strings.json`, the flat locale bundles, or `ui-languages.json` by hand. After rewriting, run `ai-i18n-tools extract` then `ai-i18n-tools translate-ui`. `extract` records the new source string and writes `ui-languages.json`; `translate-ui` fills the new string."
+    "These manual rewrites change the source string. Seeded translations stay on the old string and do not apply. Do not patch `strings.json`, the flat locale bundles, or `ui-languages.json` by hand. Follow the extraction and translation steps below."
   );
   lines.push("");
   for (const change of changes) {
@@ -245,7 +245,7 @@ function renderCatalogKeyChanges(changes: CatalogKeyChange[]): string[] {
 function renderCleanup(contentFiles: string[], leftovers: IntlayerLeftover[]): string[] {
   const lines = ["## Cleanup", ""];
   lines.push(
-    "After every manual-review site is rewritten, remove these leftovers. The manual sites still read the dictionaries until then."
+    "Resolve every manual-review site and unsupported dictionary leaf before cleanup. Verify that all translations and behavior are preserved and check consumers outside the scan roots. Keep any dictionary still in use or containing unresolved content."
   );
   lines.push("");
   const hooks = leftovers.filter((leftover) => leftover.kind === "hook-import");
@@ -280,7 +280,7 @@ function renderCleanup(contentFiles: string[], leftovers: IntlayerLeftover[]): s
     lines.push("");
   }
   if (contentFiles.length > 0) {
-    lines.push("Then delete these unused `*.content.ts` files:");
+    lines.push("Only delete `*.content.ts` files confirmed unused from this list:");
     lines.push("");
     for (const file of contentFiles) {
       lines.push(`- \`${file}\``);
@@ -294,7 +294,7 @@ function renderRuntime(runtime: RuntimeBootstrapReport): string[] {
   return [
     "## Runtime bootstrap",
     "",
-    `Replace \`${runtime.file}\` with:`,
+    `Merge this bootstrap into \`${runtime.file}\`, preserving existing app initialization:`,
     "",
     fence(runtime.code),
     "",
@@ -359,7 +359,7 @@ function renderCleanupTodoDetail(input: MigrationReportInput): string | undefine
   }
   const fileBit =
     files.length > 0
-      ? `delete the ${countNoun(files.length, "`*.content.ts` file", "`*.content.ts` files")}`
+      ? `check the ${countNoun(files.length, "`*.content.ts` file", "`*.content.ts` files")} and delete only confirmed unused files`
       : "";
   let body = joinAnd(bits);
   if (fileBit && bits.length > 0) {
@@ -380,14 +380,14 @@ function collectTodoSteps(input: MigrationReportInput): TodoStep[] {
   if (!input.written) {
     steps.push({
       title: "Re-run with `--write`.",
-      detail: `Run \`${renderWriteCommand(input.invocation)}\`. The boxes below apply to the report that command regenerates.`,
+      detail: `After review and authorization, run \`${renderWriteCommand(input.invocation)}\`. The boxes below apply to the report that command regenerates.`,
     });
   }
   if (input.reviews.length > 0) {
     steps.push({
       title: `Rewrite the ${countNoun(input.reviews.length, "manual-review site", "manual-review sites")}.`,
       detail:
-        "Use the exact `t('…')` or JSX and the `import { t }` line from **Manual review**. Add that import when `t` is not already imported. Do not invent English copy.",
+        "Use the `t('…')` or JSX replacement from **Manual review** where provided. Add the import if needed. If a site cannot be resolved, keep the original code and dictionary and stop before cleanup.",
       items: input.reviews.map((site) => {
         const leaf = site.dotPath ? `\`${site.dictKey}.${site.dotPath}\`` : `\`${site.dictKey}\``;
         const imp = site.tImportSpecifier
@@ -401,7 +401,7 @@ function collectTodoSteps(input: MigrationReportInput): TodoStep[] {
     steps.push({
       title: `Port the ${countNoun(input.unsupportedLeaves.length, "unsupported dictionary leaf", "unsupported dictionary leaves")}.`,
       detail:
-        "**Unsupported dictionary leaves** lists leaves the extractor could not turn into a `t()` call. Rewrite each one by hand.",
+        "**Unsupported dictionary leaves** lists content the extractor could not convert. Preserve its behavior and translations. If any mapping is unclear, keep the dictionary and dependent code and stop before cleanup or extraction.",
     });
   }
   const cleanup = renderCleanupTodoDetail(input);
@@ -412,8 +412,8 @@ function collectTodoSteps(input: MigrationReportInput): TodoStep[] {
     });
   }
   steps.push({
-    title: `Replace \`${input.runtime.file}\`.`,
-    detail: "Paste the module under **Runtime bootstrap**.",
+    title: `Update \`${input.runtime.file}\`.`,
+    detail: "Adapt **Runtime bootstrap** without discarding app-specific wiring.",
   });
   steps.push({
     title: "Wire the locale control.",
@@ -425,8 +425,8 @@ function collectTodoSteps(input: MigrationReportInput): TodoStep[] {
     detail: `It records every \`t('…')\` literal and writes \`${input.runtime.uiLanguagesPath}\`, which the bootstrap imports. Run it before compiling, even when no new copy was introduced.`,
   });
   steps.push({
-    title: "Run `ai-i18n-tools translate-ui`.",
-    detail: "It will translate all new strings, if any.",
+    title: "Check for missing UI translations.",
+    detail: "Run `ai-i18n-tools translate-ui` only if translations are missing and authorized.",
   });
   steps.push({
     title: "Verify.",
@@ -472,7 +472,7 @@ export function buildMigrateIntlayerReport(input: MigrationReportInput): string 
   );
   lines.push("");
   lines.push(
-    "Work the **Step-by-step TODO** at the end of this report in order. Each box points at the section that has the exact text to write. Do not invent English copy. Do not edit `strings.json`, flat locale bundles, or `ui-languages.json` by hand."
+    "Work the **Step-by-step TODO** at the end of this report in order. Preserve the original source text. Do not edit `strings.json`, flat locale bundles, or `ui-languages.json` by hand."
   );
   lines.push("");
   lines.push(

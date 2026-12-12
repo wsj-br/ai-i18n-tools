@@ -9,6 +9,18 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+## [1.15.2] - 2026-12-12
+
+- **Fixed**: consumer skills - link workflows to their shared references, separate .NET JSON and RESX setup, correct dotenv and installation guidance, and scope translation and verification by pipeline.
+- **Fixed**: `migrate-intlayer` - the skill and generated checklist require resolving unsupported leaves before dictionary cleanup, preserving app initialization and generating the manifest even when no translation is needed.
+- **Fixed**: tests — `loadDotenv` unit tests clear provider API keys Vitest loaded from `.env`, so file loading still runs when a key is already in the environment.
+- **Changed**: `build:binary` — postject's benign LIEF notes about `.note` section names are not printed. The injected executable is unchanged.
+- **Fixed**: `pre-release` — Docusaurus example builds on Node 25+ pass `--no-experimental-webstorage`, so Node no longer warns that `localStorage` has no file.
+- **Fixed**: examples — `@astrojs/starlight` keeps `@astrojs/markdown-satteri` on `^0.5.0`, which is what `@astrojs/mdx@8.2` peers on. Starlight 0.43.3 still asks for `^0.4.3`, so `pnpm peers check` reported `0.4.10` as unmet.
+- **Changed**: pnpm — `auditConfig.ignoreGhsas` is now `audit.ignore`. pnpm 13 will not read the old key.
+- **Removed**: dependencies — dropped `pnpm-workspace.yaml` overrides that no longer change what is installed: `postcss`, `esbuild`, `encoding-sniffer`, `@xmldom/xmldom`, `brace-expansion`, `browserslist`, `dompurify`, `fast-uri`, `js-yaml`, `mermaid`, `qs`, `shell-quote`, `svgo`, `webpack-dev-server`, `launch-editor`, `http-cache-semantics`, `zod`, `follow-redirects`, `glob`, `joi`, the `gray-matter` alias, and `@tailwindcss/node>lightningcss`. Re-resolution keeps the same versions and `pnpm audit` stays clean.
+- **Security**: dependencies — `pnpm audit --fix override` pins `css-what@>=2.0.0 <8.1.0` to `^8.1.0` and `websocket-driver@<0.8.3` to `^0.8.3`. `pnpm audit` is clean.
+- **Changed**: examples — dependency bumps kept by `upgrade-dependencies`: Astro `^7.5.1`, Starlight `^0.43.3`, `sharp` `^0.35.6`, Next `^16.5.1`, Fumadocs `^16.20.4`, Vite `^8.4.2`, Intlayer `9.11.0`, and i18next `^27.2.12`. Root `packageManager` is `pnpm@12.29.0`.
 - **Changed**: `doctor` — reading variables from `.env` or `.env.local` is a warning in the summary.
 - **Changed**: `doctor` — exit status is 0 when there is no error, including when a check warns. `--strict` exits 1 for a warning and leaves an error at 2.
 

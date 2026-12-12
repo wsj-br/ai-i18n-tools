@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   loadDotenvForConfig,
   readConfigFlagFromArgv,
@@ -12,11 +12,17 @@ import {
   apiKeyEnvNamesFromRawConfig,
   environmentHasApiKey,
   loadDotenv,
+  providerApiKeyEnvNames,
+  TOOL_ENV_NAMES,
 } from "../../src/utils/load-dotenv.js";
+
+/** Vitest loads the repo `.env`, which sets provider keys and makes `loadDotenv` skip files. */
+const ISOLATED_ENV_KEYS = [...providerApiKeyEnvNames(), ...TOOL_ENV_NAMES];
 
 describe("loadDotenv", () => {
   const dirs: string[] = [];
   const addedEnvKeys = new Set<string>();
+  const savedEnv = new Map<string, string | undefined>();
 
   function tempDir(): string {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "load-dotenv-"));
@@ -25,9 +31,19 @@ describe("loadDotenv", () => {
   }
 
   function track(key: string): void {
+    if (!savedEnv.has(key)) {
+      savedEnv.set(key, process.env[key]);
+    }
     addedEnvKeys.add(key);
     delete process.env[key];
   }
+
+  beforeEach(() => {
+    for (const key of ISOLATED_ENV_KEYS) {
+      savedEnv.set(key, process.env[key]);
+      delete process.env[key];
+    }
+  });
 
   afterEach(() => {
     for (const dir of dirs) {
@@ -38,6 +54,14 @@ describe("loadDotenv", () => {
       delete process.env[key];
     }
     addedEnvKeys.clear();
+    for (const [key, value] of savedEnv) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+    savedEnv.clear();
     vi.restoreAllMocks();
   });
 

@@ -12,13 +12,13 @@
 <a id="what-migrate-intlayer-does"></a>
 ## `migrate-intlayer` 的作用
 
-1. 解析 `*.content.ts` 默认导出（`key` + `content` + `t({ locale: '…' })` 个叶节点）。
-2. 使用源区域设置文本和字典中已有的任何翻译来填充 `ui.stringsJson` 以及 `ui.flatOutputDir` 下的各区域设置文件。导入的行没有 `models` 字段（它们未在此运行中进行机器翻译）。
-3. 重写**安全**调用点：
+1. 解析 `*.content.ts` 默认导出（`key` + `content` + `t({ locale: '…' })` 叶子）。
+2. 从源语言文本和字典中已有的任何翻译，填充 `ui.stringsJson` 以及 `ui.flatOutputDir` 下的各语言环境文件。导入的行没有 `models` 字段（它们未在此次运行中进行机器翻译）。
+3. 重写 **安全** 调用点：
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. 保持其他所有内容（动态键、JSX 展开、链式 `.replace().replace()`、解构）不变。报告会列出这些调用点及其确切表达式、具体的 `t()` 或 JSX 替换方案，以及要添加的 `import { t } from '…';` 行。
-5. 默认进行试运行。传递 `--write` 以应用目录填充和安全重写。报告始终会被写入。它还会列出字典文件以及在手动重写后需要删除的残留 `useIntlayer` / `IntlayerProvider` 用法、仍需要 `extract` 然后 `translate-ui` 的目录键，以及用于覆盖应用 i18n 模块的运行时引导代码。
+4. 其他用法（动态键、JSX 展开、链式 `.replace().replace()`、解构）留待手动审查。报告会提供替换建议，并在可以解析源文本的地方提供导入。不支持的字典叶子会单独报告。
+5. 默认情况下为试运行。传递 `--write` 以应用目录填充和安全重写。报告始终会生成。它包括清理候选项、新目录键和运行时引导示例。
 
 <a id="migrate-your-project"></a>
 ## 迁移您的项目
@@ -34,10 +34,11 @@
 3. 运行 `ai-i18n-tools migrate-intlayer --write` 以填充 `ui.stringsJson` / `ui.flatOutputDir` 并重写安全的调用点。
 4. 将重新生成的报告 `migrate-intlayer-report.md` 提供给 AI 编程智能体（推荐），或者按照以下步骤自行处理：
 
-- 报告末尾包含一个 **分步待办事项**：使用其中显示的具体 `t('…')`/JSX 完成每个需手动审查的调用点，添加 `import { t } from '…';` 行，然后删除报告中列出的剩余 `*.content.ts` 文件以及 `useIntlayer` / `IntlayerProvider` 用法。
-   - 将报告中的运行时引导代码粘贴并覆盖应用的 i18n 模块。在区域设置控件中，先调用 `loadLocale(next)`，然后调用 `i18n.changeLanguage(next)`——`loadLocale` 仅注册扁平化包，不会切换活动语言。
-   - 对于报告中标记为新增的任何源字符串，运行 `ai-i18n-tools extract` 然后运行 `ai-i18n-tools translate-ui`（或 `sync`）。`extract` 还会写入 `ui-languages.json`（引导代码会导入该文件），因此即使没有添加新字符串，也必须在启动应用前运行它。请勿手动编辑 `strings.json`、扁平化区域设置文件或 `ui-languages.json`——这些文件由上述命令管理。
-   - 完成报告的清理列表且应用在 ai-i18n-tools 上运行后，移除 `intlayer` / `react-intlayer` 依赖项和字典文件。
+- 检查 **手动审查** 和 **不支持的字典叶子**，即使每个检测到的调用点都已重写。在不丢失行为或现有翻译的情况下移植不支持的内容。如果映射未解析，请保留字典和依赖代码，并在清理或提取之前停止。
+   - 检查扫描路径之外的使用者。仅删除确认未使用的字典文件、钩子和提供者。
+   - 将引导程序合并到你的应用程序的 i18n 模块中，保留现有初始化。在语言环境控制中，等待 `loadLocale(next)`，然后等待 `i18n.changeLanguage(next)` — 第一次调用只注册扁平包。
+   - 在构建之前始终运行 `ai-i18n-tools extract`。它会写入 `ui-languages.json`，引导程序会导入它，即使没有添加新字符串。审查目录差异。仅在获得授权时才运行 `ai-i18n-tools translate-ui` 来处理缺失的翻译。完整的 `sync` 也可能翻译不相关的文件，包括默认的 README 块。
+   - 测试源语言环境和已迁移的语言环境。一旦没有东西导入 `intlayer` 或 `react-intlayer`，请删除这些依赖项并重新构建。
 
 <a id="run-the-example"></a>
 ## 运行示例
@@ -53,7 +54,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-将 `migrate-intlayer-report.md` 交给 AI 编程代理（或自行编辑标记的文件）。报告包含用于覆盖 `src/i18n.ts` 的运行时模块。在区域设置控件中，先调用 `loadLocale(next)`，然后调用 `i18n.changeLanguage(next)`。`loadLocale` 仅注册扁平包。
+将 `migrate-intlayer-report.md` 交给 AI 编码代理（或自行编辑标记的文件）。调整报告的运行时模块以用于 `src/i18n.ts`，并遵循上述清理检查。示例的翻译脚本可以调用你的提供者。
 
 ```bash
 pnpm i18n:sync
@@ -83,6 +84,6 @@ ai-i18n-tools migrate-intlayer [paths...] [--write] [--report <path>] [--content
 | `--content-glob <glob>` | 字典文件名 glob（默认值：`**/*.content.ts`） |
 | `--t-import <specifier>` | 生成的 `t()` 的导入说明符（默认：如果 `src/i18n.ts` 存在则为相对路径 `./i18n`，否则为 `i18next`） |
 
-在 `--write` 之后，完成报告中需要人工审核的站点，删除未使用的 `*.content.ts` 文件及其列出的 `IntlayerProvider` 包装器，粘贴运行时引导程序，并从区域设置控件调用 `i18n.changeLanguage`。对于报告中标记为新增的源字符串，先运行 `extract`，然后运行 `translate-ui`（或 `sync`）。`extract` 还会写入 `ui-languages.json`，引导程序会导入该文件。请勿手动编辑 `strings.json`、扁平化区域设置文件或 `ui-languages.json`。
+在 `--write` 之后，遵循 [迁移你的项目](#migrate-your-project)。不要手动编辑 `strings.json`、扁平语言环境文件或 `ui-languages.json`。
 
 **另请参阅：**[CLI — UI 字符串](/zh-Hans/reference/cli-commands/ui-strings#migrate-intlayer)，[接入 i18next](/zh-Hans/guide/ui-strings/i18next-runtime)

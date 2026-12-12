@@ -4,7 +4,7 @@ Use this context when installing or maintaining internationalization in a projec
 
 This file is self-contained. Every link below is a published documentation page or a repository URL, so it still works when the file is copied into a prompt or another project.
 
-Read the [consumer skill](https://github.com/wsj-br/ai-i18n-tools/blob/main/skills/ai-i18n-tools/SKILL.md) for the shared workflow. One install includes that skill and a slash command for each workflow below. Read only the reference that matches the task:
+Read the [consumer skill](https://github.com/wsj-br/ai-i18n-tools/blob/main/skills/ai-i18n-tools/SKILL.md) for the shared workflow. Every slash command depends on that skill and its references. Install them together. Read only the reference that matches the task:
 
 - [JavaScript / TypeScript](https://github.com/wsj-br/ai-i18n-tools/blob/main/skills/ai-i18n-tools/references/javascript.md): source-string UI, i18next, browser/SSR runtime, and HTML markers.
 - [Python](https://github.com/wsj-br/ai-i18n-tools/blob/main/skills/ai-i18n-tools/references/python.md): generated helper or existing gettext, Django, and Flask-Babel.
@@ -39,7 +39,7 @@ Type one command, or name it in the request. Each command follows the shared ski
 | `/ai-i18n-migrate-intlayer` | One-time move from Intlayer to `t()` calls. Dry-run `migrate-intlayer` before `--write`. |
 | `/ai-i18n-translate-intlayer` | Fill Intlayer dictionaries in place. Dry-run `translate-intlayer --dry-run` before translating. |
 
-A request that does not name a command uses the shared skill and the matching reference above. `sync` is not the Intlayer migration or in-place translation command.
+A request that does not name a command uses the shared skill and the matching reference above. `sync` is not the Intlayer migration or in-place translation command. When migrating, resolve manual sites and unsupported leaves and verify no consumers remain before deleting dictionaries. Always run `extract` before building to generate the language manifest.
 
 ## Walkthroughs and examples
 
@@ -58,12 +58,12 @@ The [examples index](https://wsj-br.github.io/ai-i18n-tools/examples) lists the 
 
 1. Inspect the existing version, configuration, runtime, and source/target locales before changing anything. `init -P <provider> -t <template>` scaffolds a new project but overwrites the selected config; do not rerun it over an existing setup.
 2. Select pipelines by content, not application language: literal `t()` / `T()` / gettext calls, XAML `loc:Tr`, or HTML markers use `ui`; pages and framework shell catalogs use `docs[]`; standalone nested locale bundles use `json[]`; SVG text labels use `svg`. .NET apps that already use `ResourceManager` set `ui.resx` (`init -t ui-dotnet-resx`).
-3. Configure the selected pipelines and run `ai-i18n-tools sync`. It handles UI extraction/translation, SVG, documents, and JSON in that order when configured/enabled. No separate extraction step is needed. Use skip flags only for explicitly narrower scope or project policy.
+3. Once configured, run `ai-i18n-tools doctor` (`--local` skips network checks). For an authorized refresh of all enabled pipelines, `ai-i18n-tools sync` handles UI extraction/translation, SVG, documents, and JSON in order. Use `sync-ui` for UI only, or skip unrelated pipelines with `--no-ui`, `--no-svg`, `--no-docs`, `--no-json`.
 4. Match config `sourceLocale` to the runtime's actual source locale. Preserve the project's locale identifiers, routing, and existing translation system.
 5. `strings.json` is the extraction/translation catalog, not a flat runtime bundle. Ordinary flat bundles use source-language text keys, not MD5 IDs; gettext context and plural entries have specialized forms described in the references.
 6. Use extractable literal messages and interpolate after lookup. Do not repair dynamic keys by hand-adding catalog rows: extraction can prune those rows. Do not hand-edit generated locale outputs; fix source/configuration and regenerate.
 7. Translation can send source content to the configured provider and incur charges. Honor the requested scope and project policy; an authorized sync needs no redundant approval. Never expose or commit API keys.
-8. Review generated changes, test source and target locales, and verify the app/docs build and packaged assets. A clean extract or migration report is not coverage. Check returned labels, shown errors, and stable stored values, and assert one target locale changes the visible text. Fill the user glossary before the first translation. Keep CLI and copied skill versions aligned when upgrading; preserve customized helpers and configuration. The shared skill has the full checklist.
+8. Review changes and verify only the affected outputs. For UI, test visible text changes and stable stored values; for documents, check pages and links; for JSON, compare structure and placeholders; for SVG, inspect rendered labels. Check relevant builds and packaged assets. Review existing terminology and add a glossary when needed. Keep CLI and copied skill versions aligned when upgrading; preserve customized helpers and configuration.
 
 ## Installation and fallback
 

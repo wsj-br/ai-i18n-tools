@@ -1,7 +1,7 @@
 <a id="coding-agent-skill"></a>
 # Coding-agent skill
 
-One install copies every consumer skill. The [shared skill](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) teaches an agent how to install and maintain `ai-i18n-tools` with `sync`, and loads only the reference that matches the task. Each workflow is a separate slash command, such as `/ai-i18n-vitepress`.
+The [shared skill](https://github.com/wsj-br/ai-i18n-tools/tree/main/skills/ai-i18n-tools) contains the common instructions and references. Each workflow is a separate slash command, such as `/ai-i18n-vitepress`. Install the shared skill alongside any workflows you select, or install the whole set.
 
 Installing the npm package or the standalone executable does not register the skills. Use one install method for each agent.
 
@@ -16,18 +16,18 @@ From the project you want the agent to work in:
 npx skills add wsj-br/ai-i18n-tools
 ```
 
-The command installs every directory under `skills/`, including the shared skill and each workflow command. It does not leave a checkout of this repository in your project. The default scope is the current project. Add `-g` to install for your user, across projects.
+When prompted, select `ai-i18n-tools` and the workflows you need. The installer does not leave a checkout of this repository in your project. The default scope is the current project. Add `-g` to install for your user, across projects.
 
 ```bash
 npx skills add wsj-br/ai-i18n-tools --all -y
 npx skills add wsj-br/ai-i18n-tools --list
-npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-vitepress -a cursor
+npx skills add wsj-br/ai-i18n-tools --skill ai-i18n-tools ai-i18n-vitepress -a cursor
 npx skills update
 ```
 
-`--all -y` is the one-step install: every skill, no prompt. Without `--all`, the installer asks which skills to copy. `--list` prints the skills and installs nothing. `--skill` and `-a` skip the prompts for one skill and one agent. `npx skills update` refreshes skills installed this way. Run `add` again to pick up a skill that was added after the first install.
+`--all -y` installs every skill without prompting. `--list` prints the skills and installs nothing. The `--skill` example selects the shared skill and VitePress workflow for Cursor. Installing the workflow alone leaves its references missing. `npx skills update` refreshes installed skills. Run `add` again to pick up a new skill.
 
-To print the skill as a prompt, or to launch a supported agent with it, without installing:
+To print the shared skill as a prompt, or to launch a supported agent with it, without installing the workflow commands:
 
 ```bash
 npx skills use wsj-br/ai-i18n-tools@ai-i18n-tools
@@ -42,7 +42,7 @@ After installing, start a new agent session if that product requires a reload. T
 <a id="slash-commands"></a>
 ## Slash commands
 
-The shared `ai-i18n-tools` skill stays available to the agent. The other skills are explicit commands. Each one follows the shared skill, then applies only its template and checks.
+The shared `ai-i18n-tools` skill stays available to the agent. The other skills are explicit commands. Each one follows the shared skill, then applies only its template and checks. For example, UI-only work can use `sync-ui` without translating a README. A docs-only workflow checks pages, links and routes without requiring app UI tests. The two Intlayer commands use their own previews instead of `sync`.
 
 | Command | Workflow |
 | --- | --- |

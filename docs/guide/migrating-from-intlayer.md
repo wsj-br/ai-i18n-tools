@@ -19,8 +19,8 @@ This page moves your app off Intlayer onto ai-i18n-tools' source-string `t()` ca
 3. Rewrites **safe** call sites:
    - `binding.path.to.leaf.value` → `t('English source')`
    - `binding.path.value.replace('{token}', expr)` → <code v-pre>t('English {{token}}', { token: expr })</code>
-4. Leaves everything else (dynamic keys, JSX spreads, chained `.replace().replace()`, destructuring) untouched. The report lists each of those sites with the exact expression, a concrete `t()` or JSX replacement, and the `import { t } from '…';` line to add.
-5. Dry run by default. Pass `--write` to apply catalog seeding and safe rewrites. The report is always written. It also lists dictionary files and leftover `useIntlayer` / `IntlayerProvider` usage to delete after the manual rewrites, catalog keys that still need `extract` then `translate-ui`, and a runtime bootstrap to paste over the app's i18n module.
+4. Leaves other uses (dynamic keys, JSX spreads, chained `.replace().replace()`, destructuring) for manual review. The report gives replacement suggestions and imports where it can resolve the source text. Unsupported dictionary leaves are reported separately.
+5. Dry run by default. Pass `--write` to apply catalog seeding and safe rewrites. The report is always written. It includes cleanup candidates, new catalog keys and an example runtime bootstrap.
 
 <a id="migrate-your-project"></a>
 ## Migrate your project
@@ -37,10 +37,11 @@ This page moves your app off Intlayer onto ai-i18n-tools' source-string `t()` ca
 4. Give the regenerated report `migrate-intlayer-report.md` to an AI coding agent (recommended), or work through it yourself by following the steps:
 
 
-   - The report ends with a **Step-by-step TODO**: finish each manual-review site with the concrete `t('…')`/JSX shown there, add the `import { t } from '…';` line, then delete the leftover `*.content.ts` files and `useIntlayer` / `IntlayerProvider` usage the report lists.
-   - Paste the report's runtime bootstrap over your app's i18n module. In the locale control, call `loadLocale(next)` and then `i18n.changeLanguage(next)` — `loadLocale` only registers the flat bundle and does not switch the active language.
-   - Run `ai-i18n-tools extract` then `ai-i18n-tools translate-ui` (or `sync`) for any source strings the report marks as new. `extract` also writes `ui-languages.json`, which the bootstrap imports, so run it before starting the app even when no new string was added. Do not hand-edit `strings.json`, the flat locale files, or `ui-languages.json` — those commands own them.
-   - Once the report's cleanup list is complete and the app runs on ai-i18n-tools, remove the `intlayer` / `react-intlayer` dependencies and the dictionary files.
+   - Check both **Manual review** and **Unsupported dictionary leaves**, even if every detected call site was rewritten. Port unsupported content without losing behavior or existing translations. If a mapping is unresolved, keep the dictionary and dependent code and stop before cleanup or extraction.
+   - Check for consumers outside the scanned paths. Remove only confirmed unused dictionary files, hooks and providers.
+   - Merge the bootstrap into your app's i18n module, preserving existing initialization. In the locale control, await `loadLocale(next)` and then `i18n.changeLanguage(next)` — the first call only registers the flat bundle.
+   - Always run `ai-i18n-tools extract` before building. It writes `ui-languages.json`, which the bootstrap imports, even when no new string was added. Review the catalog diff. Run `ai-i18n-tools translate-ui` only for missing translations when authorized. A full `sync` could also translate unrelated files, including the default README block.
+   - Test the source locale and a migrated locale. Once nothing imports `intlayer` or `react-intlayer`, remove those dependencies and rebuild.
 
 <a id="run-the-example"></a>
 ## Run the example
@@ -56,7 +57,7 @@ pnpm migrate:dry
 pnpm migrate:write
 ```
 
-Hand `migrate-intlayer-report.md` to an AI coding agent (or edit the flagged files yourself). The report includes the runtime module to paste over `src/i18n.ts`. In the locale control, call `loadLocale(next)` and then `i18n.changeLanguage(next)`. `loadLocale` only registers the flat bundle.
+Hand `migrate-intlayer-report.md` to an AI coding agent (or edit the flagged files yourself). Adapt the report's runtime module for `src/i18n.ts` and follow the cleanup checks above. The example's translation script can call your provider.
 
 ```bash
 pnpm i18n:sync
@@ -86,6 +87,6 @@ Requires `ui.stringsJson` and `ui.flatOutputDir` in config (same as `translate-u
 | `--content-glob <glob>` | Dictionary filename glob (default: `**/*.content.ts`) |
 | `--t-import <specifier>` | Import specifier for generated `t()` (default: relative `./i18n` if `src/i18n.ts` exists, otherwise `i18next`) |
 
-After `--write`, finish the manual-review sites from the report, delete the unused `*.content.ts` files and `IntlayerProvider` wrapper it lists, paste in the runtime bootstrap, and call `i18n.changeLanguage` from the locale control. Run `extract` then `translate-ui` (or `sync`) for source strings the report marks as new. `extract` also writes `ui-languages.json`, which the bootstrap imports. Do not edit `strings.json`, the flat locale files, or `ui-languages.json` by hand.
+After `--write`, follow [Migrate your project](#migrate-your-project). Do not edit `strings.json`, the flat locale files, or `ui-languages.json` by hand.
 
 **See also:** [CLI — UI strings](/reference/cli-commands/ui-strings#migrate-intlayer), [Wire i18next](/guide/ui-strings/i18next-runtime)
