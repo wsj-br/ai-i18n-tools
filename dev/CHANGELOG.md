@@ -9,6 +9,9 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Changed**: scripts — `scripts/cleanup-actions.sh` (renamed from `cleanup-failed-actions.sh`) still deletes failed, cancelled, timed-out, and startup-failure Actions runs. It keeps the newest 3 successful runs of CI, Deploy Docs, and Release binaries, and deletes every successful Dependabot Updates and Dependency Graph run.
+- **Changed**: scripts — `cleanup-actions.sh` prints delete progress as `1/N`, `2/N`, … before each Actions run is removed.
+
 ## [1.15.2] - 2026-12-12
 
 - **Fixed**: consumer skills - link workflows to their shared references, separate .NET JSON and RESX setup, correct dotenv and installation guidance, and scope translation and verification by pipeline.
