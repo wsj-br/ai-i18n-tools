@@ -1,5 +1,6 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -99,6 +100,48 @@ describe("bin/ai-i18n-tools.mjs", () => {
     expect(dashHelp).toMatch(/--no-open/);
     expect(dashHelp).toContain("Launch the Translation Dashboard");
   });
+
+  it.each([
+    { command: "dashboard", key: undefined, provider: "openai", flags: [] },
+    { command: "dash", key: "   ", provider: "ollama", flags: ["-P", "openai"] },
+    { command: "editor", key: "", provider: "openai", flags: [] },
+  ])(
+    "exits before starting $command when the selected provider key is missing",
+    ({ command, key, provider, flags }) => {
+      const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "ai-i18n-dashboard-"));
+      try {
+        fs.writeFileSync(
+          path.join(cwd, "dashboard.config.json"),
+          JSON.stringify({
+            provider,
+            providers: {
+              ollama: { translationModels: ["local-model"] },
+              openai: { apiKeyEnv: "DASHBOARD_TEST_API_KEY", translationModels: ["test-model"] },
+            },
+          })
+        );
+        const env = {
+          ...process.env,
+          AI_I18N_LANG: "en-GB",
+          OPENAI_API_KEY: "unused-preset-key",
+          DASHBOARD_TEST_API_KEY: key,
+        };
+        const result = spawnSync(
+          process.execPath,
+          // An invalid port keeps a regression from leaving a server running.
+          [binShim, "-c", "dashboard.config.json", ...flags, command, "--port=-1", "--no-open"],
+          { cwd, env, encoding: "utf8", timeout: 3000 }
+        );
+        expect(result.error).toBeUndefined();
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain('DASHBOARD_TEST_API_KEY is required for provider "openai"');
+        expect(result.stdout).not.toContain("[dashboard] Listening");
+        expect(fs.existsSync(path.join(cwd, ".translation-cache"))).toBe(false);
+      } finally {
+        fs.rmSync(cwd, { force: true, recursive: true });
+      }
+    }
+  );
 });
 
 describe("bin/ai-i18n-tools", () => {

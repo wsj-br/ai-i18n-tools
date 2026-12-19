@@ -495,11 +495,24 @@ export async function runProofreadUI(
     fs.writeFileSync(logFilePath, formatProofreadUIHumanLogText(report, cwd), "utf8");
     const humanFn = opts.json ? console.error : console.log;
     const logBase = path.basename(logFilePath);
-    humanFn(chalk.bold(t("Summary: 0 string(s) — 0 with issues, 0 OK, 0 issue(s)")));
+    humanFn(
+      chalk.bold(
+        t("Summary: {{count}} strings", { plurals: true, count: 0 }) +
+          " — " +
+          t("{{withIssues}} with issues", { withIssues: 0 }) +
+          ", " +
+          t("{{ok}} OK", { ok: 0 }) +
+          ", " +
+          t("{{count}} issues", { plurals: true, count: 0 })
+      )
+    );
     humanFn("");
     humanFn(
       chalk.green(
-        t("✔  0 strings checked — all OK (0 of 0). Results written to {{logBase}}", { logBase })
+        t(
+          "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
+          { plurals: true, count: 0, ok: 0, total: 0, logBase }
+        )
       )
     );
     humanFn(chalk.green(t("   💵 Total OpenRouter cost: $0.000000")));
@@ -514,15 +527,17 @@ export async function runProofreadUI(
     const outFn = opts.json ? console.error : console.log;
     outFn(
       chalk.cyan(
-        t(
-          "[proofread-ui] dry-run: {{count}} string(s), {{batches}} batch(es) of up to {{chunkSize}}, concurrency {{concurrency}} — no API calls",
-          {
-            count: units.length,
-            batches: nChunks,
-            chunkSize,
-            concurrency,
-          }
-        )
+        t("[proofread-ui] dry-run: {{count}} strings", { plurals: true, count: units.length }) +
+          ", " +
+          t(
+            "{{count}} batches of up to {{chunkSize}}, concurrency {{concurrency}} — no API calls",
+            {
+              plurals: true,
+              count: nChunks,
+              chunkSize,
+              concurrency,
+            }
+          )
       )
     );
     outFn("");
@@ -557,10 +572,13 @@ export async function runProofreadUI(
     const logBase = path.basename(logFilePath);
     outFn(
       chalk.bold(
-        t("Summary: {{count}} string(s) — 0 with issues, {{ok}} OK, 0 issue(s)", {
-          count: units.length,
-          ok: units.length,
-        })
+        t("Summary: {{count}} strings", { plurals: true, count: units.length }) +
+          " — " +
+          t("{{withIssues}} with issues", { withIssues: 0 }) +
+          ", " +
+          t("{{ok}} OK", { ok: units.length }) +
+          ", " +
+          t("{{count}} issues", { plurals: true, count: 0 })
       )
     );
     outFn("");
@@ -569,6 +587,7 @@ export async function runProofreadUI(
         t(
           "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}, dry-run). Results written to {{logBase}}",
           {
+            plurals: true,
             count: units.length,
             ok: units.length,
             total: units.length,
@@ -599,6 +618,7 @@ export async function runProofreadUI(
   let client: LlmClient;
   try {
     client = await createFilteredLlmClient(config, localeNorm, {
+      projectRoot: cwd,
       ui: true,
       ...translationContextClientOpts(translationContext.text),
       onApiCall: createUsageRecorder(usageCache, "proofread-ui", localeNorm),
@@ -829,26 +849,16 @@ export async function runProofreadUI(
 
     humanFn(
       chalk.bold(
-        unitsNotReviewed === 0
-          ? t(
-              "Summary: {{count}} string(s) — {{withIssues}} with issues, {{ok}} OK, {{issues}} issue(s)",
-              {
-                count: units.length,
-                withIssues: unitsWithIssues,
-                ok: unitsOk,
-                issues: issueCount,
-              }
-            )
-          : t(
-              "Summary: {{count}} string(s) — {{withIssues}} with issues, {{ok}} OK, {{notReviewed}} not reviewed, {{issues}} issue(s)",
-              {
-                count: units.length,
-                withIssues: unitsWithIssues,
-                ok: unitsOk,
-                notReviewed: unitsNotReviewed,
-                issues: issueCount,
-              }
-            )
+        t("Summary: {{count}} strings", { plurals: true, count: units.length }) +
+          " — " +
+          t("{{withIssues}} with issues", { withIssues: unitsWithIssues }) +
+          ", " +
+          t("{{ok}} OK", { ok: unitsOk }) +
+          (unitsNotReviewed === 0
+            ? ""
+            : ", " + t("{{notReviewed}} not reviewed", { notReviewed: unitsNotReviewed })) +
+          ", " +
+          t("{{count}} issues", { plurals: true, count: issueCount })
       )
     );
     humanFn("");
@@ -892,6 +902,7 @@ export async function runProofreadUI(
           t(
             "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
             {
+              plurals: true,
               count: units.length,
               ok: unitsOk,
               total: units.length,
@@ -903,32 +914,33 @@ export async function runProofreadUI(
     } else if (unitsNotReviewed === 0) {
       humanFn(
         chalk.yellow(
-          t(
-            "⚠  {{issues}} issue(s) in {{withIssues}} string(s); {{ok}} OK of {{total}} total. Results written to {{logBase}}",
-            {
-              issues: issueCount,
-              withIssues: unitsWithIssues,
+          t("⚠  {{count}} issues", { plurals: true, count: issueCount }) +
+            " " +
+            t("in {{count}} strings", { plurals: true, count: unitsWithIssues }) +
+            "; " +
+            t("{{ok}} OK of {{total}} total. Results written to {{logBase}}", {
               ok: unitsOk,
               total: units.length,
               logBase,
-            }
-          )
+            })
         )
       );
     } else {
       humanFn(
         chalk.yellow(
-          t(
-            "⚠  {{issues}} issue(s) in {{withIssues}} string(s); {{ok}} OK, {{notReviewed}} not reviewed, of {{total}} total. Results written to {{logBase}}",
-            {
-              issues: issueCount,
-              withIssues: unitsWithIssues,
-              ok: unitsOk,
-              notReviewed: unitsNotReviewed,
-              total: units.length,
-              logBase,
-            }
-          )
+          t("⚠  {{count}} issues", { plurals: true, count: issueCount }) +
+            " " +
+            t("in {{count}} strings", { plurals: true, count: unitsWithIssues }) +
+            "; " +
+            t(
+              "{{ok}} OK, {{notReviewed}} not reviewed, of {{total}} total. Results written to {{logBase}}",
+              {
+                ok: unitsOk,
+                notReviewed: unitsNotReviewed,
+                total: units.length,
+                logBase,
+              }
+            )
         )
       );
     }

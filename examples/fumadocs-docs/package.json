@@ -7,28 +7,27 @@
     "dev": "next dev --port 3080",
     "build": "next build",
     "start": "next start --port 3080",
-    "postinstall": "fumadocs-mdx",
     "i18n:translate": "node ../../bin/ai-i18n-tools.mjs translate-docs",
     "i18n:sync": "node ../../bin/ai-i18n-tools.mjs sync",
     "i18n:cleanup": "node ../../bin/ai-i18n-tools.mjs cleanup"
   },
   "dependencies": {
-    "fumadocs-core": "^16.20.4",
-    "fumadocs-mdx": "^15.6.2",
-    "fumadocs-ui": "^16.20.4",
-    "next": "^16.5.1",
+    "fumadocs-core": "^17.0.2",
+    "fumadocs-mdx": "^16.1.6",
+    "fumadocs-ui": "^17.0.2",
+    "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "ai-i18n-tools": "^1.15.2",
+    "ai-i18n-tools": "^1.15.3",
     "@tailwindcss/postcss": "^4.3.5",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=22.16.0"

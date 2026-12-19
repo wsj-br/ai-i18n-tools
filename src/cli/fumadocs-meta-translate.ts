@@ -183,7 +183,8 @@ export async function translateFumadocsMetaFiles(
 
     console.log(
       chalk.yellow(
-        t("📄 {{locale}} {{path}} (fumadocs-meta): {{count}} segment(s)", {
+        t("📄 {{locale}} {{path}} (fumadocs-meta): {{count}} segments", {
+          plurals: true,
           locale,
           path: rel,
           count: translatable.length,

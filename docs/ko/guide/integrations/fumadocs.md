@@ -258,7 +258,7 @@ Fumadocs 앱에서 `ai-i18n-tools.config.json`의 `targetLocales`를 `defineI18n
 <a id="multiple-collections"></a>
 ## 여러 컬렉션
 
-Fumadocs 프로젝트는 `source.config.ts`(문서, 블로그, 예제)에 여러 `defineDocs` 블록을 정의할 수 있습니다. 각 컬렉션에 대해 `docs[]` 블록을 추가하고, 각 블록에自己的 `contentPaths`, `outputDir`, `docsRoot`를 지정합니다.
+Fumadocs 프로젝트는 여러 `defineDocs` 컬렉션(docs, blog, examples)을 정의할 수 있습니다. 번역하려는 각 컬렉션마다 `docs[]` 블록을 하나씩 추가하고, 각각 고유한 `contentPaths`, `outputDir`, `docsRoot`를 지정하십시오.
 
 <a id="example-project"></a>
 ## 예시 프로젝트

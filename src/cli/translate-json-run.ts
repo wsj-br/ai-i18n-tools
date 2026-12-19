@@ -159,8 +159,9 @@ export async function translateNestedJsonFile(
   console.log(
     chalk.yellow(
       t(
-        "📄 {{locale}} {{path}} (nested-json): {{count}} segment(s) ({{translatableCount}} translatable)",
+        "📄 {{locale}} {{path}} (nested-json): {{count}} segments ({{translatableCount}} translatable)",
         {
+          plurals: true,
           locale,
           path: relSourcePath,
           count: segments.length,
@@ -180,6 +181,7 @@ export async function translateNestedJsonFile(
   let client: LlmClient | null = null;
   if (!opts.dryRun) {
     client = await createFilteredLlmClient(config, locale, {
+      projectRoot,
       ...llmClientDebugFailedOpts(opts, config.cacheDir),
       ...translationContextClientOpts(opts.translationContextText ?? ""),
       onApiCall: usageRecorderForCache(cache, "translate-json", locale),
@@ -342,7 +344,8 @@ export async function runTranslateJson(
           : "";
       console.log(
         chalk.gray(
-          t("\n--- json[{{index}}]{{desc}} ({{count}} file(s)) ---\n", {
+          t("\n--- json[{{index}}]{{desc}} ({{count}} files) ---\n", {
+            plurals: true,
             index: bi,
             desc,
             count: files.length,

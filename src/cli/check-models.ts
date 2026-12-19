@@ -4,20 +4,24 @@ import { t } from "../i18n/index.js";
 import { resolveAllConfiguredModelIds, resolveTranslationModels } from "../core/config.js";
 import {
   OPENROUTER_PROVIDER_KEY,
-  findApiKeyEnvName,
-  providerModelsCatalogQuery,
   resolveActiveProvider,
-  resolveModelsListRequestAuth,
   resolveProviderSettings,
 } from "../core/llm-providers.js";
 import {
   catalogUsdPerMillionDisplay,
-  fetchProviderModelsCatalog,
   isExpirationDatePast,
   modelDisplayName,
-  providerModelsCatalogUrl,
   type ProviderModelEntry,
 } from "../api/provider-models-catalog.js";
+import { benchmarkIndexesForCatalog } from "../core/benchmark-index.js";
+import {
+  loadProviderModelList,
+  ProviderModelListError,
+  withoutUnservedModels,
+  type ProviderModelList,
+} from "../core/list-provider-models.js";
+import { openRouterServingProviderCachePath } from "../core/openrouter-serving-provider-cache.js";
+import { formatBenchmarkIndex, formatCatalogModelLine } from "./catalog-model-line.js";
 
 export interface RunCheckModelsResult {
   exitCode: number;
@@ -29,10 +33,22 @@ export interface ModelCatalogStatus {
   ok: { id: string; entry: ProviderModelEntry }[];
   missing: { id: string }[];
   expired: { id: string; expirationDate: string }[];
+  /**
+   * OpenRouter only. The id is in `GET /models` and not expired, but
+   * `GET /models/{id}/endpoints` lists no provider.
+   */
+  unserved: { id: string; resolvedId: string }[];
+  /** OpenRouter only. The endpoints request failed, so the id was not treated as valid. */
+  providerCheckErrors: { id: string; message: string }[];
   /** Set when the catalog request did not run or failed. */
   error?: string;
   catalogUrl?: string;
   zeroDataRetention?: boolean;
+  /**
+   * Catalog rows used to score the quality index. Unserved configured ids are
+   * omitted. Empty when the catalog request did not run or failed.
+   */
+  catalog: ProviderModelEntry[];
 }
 
 /**
@@ -41,7 +57,7 @@ export interface ModelCatalogStatus {
  */
 export async function loadConfiguredModelCatalogStatus(
   config: I18nConfig,
-  opts?: { xTitle?: string; fetchImpl?: typeof fetch }
+  opts?: { xTitle?: string; fetchImpl?: typeof fetch; projectRoot?: string; refresh?: boolean }
 ): Promise<ModelCatalogStatus> {
   let activeProvider: string;
   try {
@@ -53,6 +69,9 @@ export async function loadConfiguredModelCatalogStatus(
       ok: [],
       missing: [],
       expired: [],
+      unserved: [],
+      providerCheckErrors: [],
+      catalog: [],
       error: e instanceof Error ? e.message : String(e),
     };
   }
@@ -64,6 +83,9 @@ export async function loadConfiguredModelCatalogStatus(
     ok: [] as { id: string; entry: ProviderModelEntry }[],
     missing: [] as { id: string }[],
     expired: [] as { id: string; expirationDate: string }[],
+    unserved: [] as { id: string; resolvedId: string }[],
+    providerCheckErrors: [] as { id: string; message: string }[],
+    catalog: [] as ProviderModelEntry[],
   };
 
   if (resolveTranslationModels(config).length === 0) {
@@ -75,53 +97,49 @@ export async function loadConfiguredModelCatalogStatus(
     };
   }
 
-  let settings;
+  let loaded: ProviderModelList;
   try {
-    settings = resolveProviderSettings(activeProvider, config);
-  } catch (e) {
-    return { ...empty, error: e instanceof Error ? e.message : String(e) };
-  }
-
-  const keyName = findApiKeyEnvName(settings);
-  const apiKey = keyName ? (process.env[keyName]?.trim() ?? "") : "";
-  if (!apiKey && settings.requiresApiKey) {
-    return {
-      ...empty,
-      error: t("{{keyName}} is required", { keyName: settings.apiKeyEnv ?? "API key" }),
-    };
-  }
-
-  const auth = resolveModelsListRequestAuth(activeProvider, apiKey, {
-    xTitle: opts?.xTitle ?? "ai-i18n-tools check-models",
-  });
-  const catalogQuery = providerModelsCatalogQuery(settings);
-  const catalogUrl = providerModelsCatalogUrl(settings.baseUrl, catalogQuery);
-
-  let catalog: Map<string, ProviderModelEntry>;
-  try {
-    catalog = await fetchProviderModelsCatalog({
-      baseUrl: settings.baseUrl,
-      apiKey: auth.apiKey,
-      providerLabel: activeProvider,
-      requestTimeoutMs: settings.requestTimeoutMs,
-      extraHeaders: auth.extraHeaders,
-      query: catalogQuery,
+    const servingProviderCachePath = openRouterServingProviderCachePath(
+      opts?.projectRoot ?? process.cwd(),
+      config.cacheDir
+    );
+    loaded = await loadProviderModelList({
+      config,
+      provider: activeProvider,
+      xTitle: opts?.xTitle ?? "ai-i18n-tools check-models",
+      verifyServingProviders: { scope: "ids", ids: configured },
       ...(opts?.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}),
+      ...(servingProviderCachePath
+        ? {
+            servingProviderCache: {
+              path: servingProviderCachePath,
+              refresh: opts?.refresh === true,
+            },
+          }
+        : {}),
     });
   } catch (e) {
-    return {
-      ...empty,
-      catalogUrl,
-      zeroDataRetention: settings.zeroDataRetention,
-      error: e instanceof Error ? e.message : String(e),
-    };
+    const message = e instanceof Error ? e.message : String(e);
+    if (e instanceof ProviderModelListError) {
+      return {
+        ...empty,
+        ...(e.catalogUrl ? { catalogUrl: e.catalogUrl } : {}),
+        ...(e.zeroDataRetention !== undefined ? { zeroDataRetention: e.zeroDataRetention } : {}),
+        error: message,
+      };
+    }
+    return { ...empty, error: message };
   }
 
+  const unservedById = new Map(loaded.unserved.map((item) => [item.id, item] as const));
+  const errorsById = new Map(loaded.providerCheckErrors.map((item) => [item.id, item] as const));
   const missing: { id: string }[] = [];
   const expired: { id: string; expirationDate: string }[] = [];
+  const unserved: { id: string; resolvedId: string }[] = [];
+  const providerCheckErrors: { id: string; message: string }[] = [];
   const ok: { id: string; entry: ProviderModelEntry }[] = [];
   for (const id of configured) {
-    const entry = catalog.get(id);
+    const entry = loaded.catalog.get(id);
     if (!entry) {
       missing.push({ id });
       continue;
@@ -129,6 +147,16 @@ export async function loadConfiguredModelCatalogStatus(
     const exp = entry.expiration_date;
     if (typeof exp === "string" && isExpirationDatePast(exp)) {
       expired.push({ id, expirationDate: exp });
+      continue;
+    }
+    const unservedItem = unservedById.get(id);
+    if (unservedItem) {
+      unserved.push(unservedItem);
+      continue;
+    }
+    const providerError = errorsById.get(id);
+    if (providerError) {
+      providerCheckErrors.push(providerError);
       continue;
     }
     ok.push({ id, entry });
@@ -140,32 +168,50 @@ export async function loadConfiguredModelCatalogStatus(
     ok,
     missing,
     expired,
-    catalogUrl,
-    zeroDataRetention: settings.zeroDataRetention,
+    unserved,
+    providerCheckErrors,
+    catalogUrl: loaded.catalogUrl,
+    zeroDataRetention: loaded.zeroDataRetention,
+    catalog: withoutUnservedModels(loaded.catalog, loaded.unserved),
   };
 }
 
-export async function runCheckModels(config: I18nConfig): Promise<RunCheckModelsResult> {
-  const status = await loadConfiguredModelCatalogStatus(config);
+export async function runCheckModels(
+  config: I18nConfig,
+  projectRoot = process.cwd(),
+  opts?: { refresh?: boolean }
+): Promise<RunCheckModelsResult> {
+  const status = await loadConfiguredModelCatalogStatus(config, {
+    projectRoot,
+    refresh: opts?.refresh === true,
+  });
   if (status.error) {
     console.error(chalk.red(status.error));
     return { exitCode: 1 };
   }
 
-  const { activeProvider, missing, expired, ok, configured } = status;
+  const { activeProvider, missing, expired, unserved, providerCheckErrors, ok, configured } =
+    status;
   const settings = resolveProviderSettings(activeProvider, config);
   const isOpenRouter = activeProvider === OPENROUTER_PROVIDER_KEY;
   const catalogUrl = status.catalogUrl ?? "";
 
-  const problemCount = missing.length + expired.length;
+  const problemCount =
+    missing.length + expired.length + unserved.length + providerCheckErrors.length;
   const total = configured.length;
 
   console.log(
     chalk.bold(
-      t(
-        'check-models: provider "{{provider}}" — {{total}} configured model(s); {{ok}} ok; {{problems}} problem(s).',
-        { provider: activeProvider, total, ok: ok.length, problems: problemCount }
-      )
+      t('check-models: provider "{{provider}}" — {{count}} configured models', {
+        plurals: true,
+        provider: activeProvider,
+        count: total,
+      }) +
+        "; " +
+        t("{{ok}} ok", { ok: ok.length }) +
+        "; " +
+        t("{{count}} problems", { plurals: true, count: problemCount }) +
+        "."
     )
   );
   console.log();
@@ -201,7 +247,39 @@ export async function runCheckModels(config: I18nConfig): Promise<RunCheckModels
     console.log();
   }
 
+  if (unserved.length > 0) {
+    console.log(chalk.red.bold(t("Listed in the catalog, but no provider serves it")));
+    for (const item of unserved) {
+      console.log(chalk.red(`  • ${item.id}`));
+      if (item.resolvedId !== item.id) {
+        console.log(chalk.gray(t("    resolved id: {{id}}", { id: item.resolvedId })));
+      }
+    }
+    console.log();
+  }
+
+  if (providerCheckErrors.length > 0) {
+    console.log(chalk.red.bold(t("Could not read which providers serve this model")));
+    for (const item of providerCheckErrors) {
+      console.log(chalk.red(`  • ${item.id}`));
+      console.log(chalk.gray(`    ${item.message}`));
+    }
+    console.log();
+  }
+
   if (ok.length > 0) {
+    const scored = await benchmarkIndexesForCatalog({
+      config,
+      projectRoot,
+      provider: activeProvider,
+      catalog: status.catalog,
+    });
+    for (const warning of scored.warnings) {
+      console.log(chalk.yellow(warning));
+    }
+    if (scored.warnings.length > 0) {
+      console.log();
+    }
     const showPricing = ok.some(({ entry }) => catalogUsdPerMillionDisplay(entry) !== undefined);
     console.log(
       chalk.green.bold(
@@ -214,16 +292,18 @@ export async function runCheckModels(config: I18nConfig): Promise<RunCheckModels
     for (const { id, entry } of ok) {
       const label = modelDisplayName(entry);
       const name = label.length > 0 ? chalk.gray(` (${label})`) : "";
-      if (showPricing) {
-        const rates = catalogUsdPerMillionDisplay(entry);
-        const input = rates?.input ?? "—";
-        const output = rates?.output ?? "—";
-        console.log(
-          `  ${id.padEnd(idW)}   input: ${input.padStart(8)}   output: ${output.padStart(8)}  ${name}`
-        );
-      } else {
-        console.log(`  ${id.padEnd(idW)}${name}`);
-      }
+      const rates = showPricing ? catalogUsdPerMillionDisplay(entry) : undefined;
+      console.log(
+        formatCatalogModelLine({
+          id,
+          idWidth: idW,
+          indexLabel: formatBenchmarkIndex(scored.indexes.get(id)),
+          name,
+          ...(showPricing
+            ? { rates: { input: rates?.input ?? "—", output: rates?.output ?? "—" } }
+            : {}),
+        })
+      );
     }
     console.log();
   }

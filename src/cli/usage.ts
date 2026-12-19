@@ -94,29 +94,30 @@ export async function runUsage(
         const result =
           preset === "all" ? cache.clearUsage(dryRun) : cache.deleteUsageOlderThan(preset, dryRun);
         console.log(
-          t(
-            "Deleted {{count}} usage row(s) older than {{when}} ({{calls}} call(s), {{totals}} monthly total(s)){{dry}}.",
-            {
-              count: removedCount(result),
-              when: opts.olderThan,
-              calls: result.removedCalls,
-              totals: result.removedTotals,
-              dry: dryTag,
-            }
-          )
+          t("Deleted {{count}} usage rows older than {{when}}", {
+            plurals: true,
+            count: removedCount(result),
+            when: opts.olderThan,
+          }) +
+            " (" +
+            t("{{count}} calls", { plurals: true, count: result.removedCalls }) +
+            ", " +
+            t("{{count}} monthly totals", { plurals: true, count: result.removedTotals }) +
+            ")" +
+            dryTag +
+            "."
         );
       } else {
         const result = cache.clearUsage(dryRun);
         console.log(
-          t(
-            "Deleted {{count}} usage row(s) ({{calls}} call(s), {{totals}} monthly total(s)){{dry}}.",
-            {
-              count: removedCount(result),
-              calls: result.removedCalls,
-              totals: result.removedTotals,
-              dry: dryTag,
-            }
-          )
+          t("Deleted {{count}} usage rows", { plurals: true, count: removedCount(result) }) +
+            " (" +
+            t("{{count}} calls", { plurals: true, count: result.removedCalls }) +
+            ", " +
+            t("{{count}} monthly totals", { plurals: true, count: result.removedTotals }) +
+            ")" +
+            dryTag +
+            "."
         );
       }
       return;

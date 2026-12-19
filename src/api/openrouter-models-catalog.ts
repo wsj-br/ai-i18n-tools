@@ -52,6 +52,7 @@ const TOKENS_PER_MILLION = 1_000_000;
 
 /**
  * Format API per-token USD strings as **USD per 1M tokens**, matching https://openrouter.ai/models (three fractional digits).
+ * A negative rate (OpenRouter sends `-1` when a row has no published price) is `n.a.`.
  */
 export function formatUsdPerMillionTokens(apiUsdPerToken: string | undefined): string {
   if (apiUsdPerToken === undefined || apiUsdPerToken === "") {
@@ -62,6 +63,9 @@ export function formatUsdPerMillionTokens(apiUsdPerToken: string | undefined): s
     return apiUsdPerToken;
   }
   const perMillion = perToken * TOKENS_PER_MILLION;
+  if (perMillion < 0) {
+    return "n.a.";
+  }
   return `$${perMillion.toFixed(3)}`;
 }
 

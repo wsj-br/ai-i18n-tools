@@ -128,7 +128,15 @@ describe("suggestProviderModels", () => {
     let seen: Record<string, string> = {};
     vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
       seen = { ...(init?.headers as Record<string, string>) };
-      expect(String(input)).toContain("openrouter.ai");
+      const url = String(input);
+      expect(url).toContain("openrouter.ai");
+      if (url.includes("/endpoints")) {
+        const id = url.split("/models/")[1]?.replace(/\/endpoints$/, "") ?? "";
+        return new Response(
+          JSON.stringify({ data: { id, endpoints: [{ provider_name: "Test" }] } }),
+          { status: 200 }
+        );
+      }
       return new Response(catalogBody, { status: 200 });
     });
 
@@ -150,5 +158,54 @@ describe("suggestProviderModels", () => {
     expect(seen.Authorization).toBe("Bearer sk-or");
     expect(seen["X-Title"]).toBe("ai-i18n-tools suggest-models");
     expect(seen["HTTP-Referer"]).toContain("github.com/wsj-br/ai-i18n-tools");
+  });
+
+  it("leaves an OpenRouter model out of the ranking when no provider serves it", async () => {
+    const { dir, config } = project(freshCache());
+    process.env.OPENROUTER_API_KEY = "sk-or";
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/models/chat-b/endpoints")) {
+        return new Response(JSON.stringify({ data: { id: "chat-b", endpoints: [] } }), {
+          status: 200,
+        });
+      }
+      if (url.includes("/endpoints")) {
+        const id = url.split("/models/")[1]?.replace(/\/endpoints$/, "") ?? "";
+        return new Response(
+          JSON.stringify({ data: { id, endpoints: [{ provider_name: "Test" }] } }),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "chat-a",
+              name: "Chat A",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            { id: "chat-b", name: "Chat B" },
+            { id: "openrouter/auto", name: "Auto", pricing: { prompt: "-1", completion: "-1" } },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+
+    const result = await suggestProviderModels({
+      config: {
+        ...config,
+        provider: "openrouter",
+        providers: { openrouter: { translationModels: ["chat-a"] } },
+      } as I18nConfig,
+      projectRoot: dir,
+      provider: "openrouter",
+      profile: "quality",
+    });
+    expect(result.models.map((row) => row.id)).toContain("chat-a");
+    expect(result.models.map((row) => row.id)).toContain("openrouter/auto");
+    expect(result.models.map((row) => row.id)).not.toContain("chat-b");
+    expect(result.warnings.some((warning) => warning.includes("Omitting"))).toBe(false);
   });
 });

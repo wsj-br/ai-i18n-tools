@@ -61,8 +61,11 @@ describe("uiLocaleDirection", () => {
 });
 
 describe("loadUiBundle", () => {
-  it("returns {} for the source locale without touching disk", () => {
-    expect(loadUiBundle(UI_SOURCE_LOCALE)).toEqual({});
+  it("loads only cardinal plural keys for the source locale", () => {
+    const bundle = loadUiBundle(UI_SOURCE_LOCALE);
+    for (const key of Object.keys(bundle)) {
+      expect(key).toMatch(/^[0-9a-f]{8}_(?:original|zero|one|two|few|many|other)$/);
+    }
   });
 
   it("returns {} for an empty locale code", () => {

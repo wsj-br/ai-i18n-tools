@@ -561,7 +561,8 @@ function runExtractBlock(
           upsertNamedKeySection(existing, renderNamedKeySection(suggestions))
         );
         console.log(
-          t("Named resx keys: {{count}} suggestion(s) in {{path}}", {
+          t("Named resx keys: {{count}} suggestions in {{path}}", {
+            plurals: true,
             count: suggestions.length,
             path: reportPath,
           })

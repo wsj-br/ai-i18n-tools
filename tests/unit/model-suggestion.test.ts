@@ -419,6 +419,98 @@ describe("rankProviderModels", () => {
     expect(table).not.toContain("0.350");
     expect(table).not.toContain("0.450");
   });
+
+  it("gives :batch, :free, and :tee the base model's ChrF and Arena", () => {
+    const variants: ProviderModelEntry[] = [
+      {
+        id: "google/gemini-3-flash-preview",
+        pricing: { prompt: "0.0000005", completion: "0.000003" },
+      },
+      {
+        id: "google/gemini-3-flash-preview:batch",
+        pricing: { prompt: "0.00000025", completion: "0.0000015" },
+      },
+      {
+        id: "nvidia/nemotron-3-ultra-550b-a55b:free",
+        pricing: { prompt: "0", completion: "0" },
+      },
+      {
+        id: "moonshotai/kimi-k3:tee",
+        pricing: { prompt: "0.00000185", completion: "0.0000095" },
+      },
+    ];
+    const variantCache = emptyBenchmarkCache();
+    variantCache.languagebench.models = {
+      "google/gemini-3-flash-preview": { chrfByBcp47: { en: { sum: 0.91, n: 1 } }, cost: 2 },
+      "nvidia/nemotron-3-ultra-550b-a55b": { chrfByBcp47: { en: { sum: 0.88, n: 1 } }, cost: 1 },
+    };
+    variantCache.arena.models = [
+      { model: "Gemini 3 Flash", vendor: "google", score: 1460, publishDate: null },
+      { model: "Kimi K3", vendor: "moonshot", score: 1470, publishDate: null },
+    ];
+    const ranked = rankProviderModels({
+      provider: "openrouter",
+      catalog: variants,
+      benchmarks: variantCache,
+      profile: "quality",
+      weights: DEFAULT_QUALITY_WEIGHTS,
+      locales: ["en"],
+    });
+    const flash = ranked.find((row) => row.id === "google/gemini-3-flash-preview");
+    const batch = ranked.find((row) => row.id === "google/gemini-3-flash-preview:batch");
+    const free = ranked.find((row) => row.id === "nvidia/nemotron-3-ultra-550b-a55b:free");
+    const tee = ranked.find((row) => row.id === "moonshotai/kimi-k3:tee");
+    expect(flash?.chrf).toBeCloseTo(0.91);
+    expect(batch?.chrf).toBeCloseTo(0.91);
+    expect(batch?.arenaScore).toBe(flash?.arenaScore);
+    expect(batch?.index).toBe(flash?.index);
+    expect(batch?.inputPerMTokens).toBeCloseTo(0.25);
+    expect(free?.chrf).toBeCloseTo(0.88);
+    expect(tee?.arenaScore).toBe(1470);
+    expect(tee?.chrf).toBeNull();
+  });
+
+  it("lets GPT-5.6 and GPT-6 Pro ids share the base model score", () => {
+    const catalog: ProviderModelEntry[] = [
+      { id: "openai/gpt-6.2-astra", pricing: { prompt: "0.000008", completion: "0.00004" } },
+      { id: "openai/gpt-6.2-astra-pro", pricing: { prompt: "0.000008", completion: "0.00004" } },
+      {
+        id: "openai/gpt-6.2-astra-pro:batch",
+        pricing: { prompt: "0.000004", completion: "0.00002" },
+      },
+      { id: "openai/gpt-6.2-sol", pricing: { prompt: "0.000002", completion: "0.00001" } },
+      { id: "openai/gpt-6.2-sol-pro", pricing: { prompt: "0.000002", completion: "0.00001" } },
+      { id: "perplexity/sonar", pricing: { prompt: "0.000001", completion: "0.000001" } },
+      { id: "perplexity/sonar-pro", pricing: { prompt: "0.000003", completion: "0.000015" } },
+      { id: "moonshotai/kimi-k3.1-pro", pricing: { prompt: "0.000002", completion: "0.00001" } },
+    ];
+    const cache = emptyBenchmarkCache();
+    cache.arena.models = [
+      { model: "GPT-6.2 Astra (Max)", vendor: "openai", score: 1413, publishDate: null },
+      { model: "GPT-6.2 Sol (Max)", vendor: "openai", score: 1414, publishDate: null },
+      { model: "Sonar", vendor: "perplexity", score: 1200, publishDate: null },
+      { model: "Kimi K3", vendor: "moonshot", score: 1470, publishDate: null },
+    ];
+    const ranked = rankProviderModels({
+      provider: "openrouter",
+      catalog,
+      benchmarks: cache,
+      profile: "quality",
+      weights: DEFAULT_QUALITY_WEIGHTS,
+      locales: ["en"],
+    });
+    const astra = ranked.find((row) => row.id === "openai/gpt-6.2-astra");
+    const astraPro = ranked.find((row) => row.id === "openai/gpt-6.2-astra-pro");
+    const astraProBatch = ranked.find((row) => row.id === "openai/gpt-6.2-astra-pro:batch");
+    const solPro = ranked.find((row) => row.id === "openai/gpt-6.2-sol-pro");
+    expect(astra?.arenaScore).toBe(1413);
+    expect(astraPro?.arenaScore).toBe(1413);
+    expect(astraProBatch?.arenaScore).toBe(1413);
+    expect(astraPro?.index).toBe(astra?.index);
+    expect(solPro?.arenaScore).toBe(1414);
+    expect(ranked.find((row) => row.id === "perplexity/sonar-pro")?.arenaScore).toBeNull();
+    expect(ranked.find((row) => row.id === "moonshotai/kimi-k3.1-pro")?.arenaScore).toBeNull();
+  });
 });
 
 describe("resolveSuggestionWeights", () => {
@@ -607,9 +699,12 @@ describe("runSuggestModels flags", () => {
     expect(result.exitCode).toBe(1);
   });
 
-  it("rejects a negative --max-price and a negative --min-delta", async () => {
+  it("rejects a negative --max-price, a negative --max-output, and a negative --min-delta", async () => {
     expect(
       (await runSuggestModels(config, process.cwd(), "unused.json", { maxPrice: -1 })).exitCode
+    ).toBe(1);
+    expect(
+      (await runSuggestModels(config, process.cwd(), "unused.json", { maxOutput: -1 })).exitCode
     ).toBe(1);
     expect(
       (await runSuggestModels(config, process.cwd(), "unused.json", { minDelta: Number.NaN }))
@@ -662,6 +757,27 @@ describe("selectSuggestRows", () => {
   it("drops models above the blended price cap, including an unknown price", () => {
     const rows = [row(1, 90, 2), row(2, 80, 2.5), row(3, 70, null), row(4, 60, 1)];
     expect(selectSuggestRows(rows, { maxPrice: 2 }).map((item) => item.rank)).toEqual([1, 4]);
+  });
+
+  it("drops models above the output price cap, including an unknown output price", () => {
+    const rows = [
+      row(1, 90, 1, { outputPerMTokens: 10 }),
+      row(2, 80, 1, { outputPerMTokens: 2 }),
+      row(3, 70, 1, { outputPerMTokens: null }),
+      row(4, 60, 8, { outputPerMTokens: 0.4 }),
+    ];
+    expect(selectSuggestRows(rows, { maxOutput: 2 }).map((item) => item.rank)).toEqual([2, 4]);
+  });
+
+  it("applies the output cap after the blended cap", () => {
+    const rows = [
+      row(1, 90, 1, { outputPerMTokens: 12 }),
+      row(2, 80, 9, { outputPerMTokens: 1 }),
+      row(3, 70, 1, { outputPerMTokens: 1 }),
+    ];
+    expect(selectSuggestRows(rows, { maxPrice: 2, maxOutput: 2 }).map((item) => item.rank)).toEqual(
+      [3]
+    );
   });
 
   it("drops a model whose blended price is above the cap even when output is cheap", () => {
@@ -830,7 +946,7 @@ describe("suggest-models --list", () => {
     expect(missingAt).toBeGreaterThan(betaAt);
     expect(alphaAt).toBeGreaterThan(missingAt);
     expect(table).not.toContain("gamma");
-    expect(table).toContain("3 configured model(s)");
+    expect(table).toContain("3 configured models");
   });
 });
 

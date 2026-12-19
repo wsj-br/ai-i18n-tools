@@ -566,16 +566,11 @@ async function runTranslateUIBody(
         ...csvRows.map((r) => r.map(csvEscapeCell).join(",")),
       ];
       writeAtomicUtf8(glossaryUser, `${lines.join("\n")}\n`);
-      const glossaryMsg =
-        addedToGlossary === 1
-          ? t("[user-glossary] Added {{count}} user-edited entry to {{path}}", {
-              count: addedToGlossary,
-              path: glossaryUser,
-            })
-          : t("[user-glossary] Added {{count}} user-edited entries to {{path}}", {
-              count: addedToGlossary,
-              path: glossaryUser,
-            });
+      const glossaryMsg = t("[user-glossary] Added {{count}} user-edited entries to {{path}}", {
+        plurals: true,
+        count: addedToGlossary,
+        path: glossaryUser,
+      });
       console.log(chalk.green(glossaryMsg));
     }
   }
@@ -588,10 +583,11 @@ async function runTranslateUIBody(
     console.warn(
       chalk.yellow(
         t(
-          "⚠️  Translation context truncated to {{max}} characters ({{files}} file(s)). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
+          "⚠️  Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
           {
+            plurals: true,
             max: config.glossary?.contextMaxChars ?? 12_000,
-            files: translationContext.loadedPaths.length,
+            count: translationContext.loadedPaths.length,
           }
         )
       )
@@ -618,7 +614,7 @@ async function runTranslateUIBody(
       "\n\n___UI Translation________________________________________________________________________________________\n\n"
     ) +
       chalk.bold(
-        `${t("🌐 Translating UI strings to {{count}} locale(s)", { count: targets.length })}\n`
+        `${t("🌐 Translating UI strings to {{count}} locales", { plurals: true, count: targets.length })}\n`
       )
   );
   const provider = safeResolveActiveProvider(config);
@@ -717,6 +713,7 @@ async function runTranslateUIBody(
       try {
         step0Client = await createFilteredLlmClient(config, srcNorm, {
           ui: true,
+          projectRoot: opts.cwd,
           ...llmClientDebugFailedOpts(opts, config.cacheDir),
           ...translationContextClientOpts(translationContext.text),
           debugFailedRelativePath: stringsRel,
@@ -862,7 +859,7 @@ async function runTranslateUIBody(
           if (step0Error === undefined) {
             console.log(
               chalk.green(
-                `   ${t("Step 0 completed: {{count}} plural group(s) updated.", { count: step0Count })}\n`
+                `   ${t("Step 0 completed: {{count}} plural groups updated.", { plurals: true, count: step0Count })}\n`
               )
             );
           }
@@ -881,6 +878,7 @@ async function runTranslateUIBody(
         try {
           localeClient = await createFilteredLlmClient(config, locale, {
             ui: true,
+            projectRoot: opts.cwd,
             ...llmClientDebugFailedOpts(opts, config.cacheDir),
             ...translationContextClientOpts(translationContext.text),
             debugFailedRelativePath: stringsRel,
@@ -965,8 +963,8 @@ async function runTranslateUIBody(
         console.log(
           chalk.yellow(
             t(
-              "{{locale}}: {{count}} string(s) will be re-translated because a placeholder was renamed, dropped, invented, or its format spec changed.",
-              { locale, count: placeholderHealCount }
+              "{{locale}}: {{count}} strings will be re-translated because a placeholder was renamed, dropped, invented, or its format spec changed.",
+              { plurals: true, locale, count: placeholderHealCount }
             )
           )
         );
@@ -997,7 +995,8 @@ async function runTranslateUIBody(
         if (missingPlain.length > 0) {
           console.log(
             chalk.yellow(
-              t("📄 {{timestamp}} - {{locale}} [plain]: {{count}} string(s) to translate", {
+              t("📄 {{timestamp}} - {{locale}} [plain]: {{count}} strings to translate", {
+                plurals: true,
                 timestamp: timestamp(),
                 locale,
                 count: missingPlain.length,
@@ -1064,8 +1063,8 @@ async function runTranslateUIBody(
                 console.log(
                   chalk.gray(
                     t(
-                      "{{locale}} {{path}}: copied {{count}} placeholder-only string(s) without calling a model.",
-                      { locale, path: stringsRel, count: copyIndexes.size }
+                      "{{locale}} {{path}}: copied {{count}} placeholder-only strings without calling a model.",
+                      { plurals: true, locale, path: stringsRel, count: copyIndexes.size }
                     )
                   )
                 );
@@ -1242,8 +1241,8 @@ async function runTranslateUIBody(
         console.log(
           chalk.yellow(
             t(
-              "{{locale}}: {{count}} plural group(s) will be re-translated because a placeholder was renamed, dropped, invented, or its format spec changed.",
-              { locale, count: pluralPlaceholderHealCount }
+              "{{locale}}: {{count}} plural groups will be re-translated because a placeholder was renamed, dropped, invented, or its format spec changed.",
+              { plurals: true, locale, count: pluralPlaceholderHealCount }
             )
           )
         );
@@ -1255,7 +1254,8 @@ async function runTranslateUIBody(
       if (pluralTargets.length > 0) {
         console.log(
           chalk.yellow(
-            t("📄 {{timestamp}} - {{locale}} [plural]: {{count}} group(s) to translate", {
+            t("📄 {{timestamp}} - {{locale}} [plural]: {{count}} groups to translate", {
+              plurals: true,
               timestamp: timestamp(),
               locale,
               count: pluralTargets.length,

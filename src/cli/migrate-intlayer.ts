@@ -268,10 +268,11 @@ export function runMigrateIntlayer(opts: RunMigrateIntlayerOptions): MigrateIntl
     if (opts.verbose) {
       console.log(
         chalk.gray(
-          t("• {{file}} ({{key}}): {{leaves}} leaf/leaves", {
+          t("• {{file}} ({{key}}): {{count}} leaves", {
+            plurals: true,
             file: rel,
             key: extracted.dictKey || "?",
-            leaves: extracted.leaves.length,
+            count: extracted.leaves.length,
           })
         )
       );
@@ -307,18 +308,22 @@ export function runMigrateIntlayer(opts: RunMigrateIntlayerOptions): MigrateIntl
       const verb = write ? t("updated") : t("would update");
       console.log(
         chalk.cyan(
-          t("• {{file}}: {{verb}} ({{rewrites}} rewrite(s), {{reviews}} manual)", {
-            file: rel,
-            verb,
-            rewrites: result.rewrites.length,
-            reviews: result.reviews.length,
-          })
+          t("• {{file}}: {{verb}}", { file: rel, verb }) +
+            " (" +
+            t("{{count}} rewrites", { plurals: true, count: result.rewrites.length }) +
+            ", " +
+            t("{{count}} manual-review sites", {
+              plurals: true,
+              count: result.reviews.length,
+            }) +
+            ")"
         )
       );
     } else if (result.reviews.length > 0) {
       console.log(
         chalk.yellow(
-          t("• {{file}}: {{count}} manual-review site(s)", {
+          t("• {{file}}: {{count}} manual-review sites", {
+            plurals: true,
             file: rel,
             count: result.reviews.length,
           })

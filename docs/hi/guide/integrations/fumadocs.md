@@ -258,7 +258,7 @@ or `dir`.
 <a id="multiple-collections"></a>
 ## एकाधिक संग्रह
 
-फ्यूमाडॉक्स प्रोजेक्ट `source.config.ts` में कई `defineDocs` ब्लॉक (डॉक्स, ब्लॉग, उदाहरण) को परिभाषित कर सकते हैं। आपके द्वारा अनुवादित प्रत्येक संग्रह के लिए एक `docs[]` ब्लॉक जोड़ें, प्रत्येक अपने स्वयं के `contentPaths`, `outputDir`, और `docsRoot` के साथ।
+Fumadocs प्रोजेक्ट्स कई `defineDocs` कलेक्शन (docs, blog, examples) को परिभाषित कर सकते हैं। प्रत्येक कलेक्शन जिसे आप अनुवादित करते हैं, उसके लिए एक `docs[]` ब्लॉक जोड़ें, जिसमें प्रत्येक का अपना `contentPaths`, `outputDir`, और `docsRoot` हो।
 
 <a id="example-project"></a>
 ## उदाहरण प्रोजेक्ट

@@ -162,16 +162,14 @@ export async function translateTsObjectLiteralFile(
 
   console.log(
     chalk.yellow(
-      t(
-        "📄 {{locale}} {{path}} ({{label}}): {{count}} segment(s) ({{translatable}} translatable)",
-        {
-          locale,
-          path: relPathFromCwd,
-          label: contentTypeLabel,
-          count: segments.length,
-          translatable: translatable.length,
-        }
-      )
+      t("📄 {{locale}} {{path}} ({{label}}): {{count}} segments ({{translatable}} translatable)", {
+        plurals: true,
+        locale,
+        path: relPathFromCwd,
+        label: contentTypeLabel,
+        count: segments.length,
+        translatable: translatable.length,
+      })
     )
   );
 

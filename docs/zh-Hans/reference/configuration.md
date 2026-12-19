@@ -241,7 +241,7 @@
 
 在你的环境或 `.env` 文件中设置当前提供商的 API 密钥环境变量（参见[预设表](/zh-Hans/guide/providers-and-models#built-in-providers)）。
 
-在更改模型列表之前，请运行 `ai-i18n-tools check-models`。对于任何提供商，它会根据该提供商的实时模型列表（`GET /models`）验证每个已配置的模型 ID（`translationModels`、`uiModels` 以及所有 `localeModels` 条目），报告缺失或已过 `expiration_date` 的 ID，列出有效模型，并在任何已配置的 ID 无效时以非零状态退出。当提供商返回定价信息时（例如 OpenRouter），它还会显示估算的输入/输出价格（每 100 万 token 的美元费用）。
+在更改模型列表之前，请运行 `ai-i18n-tools check-models`。对于任何提供商，它都会根据该提供商的实时模型列表 (`GET /models`) 验证每个已配置的模型 ID (`translationModels`、`uiModels` 以及所有 `localeModels` 条目)，报告缺失或已过 `expiration_date` 的 ID，列出有效模型，并在任何已配置的 ID 无效时以非零状态退出。当提供商返回定价信息（例如 OpenRouter）时，它还会显示预估的输入/输出定价（每 100 万 token 的美元价格）。对于 OpenRouter，如果某个 ID 仍在列表中但其 `GET /models/<id>/endpoints` 提供商列表为空，它也会拒绝该 ID。
 
 要在实际翻译任务中比较已配置的模型，请运行 `ai-i18n-tools bench-models`。它会通过将一个样本分别独立翻译（并行执行，受 `concurrency` 限制）来对 `translationModels`、`uiModels` 和 `localeModels` 中的每个唯一模型 ID 进行基准测试，并打印每个模型的输入/输出 token 数、实际耗时和美元成本，以便你在确定模型列表之前权衡速度与价格。
 

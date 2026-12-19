@@ -8,6 +8,8 @@
 
 Launch the Translation Dashboard (local web UI for cache segments, `strings.json`, glossary, failures, statistics, usage, and model suggestions). Default port **8675** (retries next port if unavailable). With `--no-open`, the default browser is not opened automatically. `dash` is an equivalent alias. The deprecated alias `editor` still works but prints a warning.
 
+If the active provider requires an API key and it is missing, the command prints the required environment variable name and exits with status **1** before starting the server. Providers that do not require a key, such as Ollama, can start without one.
+
 **Key options:** `-p` / `--port`, `--no-open`
 
 **See also:** [Translation Dashboard](/guide/translation-dashboard/)

@@ -795,6 +795,7 @@
         </section>
 
         <section id="panel-models" class="panel">
+          <div id="models-loading" class="models-loading" role="status"></div>
           <p class="hint" data-i18n>
             Rank the active provider's chat models. The left pane is the current translationModels
             fallback chain for the selected provider. Check the rows you want on the right. The
@@ -803,11 +804,12 @@
             Checked rows, from top to bottom, are the fallback order. Update config asks for
             confirmation, saves a timestamped backup of the config file, then writes that order to
             translationModels. Copy JSON copies the same list. Max blended price is USD per 1M
-            tokens, (3 × input + output) / 4. Min index delta keeps a later model only when its
-            index differs from the previous kept model by at least that many points. Leave either
-            box empty to skip that filter. Press Enter in a field to refresh the table.
+            tokens, (3 × input + output) / 4. Max output price is the output USD per 1M tokens. Min
+            index delta keeps a later model only when its index differs from the previous kept
+            model by at least that many points. Leave a box empty to skip that filter. Press Enter
+            in a field to refresh the table.
           </p>
-          <div class="models-toolbar">
+          <div id="models-toolbar" class="models-toolbar">
             <section class="models-card" aria-labelledby="models-card-ranking">
               <h3 id="models-card-ranking" data-i18n>Ranking</h3>
               <span id="models-provider-wrap">
@@ -831,6 +833,16 @@
                 data-i18n-title
               />
               <input
+                id="models-max-output"
+                type="number"
+                min="0"
+                step="any"
+                placeholder="Max output price"
+                title="Max output price (USD per 1M tokens). Leave empty to skip."
+                data-i18n-placeholder
+                data-i18n-title
+              />
+              <input
                 id="models-min-delta"
                 type="number"
                 min="0"
@@ -842,14 +854,19 @@
               />
               <button type="button" id="models-btn-reload" data-i18n>Update</button>
             </section>
-            <section class="models-card" aria-labelledby="models-card-actions">
+            <section
+              id="models-actions"
+              class="models-card"
+              aria-labelledby="models-card-actions"
+              inert
+            >
               <h3 id="models-card-actions" data-i18n>Actions</h3>
               <button type="button" id="models-btn-copy" data-i18n>Copy JSON</button>
               <button type="button" id="models-btn-apply" data-i18n>Update config</button>
             </section>
           </div>
-          <div id="models-status" class="status"></div>
-          <div class="models-split">
+          <div id="models-status" class="status" role="status"></div>
+          <div id="models-results" class="models-split" inert>
             <section class="models-pane models-pane-config" aria-labelledby="models-config-heading">
               <div class="models-pane-head">
                 <h3 id="models-config-heading" data-i18n>Current configuration</h3>

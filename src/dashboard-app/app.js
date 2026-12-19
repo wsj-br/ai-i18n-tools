@@ -7,15 +7,106 @@
   const HEALTH_POLL_MS = 10_000; // 10 seconds
 
   // ---------- Self-localization (dashboard's own UI) ----------
-  const I18N = { locale: "en-GB", dir: "ltr", bundle: {} };
+  const I18N = { locale: "en-GB", dir: "ltr", bundle: {}, plurals: {} };
+  const UI_PLURAL_FORMS = ["zero", "one", "two", "few", "many", "other"];
 
-  /** Translate an English source string to the active dashboard locale, with {{name}} interpolation. */
+  /**
+   * English source → CLDR forms from `<hash>_original` / `<hash>_<form>` keys.
+   * Keep in step with `indexUiPluralForms` in src/i18n/ui-plurals.ts.
+   */
+  function indexPluralForms(bundle) {
+    const plurals = {};
+    for (const key of Object.keys(bundle)) {
+      const match = /^([0-9a-f]{8})_original$/.exec(key);
+      if (!match) continue;
+      const source = bundle[key];
+      if (typeof source !== "string" || source.length === 0) continue;
+      const forms = {};
+      for (const form of UI_PLURAL_FORMS) {
+        const text = bundle[match[1] + "_" + form];
+        if (typeof text === "string" && text.length > 0) forms[form] = text;
+      }
+      plurals[source] = forms;
+    }
+    return plurals;
+  }
+
+  function finiteUiNumber(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() !== "") {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    return undefined;
+  }
+
+  function pluralAxisCount(source, vars) {
+    const fromCount = finiteUiNumber(vars.count);
+    if (fromCount !== undefined) return fromCount;
+    const fromN = finiteUiNumber(vars.n);
+    if (fromN !== undefined) return fromN;
+    const names = [];
+    const re = /\{\{\s*([\w.]+)\s*\}\}/g;
+    let match;
+    while ((match = re.exec(source)) !== null) {
+      if (match[1] && names.indexOf(match[1]) === -1) names.push(match[1]);
+    }
+    if (names.length === 1 && names[0] !== "count" && names[0] !== "n") {
+      const injected = finiteUiNumber(vars[names[0]]);
+      if (injected !== undefined) return injected;
+    }
+    return 0;
+  }
+
+  function pluralCategory(locale, count) {
+    const n = Number.isFinite(count) ? count : 0;
+    try {
+      return new Intl.PluralRules(locale).select(n);
+    } catch {
+      return new Intl.PluralRules("en").select(n);
+    }
+  }
+
+  /** Translate an English source string. `{ plurals: true, count }` selects a cardinal form. */
   function t(source, vars) {
-    const raw = I18N.bundle[source];
-    const text = typeof raw === "string" && raw.length > 0 ? raw : source;
+    let text = source;
+    if (vars && vars.plurals === true) {
+      const forms = I18N.plurals[source] || I18N.plurals[source.trim()];
+      if (forms) {
+        const chosen = forms[pluralCategory(I18N.locale, pluralAxisCount(source, vars))] || forms.other;
+        if (typeof chosen === "string" && chosen.length > 0) text = chosen;
+      }
+    } else {
+      const raw = I18N.bundle[source];
+      if (typeof raw === "string" && raw.length > 0) text = raw;
+    }
     if (!vars) return text;
     return text.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (m, name) =>
       vars[name] === undefined ? m : String(vars[name])
+    );
+  }
+
+  function rowsAfterFilter(rows) {
+    return t("{{count}} rows after filter", { plurals: true, count: rows });
+  }
+
+  function plainEntriesStatus(count, rows) {
+    return (
+      t("{{count}} plain entries", { plurals: true, count }) + " (" + rowsAfterFilter(rows) + ")"
+    );
+  }
+
+  function pluralGroupsStatus(count, rows) {
+    return (
+      t("{{count}} plural groups", { plurals: true, count }) + " (" + rowsAfterFilter(rows) + ")"
+    );
+  }
+
+  function usageCountDetail(calls, totals) {
+    return (
+      t("{{count}} call rows", { plurals: true, count: calls }) +
+      " " +
+      t("and {{count}} monthly totals", { plurals: true, count: totals })
     );
   }
 
@@ -97,6 +188,7 @@
           I18N.locale = data.locale || "en-GB";
           I18N.dir = data.dir === "rtl" ? "rtl" : "ltr";
           I18N.bundle = data.bundle && typeof data.bundle === "object" ? data.bundle : {};
+          I18N.plurals = indexPluralForms(I18N.bundle);
         }
       })
       .catch(() => {
@@ -578,7 +670,7 @@
       alert(t("No entries to delete."));
       return;
     }
-    if (!confirm(t("Delete all {{count}} filtered translation(s)?", { count }))) return;
+    if (!confirm(t("Delete all {{count}} filtered translations?", { plurals: true, count }))) return;
     try {
       const params = new URLSearchParams();
       if (seg.filters.filename) params.set("filename", seg.filters.filename);
@@ -595,7 +687,7 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || res.statusText);
-      alert(t("Deleted {{deleted}} translation(s).", { deleted: data.deleted }));
+      alert(t("Deleted {{count}} translations.", { plurals: true, count: data.deleted }));
       await segLoadData();
       await segLoadFilepaths();
       await segLoadLocales();
@@ -618,7 +710,7 @@
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || res.statusText);
-      alert(t("Deleted {{deleted}} translation(s).", { deleted: data.deleted }));
+      alert(t("Deleted {{count}} translations.", { plurals: true, count: data.deleted }));
       document.getElementById("seg-select-filepath").value = "";
       document.getElementById("seg-btn-delete-filepath").disabled = true;
       await segLoadData();
@@ -1640,7 +1732,8 @@
       alert(t("No rows to delete."));
       return;
     }
-    if (!confirm(t("Delete all {{count}} filtered translation row(s)?", { count }))) return;
+    if (!confirm(t("Delete all {{count}} filtered translation rows?", { plurals: true, count })))
+      return;
     try {
       const res = await fetch(withUiCatalog("/api/ui-strings/delete-rows"), {
         method: "POST",
@@ -1651,7 +1744,7 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || res.statusText);
-      alert(t("Deleted {{deleted}} translation(s).", { deleted: data.deleted }));
+      alert(t("Deleted {{count}} translations.", { plurals: true, count: data.deleted }));
       await loadUiStrings();
     } catch (err) {
       alert(t("Error deleting: {{message}}", { message: err.message }));
@@ -1745,10 +1838,7 @@
       uiRenderTable();
       setStatus(
         document.getElementById("ui-status"),
-        t("{{count}} plain entries ({{rows}} row(s) after filter)", {
-          count: uiState.allEntries.length,
-          rows: uiState.filteredRows.length,
-        }),
+        plainEntriesStatus(uiState.allEntries.length, uiState.filteredRows.length),
         true
       );
     } catch (e) {
@@ -1768,10 +1858,7 @@
     uiRenderTable();
     setStatus(
       document.getElementById("ui-status"),
-      t("{{count}} plain entries ({{rows}} row(s) after filter)", {
-        count: uiState.allEntries.length,
-        rows: uiState.filteredRows.length,
-      }),
+      plainEntriesStatus(uiState.allEntries.length, uiState.filteredRows.length),
       true
     );
   }
@@ -1781,10 +1868,7 @@
     uiRenderTable();
     setStatus(
       document.getElementById("ui-status"),
-      t("{{count}} plain entries ({{rows}} row(s) after filter)", {
-        count: uiState.allEntries.length,
-        rows: uiState.filteredRows.length,
-      }),
+      plainEntriesStatus(uiState.allEntries.length, uiState.filteredRows.length),
       true
     );
   }
@@ -2105,10 +2189,7 @@
       upRenderTable();
       setStatus(
         document.getElementById("up-status"),
-        t("{{count}} plural group(s) ({{rows}} row(s) after filter)", {
-          count: upState.allEntries.length,
-          rows: upState.filteredRows.length,
-        }),
+        pluralGroupsStatus(upState.allEntries.length, upState.filteredRows.length),
         true
       );
     } catch (e) {
@@ -2129,10 +2210,7 @@
     upRenderTable();
     setStatus(
       document.getElementById("up-status"),
-      t("{{count}} plural group(s) ({{rows}} row(s) after filter)", {
-        count: upState.allEntries.length,
-        rows: upState.filteredRows.length,
-      }),
+      pluralGroupsStatus(upState.allEntries.length, upState.filteredRows.length),
       true
     );
   }
@@ -2142,10 +2220,7 @@
     upRenderTable();
     setStatus(
       document.getElementById("up-status"),
-      t("{{count}} plural group(s) ({{rows}} row(s) after filter)", {
-        count: upState.allEntries.length,
-        rows: upState.filteredRows.length,
-      }),
+      pluralGroupsStatus(upState.allEntries.length, upState.filteredRows.length),
       true
     );
   }
@@ -2322,7 +2397,8 @@
       alert(t("No rows to delete."));
       return;
     }
-    if (!confirm(t("Delete all {{count}} filtered locale bucket(s)?", { count }))) return;
+    if (!confirm(t("Delete all {{count}} filtered locale buckets?", { plurals: true, count })))
+      return;
     try {
       const res = await fetch(withUiCatalog("/api/ui-strings/delete-rows"), {
         method: "POST",
@@ -2333,7 +2409,7 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || res.statusText);
-      alert(t("Deleted {{deleted}} locale bucket(s).", { deleted: data.deleted }));
+      alert(t("Deleted {{count}} locale buckets.", { plurals: true, count: data.deleted }));
       await loadUiPlurals();
     } catch (err) {
       alert(t("Error deleting: {{message}}", { message: err.message }));
@@ -2645,7 +2721,7 @@
         actions.append(saveBtn, delBtn);
         tbody.appendChild(tr);
       }
-      setStatus(status, t("{{count}} skip(s)", { count: skips.length }), true);
+      setStatus(status, t("{{count}} skips", { plurals: true, count: skips.length }), true);
     } catch (err) {
       tbody.innerHTML = "";
       setStatus(status, err.message || String(err), false);
@@ -2702,7 +2778,7 @@
       glRenderTable();
       setStatus(
         document.getElementById("gl-status"),
-        t("{{count}} row(s)", { count: glState.rows.length }),
+        t("{{count}} rows", { plurals: true, count: glState.rows.length }),
         true
       );
       await loadLabelSkips();
@@ -2840,8 +2916,12 @@
       return ((100 * count) / total).toFixed(1);
     }
 
-    /** @param mode {"cache"|"ui"} — UI uses plain row counts per locale (same denominator as plain coverage). */
-    function renderModelLocaleMatrix(byModel, localeRows, byModelLocale, mode) {
+    /**
+     * @param mode {"cache"|"ui"}
+     * @param catalogTotal UI only: `ui.totalEntries` (plain rows plus plural groups). Model counts
+     *   include both, so this is not the plain-coverage total.
+     */
+    function renderModelLocaleMatrix(byModel, localeRows, byModelLocale, mode, catalogTotal) {
       if (
         !byModel ||
         byModel.length === 0 ||
@@ -2871,7 +2951,7 @@
         if (mode === "cache") {
           locTotals[r.locale] = r.total;
         } else {
-          locTotals[r.locale] = r.translated + r.missing;
+          locTotals[r.locale] = catalogTotal;
         }
       }
 
@@ -3048,7 +3128,13 @@
           "cache"
         );
         const uiMatrix = ui.available
-          ? renderModelLocaleMatrix(ui.byModel, ui.plainByLocale, ui.byModelLocale, "ui")
+          ? renderModelLocaleMatrix(
+              ui.byModel,
+              ui.modelLocales.map((locale) => ({ locale })),
+              ui.byModelLocale,
+              "ui",
+              ui.totalEntries
+            )
           : "";
         if (cacheMatrix || uiMatrix) {
           html += '<div class="stats-fullwidth">';
@@ -3312,15 +3398,13 @@
       const calls = preview.removedCalls ?? 0;
       const totals = preview.removedTotals ?? 0;
       const confirmMsg =
-        olderThan === "all"
-          ? t(
-              "Delete all usage data ({{calls}} call row(s) and {{totals}} monthly total(s))? This cannot be undone.",
-              { calls, totals }
-            )
-          : t(
-              "Delete usage older than {{when}} ({{calls}} call row(s) and {{totals}} monthly total(s))? This cannot be undone.",
-              { when: olderThan, calls, totals }
-            );
+        (olderThan === "all"
+          ? t("Delete all usage data")
+          : t("Delete usage older than {{when}}", { when: olderThan })) +
+        " (" +
+        usageCountDetail(calls, totals) +
+        ")? " +
+        t("This cannot be undone.");
       if (!window.confirm(confirmMsg)) {
         return;
       }
@@ -3333,11 +3417,12 @@
       const data = await res.json();
       setStatus(
         document.getElementById("usage-status"),
-        t("Deleted {{count}} usage row(s) ({{calls}} call(s), {{totals}} monthly total(s)).", {
-          count: data.removed ?? 0,
-          calls: data.removedCalls ?? 0,
-          totals: data.removedTotals ?? 0,
-        }),
+        t("Deleted {{count}} usage rows", { plurals: true, count: data.removed ?? 0 }) +
+          " (" +
+          t("{{count}} calls", { plurals: true, count: data.removedCalls ?? 0 }) +
+          ", " +
+          t("{{count}} monthly totals", { plurals: true, count: data.removedTotals ?? 0 }) +
+          ").",
         true
       );
       loadUsage();
@@ -3371,6 +3456,7 @@
     provider: "",
     providers: [],
     priority: "quality",
+    loading: false,
     rows: [],
     configured: [],
     selected: [],
@@ -3383,13 +3469,21 @@
     el.style.color = isError ? "var(--danger)" : "";
   }
 
+  function modelsSetLoading(loading, ready = false) {
+    modelsState.loading = loading;
+    document.getElementById("models-loading").textContent = loading
+      ? t("Loading model suggestions…")
+      : "";
+    document.getElementById("models-toolbar").toggleAttribute("inert", loading);
+    document.getElementById("models-actions").toggleAttribute("inert", !ready);
+    const results = document.getElementById("models-results");
+    results.toggleAttribute("inert", !ready);
+    results.setAttribute("aria-busy", String(loading));
+  }
+
   function modelsReportSelection() {
     const count = modelsState.selected.length;
-    const message =
-      count === 1
-        ? t("{{count}} model selected.", { count })
-        : t("{{count}} models selected.", { count });
-    modelsSetStatus(message, false);
+    modelsSetStatus(t("{{count}} models selected.", { plurals: true, count }), false);
   }
 
   function modelsFormatMeasure(value, digits) {
@@ -3753,9 +3847,14 @@
     const provider = document.getElementById("models-provider").value || modelsState.provider;
     const priority = document.getElementById("models-priority").value || "quality";
     const maxPrice = modelsOptionalNumber("models-max-price");
+    const maxOutput = modelsOptionalNumber("models-max-output");
     const minDelta = modelsOptionalNumber("models-min-delta");
     if (!maxPrice.ok) {
       modelsSetStatus(t("--max-price must be a number >= 0."), true);
+      return false;
+    }
+    if (!maxOutput.ok) {
+      modelsSetStatus(t("--max-output must be a number >= 0."), true);
       return false;
     }
     if (!minDelta.ok) {
@@ -3766,14 +3865,19 @@
     modelsState.priority = priority;
     const headerChecked = document.getElementById("models-select-top").checked;
     const previousSelected = modelsState.selected.slice();
-    modelsSetStatus(t("Loading model suggestions…"), false);
+    modelsSetStatus("", false);
+    modelsSetLoading(true);
     const params = new URLSearchParams();
     if (provider) params.set("provider", provider);
     params.set("priority", priority);
     if (maxPrice.value !== undefined) {
       params.set("maxPrice", String(maxPrice.value));
     }
+    if (maxOutput.value !== undefined) {
+      params.set("maxOutput", String(maxOutput.value));
+    }
     if (minDelta.value !== undefined) params.set("minDelta", String(minDelta.value));
+    let ready = false;
     try {
       const res = await fetch("/api/model-suggestions?" + params.toString());
       if (seq !== modelsLoadSeq) return;
@@ -3833,11 +3937,14 @@
       }
       modelsRenderConfigured();
       modelsRenderTable();
+      ready = true;
       return true;
     } catch (e) {
       if (seq !== modelsLoadSeq) return false;
       modelsSetStatus(e instanceof Error ? e.message : String(e), true);
       return false;
+    } finally {
+      if (seq === modelsLoadSeq) modelsSetLoading(false, ready);
     }
   }
 
@@ -3891,10 +3998,14 @@
     document.getElementById("models-max-price").addEventListener("change", () => {
       void modelsLoad();
     });
+    document.getElementById("models-max-output").addEventListener("change", () => {
+      void modelsLoad();
+    });
     document.getElementById("models-min-delta").addEventListener("change", () => {
       void modelsLoad();
     });
     document.getElementById("models-max-price").addEventListener("keydown", modelsFilterOnEnter);
+    document.getElementById("models-max-output").addEventListener("keydown", modelsFilterOnEnter);
     document.getElementById("models-min-delta").addEventListener("keydown", modelsFilterOnEnter);
     document.getElementById("models-btn-apply").addEventListener("click", async () => {
       if (modelsState.selected.length === 0) {
@@ -3903,8 +4014,8 @@
       }
       const confirmed = window.confirm(
         t(
-          'Replace translationModels for provider "{{provider}}" with {{count}} model(s)? The current config file will be copied to a timestamped backup first.',
-          { provider: modelsState.provider, count: modelsState.selected.length }
+          'Replace translationModels for provider "{{provider}}" with {{count}} models? The current config file will be copied to a timestamped backup first.',
+          { plurals: true, provider: modelsState.provider, count: modelsState.selected.length }
         )
       );
       if (!confirmed) return;
@@ -3962,7 +4073,7 @@
       if (tab === "glossary") loadGlossary();
       if (tab === "stats") loadStats();
       if (tab === "usage") loadUsage();
-      if (tab === "models") void modelsLoad();
+      if (tab === "models" && !modelsState.loading) void modelsLoad();
     });
   });
 

@@ -194,8 +194,9 @@ export async function runBenchModels(
   console.log(
     chalk.bold(
       t(
-        'bench-models: provider "{{provider}}" — benchmarking {{count}} model(s) ({{source}} → {{target}}).',
+        'bench-models: provider "{{provider}}" — benchmarking {{count}} models ({{source}} → {{target}}).',
         {
+          plurals: true,
           provider: activeProvider,
           count: models.length,
           source: sourceLocale,
@@ -210,7 +211,8 @@ export async function runBenchModels(
   const concurrency = Math.max(1, Math.floor(config.concurrency ?? DEFAULT_BENCH_CONCURRENCY));
   console.log(
     chalk.gray(
-      t("Running {{count}} model(s), up to {{concurrency}} in parallel…", {
+      t("Running {{count}} models, up to {{concurrency}} in parallel…", {
+        plurals: true,
         count: models.length,
         concurrency: Math.min(concurrency, models.length),
       })

@@ -304,10 +304,10 @@ SQLite 資料庫（透過 `node:sqlite`）儲存列，其金鑰為 `(source_hash
 
 此工具會將其自己的使用者介面 — CLI 說明、高流量日誌/摘要/錯誤訊息，以及翻譯儀表板 — 與其為您翻譯的內容分開進行本地化。
 
-- **地區設定解析** (`resolveUiLocale` 於 `src/core/ui-locale.ts`)：從 `-L` / `--ui-lang` > `AI_I18N_LANG` > 設定 `uiLanguage` > 主機作業系統地區設定 (`Intl.DateTimeFormat().resolvedOptions().locale`) 中選取 UI 地區設定。候選項目會正規化，並與隨附的套件集完全比對或依最接近的變體比對 (例如 `pt-PT` → `pt-BR`、`en-US` → `en-GB`)，回退至來源地區設定 (`en-GB`)。CLI 會在建置說明之前 (預先剖析 argv 掃描) 解析一次，並在載入設定後再次解析，以便 `uiLanguage` 適用 (旗標和環境變數仍然優先)。
-- **執行階段** (`src/i18n/index.ts`)：具有 <code v-pre>{{name}}</code> 內插的最小 `t(source, vars)`，透過英文來源字串對應 `src/i18n/locales/<code>.json` 中扁平的每個地區設定套件 (在建置時複製到 `dist/i18n/locales`)。遺失的鍵或套件會傳回來源文字。這與 UI 字串的「鍵即預設值」模型相同 — 沒有雜湊查詢。
-- **儀表板**：伺服器會公開 `GET /api/ui-i18n`，傳回解析的 UI 地區設定的 `{ locale, dir, bundle }`；前端會設定 `<html lang>` / `dir`，並透過 `data-i18n*` 屬性本地化靜態標記。
-- **內部測試**：套件由 `pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) 產生，它會擷取並翻譯 `ai-i18n-tools.config.json` 中的 CLI 和儀表板 `ui` 區塊。目錄鍵來自 `src/cli/` 和 `src/i18n/` 中的 `t()` 呼叫，以及 `src/dashboard-app/index.html` 中儀表板的 `data-i18n*` 標記。
+- **地區解析** (`resolveUiLocale` 在 `src/core/ui-locale.ts` 中)：從 `-L` / `--ui-lang` > `AI_I18N_LANG` > 設定 `uiLanguage` > 主機作業系統地區 (`Intl.DateTimeFormat().resolvedOptions().locale`) 中選取 UI 地區。候選地區會經過標準化，並與隨附的套件集進行精確匹配或尋找最接近的變體 (例如 `pt-PT` → `pt-BR`，`en-US` → `en-GB`)，若無法匹配則回退至來源地區 (`en-GB`)。CLI 會在建立說明文件前（預解析 argv 掃描）以及載入設定後各解析一次，以確保 `uiLanguage` 生效（旗標與環境變數仍具有最高優先權）。
+- **執行階段** (`src/i18n/index.ts`)：一個極簡的 `t(source, vars)`，包含 <code v-pre>{{name}}</code> 插值，以英文來源字串為鍵，對應 `src/i18n/locales/<code>.json` 中每個地區的扁平化套件（建置時複製到 `dist/i18n/locales`）。使用 `plurals: true` 的呼叫會從該套件的 `<hash>_<form>` 鍵中選取 CLDR 基數形式，包含來源地區檔案。遺失的鍵或套件會回傳來源文字。純字串保持「鍵即預設值」——不會對其進行雜湊查詢。一則訊息僅能對一個計數進行複數化；若有第二個計數名詞，則為獨立的 `t()` 呼叫，並在日誌或儀表板中合併顯示。
+- **儀表板**：伺服器會公開 `GET /api/ui-i18n` 並為已解析的 UI 地區回傳 `{ locale, dir, bundle }`；前端會設定 `<html lang>` / `dir`，透過 `data-i18n*` 屬性在地化靜態標記，並從相同的套件解析複數呼叫。
+- **內部使用**：這些套件由 `pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) 產生，該工具會提取並翻譯 `ai-i18n-tools.config.json` 中的 CLI 與儀表板 `ui` 區塊。目錄鍵來自 `src/cli/` 與 `src/i18n/` 中的 `t()` 呼叫，以及 `src/dashboard-app/index.html` 中儀表板的 `data-i18n*` 標記。
 
 ---
 

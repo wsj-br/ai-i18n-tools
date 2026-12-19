@@ -9,6 +9,23 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Fixed**: model ranking — OpenRouter `:batch`, `:free`, and `:tee` ids use the base model's ChrF and Arena scores. GPT-5.6 and GPT-6 `-pro` ids do the same, including `:batch` rows such as `openai/gpt-6.2-astra-pro:batch`. Price stays the variant's own rate.
+- **Changed**: `list-models` and `check-models` — a model with neither ChrF nor Arena prints `—` for the index instead of the stand-in floor (`39.5` with the default weights). `suggest-models` and the dashboard Models tab still print that index.
+- **Changed**: examples — `examples/fumadocs-docs` moves to Fumadocs 17 (`fumadocs-core` and `fumadocs-ui` `^17.0.2`) with `fumadocs-mdx` `^16.1.6`. Collections use the Macro API in `lib/source.ts`, page content loads through `page.data.load()`, and the `fumadocs-mdx` postinstall step is gone.
+- **Fixed**: pnpm — drop project-level `skills.dirs` from `pnpm-workspace.yaml`. pnpm 12.30 ignores a non-empty list there and warns on every command; skill link directories are now machine policy in the global `config.yaml`.
+- **Fixed**: `list-models` and `check-models` — a negative catalog rate (OpenRouter's `-1` unpublished-price sentinel) prints `n.a.` instead of `$-1000000.000`.
+- **Added**: `check-models` and `list-models` — each model row includes the `suggest-models` quality index (`index:`). A model that is not ranked shows `—`.
+- **Changed**: tool UI — counted messages such as cleanup rows use cardinal plurals (`plurals: true`). A line that counts two nouns is split into one `t()` call per noun. The self-i18n runtime and the Translation Dashboard select the CLDR form for the active UI locale.
+- **Fixed**: statistics — plain coverage omits `sourceLocale`. Source text is the catalog `source` field, so that locale is not a missing translation. `status` already omitted it.
+- **Fixed**: statistics — plural completeness keeps `sourceLocale`, because source-locale plural forms are generated. The UI model × locale matrix includes that locale so those models are visible.
+- **Fixed**: statistics — UI model×locale percentages use the full catalog (plain entries plus plural groups), so a locale column no longer exceeds 100%.
+- **Added**: `suggest-models` — `--max-output` keeps models whose output price per 1M tokens is at most that many USD. The Models tab has the same filter.
+- **Fixed**: OpenRouter model list — `list-models`, `suggest-models` (including the dashboard Models tab), and the filter that runs before translation omit an id that `GET /models` still lists when `GET /models/<id>/endpoints` has no provider. They do not print that omission. `check-models` and `doctor` use the same check and still fail that id. Rolling aliases (`~…`), `openrouter/…` routers, and rows priced `-1` stay, because that endpoints document is not a provider roster.
+- **Changed**: OpenRouter model list — a successful `GET /models/<id>/endpoints` check is reused for six hours from `<cacheDir>/openrouter-serving-providers.json`. `list-models`, `suggest-models`, `check-models`, `doctor`, and the translation filter share that file. An id that is missing or older than six hours is checked again. A failed check is not stored. `--refresh` on `list-models`, `check-models`, and `suggest-models` checks those ids again. `GET /models` is still requested every time.
+- **Changed**: glossary — the skill and English glossary guide warn that `Force` rewrites slugs and ordinary-word matches, and that `Force` or `Context` columns must be in the header.
+- **Fixed**: dashboard Models tab - show a loading indicator and pause model controls until suggestions are ready; allow retry after a load error without enabling actions on stale results.
+- **Fixed**: `dashboard` - exit before starting the server or opening the browser when the active provider requires a missing API key.
+- **Fixed**: `doctor` — `--fix-gitignore` rewrites a `cacheDir` or `cacheDir/` line to `cacheDir/*`, and drops a duplicate directory line when `cacheDir/*` is already present, so `!cacheDir/cache.db` can keep `cache.db`. The directory-ignore warning names that command.
 - **Changed**: scripts — `scripts/cleanup-actions.sh` (renamed from `cleanup-failed-actions.sh`) still deletes failed, cancelled, timed-out, and startup-failure Actions runs. It keeps the newest 3 successful runs of CI, Deploy Docs, and Release binaries, and deletes every successful Dependabot Updates and Dependency Graph run.
 - **Changed**: scripts — `cleanup-actions.sh` prints delete progress as `1/N`, `2/N`, … before each Actions run is removed.
 

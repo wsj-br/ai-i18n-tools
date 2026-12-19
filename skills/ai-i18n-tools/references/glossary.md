@@ -41,15 +41,26 @@ with the standard header. It refuses to overwrite an existing file. Columns:
 | `Original language string` | Source-locale term (also accepts `en`/`english`). |
 | `locale` | Target locale, or `*` for every `targetLocales` entry. |
 | `Translation` | Required locale translation for that term. |
-| `Force` | `true`/`yes`/`1` replaces the term in output, not just a hint. |
+| `Force` | `true`/`yes`/`1` writes `Translation` over each match, not just a hint. |
 | `Context` | Optional source-language usage note (also accepts `Notes`). |
 
 - A `*` row applies to all targets; an exact-locale row overrides the `*` value.
 - Rows missing source, locale, or translation are skipped.
-- To keep a term untranslated, add a row whose `Translation` equals the source and
-  set `Force` to `true`.
-- `Force` protects the replacement like a placeholder; use it for brand names and
-  fixed terminology, not ordinary wording preferences.
+- `Force` runs on the raw segment before fenced code, heading ids, HTML, URLs,
+  image paths, and inline code are masked. The CSV translation is what gets
+  masked, so `homepage-summary.png` becomes `Homepage-summary.png`.
+- A match needs whitespace or punctuation on both sides. `-` and `#` qualify,
+  so a term matches inside slugs and filenames. Matching ignores case, so
+  forcing Homepage also rewrites "the docs homepage". A letter on either side
+  does not match (`gethomepage.dev`).
+- Do not force a term that occurs in a heading id, filename, URL, fenced
+  sample, or as an ordinary word. Use an unforced row plus a `Context` note,
+  and say that the note does not guarantee the wording.
+- On a `Force` row, leave `Context` empty for a narrow refresh. A `Context`
+  note refreshes every cached segment in that locale.
+- To add `Force` or `Context` to an existing file, add those columns to the
+  header first. A longer row is rejected. `en` / `english` remain accepted
+  names for the source column.
 
 ## Configure
 

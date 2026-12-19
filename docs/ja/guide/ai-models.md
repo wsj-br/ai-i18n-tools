@@ -11,7 +11,7 @@
 <a id="from-the-command-line"></a>
 ### コマンドラインから
 
-`suggest-models` は、アクティブなプロバイダーが現在提供しているチャットモデルをランク付けし、短い表を出力します。品質がデフォルトです。インデックスはlanguagebench ChrFとArena Scoreです。価格は別の列であり、ソート順の一部であり、インデックスの一部ではありません。
+`suggest-models`は、現在アクティブなプロバイダーが提供しているチャットモデルをランク付けし、短い表を表示します。デフォルトは品質順で、インデックスはlanguagebenchのChrFとArena Scoreです。価格は独立した列であり、ソート順序であってインデックスの一部ではありません。OpenRouterの場合、どのプロバイダーも提供していない行はランク付けの前に除外されるため、`--apply`で出力したり書き込んだりすることはできません。「モデル」タブでも同じリストが使用されます。
 
 ```bash
 ai-i18n-tools suggest-models
@@ -27,7 +27,7 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply`は`providers.<active>.translationModels`を置き換えます。まず、現在の設定を兄弟の`ai-i18n-tools.config.{timestamp}.backup.json`にコピーします。`uiModels`と`localeModels`はそのままです。`--top`（デフォルトは8）は、テーブルと`--apply`に含まれるIDの数です。最初のIDは、翻訳が最初に試行するものです。そのリストには、`--max-price`と`--min-delta`を追加します。価格上限は、フォールバックが予算を超えるコストになるのを防ぎ、インデックスギャップは、その上位に保持されているモデルからわずかな差しかないモデルを除外します。
+`--apply` は `providers.<active>.translationModels` を置き換えます。まず現在の設定を兄弟要素である `ai-i18n-tools.config.{timestamp}.backup.json` にコピーします。`uiModels` と `localeModels` はそのまま維持されます。`--top` (デフォルトは 8) は、テーブルと `--apply` に含める ID の数です。最初の ID は、翻訳で最初に試行される ID です。そのリストには、`--max-price`、`--max-output`、および `--min-delta` を追加してください。価格上限はフォールバックが予算を超えることを防ぎ、インデックスギャップは、その上位に保持されたモデルからわずかな差しかないモデルを除外します。
 
 `--price` は、品質と価格のフロンティア上で最も安価なモデルを最初にリストし、品質の最低基準を維持します。そのため、測定値のない安価なモデルは、スコアを持つモデルよりも下に表示されます。`--quality` がデフォルトです。両方のフラグを渡すとエラーになります。
 
@@ -42,16 +42,16 @@ ai-i18n-tools dashboard
 
 **モデル**を開きます。**品質**または**価格**を選択します。希望する行にチェックを入れます。チェックされた行が上から順に、翻訳が試行する順序になります。**構成を更新**をクリックすると確認が求められ、同様のバックアップが書き込まれ、その順序が`translationModels`に保存されます。自分で貼り付けたい場合は、**JSONをコピー**で`{ "translationModels": [...] }`のフラグメントをクリップボードにコピーできます。
 
-**最大ブレンド価格** と **最小インデックス差分** は`suggest-models --max-price`と`--min-delta`に一致します。コントロールと列：[モデルタブ](/ja/guide/translation-dashboard/models)。
+**Max blended price**、**Max output price**、および **Min index delta** は、`suggest-models --max-price`、`--max-output`、および `--min-delta` に対応しています。コントロールと列については、[Models tab](/ja/guide/translation-dashboard/models) を参照してください。
 
 <a id="how-the-ranking-chooses"></a>
-### ランキングの選択方法
+### ランク付けの選択方法
 
 このリストは、プロバイダーのライブチャットカタログのベンチマークランキングです。初回実行時には3つの公開データセットをダウンロードするため、時間がかかる場合があります。それ以降の実行では、7日間のキャッシュを再利用します。
 
-| シグナル | 貢献内容 | ソース |
-| --- | --- | --- |
-| ChrF | プロジェクトの言語における翻訳品質 | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
+| シグナル            | 貢献内容                                         | ソース                                                                                            |
+| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ChrF              | プロジェクトの言語に対する翻訳品質            | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
 | アリーナスコア | 直接比較による全体的な好み | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | 100万トークンあたりのUSD | 入力、出力、およびブレンド価格 `(3 × input + output) / 4` | プロバイダーが料金を公開している場合はそのカタログ、それ以外の場合は[models.dev](https://models.dev/) (MIT) |
 
@@ -60,6 +60,8 @@ ai-i18n-tools dashboard
 ChrFは、プロジェクトの`sourceLocale`と`targetLocales`に対するlanguagebenchの翻訳スコアを使用します。ロケールはlanguagebenchの言語コード(プライマリサブタグ)にマッピングされ、`pt-BR`から`pt`、`zh-Hant`から`zh`などのエイリアスがあります。これらの言語をうまく翻訳するモデルは、一般的にスコアが高いだけのモデルよりも上位にランク付けされます。埋め込み、画像、音声、その他の非チャットモデルはスキップされ、有効期限が切れたIDも同様です。
 
 インデックスはChrFとアリーナスコアです。価格は含まれません。スコアはChrF（デフォルト55%）とアリーナスコア（デフォルト45%）に重み付けされ、それぞれプロバイダーのチャットカタログで最高のスコアに対して正規化され、0〜100のスケールで小数点以下1桁に丸められます。代替値（ChrFには`0.35`、アリーナには`0.45`）は、測定値が欠落している場合にのみ適用されます。テーブルには`—`と表示されます。
+
+`:batch`、`:free`、または`:tee`を追加するOpenRouter IDは、ベースIDと同じChrFスコアおよびArenaスコアを使用します。バリアントは独自の価格を維持します。GPT-5.6以降、OpenAI `-pro` IDはプロ推論モードにおける同一モデルであるため、ベンチマークで`-pro`スラッグが個別にスコアリングされていない場合は、ベースIDのスコアを使用します。
 
 品質フロアは、最小ChrFしきい値です（品質の場合は候補プールで最高のChrFのデフォルト70%、価格の場合は60%）。このフロアを下回るモデル（ChrF測定値がないモデルを含む）は、フロアをクリアしたモデルの後にソートされ、フロンティア列に`—`と表示されます。デフォルトプロファイルである品質は、インデックスでソートされ、インデックスが同じ場合はより安価なブレンド価格で区別されます。価格は、フロンティアティア（ティア1が最も安価なものから、次にティア2、といった順）でモデルを並べます。オプションのカスタムウェイトとフロアは[`modelSuggestion`](/ja/reference/configuration#modelsuggestion-optional)にあります。
 
@@ -79,7 +81,7 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
 
 エイリアスではない完全な同点（同じブレンド価格とインデックスで、トークン価格またはスコアが異なる場合）は、ティアを共有します。インデックスはテーブルに示されているように比較され、小数点以下1桁に丸められます。
 
-ティアはカタログ全体で計算されるため、`--max-price`、`--min-delta`、および`--top`は行を再番号付けせずに非表示にします。完全なリストでティア1のモデルは、価格上限後もティア1のままです。`--max-price`は、予算を超えるモデルを削除します。それは、上限以下のすべての支配されている行を削除するわけではありません。フロンティア列とテーブルの下の行にそれらが表示されます。
+ティアはカタログ全体で計算されるため、`--max-price`、`--max-output`、`--min-delta`、および `--top` は行を非表示にしても番号を振り直しません。フルリストでティア 1 のモデルは、価格上限が適用された後もティア 1 のままです。`--max-price` はブレンド予算を超えるモデルを除外し、`--max-output` は出力予算を超えるモデルを除外します。どちらも、上限以下のすべての支配された行を削除するわけではありません。フロンティア列とテーブルの下の線にそれらが表示されます。
 
 `--price`は、ティア1を最も安価なものから最も高価なものへとリストし、次にティア2も同様にリストします。デフォルトである品質は、インデックスでソートされ、フロンティア列をラベルとして扱います。
 
@@ -88,7 +90,7 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
 `--json`、`--list`、およびスコア計算式を含むすべてのフラグについては、[suggest-models](/ja/reference/cli-commands/models#suggest-models)を参照してください。
 
 <a id="why-the-list-has-more-than-one-model"></a>
-## リストに複数のモデルがある理由
+## リストに複数のモデルが含まれる理由
 
 <a id="model-fallback-chain"></a>
 ### モデルのフォールバックチェーン
@@ -101,8 +103,8 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
 
 **解決階層** (重複排除、順序保持):
 
-| パイプライン | 順序 |
-| --- | --- |
+| パイプライン                                     | 順序                                                     |
+| -------------------------------------------- | --------------------------------------------------------- |
 | UI (`translate-ui`、複数形、`proofread-ui`) | `localeModels(locale)` → `uiModels` → `translationModels` |
 | ドキュメント、JSON、SVG | `localeModels(locale)` → `translationModels` |
 
@@ -124,10 +126,7 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
         "deepseek/deepseek-v4-flash",
         "openai/gpt-5-mini"
       ],
-      "uiModels": [
-        "anthropic/claude-sonnet-latest",
-        "openai/gpt-5.4"
-      ],
+      "uiModels": ["anthropic/claude-sonnet-latest", "openai/gpt-5.4"],
       "localeModels": [
         { "locale": "ja", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
         { "locale": "ko", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
@@ -142,7 +141,7 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
 `init`からのプリセットリスト、およびフィールドリファレンス：[設定 —](/ja/reference/configuration#provider-and-providers) `provider` [および](/ja/reference/configuration#provider-and-providers) `providers`。
 
 <a id="check-list-and-benchmark"></a>
-## 確認、リスト表示、ベンチマーク
+## チェック、リスト化、およびベンチマーク
 
 リストがconfigに設定されると、これらのコマンドでそれを検査できます。それらを使用する前に翻訳を実行できます。
 
@@ -153,17 +152,21 @@ ChrF、アリーナスコア、入力価格、出力価格を共有する2つの
 
 ```bash
 ai-i18n-tools check-models
+ai-i18n-tools check-models --refresh
 ```
 
-プロバイダーの`GET /models`エンドポイントを呼び出し、`translationModels`、`uiModels`、`localeModels`内のすべてのIDをチェックし、見つからないIDや`expiration_date`を過ぎたIDを報告し、設定されたIDのいずれかが無効な場合はゼロ以外の値で終了します。プロバイダーが価格を公開している場合(OpenRouterとCheaper Inferenceは公開しています)、100万トークンあたりのUSDも表示されます。
+プロバイダーの`GET /models`エンドポイントを呼び出し、`translationModels`、`uiModels`、および`localeModels`内のすべてのIDを確認します。欠落しているIDや`expiration_date`を過ぎたIDを報告し、構成されたIDが無効な場合はゼロ以外の終了コードで終了します。プロバイダーが価格を公開している場合（OpenRouterおよびCheaper Inferenceが該当）、100万トークンあたりの米ドル価格も表示されます。各有効な行には、`suggest-models`と同じ品質インデックスである`index`が含まれます。ランク付けされていない行、またはChrFとArenaのいずれも持たない行には、`—`が表示されます。
+
+OpenRouterでは、すべてのプロバイダーが提供を停止した後も行を保持できます。`expiration_date`は空のままとなり、チャットは「no provider serves this model anymore.」というエラーで失敗します。プロバイダーリストは`GET /models/<id>/endpoints`であり、`GET /models`上の行ではありません。`check-models`、`doctor`、`list-models`、`suggest-models`、および翻訳前に実行されるフィルターはすべてそのプロバイダーリストを使用します。`check-models`と`doctor`は、リストが空の設定済みIDを拒否します。`list-models`と`suggest-models`は、利用可能なモデルからそれを除外します。ローリングエイリアス（`~…`）、`openrouter/…`ルーター、および`-1`と価格設定された行は保持されます。これは、そのエンドポイントドキュメントがプロバイダー名簿ではなく、チャットが引き続きそのIDを受け入れるためです。成功したプロバイダーチェックは、`<cacheDir>/openrouter-serving-providers.json`から6時間再利用されます。`list-models`、`check-models`、`suggest-models`での`--refresh`は、再度チェックを行います。
 
 <a id="list-models"></a>
 ### `list-models`
 
-プロバイダーが公開している完全なカタログを、IDでソートして出力します。ランキングから漏れたIDを調べるのに使用します。
+プロバイダーが公開しているカタログをID順に並べ替えて出力します。ランキングから除外されたIDを検索する際に使用してください。各行には、`suggest-models`と同じ品質`index`が含まれます。OpenRouterの場合、リストには残っているもののプロバイダーリストが空のIDは省略されます。期限切れの行は残り、`[expired]`とマークされ、インデックスには`—`が表示されます。ChrFとArenaのいずれも持たない行には、`—`も表示されます。
 
 ```bash
 ai-i18n-tools list-models
+ai-i18n-tools list-models --refresh
 ```
 
 <a id="bench-models"></a>
@@ -184,7 +187,7 @@ ai-i18n-tools bench-models --text "Hello world" --source en --target de --model 
 コマンドの詳細: [CLI — モデルと言語](/ja/reference/cli-commands/models)。
 
 <a id="further-reference"></a>
-## 詳細情報
+## さらなる参照
 
 - [LLM プロバイダー](/ja/guide/providers-and-models) — プリセット、API キー、および`-P`を使用したプロバイダーの切り替え。
 - [モデルタブ](/ja/guide/translation-dashboard/models) — ダッシュボードでの同じランキング。

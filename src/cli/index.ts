@@ -78,7 +78,11 @@ import {
   writeAtomicUtf8,
 } from "./helpers.js";
 import { normalizeLocale } from "../core/config.js";
-import { resolveActiveProvider } from "../core/llm-providers.js";
+import {
+  resolveActiveProvider,
+  resolveApiKey,
+  resolveProviderSettings,
+} from "../core/llm-providers.js";
 import { collectFilesByExtension, collectFilesRelativeToRoot } from "./file-utils.js";
 import { filterFumadocsDotMarkdownSources } from "../core/fumadocs-dot-source-filter.js";
 import { loadTranslateIgnore, isIgnored } from "../utils/ignore-parser.js";
@@ -143,7 +147,7 @@ import { pluralTranslatedLocaleHasContent } from "../core/plural-forms.js";
 import { bundledMasterAvailable, isRunningInSea } from "../core/sea-assets.js";
 import { isPluralStringsEntry, type I18nConfig } from "../core/types.js";
 import { BUILD_TIMESTAMP_ISO, PACKAGE_VERSION } from "../build-info.generated.js";
-import { computeProjectStats } from "../core/project-stats.js";
+import { computeProjectStats, uiModelShareDenominator } from "../core/project-stats.js";
 import { parseSlugStyle, resolvePymdownOptions, runWriteHeadingIds } from "./write-heading-ids.js";
 import { runCheckModels } from "./check-models.js";
 import { DOCTOR_EXIT_ERROR, runDoctor } from "./doctor.js";
@@ -647,7 +651,9 @@ program
   .option("--json", t("Print the report as JSON"), false)
   .option(
     "--fix-gitignore",
-    t("Add the missing cache, environment, and temporary-file lines to .gitignore"),
+    t(
+      "Add missing .gitignore lines and replace a cache-directory ignore so cache.db stays tracked"
+    ),
     false
   )
   .action(
@@ -691,32 +697,52 @@ program
   .command("check-models")
   .description(
     t(
-      "Verify configured model ids against the active provider's catalog and print input/output pricing (USD per 1M tokens)"
+      "Verify configured model ids against the active provider's catalog and print input/output pricing (USD per 1M tokens). For OpenRouter, also reject an id that no provider serves"
     )
   )
-  .action(async (_opts, cmd: Command) => {
+  .option(
+    "--refresh",
+    t("Check OpenRouter providers again instead of using the 6-hour cache"),
+    false
+  )
+  .action(async (opts: { refresh?: boolean }, cmd: Command) => {
     const { configFlag, cwd, providerOverride } = withConfig(cmd);
-    const { config } = loadConfigOrExit(configFlag, cwd, providerOverride);
+    const { config, projectRoot } = loadConfigOrExit(configFlag, cwd, providerOverride);
     try {
-      const { exitCode } = await runCheckModels(config);
+      const { exitCode } = await runCheckModels(config, projectRoot, {
+        refresh: opts.refresh === true,
+      });
       process.exitCode = exitCode;
     } catch {
       process.exitCode = 1;
     }
-  });
+  })
+  .addHelpText(
+    "after",
+    `\n${t(`Examples:
+  ai-i18n-tools check-models
+  ai-i18n-tools check-models --refresh`)}\n`
+  );
 
 program
   .command("list-models")
   .description(
     t(
-      "List the models advertised by the active provider's OpenAI-compatible `GET /models` endpoint (active provider follows the config `provider` key; override with -P/--provider). Shows input/output pricing (USD per 1M tokens) when the provider returns it"
+      "List the models advertised by the active provider's OpenAI-compatible `GET /models` endpoint (active provider follows the config `provider` key; override with -P/--provider). Shows input/output pricing (USD per 1M tokens) when the provider returns it. For OpenRouter, omits an id that no provider serves"
     )
   )
-  .action(async (_opts, cmd: Command) => {
+  .option(
+    "--refresh",
+    t("Check OpenRouter providers again instead of using the 6-hour cache"),
+    false
+  )
+  .action(async (opts: { refresh?: boolean }, cmd: Command) => {
     const { configFlag, cwd, providerOverride } = withConfig(cmd);
-    const { config } = loadConfigOrExit(configFlag, cwd, providerOverride);
+    const { config, projectRoot } = loadConfigOrExit(configFlag, cwd, providerOverride);
     try {
-      const { exitCode } = await runListModels(config);
+      const { exitCode } = await runListModels(config, projectRoot, {
+        refresh: opts.refresh === true,
+      });
       process.exitCode = exitCode;
     } catch {
       process.exitCode = 1;
@@ -726,6 +752,7 @@ program
     "after",
     `\n${t(`Examples:
   ai-i18n-tools list-models
+  ai-i18n-tools list-models --refresh
   ai-i18n-tools -P openai list-models`)}\n`
   );
 
@@ -733,7 +760,7 @@ program
   .command("suggest-models")
   .description(
     t(
-      "Rank the active provider's chat models by translation quality or price and optionally write the top ids to translationModels"
+      "Rank the active provider's chat models by translation quality or price and optionally write the top ids to translationModels. For OpenRouter, skips an id that no provider serves"
     )
   )
   .option(
@@ -765,6 +792,10 @@ program
     )
   )
   .option(
+    "--max-output <usd>",
+    t("Keep models whose output price, USD per 1M tokens, is at most this many USD")
+  )
+  .option(
     "--min-delta <points>",
     t(
       "Keep a model only when its index differs by at least this many points from the previous kept model"
@@ -772,7 +803,9 @@ program
   )
   .option(
     "--refresh",
-    t("Redownload languagebench, Arena, and models.dev instead of using the 7-day cache"),
+    t(
+      "Redownload languagebench, Arena, and models.dev instead of using the 7-day cache, and check OpenRouter providers again instead of using the 6-hour cache"
+    ),
     false
   )
   .action(
@@ -786,6 +819,7 @@ program
         refresh?: boolean;
         list?: boolean;
         maxPrice?: string;
+        maxOutput?: string;
         minDelta?: string;
       },
       cmd: Command
@@ -802,6 +836,7 @@ program
       }
       const top = Number(opts.top);
       const maxPrice = opts.maxPrice === undefined ? undefined : Number(opts.maxPrice);
+      const maxOutput = opts.maxOutput === undefined ? undefined : Number(opts.maxOutput);
       const minDelta = opts.minDelta === undefined ? undefined : Number(opts.minDelta);
       try {
         const { exitCode } = await runSuggestModels(config, projectRoot, configPath, {
@@ -813,6 +848,7 @@ program
           refresh: opts.refresh === true,
           list: opts.list === true,
           ...(maxPrice !== undefined ? { maxPrice } : {}),
+          ...(maxOutput !== undefined ? { maxOutput } : {}),
           ...(minDelta !== undefined ? { minDelta } : {}),
         });
         process.exitCode = exitCode;
@@ -829,7 +865,7 @@ program
   ai-i18n-tools suggest-models --price --top 8 --json
   ai-i18n-tools suggest-models --quality --apply
   ai-i18n-tools suggest-models --list
-  ai-i18n-tools suggest-models --max-price 2 --min-delta 2
+  ai-i18n-tools suggest-models --max-price 2 --max-output 10 --min-delta 2
   ai-i18n-tools suggest-models --refresh`)}\n`
   );
 
@@ -1257,8 +1293,9 @@ program
       console.log(
         chalk.green(
           "\n" +
-            t("✅ write-heading-ids: {{written}} file(s) updated, {{unchanged}} unchanged", {
-              written: sum.filesWritten,
+            t("✅ write-heading-ids: {{count}} files updated, {{unchanged}} unchanged", {
+              plurals: true,
+              count: sum.filesWritten,
               unchanged: sum.filesUnchanged,
             })
         )
@@ -1266,8 +1303,9 @@ program
       if (sum.translatedFilesWritten + sum.translatedFilesUnchanged > 0) {
         console.log(
           chalk.green(
-            t("   Repositioned {{written}} translated file(s), {{unchanged}} unchanged", {
-              written: sum.translatedFilesWritten,
+            t("   Repositioned {{count}} translated files, {{unchanged}} unchanged", {
+              plurals: true,
+              count: sum.translatedFilesWritten,
               unchanged: sum.translatedFilesUnchanged,
             })
           )
@@ -1347,16 +1385,25 @@ program
         write: Boolean(opts.write),
         verbose: Boolean(g.verbose),
       });
+      const markersClause =
+        "(" + t("+{{count}} markers", { plurals: true, count: sum.markersAdded }) + ")";
       const headline = sum.written
-        ? t("✅ mark-html: {{changed}}/{{scanned}} file(s) updated (+{{added}} marker(s))", {
+        ? t("✅ mark-html: {{changed}}/{{count}} files updated", {
+            plurals: true,
             changed: sum.filesChanged,
-            scanned: sum.filesScanned,
-            added: sum.markersAdded,
-          })
-        : t(
-            "✅ mark-html (dry run): {{changed}}/{{scanned}} file(s) would change (+{{added}} marker(s)); re-run with --write to apply",
-            { changed: sum.filesChanged, scanned: sum.filesScanned, added: sum.markersAdded }
-          );
+            count: sum.filesScanned,
+          }) +
+          " " +
+          markersClause
+        : t("✅ mark-html (dry run): {{changed}}/{{count}} files would change", {
+            plurals: true,
+            changed: sum.filesChanged,
+            count: sum.filesScanned,
+          }) +
+          " " +
+          markersClause +
+          "; " +
+          t("re-run with --write to apply");
       console.log(chalk.green("\n" + headline));
     } catch (e) {
       console.error(
@@ -1422,26 +1469,30 @@ program
           verbose: Boolean(g.verbose),
         });
         const headline = sum.written
-          ? t(
-              "✅ migrate-intlayer: {{changed}}/{{scanned}} file(s) updated, {{leaves}} leaf/leaves imported, {{reviews}} manual-review site(s) — see {{report}}",
-              {
-                changed: sum.filesChanged,
-                scanned: sum.filesScanned,
-                leaves: sum.leavesImported,
-                reviews: sum.reviews,
-                report: sum.reportPath,
-              }
-            )
-          : t(
-              "✅ migrate-intlayer (dry run): {{changed}}/{{scanned}} file(s) would change, {{leaves}} leaf/leaves, {{reviews}} manual-review site(s); re-run with --write to apply — see {{report}}",
-              {
-                changed: sum.filesChanged,
-                scanned: sum.filesScanned,
-                leaves: sum.leavesImported,
-                reviews: sum.reviews,
-                report: sum.reportPath,
-              }
-            );
+          ? t("✅ migrate-intlayer: {{changed}}/{{count}} files updated", {
+              plurals: true,
+              changed: sum.filesChanged,
+              count: sum.filesScanned,
+            }) +
+            ", " +
+            t("{{count}} leaves imported", { plurals: true, count: sum.leavesImported }) +
+            ", " +
+            t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+            " — " +
+            t("see {{report}}", { report: sum.reportPath })
+          : t("✅ migrate-intlayer (dry run): {{changed}}/{{count}} files would change", {
+              plurals: true,
+              changed: sum.filesChanged,
+              count: sum.filesScanned,
+            }) +
+            ", " +
+            t("{{count}} leaves", { plurals: true, count: sum.leavesImported }) +
+            ", " +
+            t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+            "; " +
+            t("re-run with --write to apply") +
+            " — " +
+            t("see {{report}}", { report: sum.reportPath });
         console.log(chalk.green("\n" + headline));
       } catch (e) {
         console.error(
@@ -1511,25 +1562,30 @@ program
           debugFailed: Boolean(g.debugFailed),
         });
         const headline = sum.written
-          ? t(
-              "✅ translate-intlayer: {{changed}} file(s) updated, {{pairs}} leaf×locale translated ({{missing}} missing, {{stale}} stale) across {{dicts}} dictionary/dictionaries",
-              {
-                changed: sum.filesChanged,
-                pairs: sum.pairsTranslated,
-                missing: sum.pairsMissing,
-                stale: sum.pairsStale,
-                dicts: sum.dictionaries,
-              }
-            )
+          ? t("✅ translate-intlayer: {{count}} files updated", {
+              plurals: true,
+              count: sum.filesChanged,
+            }) +
+            ", " +
+            t("{{pairs}} leaf×locale translated ({{missing}} missing, {{stale}} stale)", {
+              pairs: sum.pairsTranslated,
+              missing: sum.pairsMissing,
+              stale: sum.pairsStale,
+            }) +
+            " " +
+            t("across {{count}} dictionaries", { plurals: true, count: sum.dictionaries })
           : t(
-              "✅ translate-intlayer (dry run): {{pairs}} leaf×locale would be translated ({{missing}} missing, {{stale}} stale) across {{dicts}} dictionary/dictionaries; re-run without --dry-run to apply",
+              "✅ translate-intlayer (dry run): {{pairs}} leaf×locale would be translated ({{missing}} missing, {{stale}} stale)",
               {
                 pairs: sum.pairsTranslated,
                 missing: sum.pairsMissing,
                 stale: sum.pairsStale,
-                dicts: sum.dictionaries,
               }
-            );
+            ) +
+            " " +
+            t("across {{count}} dictionaries", { plurals: true, count: sum.dictionaries }) +
+            "; " +
+            t("re-run without --dry-run to apply");
         console.log(chalk.green("\n" + headline));
       } catch (e) {
         console.error(
@@ -1583,26 +1639,30 @@ program
       console.log(
         chalk.green(
           sum.written
-            ? t(
-                "✅ migrate-python-i18n: {{changed}}/{{scanned}} file(s) updated, {{edits}} rewrite(s), {{reviews}} manual-review site(s) — see {{report}}",
-                {
-                  changed: sum.filesChanged,
-                  scanned: sum.filesScanned,
-                  edits: sum.edits,
-                  reviews: sum.reviews,
-                  report: sum.reportPath,
-                }
-              )
-            : t(
-                "✅ migrate-python-i18n (dry run): {{changed}}/{{scanned}} file(s) would change, {{edits}} rewrite(s), {{reviews}} manual-review site(s); re-run with --write to apply — see {{report}}",
-                {
-                  changed: sum.filesChanged,
-                  scanned: sum.filesScanned,
-                  edits: sum.edits,
-                  reviews: sum.reviews,
-                  report: sum.reportPath,
-                }
-              )
+            ? t("✅ migrate-python-i18n: {{changed}}/{{count}} files updated", {
+                plurals: true,
+                changed: sum.filesChanged,
+                count: sum.filesScanned,
+              }) +
+                ", " +
+                t("{{count}} rewrites", { plurals: true, count: sum.edits }) +
+                ", " +
+                t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+                " — " +
+                t("see {{report}}", { report: sum.reportPath })
+            : t("✅ migrate-python-i18n (dry run): {{changed}}/{{count}} files would change", {
+                plurals: true,
+                changed: sum.filesChanged,
+                count: sum.filesScanned,
+              }) +
+                ", " +
+                t("{{count}} rewrites", { plurals: true, count: sum.edits }) +
+                ", " +
+                t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+                "; " +
+                t("re-run with --write to apply") +
+                " — " +
+                t("see {{report}}", { report: sum.reportPath })
         )
       );
     } catch (e) {
@@ -1661,28 +1721,34 @@ program
         console.log(
           chalk.green(
             sum.written
-              ? t(
-                  "✅ migrate-dotnet-i18n: {{changed}}/{{scanned}} file(s) updated, {{edits}} rewrite(s), {{reviews}} manual-review site(s), {{candidates}} candidate(s) — see {{report}}",
-                  {
-                    changed: sum.filesChanged,
-                    scanned: sum.filesScanned,
-                    edits: sum.edits,
-                    reviews: sum.reviews,
-                    candidates: sum.candidates,
-                    report: sum.reportPath,
-                  }
-                )
-              : t(
-                  "✅ migrate-dotnet-i18n (dry run): {{changed}}/{{scanned}} file(s) would change, {{edits}} rewrite(s), {{reviews}} manual-review site(s), {{candidates}} candidate(s); re-run with --write to apply — see {{report}}",
-                  {
-                    changed: sum.filesChanged,
-                    scanned: sum.filesScanned,
-                    edits: sum.edits,
-                    reviews: sum.reviews,
-                    candidates: sum.candidates,
-                    report: sum.reportPath,
-                  }
-                )
+              ? t("✅ migrate-dotnet-i18n: {{changed}}/{{count}} files updated", {
+                  plurals: true,
+                  changed: sum.filesChanged,
+                  count: sum.filesScanned,
+                }) +
+                  ", " +
+                  t("{{count}} rewrites", { plurals: true, count: sum.edits }) +
+                  ", " +
+                  t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+                  ", " +
+                  t("{{count}} candidates", { plurals: true, count: sum.candidates }) +
+                  " — " +
+                  t("see {{report}}", { report: sum.reportPath })
+              : t("✅ migrate-dotnet-i18n (dry run): {{changed}}/{{count}} files would change", {
+                  plurals: true,
+                  changed: sum.filesChanged,
+                  count: sum.filesScanned,
+                }) +
+                  ", " +
+                  t("{{count}} rewrites", { plurals: true, count: sum.edits }) +
+                  ", " +
+                  t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
+                  ", " +
+                  t("{{count}} candidates", { plurals: true, count: sum.candidates }) +
+                  "; " +
+                  t("re-run with --write to apply") +
+                  " — " +
+                  t("see {{report}}", { report: sum.reportPath })
           )
         );
       } catch (e) {
@@ -3605,8 +3671,9 @@ program
         for (const r of ui.byModelLocale) {
           uiMlMap.set(`${r.model}\0${r.locale}`, r.count);
         }
+        const uiCatalogTotal = uiModelShareDenominator(ui);
         const uiLocTotals = new Map(
-          ui.plainByLocale.map((row) => [row.locale, row.translated + row.missing] as const)
+          ui.modelLocales.map((locale) => [locale, uiCatalogTotal] as const)
         );
 
         const printUiMatrixChunk = (chunkLocales: string[]) => {
@@ -3641,7 +3708,7 @@ program
           console.log();
         };
 
-        const uiLocalesList = ui.plainByLocale.map((r) => r.locale);
+        const uiLocalesList = ui.modelLocales;
         if (uiLocalesList.length === 0) {
           console.log(chalk.magenta.bold(t("By model and locale")));
           console.log(chalk.gray(`  ${t("(no locale rows)")}\n`));
@@ -3921,7 +3988,7 @@ program
       }
 
       const { count, deletedRows } = cache.cleanupStaleTranslations(Boolean(opts.dryRun));
-      console.log(t("[cleanup] stale: {{count}} row(s)", { count }) + dryTag);
+      console.log(t("[cleanup] stale: {{count}} rows", { plurals: true, count }) + dryTag);
       if (opts.dryRun && deletedRows.length) {
         console.log(
           deletedRows
@@ -3969,7 +4036,8 @@ program
       const allowedLocales = getConfiguredCacheLocales(loaded);
       const prunedLocales = cache.pruneUnconfiguredLocales(allowedLocales, Boolean(opts.dryRun));
       console.log(
-        t("[cleanup] unconfigured locales (absent from config): {{count}} row(s){{locales}}", {
+        t("[cleanup] unconfigured locales (absent from config): {{count}} rows{{locales}}", {
+          plurals: true,
           count: prunedLocales.count,
           locales: prunedLocales.locales.length > 0 ? ` [${prunedLocales.locales.join(", ")}]` : "",
         }) + dryTag
@@ -4079,6 +4147,28 @@ program
 function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
   const { configFlag, cwd, providerOverride } = withConfig(cmd);
   const { config, projectRoot } = loadConfigOrExit(configFlag, cwd, providerOverride);
+  let activeProvider = "";
+  try {
+    activeProvider = resolveActiveProvider(config);
+  } catch (e) {
+    console.warn(
+      chalk.yellow(
+        t("Dashboard models tab has no active provider: {{message}}", {
+          message: e instanceof Error ? e.message : String(e),
+        })
+      )
+    );
+  }
+  if (activeProvider) {
+    try {
+      resolveApiKey(resolveProviderSettings(activeProvider, config));
+    } catch (e) {
+      console.error(chalk.red(`[dashboard] ${e instanceof Error ? e.message : String(e)}`));
+      process.exitCode = 1;
+      return;
+    }
+  }
+
   const cmdOpts = cmd.opts() as { port?: string; noOpen?: boolean };
   const port = parseInt(cmdOpts.port || String(DEFAULT_DASHBOARD_PORT), 10);
   const cache = new TranslationCache(path.join(projectRoot, config.cacheDir));
@@ -4109,18 +4199,6 @@ function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
   // Resolve the dashboard's OWN UI locale (the singleton was already reinitialized with config
   // `uiLanguage` during loadConfigOrExit); ship the matching flat bundle + direction to the browser.
   const uiLocale = getUiLocale();
-  let activeProvider = "";
-  try {
-    activeProvider = resolveActiveProvider(config);
-  } catch (e) {
-    console.warn(
-      chalk.yellow(
-        t("Dashboard models tab has no active provider: {{message}}", {
-          message: e instanceof Error ? e.message : String(e),
-        })
-      )
-    );
-  }
   let triggerShutdown: () => void = () => {};
   const app = createTranslationDashboardApp(cache, {
     cwd: projectRoot,

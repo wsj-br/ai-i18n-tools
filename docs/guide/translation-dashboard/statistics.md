@@ -32,9 +32,11 @@ Shown when `strings.json` is available:
 | Section | Meaning |
 | --- | --- |
 | Plain vs plural counts | Total non-plural and plural-group entries |
-| Plain coverage per locale | How many plain strings have a translation per locale |
-| Plural completeness per locale | How many plural groups have all required CLDR forms |
-| By model / model × locale | Same matrix layout as documentation cache |
+| Plain coverage per locale | How many plain strings have a translation per target locale |
+| Plural completeness per locale | How many plural groups have the forms `translate-ui` requires, including the source locale |
+| By model / model × locale | Same matrix layout as documentation cache. The UI matrix includes the source locale when plural groups exist, so models recorded for those forms are visible |
+
+Plain coverage omits the source locale. Its text is the catalog `source` field, so it is not counted as missing. Plural completeness keeps that locale, because `translate-ui` generates cardinal forms for it.
 
 <a id="no-editing-on-this-tab"></a>
 ## No editing on this tab

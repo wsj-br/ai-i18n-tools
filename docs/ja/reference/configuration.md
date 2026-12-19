@@ -241,7 +241,7 @@
 
 アクティブなプロバイダーのAPIキー環境変数（[プリセットテーブル](/ja/guide/providers-and-models#built-in-providers)を参照）を、環境または`.env`ファイルに設定してください。
 
-モデルリストを変更する前に、`ai-i18n-tools check-models`を実行してください。各プロバイダーについて、設定されたすべてのモデルID（`translationModels`、`uiModels`、およびすべての`localeModels`エントリ）をそのプロバイダーのライブモデルリスト（`GET /models`）と照合して検証し、欠落しているまたは`expiration_date`を過ぎたIDを報告し、有効なモデルをリスト表示し、無効なIDが1つでもあれば非ゼロで終了します。プロバイダーが価格情報を返す場合（例: OpenRouter）、推定入力/出力価格（100万トークンあたりのUSD）も表示されます。
+モデルリストを変更する前に、`ai-i18n-tools check-models`を実行してください。プロバイダーごとに、設定された各モデルID（`translationModels`、`uiModels`、およびすべての`localeModels`エントリ）をそのプロバイダーのライブモデルリスト（`GET /models`）と照合して検証し、欠落しているIDや`expiration_date`を過ぎたIDを報告し、有効なモデルを一覧表示します。設定されたIDが無効な場合は、ゼロ以外の終了コードを返します。プロバイダーが価格情報（OpenRouterなど）を返す場合、推定の入力/出力価格（100万トークンあたりの米ドル）も表示されます。OpenRouterの場合は、リストには存在していても`GET /models/<id>/endpoints`のプロバイダーリストが空であるIDも拒否されます。
 
 設定したモデルを実際の翻訳作業で比較するには、`ai-i18n-tools bench-models`を実行してください。`translationModels`、`uiModels`、および`localeModels`のすべての一意なモデルIDについて、それぞれを個別に（並列で、`concurrency`で制限）1つのサンプルを翻訳してベンチマークし、モデルごとの入力/出力トークン数、経過時間、USDコストを出力します。これにより、モデルリストを確定する前に速度と価格のバランスを検討できます。
 

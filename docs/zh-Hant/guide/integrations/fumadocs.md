@@ -258,7 +258,7 @@ Fumadocs 透過 Next.js 中介軟體提供語言前綴路由（`/docs/getting-st
 <a id="multiple-collections"></a>
 ## 多重集合
 
-Fumadocs 專案可在 `source.config.ts` 中定義多個 `defineDocs` 區塊（文件、部落格、範例）。請為每個要翻譯的集合新增一個 `docs[]` 區塊，各自擁有獨立的 `contentPaths`、`outputDir` 與 `docsRoot`。
+Fumadocs 專案可以定義多個 `defineDocs` 集合（文件、部落格、範例）。請為您翻譯的每個集合新增一個 `docs[]` 區塊，每個區塊都應包含各自的 `contentPaths`、`outputDir` 和 `docsRoot`。
 
 <a id="example-project"></a>
 ## 範例專案

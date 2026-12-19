@@ -1256,6 +1256,11 @@ export function createTranslationDashboardApp(
       res.status(400).json({ error: "--max-price must be a number >= 0." });
       return;
     }
+    const maxOutput = optionalNonNegativeQuery(req.query.maxOutput);
+    if (!maxOutput.ok) {
+      res.status(400).json({ error: "--max-output must be a number >= 0." });
+      return;
+    }
     const minDelta = optionalNonNegativeQuery(req.query.minDelta);
     if (!minDelta.ok) {
       res.status(400).json({ error: "--min-delta must be a number >= 0." });
@@ -1270,6 +1275,7 @@ export function createTranslationDashboardApp(
       });
       const models = selectSuggestRows(result.models, {
         ...(maxPrice.value !== undefined ? { maxPrice: maxPrice.value } : {}),
+        ...(maxOutput.value !== undefined ? { maxOutput: maxOutput.value } : {}),
         ...(minDelta.value !== undefined ? { minDelta: minDelta.value } : {}),
       });
       const translationModels = liveTranslationModels(

@@ -90,23 +90,75 @@ export function gitignorePatternSet(text: string): Set<string> {
   return patterns;
 }
 
+export type EnsureProjectGitignoreOptions = {
+  /**
+   * Replace `cacheDir` and `cacheDir/` with `cacheDir/*`.
+   * Git will not re-include `cache.db` under an ignored directory. A second directory
+   * line is dropped once the contents pattern is present. `init` leaves those lines.
+   */
+  rewriteDirectoryIgnore?: boolean;
+};
+
+function isGitignorePattern(raw: string, pattern: string): boolean {
+  const line = raw.trim();
+  return line.length > 0 && !line.startsWith("#") && line === pattern;
+}
+
+/**
+ * Replace cache-directory ignore lines with the contents pattern.
+ * Comments, other patterns, and newline style stay. An unchanged file is returned as-is.
+ */
+export function replaceCacheDirectoryIgnores(text: string, cacheDir: string): string {
+  const contents = cacheGitignorePatterns(cacheDir).contents;
+  const blocking = new Set(cacheDirectoryIgnorePatterns(cacheDir));
+  const nl = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  const hasContents = lines.some((raw) => isGitignorePattern(raw, contents));
+  let placedContents = hasContents;
+  let changed = false;
+  const out: string[] = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (line.length > 0 && !line.startsWith("#") && blocking.has(line)) {
+      changed = true;
+      if (!placedContents) {
+        out.push(contents);
+        placedContents = true;
+      }
+      continue;
+    }
+    out.push(raw);
+  }
+  if (!changed) {
+    return text;
+  }
+  return out.join(nl);
+}
+
 /**
  * Create `.gitignore`, or append only the patterns for `cacheDir` that are not already present.
  * Existing lines, order, and newline style are kept. A second call does not rewrite the file.
  * `cacheDir` defaults to `.translation-cache`, which is what `init` writes.
  * `appendComment`, when set, replaces the section comments: one blank line, that comment, then the missing lines.
+ * `options.rewriteDirectoryIgnore` rewrites a directory ignore before the append, so the new
+ * contents line is not added again.
  */
 export function ensureProjectGitignore(
   dir: string,
   cacheDir = ".translation-cache",
-  appendComment?: string
+  appendComment?: string,
+  options?: EnsureProjectGitignoreOptions
 ): ProjectGitignoreResult {
   const file = path.join(dir, ".gitignore");
   if (!fs.existsSync(file)) {
     fs.writeFileSync(file, gitignoreBlock(cacheDir), "utf8");
     return "created";
   }
-  const text = fs.readFileSync(file, "utf8");
+  const original = fs.readFileSync(file, "utf8");
+  const text =
+    options?.rewriteDirectoryIgnore === true
+      ? replaceCacheDirectoryIgnores(original, cacheDir)
+      : original;
   const present = gitignorePatternSet(text);
   const nl = text.includes("\r\n") ? "\r\n" : "\n";
   const chunks: string[] = [];
@@ -125,6 +177,10 @@ export function ensureProjectGitignore(
     }
   }
   if (chunks.length === 0) {
+    if (text !== original) {
+      fs.writeFileSync(file, text, "utf8");
+      return "updated";
+    }
     return "unchanged";
   }
   let prefix = text;

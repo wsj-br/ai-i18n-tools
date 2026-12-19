@@ -15,6 +15,9 @@ import {
   keysForArenaModel,
   keysForBenchmarkId,
   keysForCatalogModel,
+  openAiProModeBaseId,
+  qualityKeysForCatalogModel,
+  stripModelVariantSuffixes,
 } from "./model-match.js";
 import type { I18nConfig, LlmModelPricing } from "./types.js";
 
@@ -225,11 +228,15 @@ export function modelsDevRateForModel(
 
 function indexCatalog(
   provider: string,
-  models: readonly { id: string; name?: string }[]
+  models: readonly { id: string; name?: string }[],
+  keysFor: (
+    provider: string,
+    model: { id: string; name?: string }
+  ) => string[] = keysForCatalogModel
 ): Map<string, string[]> {
   const index = new Map<string, string[]>();
   for (const model of models) {
-    for (const key of keysForCatalogModel(provider, model)) {
+    for (const key of keysFor(provider, model)) {
       const list = index.get(key) ?? [];
       if (!list.includes(model.id)) {
         list.push(model.id);
@@ -252,6 +259,48 @@ function catalogIdsForBenchmark(benchId: string, index: Map<string, string[]>): 
 
 function roundIndex(score: number): number {
   return Math.round(score * 1000) / 10;
+}
+
+/**
+ * Copy missing ChrF / Arena from the base catalog id onto a suffix variant or
+ * an OpenAI `-pro` reasoning-mode id. A measurement already on the variant wins.
+ */
+function inheritSharedQuality(candidates: PricedCandidate[]): void {
+  const byId = new Map(candidates.map((row) => [row.id, row]));
+  for (const row of candidates) {
+    if (row.chrf !== null && row.arenaScore !== null) {
+      continue;
+    }
+    const source = sharedQualitySource(row.id, byId);
+    if (!source || source.id === row.id) {
+      continue;
+    }
+    if (row.chrf === null && source.chrf !== null) {
+      row.chrf = source.chrf;
+    }
+    if (row.arenaScore === null && source.arenaScore !== null) {
+      row.arenaScore = source.arenaScore;
+    }
+  }
+}
+
+function sharedQualitySource(
+  id: string,
+  byId: ReadonlyMap<string, PricedCandidate>
+): PricedCandidate | undefined {
+  const stripped = stripModelVariantSuffixes(id);
+  let current = byId.get(stripped) ?? byId.get(id);
+  if (!current) {
+    return undefined;
+  }
+  const proBase = openAiProModeBaseId(current.id);
+  if (proBase) {
+    const base = byId.get(proBase);
+    if (base) {
+      current = base;
+    }
+  }
+  return current;
 }
 
 interface ScoredCandidate {
@@ -478,25 +527,26 @@ export function rankProviderModels(opts: RankProviderModelsOpts): RankedModel[] 
     const name = modelDisplayName(entry);
     return isChatWorkflowModel({ id: entry.id, ...(name ? { name } : {}) });
   });
-  const index = indexCatalog(
-    opts.provider,
-    chat.map((entry) => {
-      const name = modelDisplayName(entry);
-      return { id: entry.id, ...(name ? { name } : {}) };
-    })
-  );
+  const chatModels = chat.map((entry) => {
+    const name = modelDisplayName(entry);
+    return { id: entry.id, ...(name ? { name } : {}) };
+  });
+  const index = indexCatalog(opts.provider, chatModels);
+  const qualityIndex = indexCatalog(opts.provider, chatModels, qualityKeysForCatalogModel);
 
   const chrfById = new Map<string, number>();
   const lbCostById = new Map<string, number>();
   for (const [benchId, agg] of Object.entries(opts.benchmarks.languagebench.models)) {
     const chrf = meanChrf(agg, allow);
-    for (const catalogId of catalogIdsForBenchmark(benchId, index)) {
+    for (const catalogId of catalogIdsForBenchmark(benchId, qualityIndex)) {
       if (chrf !== null) {
         const prev = chrfById.get(catalogId);
         if (prev === undefined || chrf > prev) {
           chrfById.set(catalogId, chrf);
         }
       }
+    }
+    for (const catalogId of catalogIdsForBenchmark(benchId, index)) {
       if (agg.cost !== null && agg.cost > 0 && !lbCostById.has(catalogId)) {
         lbCostById.set(catalogId, agg.cost);
       }
@@ -515,19 +565,23 @@ export function rankProviderModels(opts: RankProviderModelsOpts): RankedModel[] 
 
   const candidates: PricedCandidate[] = chat.map((entry) => {
     const name = modelDisplayName(entry);
-    const keys = keysForCatalogModel(opts.provider, {
+    const priceKeys = keysForCatalogModel(opts.provider, {
+      id: entry.id,
+      ...(name ? { name } : {}),
+    });
+    const qualityKeys = qualityKeysForCatalogModel(opts.provider, {
       id: entry.id,
       ...(name ? { name } : {}),
     });
     let arenaScore: number | null = null;
-    for (const key of keys) {
+    for (const key of qualityKeys) {
       const arena = arenaByKey.get(key);
       if (arena && (arenaScore === null || arena.score > arenaScore)) {
         arenaScore = arena.score;
       }
     }
     const catalog = catalogRatesPerMillion(entry);
-    const dev = lookupModelsDev(opts.benchmarks.modelsDev.pricing, keys);
+    const dev = lookupModelsDev(opts.benchmarks.modelsDev.pricing, priceKeys);
     const devBlended = dev ? blendedPerMillion(dev.input, dev.output) : null;
     const lbCost = lbCostById.get(entry.id) ?? null;
     let input: number | null = null;
@@ -559,6 +613,8 @@ export function rankProviderModels(opts: RankProviderModelsOpts): RankedModel[] 
       priceSource,
     };
   });
+
+  inheritSharedQuality(candidates);
 
   const chrfVals = candidates.map((row) => row.chrf).filter((v): v is number => v !== null);
   const arenaVals = candidates.map((row) => row.arenaScore).filter((v): v is number => v !== null);

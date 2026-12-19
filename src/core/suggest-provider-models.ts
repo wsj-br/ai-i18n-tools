@@ -3,16 +3,9 @@
  * Shared by `suggest-models` and the dashboard Models tab.
  */
 
-import {
-  fetchProviderModelsCatalog,
-  type ProviderModelEntry,
-} from "../api/provider-models-catalog.js";
-import {
-  findApiKeyEnvName,
-  providerModelsCatalogQuery,
-  resolveModelsListRequestAuth,
-  resolveProviderSettings,
-} from "./llm-providers.js";
+import { rankingProviderCheckWarning } from "../cli/suggest-model-warnings.js";
+import { loadProviderModelList, withoutUnservedModels } from "./list-provider-models.js";
+import { openRouterServingProviderCachePath } from "./openrouter-serving-provider-cache.js";
 import {
   benchmarkCachePath,
   ensureBenchmarkCache,
@@ -47,28 +40,33 @@ export async function suggestProviderModels(opts: {
   profile: SuggestionProfile;
   refresh?: boolean;
 }): Promise<SuggestProviderModelsResult> {
-  const settings = resolveProviderSettings(opts.provider, opts.config);
-  const keyName = findApiKeyEnvName(settings);
-  const apiKey = keyName ? (process.env[keyName]?.trim() ?? "") : "";
-  if (!apiKey && settings.requiresApiKey) {
-    throw new Error(`${settings.apiKeyEnv ?? "API key"} is required`);
-  }
-  const auth = resolveModelsListRequestAuth(opts.provider, apiKey, {
+  const servingProviderCachePath = openRouterServingProviderCachePath(
+    opts.projectRoot,
+    opts.config.cacheDir
+  );
+  const loaded = await loadProviderModelList({
+    config: opts.config,
+    provider: opts.provider,
     xTitle: "ai-i18n-tools suggest-models",
+    verifyServingProviders: { scope: "catalog" },
+    ...(servingProviderCachePath
+      ? {
+          servingProviderCache: {
+            path: servingProviderCachePath,
+            refresh: opts.refresh === true,
+          },
+        }
+      : {}),
   });
-  const catalog: Map<string, ProviderModelEntry> = await fetchProviderModelsCatalog({
-    baseUrl: settings.baseUrl,
-    apiKey: auth.apiKey,
-    providerLabel: opts.provider,
-    requestTimeoutMs: settings.requestTimeoutMs,
-    extraHeaders: auth.extraHeaders,
-    query: providerModelsCatalogQuery(settings),
-  });
+  const catalog = withoutUnservedModels(loaded.catalog, loaded.unserved);
   const cachePath = benchmarkCachePath(opts.projectRoot, opts.config.cacheDir);
   const benchmarks: BenchmarkCacheFile = await ensureBenchmarkCache(cachePath, {
     refresh: opts.refresh === true,
   });
   const warnings: string[] = [];
+  if (loaded.providerCheckErrors.length > 0) {
+    warnings.push(rankingProviderCheckWarning(loaded.providerCheckErrors.length));
+  }
   if (benchmarks.sources.languagebench.error) {
     warnings.push(`languagebench: ${benchmarks.sources.languagebench.error}`);
   }
@@ -82,7 +80,7 @@ export async function suggestProviderModels(opts: {
   const locales = [opts.config.sourceLocale, ...opts.config.targetLocales];
   const models = rankProviderModels({
     provider: opts.provider,
-    catalog: [...catalog.values()],
+    catalog,
     benchmarks,
     profile: opts.profile,
     weights,

@@ -241,7 +241,7 @@ Example `translationModels` (OpenRouter list from `ai-i18n-tools init -P openrou
 
 Set the active provider's API-key env var (see the [preset table](/guide/providers-and-models#built-in-providers)) in your environment or `.env` file.
 
-Before changing model lists, run `ai-i18n-tools check-models`. For any provider it verifies each configured model id (`translationModels`, `uiModels`, and all `localeModels` entries) against that provider's live model list (`GET /models`), reports ids that are missing or past `expiration_date`, lists the valid models, and exits non-zero when any configured id is invalid. When the provider returns pricing (e.g. OpenRouter) it also shows estimated input/output pricing (USD per 1M tokens).
+Before changing model lists, run `ai-i18n-tools check-models`. For any provider it verifies each configured model id (`translationModels`, `uiModels`, and all `localeModels` entries) against that provider's live model list (`GET /models`), reports ids that are missing or past `expiration_date`, lists the valid models, and exits non-zero when any configured id is invalid. When the provider returns pricing (e.g. OpenRouter) it also shows estimated input/output pricing (USD per 1M tokens). For OpenRouter it also rejects an id that is still listed but whose `GET /models/<id>/endpoints` provider list is empty.
 
 To compare the configured models on real translation work, run `ai-i18n-tools bench-models`. It benchmarks every unique model id from `translationModels`, `uiModels`, and `localeModels` by translating one sample through each in isolation (in parallel, bounded by `concurrency`) and prints per-model input/output tokens, wall-clock time, and USD cost, so you can weigh speed against price before settling on model lists.
 

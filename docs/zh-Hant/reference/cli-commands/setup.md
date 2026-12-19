@@ -91,9 +91,9 @@ ai-i18n-tools init -t ui-python -P openrouter --with-readme
 
 API 金鑰值永遠不會列印。已設定的變數會依字母順序排列為 `Configured variables: NAME, ...`。不是 API 金鑰的變數會包含其值。當變數是從 `.env` 或 `.env.local` 讀取時，每個檔案都會在摘要中發出警告。
 
-遺失的輸入路徑會導致失敗。遺失的輸出目錄僅為備註，因為首次翻譯執行會建立它們。`doctor` 不會重寫組態、建立目錄或將原始文字傳送至模型。`--fix-gitignore` 會附加遺失的 `.gitignore` 行，並保留所有其他檔案不變。
+缺少輸入路徑會導致失敗。缺少輸出目錄僅作為提示，因為第一次翻譯執行時會自動建立它們。`doctor` 不會重寫設定、建立目錄或將原始文字傳送至模型。`--fix-gitignore` 會附加缺少的 `.gitignore` 行，重寫快取目錄的忽略規則以確保 `cache.db` 保持被追蹤狀態，並保持所有其他檔案不變。
 
-當設定檔旁邊的 `.gitignore` 缺少必要的模式時，`doctor` 會發出警告。該警告會指示您執行 `ai-i18n-tools doctor --fix-gitignore`。當 `.gitignore` 已存在時，會附加一個空白行、註解 `# ai-i18n-tools doctor fix`，以及僅缺少的行。它不會重複已存在的行。會建立一個遺失的檔案，其中包含 `init` 寫入的相同區塊。這兩個快取模式遵循已設定的 `cacheDir`，因此 `.i18n-cache` 需要 `.i18n-cache/*` 和 `!.i18n-cache/cache.db`，而不是預設的 `.translation-cache` 行。其他模式為 `benchmark-scores.json`、`.env`、`.env.local`、`.env.*.local`、`*.tmp` 和 `*.backup.*`。忽略快取目錄本身的行，例如 `.i18n-cache/`，也會發出警告，因為 Git 不會追蹤被忽略目錄下的 `cache.db`。`--fix-gitignore` 不會移除該行。該警告會以 0 結束，除非設定了 `--strict`，否則會以 1 結束。
+當設定檔旁的 `.gitignore` 缺少必要模式時，`doctor` 會發出警告。該警告會提示您執行 `ai-i18n-tools doctor --fix-gitignore`。當 `.gitignore` 已經存在時，系統會附加一個空行、註解 `# ai-i18n-tools doctor fix` 以及僅缺少的行。它不會重複新增已經存在的行。若檔案缺失，則會建立一個與 `init` 寫入內容相同的檔案。這兩個快取模式會遵循已設定的 `cacheDir`，因此 `.i18n-cache` 需要 `.i18n-cache/*` 和 `!.i18n-cache/cache.db`，而不是預設的 `.translation-cache` 行。其他模式為 `benchmark-scores.json`、`.env`、`.env.local`、`.env.*.local`、`*.tmp` 和 `*.backup.*`。忽略快取目錄本身的行（例如 `.i18n-cache/` 或 `.i18n-cache`）也會觸發警告，因為 Git 不會追蹤位於被忽略目錄下的 `cache.db`。該警告會提示您執行 `ai-i18n-tools doctor --fix-gitignore`，這會將該行重寫為 `.i18n-cache/*`（並在 `.i18n-cache/*` 已經存在時刪除重複的目錄行），以便 `!.i18n-cache/cache.db` 可以保留 `cache.db`。除非設定了 `--strict`（此時會以狀態碼 1 退出），否則警告會以狀態碼 0 退出。
 
 **主要選項：** `--local`、`--strict`、`--json`、`--fix-gitignore`
 

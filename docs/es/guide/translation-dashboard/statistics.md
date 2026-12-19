@@ -32,9 +32,11 @@ Se muestra cuando `strings.json` está disponible:
 | Sección | Significado |
 | --- | --- |
 | Recuentos de singular vs. plural | Entradas totales no plurales y de grupo plural |
-| Cobertura singular por configuración regional | Cuántas cadenas singulares tienen una traducción por configuración regional |
-| Completitud plural por configuración regional | Cuántos grupos plurales tienen todas las formas CLDR requeridas |
-| Por modelo / modelo × configuración regional | Mismo diseño de matriz que la caché de documentación |
+| Cobertura simple por configuración regional | Cuántas cadenas simples tienen una traducción por configuración regional de destino |
+| Integridad del plural por configuración regional | Cuántos grupos de plural tienen las formas que requiere `translate-ui`, incluida la configuración regional de origen |
+| Por modelo / modelo × configuración regional | La misma disposición de matriz que la caché de documentación. La matriz de la interfaz de usuario incluye la configuración regional de origen cuando existen grupos de plural, por lo que los modelos registrados para esas formas son visibles |
+
+La cobertura simple omite la configuración regional de origen. Su texto es el campo `source` del catálogo, por lo que no se cuenta como faltante. La integridad del plural mantiene esa configuración regional, porque `translate-ui` genera formas cardinales para ella.
 
 <a id="no-editing-on-this-tab"></a>
 ## No se permite editar en esta pestaña

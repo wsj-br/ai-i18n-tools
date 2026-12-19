@@ -53,6 +53,7 @@ describe("formatUsdPerMillionTokens", () => {
     expect(formatUsdPerMillionTokens("0.000000071")).toBe("$0.071");
     expect(formatUsdPerMillionTokens("0.0000001")).toBe("$0.100");
     expect(formatUsdPerMillionTokens("0")).toBe("$0.000");
+    expect(formatUsdPerMillionTokens("-1")).toBe("n.a.");
     expect(formatUsdPerMillionTokens(undefined)).toBe("—");
     expect(formatUsdPerMillionTokens("")).toBe("—");
   });

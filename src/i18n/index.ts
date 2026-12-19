@@ -1,11 +1,12 @@
 /**
  * Lightweight self-localization runtime for the tool's OWN user interface (CLI logs, help, dashboard).
  *
- * Deliberately avoids i18next (not a CLI dependency) to keep startup cheap. UI strings are looked up
+ * Deliberately avoids i18next (not a CLI dependency) to keep startup cheap. Plain UI strings are looked up
  * in a flat per-locale bundle keyed by the English source text (the same shape `translate-ui` emits),
  * shipped under `./locales/<code>.json` next to this module (copied into `dist/i18n/locales` at build).
+ * A call with `{ plurals: true, count }` selects the CLDR form from that bundle's `<hash>_<form>` keys.
  *
- * Source locale is English; when no bundle/key matches, `t()` returns the source string unchanged.
+ * Source locale is English. When no bundle or key matches, `t()` returns the source string unchanged.
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +14,12 @@ import chalk from "chalk";
 import { resolveUiLocale, type ResolveUiLocaleResult } from "../core/ui-locale.js";
 import { readUiLocaleAsset } from "../core/sea-assets.js";
 import { displayWidth } from "../utils/table.js";
+import {
+  indexUiPluralForms,
+  resolveUiPluralText,
+  type UiMessageVars,
+  type UiPluralForms,
+} from "./ui-plurals.js";
 
 /** Source locale for the tool's own UI (matches this repo's `ai-i18n-tools.config.json`). */
 export const UI_SOURCE_LOCALE = "en-GB";
@@ -26,8 +33,8 @@ export interface UiLanguageManifestRow {
   isSourceLocale?: boolean;
 }
 
-/** Interpolation values for `{{name}}` placeholders in a message. */
-export type UiInterpolationVars = Record<string, string | number>;
+/** Interpolation values for `{{name}}` placeholders. `plurals` / `zeroDigit` are tooling flags. */
+export type UiInterpolationVars = UiMessageVars;
 
 function localesDir(): string {
   return path.join(path.dirname(fileURLToPath(import.meta.url)), "locales");
@@ -191,9 +198,12 @@ export function uiLocaleDirection(locale: string): "ltr" | "rtl" {
   return row?.direction === "rtl" ? "rtl" : "ltr";
 }
 
-/** Load the flat bundle (English source -> translation) for a locale. Returns `{}` for source/missing. */
+/**
+ * Load the flat bundle for a locale. Returns `{}` when the file is missing or invalid.
+ * The source-locale file holds cardinal plural keys only; plain strings stay key-as-default.
+ */
 export function loadUiBundle(locale: string): Record<string, string> {
-  if (!locale || locale === UI_SOURCE_LOCALE) {
+  if (!locale) {
     return {};
   }
   const file = path.join(localesDir(), `${locale}.json`);
@@ -214,12 +224,14 @@ export function loadUiBundle(locale: string): Record<string, string> {
 
 let currentLocale = UI_SOURCE_LOCALE;
 let currentBundle: Record<string, string> = {};
+let currentPluralForms: Map<string, UiPluralForms> = new Map();
 
 /** Initialize (or re-initialize) the active UI locale and load its bundle. Safe to call repeatedly. */
 export function initUiI18n(locale: string | undefined | null): void {
   const next = locale && locale.trim() ? locale.trim() : UI_SOURCE_LOCALE;
   currentLocale = next;
   currentBundle = loadUiBundle(next);
+  currentPluralForms = indexUiPluralForms(currentBundle);
 }
 
 /** Currently active UI locale code. */
@@ -368,10 +380,19 @@ function withSourceEdges(source: string, text: string): string {
  * Translate a source string to the active UI locale, with optional `{{name}}` interpolation.
  * Returns the (interpolated) source string when no translation exists.
  *
+ * `{ plurals: true }` selects a cardinal form from the locale bundle (`count` is the axis).
  * The lookup is the literal, including a leading or trailing space. A catalog row extracted
  * before that still has the trimmed text, so a miss tries that row and keeps the call's spaces.
  */
 export function t(source: string, vars?: UiInterpolationVars): string {
+  if (vars?.plurals === true) {
+    const plural = resolveUiPluralText(source, vars, currentLocale, currentPluralForms);
+    const text =
+      plural !== source && !currentPluralForms.has(source)
+        ? withSourceEdges(source, plural)
+        : plural;
+    return interpolate(text, vars);
+  }
   const direct = catalogText(source);
   if (direct !== undefined) {
     return interpolate(direct, vars);

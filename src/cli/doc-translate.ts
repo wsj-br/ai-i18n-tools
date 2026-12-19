@@ -1646,8 +1646,8 @@ export async function translateSegmentsBatched(
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{loc}}: batch validation complete — {{ok}}/{{total}} segment(s) OK, {{failed}} failed.",
-              { loc: baseLoc, ok: okCount, total: batch.length, failed: failedCount }
+              "  ⚠️  {{loc}}: batch validation complete — {{ok}}/{{count}} segments OK, {{failed}} failed.",
+              { plurals: true, loc: baseLoc, ok: okCount, count: batch.length, failed: failedCount }
             )
           )
         );
@@ -1664,10 +1664,11 @@ export async function translateSegmentsBatched(
         console.warn(
           chalk.magenta(
             t(
-              "  🔄 {{loc}}: retrying {{failed}} failed segment(s) individually — {{detail}}. Trying {{model}}{{ordinal}}…",
+              "  🔄 {{loc}}: retrying {{count}} failed segments individually — {{detail}}. Trying {{model}}{{ordinal}}…",
               {
+                plurals: true,
                 loc: baseLoc,
-                failed: failedCount,
+                count: failedCount,
                 detail: failedSegDetail,
                 model: retryModelLabel,
                 ordinal: initialTryOrdinal,
@@ -1952,7 +1953,8 @@ export async function translateMarkdownFile(
   const translatableCount = segments.filter((s) => s.translatable).length;
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segment(s) ({{translatable}} translatable)", {
+      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable)", {
+        plurals: true,
         locale,
         path: relPath,
         count: segments.length,
@@ -2375,7 +2377,8 @@ export async function translateAstroFile(
   const translatableCount = segments.filter((s) => s.translatable).length;
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segment(s) ({{translatable}} translatable) [astro]", {
+      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [astro]", {
+        plurals: true,
         locale,
         path: relPath,
         count: segments.length,
@@ -2772,7 +2775,8 @@ export async function translateHtmlFile(
   const translatableCount = segments.filter((s) => s.translatable).length;
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segment(s) ({{translatable}} translatable) [html]", {
+      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [html]", {
+        plurals: true,
         locale,
         path: relPath,
         count: segments.length,
@@ -3147,7 +3151,8 @@ export async function translateJsonFile(
   const translatableCount = segments.filter((s) => s.translatable).length;
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (json): {{count}} segment(s) ({{translatable}} translatable)", {
+      t("📄 {{locale}} {{path}} (json): {{count}} segments ({{translatable}} translatable)", {
+        plurals: true,
         locale,
         path: relPath,
         count: segments.length,
@@ -3433,7 +3438,8 @@ export async function translateSvgAssetFile(
   const translatableCount = segments.filter((s) => s.translatable).length;
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (svg): {{count}} segment(s) ({{translatable}} translatable)", {
+      t("📄 {{locale}} {{path}} (svg): {{count}} segments ({{translatable}} translatable)", {
+        plurals: true,
         locale,
         path: relPathFromCwd,
         count: segments.length,
@@ -3790,7 +3796,9 @@ export async function runTranslate(
   if (unknownSkipLocales.length > 0) {
     console.warn(
       chalk.yellow(
-        t("⚠️  glossary.labelCheckSkips lists unknown locale(s): {{locales}}", {
+        t("⚠️  glossary.labelCheckSkips lists {{count}} unknown locales: {{locales}}", {
+          plurals: true,
+          count: unknownSkipLocales.length,
           locales: unknownSkipLocales.join(", "),
         })
       )
@@ -3801,10 +3809,11 @@ export async function runTranslate(
     console.warn(
       chalk.yellow(
         t(
-          "⚠️  Translation context truncated to {{max}} characters ({{files}} file(s)). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
+          "⚠️  Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
           {
+            plurals: true,
             max: config.glossary?.contextMaxChars ?? 12_000,
-            files: translationContext.loadedPaths.length,
+            count: translationContext.loadedPaths.length,
           }
         )
       )
@@ -3821,15 +3830,12 @@ export async function runTranslate(
 
   const docDescription = config.doc.description?.trim();
   const translatingHeadline = docDescription
-    ? `${t("🌐 {{desc}}: translating {{files}} file(s) to {{locales}} locale(s)", {
+    ? `${t("🌐 {{desc}}: translating {{count}} files", {
+        plurals: true,
         desc: docDescription,
-        files: totalFileCount,
-        locales: locales.length,
-      })}\n`
-    : `${t("🌐 Translating {{files}} file(s) to {{locales}} locale(s)", {
-        files: totalFileCount,
-        locales: locales.length,
-      })}\n`;
+        count: totalFileCount,
+      })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`
+    : `${t("🌐 Translating {{count}} files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`;
 
   // Header block
   console.log(
@@ -3850,10 +3856,15 @@ export async function runTranslate(
     console.log(
       chalk.cyan(t("Translation context: ")) +
         chalk.magenta(
-          t("{{count}} file(s), {{chars}} characters", {
+          t("{{count}} files", {
+            plurals: true,
             count: translationContext.loadedPaths.length,
-            chars: translationContext.text.length,
-          })
+          }) +
+            ", " +
+            t("{{count}} characters", {
+              plurals: true,
+              count: translationContext.text.length,
+            })
         )
     );
   }
@@ -3977,6 +3988,7 @@ export async function runTranslate(
       let client: LlmClient | null = null;
       if (needsApi) {
         client = await createFilteredLlmClient(config, locale, {
+          projectRoot: opts.cwd,
           ...llmClientDebugFailedOpts(runOpts, config.cacheDir),
           ...translationContextClientOpts(translationContext.text),
           onApiUsage: (usage, cost) => {

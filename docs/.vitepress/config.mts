@@ -424,5 +424,14 @@ export default defineConfig({
   ],
   locales,
   themeConfig: themeConfigFor(enTheme),
-  head: [["link", { rel: "icon", href: "/ai-i18n-tools/favicon.ico" }]],
+  head: [
+    ["link", { rel: "icon", href: "/ai-i18n-tools/favicon.ico" }],
+    [
+      "meta",
+      {
+        name: "google-site-verification",
+        content: "pcNep7hbd3A2iKYfzd1Y7kONb2gVUEEk8NKmakQ9kqI",
+      },
+    ],
+  ],
 });

@@ -127,9 +127,11 @@ template instead. Do not add `I18n.cs` beside that loader.
   itself (`<cacheDir>/` drops `cache.db`). If `cacheDir` is not
   `.translation-cache`, the two cache lines must use that directory
   (`<cacheDir>/*` and `!<cacheDir>/cache.db`). If `doctor` reports a missing
-  pattern, run `ai-i18n-tools doctor --fix-gitignore`. That appends a blank
-  line, `# ai-i18n-tools doctor fix`, and only the missing lines. Keep the
-  negation so `cache.db` stays tracked.
+  pattern or a line that ignores the cache directory, run
+  `ai-i18n-tools doctor --fix-gitignore`. That appends a blank line,
+  `# ai-i18n-tools doctor fix`, and only the missing lines, and rewrites
+  `<cacheDir>` or `<cacheDir>/` to `<cacheDir>/*` so the negation keeps
+  `cache.db`.
 - Do not run `translate-ui`, `suggest-models`, `sync`, or `glossary-generate`.
   The first three call the translation API and cost money. `glossary-generate`
   only writes an empty CSV and does not call the translator. The user runs

@@ -127,7 +127,10 @@ export async function runCheckMarkdown(opts: CheckMarkdownOptions): Promise<{ ex
   } else if (issueCount > 0) {
     console.error(
       chalk.red(
-        t("\n❌ check-markdown: {{count}} issue(s) in documentation sources", { count: issueCount })
+        t("\n❌ check-markdown: {{count}} issues in documentation sources", {
+          plurals: true,
+          count: issueCount,
+        })
       )
     );
   } else {

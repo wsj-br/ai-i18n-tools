@@ -37,12 +37,16 @@ Matching is case-insensitive and stops at a word boundary (whitespace or punctua
 
 Markdown translation checks a UI label of two to five words when the source cites it as the whole bold or inline-code span, in a heading, or on a line that is only that label. A longer bold phrase that contains the term is a hint, so `**Ask for target language**` does not require the catalog form of `Target language`. Single-word hints may still be inflected. A user-CSV hint that is not also a UI label stays a hint. The check ignores capitalization and looks for the catalog wording as a substring, so an inflected form can still miss. It tries the next model until that same quality error has occurred three times or the model list runs out, and it does not split the segment for a label miss. If those attempts miss only that check, the run keeps the attempt with the fewest misses, writes the document, and caches the segment with a glossary-label warning. The summary lists those warnings, and `cacheDir` receives `glossary-review-*.md`, a prompt you can paste to an AI to mark each miss as a false positive or a real miss. The exit code stays 0 when the only problem is that warning.
 
-A false positive can be skipped with `glossary.labelCheckSkips` in the project config (the dashboard Glossary tab edits the same list). Each entry names the English `term`, the `locales` to skip (`*` means every locale), and optional `files` globs. The term remains a prompt hint. `--recheck-glossary-warnings` translates flagged segments again and clears the flag when the check now passes. `--force` re-translates them with every other segment. Cached markdown is rechecked when the file is processed (`--force-update`); a file that file tracking skips is left as it is until a **Force** term in that file is missing from the output, or until `--recheck-glossary-warnings` opens a file that has a flagged segment. A catalog translation that differs from the source is required wherever that label is cited, including a translated product name. Keep the source spelling with a **Force** row whose translation equals the source.
+A false positive can be skipped with `glossary.labelCheckSkips` in the project config (the dashboard Glossary tab edits the same list). Each entry names the English `term`, the `locales` to skip (`*` means every locale), and optional `files` globs. The term remains a prompt hint. `--recheck-glossary-warnings` translates flagged segments again and clears the flag when the check now passes. `--force` re-translates them with every other segment. Cached markdown is rechecked when the file is processed (`--force-update`); a file that file tracking skips is left as it is until a **Force** term in that file is missing from the output, or until `--recheck-glossary-warnings` opens a file that has a flagged segment. A catalog translation that differs from the source is required wherever that label is cited, including a translated product name. Keep the source spelling with a **Force** row whose translation equals the source only when that term does not occur in a heading id, filename, URL, fenced sample, or as an ordinary word. Otherwise use an unforced row and a **Context** note; the note does not guarantee the wording.
 
 <a id="force"></a>
 ### Force
 
-When **Force** is `true`, `yes`, or `1`, the source term is taken out of the text before the model sees it and the preferred translation is written back afterward. The wording is exact, not a suggestion. The same word-boundary and longest-match rules apply. Leave **Force** empty (or `false`) when the model should prefer the translation but may still inflect it.
+When **Force** is `true`, `yes`, or `1`, the source term is taken out of the raw segment before the model sees it and the preferred translation is written back afterward. That replacement runs before fenced code, heading ids, HTML, URLs, image paths, and inline code are masked, so the mask keeps the rewritten span. `homepage-summary.png` becomes `Homepage-summary.png`. The wording is exact, not a suggestion. The same longest-match rule applies.
+
+A match needs whitespace or punctuation on both sides. `-` and `#` qualify, so a term matches inside slugs and filenames. Matching ignores case, so forcing Homepage also rewrites "the docs homepage". A letter on either side does not match (`gethomepage.dev`).
+
+Do not force a term that occurs in a heading id, filename, URL, fenced sample, or as an ordinary word. Use an unforced row plus a **Context** note, and state that the note does not guarantee the wording. A single-word hint may still be inflected. Leave **Force** empty (or `false`) when the model should prefer the translation but may still inflect it. On a **Force** row, leave **Context** empty for a narrow refresh. A **Context** note refreshes every cached segment in that locale.
 
 <a id="generate-a-glossary"></a>
 ## Generate a glossary
@@ -76,7 +80,7 @@ Header row:
 Original language string,locale,Translation,Force,Context
 ```
 
-`en` or `English` is accepted instead of `Original language string`. `Notes` is accepted instead of `Context`.
+`en` or `English` is accepted instead of `Original language string`. `Notes` is accepted instead of `Context`. To add **Force** or **Context** to an existing file, add those columns to the header first. A longer row is rejected.
 
 | Column | Meaning |
 | --- | --- |

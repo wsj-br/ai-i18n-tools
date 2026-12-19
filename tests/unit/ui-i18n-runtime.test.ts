@@ -25,6 +25,11 @@ describe("self-i18n runtime t()", () => {
     expect(t("Port {{ port }}", { port: 8675 })).toBe("Port 8675");
   });
 
+  it("interpolates the source when a plural group has no shipped forms", () => {
+    expect(t("{{count}} zzz-rows", { plurals: true, count: 1 })).toBe("1 zzz-rows");
+    expect(t("{{count}} zzz-rows", { plurals: true, count: 2 })).toBe("2 zzz-rows");
+  });
+
   it("tracks the active locale and loads its shipped bundle", () => {
     initUiI18n("de");
     expect(getUiLocale()).toBe("de");

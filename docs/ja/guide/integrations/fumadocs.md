@@ -258,7 +258,7 @@ Fumadocsアプリ内の`defineI18n().languages`と、`ai-i18n-tools.config.json`
 <a id="multiple-collections"></a>
 ## 複数のコレクション
 
-Fumadocs プロジェクトでは、`source.config.ts` に複数の `defineDocs` ブロック (docs、blog、examples) を定義できます。翻訳するコレクションごとに 1 つの `docs[]` ブロックを追加し、それぞれに独自の `contentPaths`、`outputDir`、および `docsRoot` を設定します。
+Fumadocs プロジェクトでは、複数の `defineDocs` コレクション（docs、blog、examples など）を定義できます。翻訳するコレクションごとに `docs[]` ブロックを 1 つ追加し、それぞれに独自の `contentPaths`、`outputDir`、および `docsRoot` を設定してください。
 
 <a id="example-project"></a>
 ## サンプルプロジェクト

@@ -1,0 +1,18 @@
+# pnpm
+/ai-sdk
+/pnpm-ai-i18n-tools-ai-i18n-django
+/pnpm-ai-i18n-tools-ai-i18n-docusaurus
+/pnpm-ai-i18n-tools-ai-i18n-dotnet
+/pnpm-ai-i18n-tools-ai-i18n-fumadocs
+/pnpm-ai-i18n-tools-ai-i18n-js
+/pnpm-ai-i18n-tools-ai-i18n-migrate-intlayer
+/pnpm-ai-i18n-tools-ai-i18n-nextra
+/pnpm-ai-i18n-tools-ai-i18n-plain-html
+/pnpm-ai-i18n-tools-ai-i18n-plain-html-docs
+/pnpm-ai-i18n-tools-ai-i18n-python
+/pnpm-ai-i18n-tools-ai-i18n-readme
+/pnpm-ai-i18n-tools-ai-i18n-starlight
+/pnpm-ai-i18n-tools-ai-i18n-tools
+/pnpm-ai-i18n-tools-ai-i18n-translate-intlayer
+/pnpm-ai-i18n-tools-ai-i18n-vitepress
+# pnpm end

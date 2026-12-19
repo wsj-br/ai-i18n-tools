@@ -367,7 +367,8 @@ export function runWriteHeadingIds(opts: WriteHeadingIdsOptions): {
             if (opts.verbose && updated > 0) {
               console.log(
                 chalk.gray(
-                  t("    Synced {{count}} cached segment(s) for {{locale}}", {
+                  t("    Synced {{count}} cached segments for {{locale}}", {
+                    plurals: true,
                     count: updated,
                     locale,
                   })

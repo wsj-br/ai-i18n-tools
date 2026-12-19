@@ -3,6 +3,33 @@ import { runCheckModels } from "../../src/cli/check-models.js";
 import { mergeWithDefaults, parseI18nConfig } from "../../src/core/config.js";
 import type { I18nConfig } from "../../src/core/types.js";
 
+/** Catalog list for `GET /models`, and one serving provider for each OpenRouter endpoints request. */
+function mockCatalogFetch(catalog: unknown, endpoints: Record<string, number> = {}): typeof fetch {
+  return vi.fn().mockImplementation(async (url: string | URL) => {
+    const address = String(url);
+    if (address.includes("/endpoints")) {
+      const id = address.split("/models/")[1]?.replace(/\/endpoints$/, "") ?? "";
+      const count = endpoints[id] ?? 1;
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: {
+              id,
+              endpoints: Array.from({ length: count }, () => ({ provider_name: "Test" })),
+            },
+          }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () => JSON.stringify(catalog),
+    };
+  }) as unknown as typeof fetch;
+}
+
 function minimalConfig(translationModels: string[], provider = "openrouter"): I18nConfig {
   return parseI18nConfig(
     mergeWithDefaults({
@@ -66,36 +93,26 @@ describe("runCheckModels", () => {
   });
 
   it("exitCode 0 when all configured ids exist and not expired", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [
-            {
-              id: "m1",
-              name: "One",
-              pricing: { prompt: "0.1", completion: "0.2" },
-              expiration_date: null,
-            },
-            { id: "m2", pricing: { prompt: "1", completion: "2" } },
-          ],
-        }),
-    }) as unknown as typeof fetch;
+    globalThis.fetch = mockCatalogFetch({
+      data: [
+        {
+          id: "m1",
+          name: "One",
+          pricing: { prompt: "0.1", completion: "0.2" },
+          expiration_date: null,
+        },
+        { id: "m2", pricing: { prompt: "1", completion: "2" } },
+      ],
+    });
 
     const r = await runCheckModels(minimalConfig(["m1", "m2"]));
     expect(r.exitCode).toBe(0);
   });
 
   it("exitCode 1 when a model is missing from catalog", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [{ id: "only-this", pricing: { prompt: "0", completion: "0" } }],
-        }),
-    }) as unknown as typeof fetch;
+    globalThis.fetch = mockCatalogFetch({
+      data: [{ id: "only-this", pricing: { prompt: "0", completion: "0" } }],
+    });
 
     const r = await runCheckModels(minimalConfig(["only-this", "missing-id"]));
     expect(r.exitCode).toBe(1);
@@ -122,14 +139,9 @@ describe("runCheckModels", () => {
   });
 
   it("exitCode 1 when a model from uiModels is missing from catalog", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [{ id: "base-model", pricing: { prompt: "0", completion: "0" } }],
-        }),
-    }) as unknown as typeof fetch;
+    globalThis.fetch = mockCatalogFetch({
+      data: [{ id: "base-model", pricing: { prompt: "0", completion: "0" } }],
+    });
 
     const cfg = minimalConfig(["base-model"]);
     cfg.providers.openrouter!.uiModels = ["ui-only-model"];
@@ -138,14 +150,9 @@ describe("runCheckModels", () => {
   });
 
   it("exitCode 1 when a model from localeModels is missing from catalog", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [{ id: "base-model", pricing: { prompt: "0", completion: "0" } }],
-        }),
-    }) as unknown as typeof fetch;
+    globalThis.fetch = mockCatalogFetch({
+      data: [{ id: "base-model", pricing: { prompt: "0", completion: "0" } }],
+    });
 
     const cfg = minimalConfig(["base-model"]);
     cfg.providers.openrouter!.localeModels = [{ locale: "de", models: ["locale-only-model"] }];
@@ -154,24 +161,131 @@ describe("runCheckModels", () => {
   });
 
   it("exitCode 0 when translationModels, uiModels, and localeModels ids all exist", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [
-            { id: "base-model", pricing: { prompt: "0", completion: "0" } },
-            { id: "ui-only-model", pricing: { prompt: "0", completion: "0" } },
-            { id: "locale-only-model", pricing: { prompt: "0", completion: "0" } },
-          ],
-        }),
-    }) as unknown as typeof fetch;
+    globalThis.fetch = mockCatalogFetch({
+      data: [
+        { id: "base-model", pricing: { prompt: "0", completion: "0" } },
+        { id: "ui-only-model", pricing: { prompt: "0", completion: "0" } },
+        { id: "locale-only-model", pricing: { prompt: "0", completion: "0" } },
+      ],
+    });
 
     const cfg = minimalConfig(["base-model"]);
     cfg.providers.openrouter!.uiModels = ["ui-only-model"];
     cfg.providers.openrouter!.localeModels = [{ locale: "de", models: ["locale-only-model"] }];
     const r = await runCheckModels(cfg);
     expect(r.exitCode).toBe(0);
+  });
+
+  it("exitCode 1 when OpenRouter lists an id that no provider serves", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      const address = String(url);
+      if (address.endsWith("/models/google/gemini-2.5-pro-preview/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({ data: { id: "google/gemini-2.5-pro", endpoints: [] } }),
+        };
+      }
+      if (address.includes("/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              data: {
+                id: "google/gemini-3.1-flash-lite-preview",
+                endpoints: [{ provider_name: "Google" }],
+              },
+            }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: [
+              {
+                id: "google/gemini-2.5-pro-preview",
+                name: "Google: Gemini 2.5 Pro Preview 06-05",
+                pricing: { prompt: "0.00000125", completion: "0.00001" },
+              },
+              {
+                id: "google/gemini-3.1-flash-lite-preview",
+                pricing: { prompt: "0.00000025", completion: "0.0000015" },
+              },
+            ],
+          }),
+      };
+    }) as unknown as typeof fetch;
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const cfg = minimalConfig(["google/gemini-3.1-flash-lite-preview"]);
+    cfg.providers.openrouter!.uiModels = ["google/gemini-2.5-pro-preview"];
+
+    const r = await runCheckModels(cfg);
+    const output = logSpy.mock.calls.map((call) => String(call[0] ?? "")).join("\n");
+    expect(r.exitCode).toBe(1);
+    expect(output).toContain("1 problems");
+    expect(output).toContain("Listed in the catalog, but no provider serves it");
+    expect(output).toContain("google/gemini-2.5-pro-preview");
+    expect(output).toContain("resolved id: google/gemini-2.5-pro");
+    expect(output).toContain("google/gemini-3.1-flash-lite-preview");
+  });
+
+  it("keeps an OpenRouter router and a rolling alias when the endpoints list is empty", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      const address = String(url);
+      if (address.includes("/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ data: { id: "unused", endpoints: [] } }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: [
+              { id: "openrouter/auto", pricing: { prompt: "-1", completion: "-1" } },
+              { id: "~google/gemini-flash-latest" },
+              { id: "typesafe/jev-router", pricing: { prompt: "-1", completion: "0" } },
+            ],
+          }),
+      };
+    }) as unknown as typeof fetch;
+
+    const r = await runCheckModels(
+      minimalConfig(["openrouter/auto", "~google/gemini-flash-latest", "typesafe/jev-router"])
+    );
+    expect(r.exitCode).toBe(0);
+    const calls = (globalThis.fetch as unknown as { mock: { calls: unknown[][] } }).mock.calls.map(
+      (call) => String(call[0])
+    );
+    expect(calls.some((url) => url.includes("/endpoints"))).toBe(false);
+  });
+
+  it("exitCode 1 when the OpenRouter endpoints request fails", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      if (String(url).includes("/endpoints")) {
+        return { ok: false, status: 503, text: async () => "unavailable" };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ data: [{ id: "m1" }] }),
+      };
+    }) as unknown as typeof fetch;
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+    const r = await runCheckModels(minimalConfig(["m1"]));
+    const output = logSpy.mock.calls.map((call) => String(call[0] ?? "")).join("\n");
+    expect(r.exitCode).toBe(1);
+    expect(output).toContain("Could not read which providers serve this model");
+    expect(output).toContain("m1");
+    expect(output).toContain("503");
+    expect(output).not.toContain("Valid (in models list)");
   });
 
   it("validates configured models against a non-OpenRouter provider's models list", async () => {

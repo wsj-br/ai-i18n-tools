@@ -36,12 +36,16 @@
 
 Markdown 翻译会检查一个两到五个词的 UI 标签，当源文本将其引用为整个粗体或行内代码片段、标题或仅包含该标签的行时。包含该术语的较长粗体短语是一个提示，因此 `**Ask for target language**` 不需要 `Target language` 的目录形式。单个词的提示仍可能发生词形变化。不是 UI 标签的用户 CSV 提示仍是提示。检查会忽略大小写，并查找作为子字符串的目录措辞，因此词形变化的形式仍可能遗漏。它会尝试下一个模型，直到相同的质量错误发生三次或模型列表用尽，并且它不会因标签遗漏而拆分段落。如果这些尝试仅遗漏了该检查，则运行会保留遗漏最少的尝试，写入文档，并缓存带有词汇表标签警告的段落。摘要会列出这些警告，并且 `cacheDir` 会收到 `glossary-review-*.md`，这是一个您可以粘贴到 AI 的提示，用于将每个遗漏标记为误报或实际遗漏。当唯一的问题是该警告时，退出代码仍为 0。
 
-可以在项目配置中使用 `glossary.labelCheckSkips` 跳过误报（仪表板的“词汇表”选项卡编辑相同的列表）。每个条目都指定了英文 `term`、要跳过的 `locales`（`*` 表示所有区域设置）以及可选的 `files` glob 模式。该术语仍是一个提示。`--recheck-glossary-warnings` 会再次翻译已标记的段落，并在检查通过时清除标记。`--force` 会与所有其他段落一起重新翻译它们。缓存的 Markdown 在文件处理时会重新检查 (`--force-update`)；文件跟踪跳过的文件会保持原样，直到该文件中的 **Force** 术语从输出中缺失，或者直到 `--recheck-glossary-warnings` 打开一个包含已标记段落的文件。凡是引用该标签的地方，包括翻译后的产品名称，都需要与源文本不同的目录翻译。使用翻译与源文本相同的 **Force** 行来保留源拼写。
+可以在项目配置中使用 `glossary.labelCheckSkips` 跳过误报（仪表板的“术语表”选项卡可编辑同一列表）。每个条目指定英语 `term`、要跳过的 `locales`（`*` 表示所有区域设置）以及可选的 `files` glob 模式。该术语仍会作为提示建议。`--recheck-glossary-warnings` 会重新翻译已标记的片段，并在检查通过后清除标记。`--force` 会在处理其他每个片段时重新翻译它们。缓存的 Markdown 会在文件处理时重新检查（`--force-update`）；文件跟踪跳过的文件将保持原样，直到该文件中缺少 **Force** 术语，或者直到 `--recheck-glossary-warnings` 打开包含已标记片段的文件。无论何处引用该标签，都需要提供与源文不同的目录翻译，包括已翻译的产品名称。仅当该术语未出现在标题 ID、文件名、URL、代码块示例或普通单词中时，才使用翻译与源文相同的 **Force** 行来保留源文拼写。否则，请使用非强制行并添加 **Context** 注释；该注释不能保证最终用词。
 
 <a id="force"></a>
 ### 强制
 
-当 **Force** 为 `true`、`yes` 或 `1` 时，源术语会在模型看到文本之前被提取出来，并在之后写回首选翻译。措辞是精确的，而非建议。适用相同的词边界和最长匹配规则。当模型应优先使用该翻译但仍可能对其进行词形变化时，请将 **Force** 留空（或设为 `false`）。
+当 **Force** 为 `true`、`yes` 或 `1` 时，源术语会在模型看到之前从原始片段中取出，并在之后写回首选翻译。该替换操作在屏蔽代码块、标题 ID、HTML、URL、图像路径和行内代码之前运行，因此屏蔽操作会保留重写后的范围。`homepage-summary.png` 将变为 `Homepage-summary.png`。用词是精确的，而非建议。同样适用最长匹配规则。
+
+匹配项的两侧需要空格或标点符号。`-` 和 `#` 符合条件，因此术语可以在别名 (slug) 和文件名内匹配。匹配忽略大小写，因此强制使用 Homepage 也会重写“the docs homepage”。两侧有字母则不匹配（`gethomepage.dev`）。
+
+不要强制使用出现在标题 ID、文件名、URL、代码块示例或普通单词中的术语。请使用非强制行加上 **Context** 注释，并说明该注释不能保证最终用词。单字提示仍可能发生词形变化。当模型应优先选择该翻译但仍允许词形变化时，请将 **Force** 留空（或设为 `false`）。在 **Force** 行上，将 **Context** 留空以进行窄范围刷新。**Context** 注释会刷新该区域设置中每个缓存的片段。
 
 <a id="generate-a-glossary"></a>
 ## 生成术语表
@@ -74,7 +78,7 @@ ai-i18n-tools glossary-generate
 Original language string,locale,Translation,Force,Context
 ```
 
-接受 `en` 或 `English` 代替 `Original language string`。接受 `Notes` 代替 `Context`。
+可以使用 `en` 或 `English` 代替 `Original language string`。可以使用 `Notes` 代替 `Context`。要将 **Force** 或 **Context** 添加到现有文件，请先将这些列添加到标题行。更长的行将被拒绝。
 
 | 列 | 含义 |
 | --- | --- |

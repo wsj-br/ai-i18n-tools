@@ -304,10 +304,10 @@ Vercel AI SDK (`ai` + `@ai-sdk/openai-compatible`) 上に構築された、プ�
 
 このツールは、CLIヘルプ、トラフィックの多いログ/サマリー/エラーメッセージ、および翻訳ダッシュボードといった自身のUIを、ユーザーのために翻訳するコンテンツとは別にローカライズします。
 
-- **ロケール解決** (`resolveUiLocale`内の`src/core/ui-locale.ts`): `-L` / `--ui-lang` > `AI_I18N_LANG` > 設定の`uiLanguage` > ホストOSのロケール (`Intl.DateTimeFormat().resolvedOptions().locale`) からUIロケールを選択します。候補は正規化され、出荷されたバンドルセットと完全に一致するか、最も近いバリエーション（例: `pt-PT` → `pt-BR`、`en-US` → `en-GB`）で照合され、ソースロケール（`en-GB`）にフォールバックします。CLIは、ヘルプが構築される前（argvの事前解析スキャン）に一度解決され、設定の読み込み後に再度解決されるため、`uiLanguage`が適用されます（ただし、フラグと環境変数が優先されます）。
-- **ランタイム** (`src/i18n/index.ts`): <code v-pre>{{name}}</code>補間付きの最小限の`t(source, vars)`で、`src/i18n/locales/<code>.json`内のフラットなロケールごとのバンドルに対して英語のソース文字列をキーとしています（ビルド時に`dist/i18n/locales`にコピーされます）。キーまたはバンドルが見つからない場合は、ソーステキストが返されます。これはUI文字列と同じキーをデフォルトとするモデルであり、ハッシュルックアップはありません。
-- **ダッシュボード**: サーバーは、解決されたUIロケールに対して`{ locale, dir, bundle }`を返す`GET /api/ui-i18n`を公開します。フロントエンドは`<html lang>` / `dir`を設定し、`data-i18n*`属性を介して静的マークアップをローカライズします。
-- **ドッグフーディング**: バンドルは`pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) によって生成されます。これは`ai-i18n-tools.config.json`内のCLIおよびダッシュボードの`ui`ブロックを抽出し、翻訳します。カタログキーは、`src/cli/`と`src/i18n/`全体での`t()`呼び出しと、`src/dashboard-app/index.html`内のダッシュボードの`data-i18n*`マーカーから取得されます。
+- **ロケールの解決** (`resolveUiLocale` / `src/core/ui-locale.ts`): UIロケールを `-L` / `--ui-lang` > `AI_I18N_LANG` > 設定 `uiLanguage` > ホストOSのロケール (`Intl.DateTimeFormat().resolvedOptions().locale`) の順で選択します。候補は正規化された後、同梱されたバンドルセットと完全一致、または最も近いバリエーション（例: `pt-PT` → `pt-BR`、`en-US` → `en-GB`）で照合され、ソースロケール (`en-GB`) にフォールバックします。CLIはヘルプ構築前（事前解析のargvスキャン）に一度解決を行い、設定読み込み後にもう一度解決を行うため、`uiLanguage`が適用されます（フラグと環境変数が優先されます）。
+- **ランタイム** (`src/i18n/index.ts`): <code v-pre>{{name}}</code> 補間を備えた最小限の `t(source, vars)` であり、英語のソース文字列をキーとして `src/i18n/locales/<code>.json` 内のロケールごとのフラットなバンドル（ビルド時に `dist/i18n/locales` へコピー）を参照します。`plurals: true` を使用した呼び出しにより、ソースロケールファイルを含むそのバンドルの `<hash>_<form>` キーからCLDRの基数形式が選択されます。キーやバンドルが見つからない場合はソーステキストが返されます。プレーンな文字列はキーがそのままデフォルト値となり、ハッシュ検索は行われません。メッセージ内で複数形にできるカウントは1つのみです。2つ目のカウント対象名詞は、ログやダッシュボードで結合される別の `t()` 呼び出しとして扱われます。
+- **ダッシュボード**: サーバーは解決されたUIロケールに対応する `{ locale, dir, bundle }` を返す `GET /api/ui-i18n` を公開します。フロントエンドは `<html lang>` / `dir` を設定し、`data-i18n*` 属性を介して静的マークアップをローカライズし、同じバンドルから複数形の呼び出しを解決します。
+- **ドッグフーディング**: バンドルは `pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) によって生成されます。これは `ai-i18n-tools.config.json` 内のCLIおよびダッシュボードの `ui` ブロックを抽出・翻訳します。カタログキーは `src/cli/` および `src/i18n/` 全体での `t()` 呼び出しと、`src/dashboard-app/index.html` 内のダッシュボードの `data-i18n*` マーカーから取得されます。
 
 ---
 

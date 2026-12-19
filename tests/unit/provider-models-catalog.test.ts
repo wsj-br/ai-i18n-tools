@@ -3,6 +3,8 @@ import {
   catalogUsdPerMillionDisplay,
   fetchOpenRouterModelsCatalog,
   fetchProviderModelsCatalog,
+  openRouterModelEndpointsUrl,
+  parseOpenRouterModelEndpoints,
   providerModelsCatalogUrl,
   formatListedUsdPerMillion,
   formatUsdPerMillionTokens,
@@ -36,6 +38,39 @@ describe("parseModelsListResponse", () => {
   });
 });
 
+describe("parseOpenRouterModelEndpoints", () => {
+  it("counts providers and keeps a rewritten id", () => {
+    expect(
+      parseOpenRouterModelEndpoints({
+        data: { id: "google/gemini-2.5-pro", endpoints: [] },
+      })
+    ).toEqual({ id: "google/gemini-2.5-pro", providerCount: 0 });
+    expect(
+      parseOpenRouterModelEndpoints({
+        data: {
+          id: "google/gemini-3.1-flash-lite-preview",
+          endpoints: [{ provider_name: "Google AI Studio" }, { provider_name: "Google AI Studio" }],
+        },
+      }).providerCount
+    ).toBe(2);
+  });
+
+  it("throws on the models-list shape", () => {
+    expect(() => parseOpenRouterModelEndpoints({ data: [{ id: "m1" }] })).toThrow(
+      /invalid JSON shape/
+    );
+  });
+
+  it("builds the endpoints URL from the catalog base", () => {
+    expect(
+      openRouterModelEndpointsUrl("https://openrouter.ai/api/v1/", "google/gemini-2.5-pro-preview")
+    ).toBe("https://openrouter.ai/api/v1/models/google/gemini-2.5-pro-preview/endpoints");
+    expect(() => openRouterModelEndpointsUrl("https://openrouter.ai/api/v1", "../etc")).toThrow(
+      /Invalid model id/
+    );
+  });
+});
+
 describe("isExpirationDatePast", () => {
   it("returns false for missing or invalid", () => {
     expect(isExpirationDatePast(undefined)).toBe(false);
@@ -57,6 +92,7 @@ describe("formatUsdPerMillionTokens", () => {
     expect(formatUsdPerMillionTokens("0.000000071")).toBe("$0.071");
     expect(formatUsdPerMillionTokens("0.0000001")).toBe("$0.100");
     expect(formatUsdPerMillionTokens("0")).toBe("$0.000");
+    expect(formatUsdPerMillionTokens("-1")).toBe("n.a.");
     expect(formatUsdPerMillionTokens(undefined)).toBe("—");
     expect(formatUsdPerMillionTokens("")).toBe("—");
   });
@@ -66,6 +102,7 @@ describe("catalogUsdPerMillionDisplay", () => {
   it("formats Cheaper Inference per-million rates without scaling", () => {
     expect(formatListedUsdPerMillion("0.080000")).toBe("$0.080");
     expect(formatListedUsdPerMillion(1.25)).toBe("$1.250");
+    expect(formatListedUsdPerMillion(-1_000_000)).toBe("n.a.");
     expect(formatListedUsdPerMillion(undefined)).toBe("—");
     const map = parseModelsListResponse({
       data: [

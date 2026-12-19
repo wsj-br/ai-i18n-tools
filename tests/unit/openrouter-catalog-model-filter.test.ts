@@ -42,22 +42,100 @@ describe("filterTranslationModelsAgainstOpenRouterCatalog", () => {
   it("returns inputs unchanged when OPENROUTER_API_KEY is unset", async () => {
     delete process.env.OPENROUTER_API_KEY;
     const r = await filterTranslationModelsAgainstOpenRouterCatalog(["x", "y"], tinyConfig());
-    expect(r).toEqual({ models: ["x", "y"], unknownIds: [] });
+    expect(r).toEqual({ models: ["x", "y"], unknownIds: [], unservedIds: [] });
   });
 
   it("filters ids missing from catalog response", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [{ id: "good", pricing: { prompt: "0", completion: "0" } }],
-        }),
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      const address = String(url);
+      if (address.includes("/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              data: { id: "good", endpoints: [{ provider_name: "Test" }] },
+            }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: [{ id: "good", pricing: { prompt: "0", completion: "0" } }],
+          }),
+      };
     }) as unknown as typeof fetch;
 
     const r = await filterTranslationModelsAgainstOpenRouterCatalog(["good", "bad"], tinyConfig());
     expect(r.models).toEqual(["good"]);
     expect(r.unknownIds).toEqual(["bad"]);
+    expect(r.unservedIds).toEqual([]);
+  });
+
+  it("drops a listed id that no provider serves and keeps a router", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      const address = String(url);
+      if (address.endsWith("/models/google/gemini-2.5-pro-preview/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({ data: { id: "google/gemini-2.5-pro", endpoints: [] } }),
+        };
+      }
+      if (address.includes("/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              data: {
+                id: "google/gemini-3.1-flash-lite",
+                endpoints: [{ provider_name: "Google" }],
+              },
+            }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: [
+              { id: "google/gemini-3.1-flash-lite" },
+              { id: "google/gemini-2.5-pro-preview" },
+              { id: "openrouter/auto", pricing: { prompt: "-1", completion: "-1" } },
+            ],
+          }),
+      };
+    }) as unknown as typeof fetch;
+
+    const r = await filterTranslationModelsAgainstOpenRouterCatalog(
+      ["google/gemini-3.1-flash-lite", "google/gemini-2.5-pro-preview", "openrouter/auto"],
+      tinyConfig()
+    );
+    expect(r.models).toEqual(["google/gemini-3.1-flash-lite", "openrouter/auto"]);
+    expect(r.unknownIds).toEqual([]);
+    expect(r.unservedIds).toEqual(["google/gemini-2.5-pro-preview"]);
+  });
+
+  it("keeps an id when the endpoints request fails", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      if (String(url).includes("/endpoints")) {
+        return { ok: false, status: 503, text: async () => "unavailable" };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ data: [{ id: "good" }] }),
+      };
+    }) as unknown as typeof fetch;
+
+    const r = await filterTranslationModelsAgainstOpenRouterCatalog(["good"], tinyConfig());
+    expect(r.models).toEqual(["good"]);
+    expect(r.unservedIds).toEqual([]);
   });
 });
 

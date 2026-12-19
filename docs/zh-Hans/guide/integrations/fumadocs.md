@@ -258,7 +258,7 @@ Fumadocs 通过 Next.js 中间件（`/docs/getting-started`、`/pt/docs/getting-
 <a id="multiple-collections"></a>
 ## 多个集合
 
-Fumadocs 项目可在 `source.config.ts` 中定义多个 `defineDocs` 块（文档、博客、示例）。为你翻译的每个集合添加一个 `docs[]` 块，每个块拥有各自的 `contentPaths`、`outputDir` 和 `docsRoot`。
+Fumadocs 项目可以定义多个 `defineDocs` 集合（文档、博客、示例）。请为每个您翻译的集合添加一个 `docs[]` 代码块，并分别设置各自的 `contentPaths`、`outputDir` 和 `docsRoot`。
 
 <a id="example-project"></a>
 ## 示例项目

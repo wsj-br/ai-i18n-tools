@@ -71,6 +71,20 @@ function messages(result: { checks: { message: string; status: string }[] }): st
   return result.checks.map((check) => `${check.status}:${check.message}`).join("\n");
 }
 
+/** OpenRouter `GET /models/{id}/endpoints` with one provider, so a listed id stays valid. */
+function servedEndpointsResponse(): {
+  ok: true;
+  status: number;
+  text: () => Promise<string>;
+} {
+  return {
+    ok: true,
+    status: 200,
+    text: async () =>
+      JSON.stringify({ data: { id: "served", endpoints: [{ provider_name: "Test" }] } }),
+  };
+}
+
 describe("runDoctor", () => {
   let root: string;
   const saved = new Map<string, string | undefined>();
@@ -224,12 +238,16 @@ describe("runDoctor", () => {
     process.env.OPENROUTER_API_KEY = "k";
     const fetchCatalog = (data: Array<{ id: string; expiration_date?: string }>): typeof fetch =>
       (async (url: string | URL) => {
-        if (String(url).includes("api.github.com")) {
+        const address = String(url);
+        if (address.includes("api.github.com")) {
           return {
             ok: true,
             status: 200,
             text: async () => JSON.stringify({ tag_name: `v${PACKAGE_VERSION}` }),
           };
+        }
+        if (address.includes("/endpoints")) {
+          return servedEndpointsResponse();
         }
         return { ok: true, status: 200, text: async () => JSON.stringify({ data }) };
       }) as typeof fetch;
@@ -387,6 +405,61 @@ describe("runDoctor", () => {
       "1 of 3 configured models is past its expiration date in openrouter's catalog: ui-only (2001-02-03)"
     );
     expect(messages(mixed)).not.toContain("models in openrouter's catalog");
+
+    writeProject(
+      root,
+      uiConfig({
+        providers: {
+          openrouter: {
+            translationModels: ["google/gemini-3.1-flash-lite-preview"],
+            uiModels: ["google/gemini-2.5-pro-preview"],
+          },
+        },
+      }),
+      { "src/main.ts": "export const label = t('Hello');\n" }
+    );
+    const unserved = await runDoctor({
+      cwd: root,
+      fetchImpl: (async (url: string | URL) => {
+        const address = String(url);
+        if (address.includes("api.github.com")) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({ tag_name: `v${PACKAGE_VERSION}` }),
+          };
+        }
+        if (address.endsWith("/models/google/gemini-2.5-pro-preview/endpoints")) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () =>
+              JSON.stringify({ data: { id: "google/gemini-2.5-pro", endpoints: [] } }),
+          };
+        }
+        if (address.includes("/endpoints")) {
+          return servedEndpointsResponse();
+        }
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              data: [
+                { id: "google/gemini-3.1-flash-lite-preview" },
+                { id: "google/gemini-2.5-pro-preview" },
+              ],
+            }),
+        };
+      }) as typeof fetch,
+      sea: false,
+      execPath: "node",
+      argv1: "cli",
+    });
+    expect(unserved.exitCode).toBe(2);
+    expect(messages(unserved)).toContain(
+      "1 of 2 configured models is listed in openrouter's catalog but no provider serves it: google/gemini-2.5-pro-preview (resolved as google/gemini-2.5-pro)"
+    );
   });
 
   it("warns when GitHub has a newer release and does not request it with --local", async () => {
@@ -399,6 +472,9 @@ describe("runDoctor", () => {
       const address = String(url);
       if (address.includes("api.github.com")) {
         return { ok: true, status: 200, text: async () => JSON.stringify({ tag_name: "v9.9.9" }) };
+      }
+      if (address.includes("/endpoints")) {
+        return servedEndpointsResponse();
       }
       return { ok: true, status: 200, text: async () => JSON.stringify({ data: [{ id: "m1" }] }) };
     }) as typeof fetch;
@@ -435,6 +511,9 @@ describe("runDoctor", () => {
     const fetchImpl = (async (url: string | URL) => {
       if (String(url).includes("api.github.com")) {
         return { ok: false, status: 503, text: async () => "" };
+      }
+      if (String(url).includes("/endpoints")) {
+        return servedEndpointsResponse();
       }
       return { ok: true, status: 200, text: async () => JSON.stringify({ data: [{ id: "m1" }] }) };
     }) as typeof fetch;
@@ -1227,9 +1306,58 @@ describe("runDoctor", () => {
     expect(result.exitCode).toBe(0);
     expect(messages(result)).toContain("pass:.gitignore for .i18n-cache");
     expect(messages(result)).toContain(
-      "warn:.i18n-cache/ ignores the cache directory, so !.i18n-cache/cache.db does not keep cache.db"
+      "warn:.i18n-cache/ ignores the cache directory, so !.i18n-cache/cache.db does not keep cache.db. Run ai-i18n-tools doctor --fix-gitignore to replace it with .i18n-cache/*."
     );
-    expect(messages(result)).not.toContain("--fix-gitignore");
+  });
+
+  it("rewrites a cache-directory ignore with --fix-gitignore", async () => {
+    process.env.OPENROUTER_API_KEY = "k";
+    writeProject(root, uiConfig(), {
+      "src/main.ts": "export const label = t('Hello');\n",
+      ".gitignore": [
+        "# ai-i18n-tools translation cache",
+        ".translation-cache/",
+        "!.translation-cache/cache.db",
+        "",
+        "*.tmp",
+        ".env*",
+        "!.env.local.template",
+        "",
+      ].join("\n"),
+    });
+    const result = await runDoctor({
+      cwd: root,
+      local: true,
+      fixGitignore: true,
+      strict: true,
+      sea: false,
+      execPath: "node",
+      argv1: "cli",
+    });
+    const text = fs.readFileSync(path.join(root, ".gitignore"), "utf8");
+    expect(text).toBe(
+      [
+        "# ai-i18n-tools translation cache",
+        ".translation-cache/*",
+        "!.translation-cache/cache.db",
+        "",
+        "*.tmp",
+        ".env*",
+        "!.env.local.template",
+        "",
+        "# ai-i18n-tools doctor fix",
+        "benchmark-scores.json",
+        ".env",
+        ".env.local",
+        ".env.*.local",
+        "*.backup.*",
+        "",
+      ].join("\n")
+    );
+    expect(result.exitCode).toBe(0);
+    expect(messages(result)).toContain("pass:Updated .gitignore");
+    expect(messages(result)).toContain("pass:.gitignore for .translation-cache");
+    expect(messages(result)).not.toContain("ignores the cache directory");
   });
 
   it("adds missing .gitignore lines with --fix-gitignore", async () => {

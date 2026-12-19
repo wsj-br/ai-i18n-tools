@@ -20,6 +20,8 @@ export interface RunSuggestModelsOptions {
   list?: boolean;
   /** Keep models whose blended USD per 1M tokens is at most this value. */
   maxPrice?: number;
+  /** Keep models whose output USD per 1M tokens is at most this value. */
+  maxOutput?: number;
   /** Minimum absolute index gap from the previous kept model. */
   minDelta?: number;
 }
@@ -100,6 +102,7 @@ function translationModelsJson(ids: readonly string[]): string {
 
 export interface SelectSuggestRowsOpts {
   maxPrice?: number;
+  maxOutput?: number;
   minDelta?: number;
   /** Keep rows that repeat another model's scores and prices. `--list` sets this. */
   keepAliases?: boolean;
@@ -155,9 +158,10 @@ export function dominanceHint(models: readonly RankedModel[]): string | null {
 }
 
 /**
- * Drop alias rows, then models above a blended-price cap, then keep a model
- * only when its index differs from the previous kept model by at least
- * `minDelta` points. Rank numbers stay as they were in the full list.
+ * Drop alias rows, then models above a blended-price cap, then models above an
+ * output-price cap, then keep a model only when its index differs from the
+ * previous kept model by at least `minDelta` points. Rank numbers stay as they
+ * were in the full list.
  */
 export function selectSuggestRows(
   models: readonly RankedModel[],
@@ -170,6 +174,10 @@ export function selectSuggestRows(
   if (opts.maxPrice !== undefined) {
     const cap = opts.maxPrice;
     rows = rows.filter((row) => row.blendedPerMTokens !== null && row.blendedPerMTokens <= cap);
+  }
+  if (opts.maxOutput !== undefined) {
+    const cap = opts.maxOutput;
+    rows = rows.filter((row) => row.outputPerMTokens !== null && row.outputPerMTokens <= cap);
   }
   if (opts.minDelta !== undefined && opts.minDelta > 0) {
     const kept: RankedModel[] = [];
@@ -256,6 +264,10 @@ export async function runSuggestModels(
     console.error(chalk.red(t("--max-price must be a number >= 0.")));
     return { exitCode: 1 };
   }
+  if (opts.maxOutput !== undefined && (!Number.isFinite(opts.maxOutput) || opts.maxOutput < 0)) {
+    console.error(chalk.red(t("--max-output must be a number >= 0.")));
+    return { exitCode: 1 };
+  }
   if (opts.minDelta !== undefined && (!Number.isFinite(opts.minDelta) || opts.minDelta < 0)) {
     console.error(chalk.red(t("--min-delta must be a number >= 0.")));
     return { exitCode: 1 };
@@ -290,6 +302,7 @@ export async function runSuggestModels(
       : result.models;
   const filtered = selectSuggestRows(pool, {
     ...(opts.maxPrice !== undefined ? { maxPrice: opts.maxPrice } : {}),
+    ...(opts.maxOutput !== undefined ? { maxOutput: opts.maxOutput } : {}),
     ...(opts.minDelta !== undefined ? { minDelta: opts.minDelta } : {}),
     ...(opts.list === true ? { keepAliases: true } : {}),
   });
@@ -301,8 +314,9 @@ export async function runSuggestModels(
     chalk.bold(
       opts.list === true
         ? t(
-            'suggest-models: provider "{{provider}}" — {{profile}} — {{count}} configured model(s).',
+            'suggest-models: provider "{{provider}}" — {{profile}} — {{count}} configured models.',
             {
+              plurals: true,
               provider: result.provider,
               profile,
               count: chosen.length,

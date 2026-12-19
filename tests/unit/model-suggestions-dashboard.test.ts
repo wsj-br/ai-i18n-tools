@@ -155,6 +155,14 @@ describe("dashboard model suggestions", () => {
         const cappedBody = (await capped.json()) as { models: Array<{ id: string }> };
         expect(cappedBody.models.map((row) => row.id)).toEqual(["chat-b"]);
 
+        const outputCapped = await originalFetch(`${base}/api/model-suggestions?maxOutput=1`);
+        expect(outputCapped.status).toBe(200);
+        const outputBody = (await outputCapped.json()) as { models: Array<{ id: string }> };
+        expect(outputBody.models.map((row) => row.id).sort()).toEqual(["chat-b", "chat-c"]);
+
+        const badOutput = await originalFetch(`${base}/api/model-suggestions?maxOutput=-1`);
+        expect(badOutput.status).toBe(400);
+
         const gapped = await originalFetch(`${base}/api/model-suggestions?minDelta=1000`);
         expect(gapped.status).toBe(200);
         const gappedBody = (await gapped.json()) as { models: Array<{ id: string; rank: number }> };

@@ -135,10 +135,7 @@ async function runTranslateSvgBody(
       "\n\n___SVG Translation_______________________________________________________________________________________\n\n"
     ) +
       chalk.bold(
-        `\n${t("🌐 Translating {{fileCount}} SVG file(s) to {{localeCount}} locale(s)", {
-          fileCount: totalFileCount,
-          localeCount: locales.length,
-        })}\n`
+        `\n${t("🌐 Translating {{count}} SVG files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`
       )
   );
   printTranslationModelSummary({
@@ -237,6 +234,7 @@ async function runTranslateSvgBody(
     let client: LlmClient | null = null;
     if (needsApi) {
       client = await createFilteredLlmClient(config, locale, {
+        projectRoot: opts.cwd,
         ...llmClientDebugFailedOpts(opts, config.cacheDir),
         ...translationContextClientOpts(translationContext.text),
         onApiCall: usageRecorderForCache(cache, "translate-svg", locale),

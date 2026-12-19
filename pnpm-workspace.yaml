@@ -102,19 +102,21 @@ minimumReleaseAgeExclude:
   - "@next/swc-win32-arm64-msvc@16.3.6"
   - "@next/swc-win32-x64-msvc@16.3.6"
   - next@16.3.6
-  - react-i18next@17.0.15 || 17.1.1 || 17.1.10 || 18.0.1
+  - react-i18next@17.0.15 || 17.1.1 || 17.1.10 || 18.0.1 || 18.0.4
   - mdast-util-from-markdown@2.1.0
   - "@astrojs/markdown-satteri@0.4.5"
   - "@astrojs/prism@4.1.1"
   - "@astrojs/telemetry@3.4.1"
   - globals@17.14.0
   - hyparquet@1.33.0
-  - fumadocs-mdx@15.5.2
+  - fumadocs-mdx@15.5.2 || 16.1.6
   - "@ai-sdk/openai-compatible@3.0.105"
   - "@ai-sdk/provider-utils@5.0.92"
   - "@babel/parser@8.1.7"
   - "@fontsource-variable/bricolage-grotesque@5.3.2"
   - "@astrojs/vite-plugin-astro@0.1.6"
+  - markdown-it@15.1.1
+  - minimatch@11.0.19
 overrides:
   ai-i18n-tools: workspace:*
   serialize-javascript@<7.0.5: ^7.0.5
@@ -158,6 +160,3 @@ permissions:
     skills: true
   ai-i18n-tools:
     skills: [ai-i18n-django, ai-i18n-docusaurus, ai-i18n-dotnet, ai-i18n-fumadocs, ai-i18n-js, ai-i18n-migrate-intlayer, ai-i18n-nextra, ai-i18n-plain-html, ai-i18n-plain-html-docs, ai-i18n-python, ai-i18n-readme, ai-i18n-starlight, ai-i18n-tools, ai-i18n-translate-intlayer, ai-i18n-vitepress]
-skills:
-  dirs:
-    - .agents/skills

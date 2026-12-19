@@ -8,6 +8,8 @@
 
 Starten Sie das Translation Dashboard (lokale Web-Benutzeroberfläche für Cache-Segmente, `strings.json`, Glossar, Fehler, Statistiken, Nutzung und Modellvorschläge). Standard-Port **8675** (bei Nichtverfügbarkeit wird der nächste Port versucht). Mit `--no-open` wird der Standard-Browser nicht automatisch geöffnet. `dash` ist ein gleichwertiger Alias. Der veraltete Alias `editor` funktioniert weiterhin, gibt jedoch eine Warnung aus.
 
+Wenn der aktive Provider einen API-Schlüssel erfordert und dieser fehlt, gibt der Befehl den Namen der erforderlichen Umgebungsvariable aus und beendet den Vorgang mit dem Status **1**, bevor der Server gestartet wird. Provider, die keinen Schlüssel erfordern, wie z. B. Ollama, können ohne einen solchen gestartet werden.
+
 **Wichtige Optionen:** `-p` / `--port`, `--no-open`
 
 **Siehe auch:** [Übersetzungs-Dashboard](/de/guide/translation-dashboard/)

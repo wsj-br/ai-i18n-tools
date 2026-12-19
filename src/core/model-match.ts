@@ -100,6 +100,23 @@ export function stripEnginePrefix(id: string): string {
   return ENGINE_PREFIXES.has(eng) ? s.slice(slash + 1) : s;
 }
 
+/**
+ * OpenRouter catalog and routing suffixes. They change price, rate limits, or
+ * provider order. The weights stay the base model's, so quality matching drops
+ * them. `:tee` is the confidential-enclave catalog variant of the same weights.
+ */
+const MODEL_VARIANT_SUFFIXES = new Set([
+  "batch",
+  "exacto",
+  "extended",
+  "floor",
+  "free",
+  "nitro",
+  "online",
+  "tee",
+  "thinking",
+]);
+
 export function normalizeMatchKey(raw: string): string {
   let s = raw.toLowerCase().trim();
   if (!s) {
@@ -117,6 +134,37 @@ export function normalizeMatchKey(raw: string): string {
     .replace(/-\d{6}$/g, "");
   s = s.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   return s;
+}
+
+/** Drop OpenRouter variant suffixes so `model:batch` matches `model`. */
+export function stripModelVariantSuffixes(id: string): string {
+  const trimmed = id.trim();
+  const colon = trimmed.indexOf(":");
+  if (colon < 0) {
+    return trimmed;
+  }
+  const base = trimmed.slice(0, colon);
+  const unknown = trimmed
+    .slice(colon + 1)
+    .split(":")
+    .filter((suffix) => suffix.length > 0 && !MODEL_VARIANT_SUFFIXES.has(suffix.toLowerCase()));
+  return unknown.length > 0 ? `${base}:${unknown.join(":")}` : base;
+}
+
+/**
+ * GPT-5.6 and later `-pro` ids are the same model with `reasoning.mode=pro`.
+ * GPT-5.5 Pro and earlier were separate models, and other vendors use `-pro`
+ * in the product name (`sonar-pro`, `kimi-k3.1-pro`).
+ */
+export function openAiProModeBaseId(id: string): string | null {
+  const stripped = stripModelVariantSuffixes(id);
+  const slash = stripped.lastIndexOf("/");
+  const prefix = slash >= 0 ? stripped.slice(0, slash + 1) : "";
+  const tail = slash >= 0 ? stripped.slice(slash + 1) : stripped;
+  if (!/^gpt-(?:5\.(?:[6-9]|\d{2,})|6(?:\.\d+)?)(?:-[a-z0-9.]+)*-pro$/i.test(tail)) {
+    return null;
+  }
+  return `${prefix}${tail.replace(/-pro$/i, "")}`;
 }
 
 function addKey(keys: Set<string>, value: string): void {
@@ -141,6 +189,24 @@ export function keysForCatalogModel(
     const innerSlash = tail.indexOf("/");
     if (innerSlash > 0) {
       addKey(keys, tail.slice(innerSlash + 1));
+    }
+  }
+  return [...keys];
+}
+
+/** Catalog keys for ChrF and Arena. Variant suffixes are ignored; prices still use `keysForCatalogModel`. */
+export function qualityKeysForCatalogModel(
+  provider: string,
+  model: { id: string; name?: string }
+): string[] {
+  const keys = new Set(keysForCatalogModel(provider, model));
+  const stripped = stripModelVariantSuffixes(model.id);
+  if (stripped !== model.id.trim()) {
+    for (const key of keysForCatalogModel(provider, {
+      id: stripped,
+      ...(model.name ? { name: model.name } : {}),
+    })) {
+      keys.add(key);
     }
   }
   return [...keys];

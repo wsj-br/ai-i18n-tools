@@ -32,9 +32,11 @@ Wird angezeigt, wenn `strings.json` verfügbar ist:
 | Abschnitt | Bedeutung |
 | --- | --- |
 | Zählungen für Singular vs. Plural | Gesamtzahl der Einträge ohne Plural und der Pluralgruppen |
-| Abdeckung für Singular pro Gebietsschema | Wie viele Singular-Strings eine Übersetzung pro Gebietsschema haben |
-| Plural-Vollständigkeit pro Gebietsschema | Wie viele Pluralgruppen alle erforderlichen CLDR-Formen haben |
-| Nach Modell / Modell × Gebietsschema | Gleiches Matrix-Layout wie der Dokumentations-Cache |
+| Einfache Abdeckung pro Gebietsschema | Wie viele einfache Zeichenfolgen eine Übersetzung pro Zielsprache haben |
+| Plural-Vollständigkeit pro Gebietsschema | Wie viele Pluralgruppen die von `translate-ui` benötigten Formen aufweisen, einschließlich des Quell-Gebietsschemas |
+| Nach Modell / Modell × Gebietsschema | Gleiches Matrix-Layout wie der Dokumentations-Cache. Die UI-Matrix enthält das Quell-Gebietsschema, wenn Pluralgruppen vorhanden sind, sodass die für diese Formen aufgezeichneten Modelle sichtbar sind |
+
+Die einfache Abdeckung lässt das Quell-Gebietsschema aus. Dessen Text ist das `source`-Feld des Katalogs, daher wird es nicht als fehlend gezählt. Die Plural-Vollständigkeit behält dieses Gebietsschema bei, da `translate-ui` Kardinalformen dafür generiert.
 
 <a id="no-editing-on-this-tab"></a>
 ## Keine Bearbeitung auf dieser Registerkarte

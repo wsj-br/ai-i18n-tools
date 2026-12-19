@@ -58,35 +58,55 @@ describe("runListModels", () => {
     expect(r.exitCode).toBe(1);
   });
 
-  it("lists every model returned by the active provider", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      text: async () =>
-        JSON.stringify({
-          data: [
-            {
-              id: "m2",
-              name: "Two",
-              pricing: { prompt: "1", completion: "2" },
-            },
-            {
-              id: "m1",
-              name: "One",
-              pricing: { prompt: "0.1", completion: "0.2" },
-              expiration_date: null,
-            },
-          ],
-        }),
+  it("lists every served model and omits an OpenRouter id that no provider serves", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async (url: string | URL) => {
+      const address = String(url);
+      if (address.endsWith("/models/m2/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({ data: { id: "m2-resolved", endpoints: [] } }),
+        };
+      }
+      if (address.includes("/endpoints")) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({ data: { id: "m1", endpoints: [{ provider_name: "Test" }] } }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: [
+              {
+                id: "m2",
+                name: "Two",
+                pricing: { prompt: "1", completion: "2" },
+              },
+              {
+                id: "m1",
+                name: "One",
+                pricing: { prompt: "0.1", completion: "0.2" },
+                expiration_date: null,
+              },
+              { id: "openrouter/auto", pricing: { prompt: "-1", completion: "-1" } },
+            ],
+          }),
+      };
     }) as unknown as typeof fetch;
 
     const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
     const r = await runListModels(minimalConfig(["m1"]));
     expect(r.exitCode).toBe(0);
     const output = logSpy.mock.calls.map((c) => String(c[0] ?? "")).join("\n");
-    expect(output).toContain("2 model(s) available");
+    expect(output).toContain("2 models available");
     expect(output).toContain("m1");
-    expect(output).toContain("m2");
+    expect(output).toContain("openrouter/auto");
+    expect(output).not.toContain("m2");
   });
 
   it("lists models for a non-OpenRouter provider via its models endpoint", async () => {

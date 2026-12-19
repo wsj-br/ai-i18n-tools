@@ -6,12 +6,12 @@
 使用 `suggest-models` 或在翻譯儀表板的 **模型** 下使用相同的排名，為此專案選擇清單。兩者都會根據已發布的基準對當前供應商的聊天模型進行排名，並可將結果寫入 `translationModels`。請先設定供應商及其 API 金鑰：[LLM 供應商](/zh-Hant/guide/providers-and-models)。
 
 <a id="start-with-a-ranked-list"></a>
-## 從排名清單開始
+## 從排名列表開始
 
 <a id="from-the-command-line"></a>
 ### 從命令列
 
-`suggest-models` 評定目前活躍供應商提供的聊天模型，並列印一個簡短的表格。品質是預設值：該指標為 languagebench ChrF 和 Arena Score。價格是一個獨立的欄位和排序順序，不屬於該指標的一部分。
+`suggest-models` 會對目前活躍供應商提供的聊天模型進行排名並列印出簡短表格。預設排序依據為品質：索引值為 languagebench ChrF 與 Arena Score。價格為獨立欄位與排序方式，不屬於索引的一部分。對於 OpenRouter，若某個模型沒有供應商提供，則會在排名計算前將其排除，因此無法透過 `--apply` 列印或寫入該模型。「模型」頁籤會使用相同的列表。
 
 ```bash
 ai-i18n-tools suggest-models
@@ -27,7 +27,7 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply` 會取代 `providers.<active>.translationModels`。它會先將目前的組態複製到同級的 `ai-i18n-tools.config.{timestamp}.backup.json`。`uiModels` 和 `localeModels` 保持不變。`--top` (預設值為 8) 是表格和 `--apply` 包含的 ID 數量。第一個 ID 是翻譯會優先嘗試的 ID。對於該清單，請新增 `--max-price` 和 `--min-delta`。價格上限可防止備用選項超出預算，而指數差距則會捨棄與其上方保留的模型僅有一小步之遙的模型。
+`--apply` 取代 `providers.<active>.translationModels`。它會先將目前的設定複製到同層級的 `ai-i18n-tools.config.{timestamp}.backup.json`。`uiModels` 與 `localeModels` 保持不變。`--top`（預設值為 8）代表表格與 `--apply` 所包含的識別碼數量。第一個識別碼是翻譯嘗試使用的首選。針對該清單，請加入 `--max-price`、`--max-output` 與 `--min-delta`。價格上限可確保備援方案的成本不會超過預算，而索引間距則會捨棄與上方保留模型差距極小的模型。
 
 `--price` 優先列出品質-價格前沿上最便宜的模型，並仍保持品質下限，因此，沒有測量值的便宜模型會排在有分數的模型之下。`--quality` 是預設值。同時傳遞這兩個旗標會導致錯誤。
 
@@ -42,16 +42,16 @@ ai-i18n-tools dashboard
 
 開啟 **模型**。選擇 **品質** 或 **價格**。勾選您想要的列。已勾選的列，由上至下，即為翻譯將嘗試的順序。**更新設定檔** 會要求確認，寫入同類型的備份，並將該順序儲存至 `translationModels`。當您想自行貼上時，**複製 JSON** 會將 `{ "translationModels": [...] }` 片段放到剪貼簿上。
 
-**最大混合價格** 和 **最小指標差異** 與 `suggest-models --max-price` 和 `--min-delta` 相符。控制項和欄位：[模型分頁](/zh-Hant/guide/translation-dashboard/models)。
+**Max blended price**、**Max output price** 與 **Min index delta** 分別對應 `suggest-models --max-price`、`--max-output` 與 `--min-delta`。控制項與欄位：[Models tab](/zh-Hant/guide/translation-dashboard/models)。
 
 <a id="how-the-ranking-chooses"></a>
 ### 排名如何選擇
 
 此清單是供應商即時通訊目錄的基準排名。首次執行會下載三個公開資料集，並且會花費一些時間。後續執行會重複使用 7 天的快取。
 
-| 指標 | 其作用 | 來源 |
-| --- | --- | --- |
-| ChrF | 專案語言的翻譯品質 | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
+| 訊號            | 貢獻內容                                         | 來源                                                                                            |
+| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ChrF              | 針對您專案語言的翻譯品質            | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
 | Arena Score | 來自一對一比較中的整體偏好 | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | 每百萬個權杖的美元 | 輸入、輸出和混合價格 `(3 × input + output) / 4` | 供應商發佈費率時的目錄，否則為 [models.dev](https://models.dev/) (MIT) |
 
@@ -61,12 +61,14 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
 
 該指數是 ChrF 和 Arena 分數。價格不包含在其中。分數權重 ChrF（預設 55%）和 Arena 分數（預設 45%），每個分數都根據提供者聊天目錄中的最高分數進行正規化，並四捨五入到 0-100 範圍內的一位小數。替代值（ChrF 為 `0.35`，Arena 為 `0.45`）僅在測量值缺失時適用；表格會印出 `—`。
 
+新增 `:batch`、`:free` 或 `:tee` 的 OpenRouter ID 使用與基礎 ID 相同的 ChrF 和 Arena 分數。該變體保留其自身的價格。從 GPT-5.6 開始，OpenAI `-pro` ID 即為專業推理模式下的相同模型，因此當基準測試未單獨對 `-pro` 代稱進行評分時，它會使用基礎 ID 的分數。
+
 品質下限是一個最低 ChrF 閾值（品質預設為候選池最佳 ChrF 的 70%，價格預設為 60%）。低於此下限的模型，包括任何沒有 ChrF 測量的模型，會排在超過此下限的模型之後，並在「前沿」欄中顯示 `—`。品質是預設設定檔，按指數排序，並以較便宜的混合價格打破相同指數的平局。價格按前沿層級對模型進行排序（第 1 層最便宜優先，然後是第 2 層，依此類推）。可選的自訂權重和下限位於 [`modelSuggestion`](/zh-Hant/reference/configuration#modelsuggestion-optional) 中。
 
 兩個共享 ChrF、Arena 分數、輸入價格和輸出價格的 ID 是別名。建議保留較短的 ID，以及沒有日期的 ID，而不是有日期的 ID，例如 `preview-06-05` 或 `20241022`。其他 ID 仍保留在完整排名中，因此 `--list` 仍然可以顯示已設定的別名，並且它們會從表格、`--json` 和 `--apply` 中省略。
 
 <a id="reading-the-frontier-column"></a>
-#### 閱讀邊界欄
+#### 讀取前沿欄位
 
 「前沿」欄是一個層級，而不是分數。當另一個模型的成本不高於（混合價格）且指數至少相同，並且在指數上嚴格更便宜或嚴格更高時，該模型就被「支配」。`2` 並不比 `1` 差兩倍，層級數字不比較行之間的品質：只有指數才能做到這一點。兩行可以顯示 `3` 和 `4`，但仍然與擊敗它們兩者的第 1 層模型相差一個點。
 
@@ -79,7 +81,7 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
 
 非別名的精確平局（相同的混合價格和相同的指數，但代幣價格或分數不同）共享層級。指數按照表格中所示進行比較，四捨五入到一位小數。
 
-層級是針對整個目錄計算的，因此 `--max-price`、`--min-delta` 和 `--top` 會隱藏行而不會重新編號。在完整清單中屬於第 1 層的模型，在價格上限後仍保持第 1 層。`--max-price` 會捨棄超出預算的模型。它不會移除上限下所有被支配的行。「前沿」欄和表格下方的行會顯示這些。
+層級是根據整個目錄計算的，因此 `--max-price`、`--max-output`、`--min-delta` 與 `--top` 會隱藏列而不重新編號。在完整清單中屬於層級 1 的模型，在設定價格上限後仍維持層級 1。`--max-price` 會捨棄超出混合預算的模型，而 `--max-output` 則會捨棄超出輸出預算的模型。兩者都不會移除上限下方的所有受支配列。邊界欄與表格下方的線條會顯示這些內容。
 
 `--price` 會從最便宜到最貴列出第 1 層，然後以相同方式列出第 2 層，依此類推。品質是預設值，按指數排序並將「前沿」欄視為標籤。
 
@@ -88,10 +90,10 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
 每個旗標，包括 `--json`、`--list` 以及分數公式：[suggest-models](/zh-Hant/reference/cli-commands/models#suggest-models)。
 
 <a id="why-the-list-has-more-than-one-model"></a>
-## 為何清單中有多個模型
+## 為什麼列表包含多個模型
 
 <a id="model-fallback-chain"></a>
-### 模型備援鏈
+### 模型後備鏈
 
 `translationModels` 是一個有序清單。CLI 會嘗試第一個模型。若請求失敗、回應無法剖析，或文字的書寫系統錯誤，它會為該批次嘗試下一個 ID。
 
@@ -101,9 +103,9 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
 
 **解析層次** (去重，保持順序):
 
-| 管道 | 順序 |
-| --- | --- |
-| UI (`translate-ui`, 複數, `proofread-ui`) | `localeModels(locale)` → `uiModels` → `translationModels` |
+| 管線                                     | 順序                                                     |
+| -------------------------------------------- | --------------------------------------------------------- |
+| UI (`translate-ui`、複數、`proofread-ui`) | `localeModels(locale)` → `uiModels` → `translationModels` |
 | 文件，JSON，SVG | `localeModels(locale)` → `translationModels` |
 
 大多數專案只會設定 `translationModels`。另外兩個清單則是在某種類型的文字或某種語言應該先嘗試不同模型時使用。
@@ -124,10 +126,7 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
         "deepseek/deepseek-v4-flash",
         "openai/gpt-5-mini"
       ],
-      "uiModels": [
-        "anthropic/claude-sonnet-latest",
-        "openai/gpt-5.4"
-      ],
+      "uiModels": ["anthropic/claude-sonnet-latest", "openai/gpt-5.4"],
       "localeModels": [
         { "locale": "ja", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
         { "locale": "ko", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
@@ -153,17 +152,21 @@ ChrF 使用 languagebench 為您的 `sourceLocale` 和 `targetLocales` 提供的
 
 ```bash
 ai-i18n-tools check-models
+ai-i18n-tools check-models --refresh
 ```
 
-它會呼叫供應商的 `GET /models` 端點、檢查 `translationModels`、`uiModels` 和 `localeModels` 中的每個 ID、回報遺失或已超過 `expiration_date` 的 ID，並在任何已設定的 ID 無效時以非零值結束。當供應商發佈價格時 (OpenRouter 和 Cheaper Inference 會這麼做)，它也會顯示每 1 百萬個權杖的美元價格。
+它會呼叫提供者的 `GET /models` 端點，檢查 `translationModels`、`uiModels` 和 `localeModels` 中的每個 ID，報告遺失或已過 `expiration_date` 的 ID，並在任何已設定的 ID 無效時以非零狀態退出。當提供者發布價格時（OpenRouter 和 Cheaper Inference 會這樣做），它還會顯示每 100 萬個 Token 的美元價格。每個有效列都包含 `index`，即與 `suggest-models` 相同的品質索引。未排名，或既沒有 ChrF 也沒有 Arena 的列會顯示 `—`。
+
+OpenRouter 可以在所有提供者停止服務後保留該列。`expiration_date` 會保持空白，隨後聊天會失敗並顯示「no provider serves this model anymore」。提供者列表是 `GET /models/<id>/endpoints`，而不是 `GET /models` 上的該列。`check-models`、`doctor`、`list-models`、`suggest-models` 以及在翻譯前執行的篩選器皆使用該提供者列表。`check-models` 和 `doctor` 會拒絕列表為空的已設定 id。`list-models` 和 `suggest-models` 會將其從可用模型中省略。輪替別名 (`~…`)、`openrouter/…` 路由器以及定價為 `-1` 的列會保留，因為該端點文件並非提供者名冊，且聊天仍接受該 id。成功的提供者檢查會從 `<cacheDir>/openrouter-serving-providers.json` 起重複使用六小時。`--refresh` 在 `list-models`、`check-models` 和 `suggest-models` 上會再次檢查。
 
 <a id="list-models"></a>
 ### `list-models`
 
-印出供應商所公告的完整目錄，並依 ID 排序。可用來查詢排名中遺漏的 ID。
+列印提供者所宣傳的目錄，並按 ID 排序。使用此功能可查詢排名中遺漏的 ID。每一列都包含與 `suggest-models` 相同的品質 `index`。對於 OpenRouter，若某個 ID 仍在列表中但提供者清單為空，則會被省略。過期的列會保留，標記為 `[expired]`，索引顯示為 `—`。既沒有 ChrF 也沒有 Arena 的列也會顯示 `—`。
 
 ```bash
 ai-i18n-tools list-models
+ai-i18n-tools list-models --refresh
 ```
 
 <a id="bench-models"></a>
@@ -184,7 +187,7 @@ ai-i18n-tools bench-models --text "Hello world" --source en --target de --model 
 指令詳情：[CLI — 模型與語言](/zh-Hant/reference/cli-commands/models)。
 
 <a id="further-reference"></a>
-## 延伸參考
+## 進一步參考
 
 - [LLM 提供者](/zh-Hant/guide/providers-and-models) — 預設值、API 金鑰，以及使用 `-P` 切換提供者。
 - [模型索引標籤](/zh-Hant/guide/translation-dashboard/models) — 儀表板中的相同排名。

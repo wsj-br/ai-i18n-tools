@@ -75,8 +75,17 @@ export function isExpirationDatePast(expirationDate: string | null | undefined):
 /** OpenRouter `/models` returns `pricing.prompt` / `pricing.completion` as USD per token (decimal strings). */
 const TOKENS_PER_MILLION = 1_000_000;
 
+/** OpenRouter's unpublished-price sentinel (`-1` per token) and any other negative rate. */
+function formatUsdAmount(perMillion: number): string {
+  if (perMillion < 0) {
+    return "n.a.";
+  }
+  return `$${perMillion.toFixed(3)}`;
+}
+
 /**
  * Format API per-token USD strings as **USD per 1M tokens**, matching https://openrouter.ai/models (three fractional digits).
+ * A negative rate (OpenRouter sends `-1` when a row has no published price) is `n.a.`.
  */
 export function formatUsdPerMillionTokens(apiUsdPerToken: string | undefined): string {
   if (apiUsdPerToken === undefined || apiUsdPerToken === "") {
@@ -86,8 +95,7 @@ export function formatUsdPerMillionTokens(apiUsdPerToken: string | undefined): s
   if (!Number.isFinite(perToken)) {
     return apiUsdPerToken;
   }
-  const perMillion = perToken * TOKENS_PER_MILLION;
-  return `$${perMillion.toFixed(3)}`;
+  return formatUsdAmount(perToken * TOKENS_PER_MILLION);
 }
 
 /** Format a catalog rate that is already USD per 1M tokens (do not multiply by 1e6). */
@@ -96,13 +104,13 @@ export function formatListedUsdPerMillion(apiUsdPerMillion: string | number | un
     return "—";
   }
   if (typeof apiUsdPerMillion === "number") {
-    return Number.isFinite(apiUsdPerMillion) ? `$${apiUsdPerMillion.toFixed(3)}` : "—";
+    return Number.isFinite(apiUsdPerMillion) ? formatUsdAmount(apiUsdPerMillion) : "—";
   }
   const perMillion = Number(apiUsdPerMillion);
   if (!Number.isFinite(perMillion)) {
     return apiUsdPerMillion;
   }
-  return `$${perMillion.toFixed(3)}`;
+  return formatUsdAmount(perMillion);
 }
 
 function listedPerMillionRate(
@@ -244,4 +252,87 @@ export async function fetchOpenRouterModelsCatalog(
       "X-Title": opts.xTitle ?? "ai-i18n-tools check-models",
     },
   });
+}
+
+const openRouterEndpointsResponseSchema = z.object({
+  data: z.object({
+    id: z.string(),
+    endpoints: z.array(z.unknown()),
+  }),
+});
+
+/** Providers that currently serve one OpenRouter model id. */
+export interface OpenRouterModelProviderList {
+  /** Id in the endpoints document. OpenRouter may rewrite a retired slug to another id. */
+  id: string;
+  providerCount: number;
+}
+
+/**
+ * `GET /models/{id}/endpoints` body. `endpoints` is the list of providers that route the id,
+ * which is separate from the API routes on `GET /models`.
+ */
+export function parseOpenRouterModelEndpoints(json: unknown): OpenRouterModelProviderList {
+  const parsed = openRouterEndpointsResponseSchema.safeParse(json);
+  if (!parsed.success) {
+    throw new Error(`OpenRouter model endpoints: invalid JSON shape (${parsed.error.message})`);
+  }
+  return {
+    id: parsed.data.data.id,
+    providerCount: parsed.data.data.endpoints.length,
+  };
+}
+
+/** Absolute OpenRouter `GET /models/{id}/endpoints` URL. */
+export function openRouterModelEndpointsUrl(baseUrl: string, modelId: string): string {
+  if (
+    !/^[A-Za-z0-9_.:~/-]+$/.test(modelId) ||
+    modelId.includes("..") ||
+    modelId.startsWith("/") ||
+    modelId.endsWith("/")
+  ) {
+    throw new Error(`Invalid model id for OpenRouter endpoints: ${modelId}`);
+  }
+  const base = baseUrl.replace(/\/$/, "");
+  return `${base}/models/${modelId}/endpoints`;
+}
+
+export interface FetchOpenRouterModelEndpointsOpts {
+  baseUrl: string;
+  modelId: string;
+  apiKey?: string;
+  extraHeaders?: Record<string, string>;
+  requestTimeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+/** GET the providers that currently serve one OpenRouter model id. */
+export async function fetchOpenRouterModelEndpoints(
+  opts: FetchOpenRouterModelEndpointsOpts
+): Promise<OpenRouterModelProviderList> {
+  const url = openRouterModelEndpointsUrl(opts.baseUrl, opts.modelId);
+  const requestTimeoutMs = opts.requestTimeoutMs ?? 30_000;
+  const headers: Record<string, string> = { ...(opts.extraHeaders ?? {}) };
+  if (opts.apiKey) {
+    headers.Authorization = `Bearer ${opts.apiKey}`;
+  }
+  const fetchImpl = opts.fetchImpl ?? fetch;
+  const response = await fetchImpl(url, {
+    method: "GET",
+    headers,
+    signal: AbortSignal.timeout(requestTimeoutMs),
+  });
+  const rawBody = await response.text();
+  if (!response.ok) {
+    const snippet = rawBody.length > 500 ? `${rawBody.slice(0, 500)}…` : rawBody;
+    throw new Error(`OpenRouter model endpoints API error: ${response.status} - ${snippet}`);
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(rawBody) as unknown;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    throw new Error(`OpenRouter model endpoints API: invalid JSON (${msg})`);
+  }
+  return parseOpenRouterModelEndpoints(json);
 }

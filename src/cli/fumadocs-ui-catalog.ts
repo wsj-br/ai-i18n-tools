@@ -245,7 +245,8 @@ export async function translateFumadocsUiCatalog(
 
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (fumadocs-ui): {{count}} segment(s)", {
+      t("📄 {{locale}} {{path}} (fumadocs-ui): {{count}} segments", {
+        plurals: true,
         locale,
         path: catalogRelPath,
         count: translatable.length,

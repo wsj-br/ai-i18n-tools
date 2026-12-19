@@ -304,10 +304,10 @@ SQLite 数据库（通过 `node:sqlite`）存储行，键由 `(source_hash, loca
 
 该工具将其自身的 UI — 命令行界面帮助、高流量日志/摘要/错误消息以及翻译仪表盘 — 与其为您翻译的内容分开进行本地化。
 
-- **语言环境解析** (`resolveUiLocale` 在 `src/core/ui-locale.ts` 中)：从 `-L` / `--ui-lang` > `AI_I18N_LANG` > 配置 `uiLanguage` > 主机操作系统语言环境 (`Intl.DateTimeFormat().resolvedOptions().locale`) 中选择 UI 语言环境。候选语言环境会被规范化，并与随附的捆绑包集精确匹配或通过最接近的变体匹配（例如 `pt-PT` → `pt-BR`，`en-US` → `en-GB`），如果失败则回退到源语言环境 (`en-GB`)。命令行界面在构建帮助之前（预解析 argv 扫描）解析一次，并在配置加载后再次解析，以便 `uiLanguage` 生效（标志和环境变量仍然优先）。
-- **运行时** (`src/i18n/index.ts`)：一个最小的 `t(source, vars)`，带有 <code v-pre>{{name}}</code> 插值，通过英文源字符串与 `src/i18n/locales/<code>.json` 中扁平的每个语言环境捆绑包（在构建时复制到 `dist/i18n/locales`）进行键控。缺失的键或捆绑包返回源文本。这与 UI 字符串的“键即默认值”模型相同 — 没有哈希查找。
-- **仪表盘**：服务器公开 `GET /api/ui-i18n`，为解析的 UI 语言环境返回 `{ locale, dir, bundle }`；前端设置 `<html lang>` / `dir` 并通过 `data-i18n*` 属性本地化静态标记。
-- **内部测试**：捆绑包由 `pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) 生成，它提取并翻译 `ai-i18n-tools.config.json` 中的命令行界面和仪表盘 `ui` 块。目录键来自 `src/cli/` 和 `src/i18n/` 中的 `t()` 调用，以及仪表盘在 `src/dashboard-app/index.html` 中的 `data-i18n*` 标记。
+- **区域设置解析** (`resolveUiLocale` 在 `src/core/ui-locale.ts` 中)：从 `-L` / `--ui-lang` > `AI_I18N_LANG` > 配置 `uiLanguage` > 主机操作系统区域设置 (`Intl.DateTimeFormat().resolvedOptions().locale`) 中选择 UI 区域设置。候选值经过标准化，并与已发布的包集进行精确匹配或通过最接近的变体进行匹配（例如 `pt-PT` → `pt-BR`，`en-US` → `en-GB`），最后回退到源区域设置 (`en-GB`)。CLI 在构建帮助信息之前（预解析 argv 扫描）解析一次，并在加载配置后再次解析，以便 `uiLanguage` 生效（标志和环境变量仍然优先）。
+- **运行时** (`src/i18n/index.ts`)：一个带有 <code v-pre>{{name}}</code> 插值的最小化 `t(source, vars)`，通过英语源字符串针对 `src/i18n/locales/<code>.json` 中的扁平化各区域设置包进行键控（在构建时复制到 `dist/i18n/locales`）。带有 `plurals: true` 的调用会从该包的 `<hash>_<form>` 键中选择 CLDR 基数形式，包括源区域设置文件。缺失的键或包将返回源文本。普通字符串保持“键即默认值”——它们没有哈希查找。一条消息只能对一个计数进行复数化；第二个计数的名词是日志或仪表板中连接的单独 `t()` 调用。
+- **仪表板**：服务器公开 `GET /api/ui-i18n`，为已解析的 UI 区域设置返回 `{ locale, dir, bundle }`；前端设置 `<html lang>` / `dir`，通过 `data-i18n*` 属性本地化静态标记，并从同一个包中解析复数调用。
+- **内部使用**：这些包由 `pnpm i18n:self` (`sync-ui --ui-block src/i18n/strings.json`) 生成，它提取并翻译 `ai-i18n-tools.config.json` 中的 CLI 和仪表板 `ui` 块。目录键来自 `src/cli/` 和 `src/i18n/` 中的 `t()` 调用，以及 `src/dashboard-app/index.html` 中仪表板的 `data-i18n*` 标记。
 
 ---
 

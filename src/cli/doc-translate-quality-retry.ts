@@ -482,10 +482,11 @@ export async function translateOneSegmentWithQualityRetry(
   console.warn(
     chalk.magenta(
       t(
-        "  ✂️  {{loc}}: splitting segment into {{parts}} part(s) after model exhaustion (depth {{depth}}/{{maxDepth}}) — {{label}}",
+        "  ✂️  {{loc}}: splitting segment into {{count}} parts after model exhaustion (depth {{depth}}/{{maxDepth}}) — {{label}}",
         {
+          plurals: true,
           loc: baseLoc,
-          parts: parts.length,
+          count: parts.length,
           depth: splitDepth + 1,
           maxDepth: maxQualityRetrySplitDepth,
           label: segLabelSingle || `hash ${params.segmentHash}`,

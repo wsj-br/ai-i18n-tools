@@ -91,9 +91,9 @@ ai-i18n-tools init -t ui-python -P openrouter --with-readme
 
 API 키 값은 절대 출력되지 않습니다. 설정된 변수는 `Configured variables: NAME, ...`와 같이 알파벳 순서로 나열됩니다. API 키가 아닌 변수는 해당 값을 포함합니다. 변수가 `.env` 또는 `.env.local`에서 읽혔을 경우, 각 파일은 요약에 경고로 표시됩니다.
 
-누락된 입력 경로는 실패합니다. 누락된 출력 디렉터리는 첫 번째 번역 실행 시 생성되므로 참고 사항입니다. `doctor`은(는) 구성을 다시 작성하거나, 디렉터리를 생성하거나, 소스 텍스트를 모델로 보내지 않습니다. `--fix-gitignore`은(는) 누락된 `.gitignore` 줄을 추가하고 다른 모든 파일은 그대로 둡니다.
+입력 경로가 없으면 실패합니다. 출력 디렉터리가 없는 경우는 첫 번째 번역 실행 시 생성되므로 참고 사항으로 처리됩니다. `doctor`은(는) 구성을 다시 작성하거나, 디렉터리를 생성하거나, 원본 텍스트를 모델로 전송하지 않습니다. `--fix-gitignore`은(는) 누락된 `.gitignore` 줄을 추가하고, `cache.db`이(가) 계속 추적되도록 캐시 디렉터리 무시 설정을 다시 작성하며, 다른 모든 파일은 그대로 둡니다.
 
-구성 옆의 `.gitignore`에 필수 패턴이 누락된 경우 `doctor`는 경고를 발생시킵니다. 이 경고는 `ai-i18n-tools doctor --fix-gitignore`를 실행하도록 안내합니다. `.gitignore`가 이미 존재하는 경우, 빈 줄, 주석 `# ai-i18n-tools doctor fix`, 그리고 누락된 줄만 추가합니다. 이미 존재하는 줄은 중복되지 않습니다. 누락된 파일은 `init`가 작성하는 것과 동일한 블록으로 생성됩니다. 두 캐시 패턴은 구성된 `cacheDir`를 따르므로, `.i18n-cache`는 기본 `.translation-cache` 줄 대신 `.i18n-cache/*`와 `!.i18n-cache/cache.db`를 필요로 합니다. 다른 패턴은 `benchmark-scores.json`, `.env`, `.env.local`, `.env.*.local`, `*.tmp`, `*.backup.*`입니다. `.i18n-cache/`와 같이 캐시 디렉터리 자체를 무시하는 줄도 경고입니다. Git은 무시된 디렉터리 아래의 `cache.db`를 추적하지 않기 때문입니다. `--fix-gitignore`는 해당 줄을 제거하지 않습니다. `--strict`가 설정되지 않은 한 경고는 0으로 종료되며, 설정된 경우 1로 종료됩니다.
+`doctor`은(는) 구성 옆의 `.gitignore`에 필수 패턴이 누락된 경우 경고를 표시합니다. 이 경고는 `ai-i18n-tools doctor --fix-gitignore`을(를) 실행하라고 안내합니다. `.gitignore`이(가) 이미 존재하는 경우, 빈 줄과 `# ai-i18n-tools doctor fix` 주석, 그리고 누락된 줄만 추가합니다. 이미 존재하는 줄을 중복해서 추가하지는 않습니다. 파일이 없으면 `init`이(가) 작성하는 것과 동일한 블록으로 파일이 생성됩니다. 두 개의 캐시 패턴은 구성된 `cacheDir`을(를) 따르므로, `.i18n-cache`에는 기본 `.translation-cache` 줄 대신 `.i18n-cache/*` 및 `!.i18n-cache/cache.db`이(가) 필요합니다. 다른 패턴은 `benchmark-scores.json`, `.env`, `.env.local`, `.env.*.local`, `*.tmp` 및 `*.backup.*`입니다. `.i18n-cache/` 또는 `.i18n-cache`과 같이 캐시 디렉터리 자체를 무시하는 줄도 경고 대상인데, 이는 Git이 무시된 디렉터리 아래의 `cache.db`을(를) 추적하지 않기 때문입니다. 해당 경고는 `ai-i18n-tools doctor --fix-gitignore`을(를) 실행하라고 안내하며, 이 명령은 해당 줄을 `.i18n-cache/*`(으)로 다시 작성하고(`.i18n-cache/*`이(가) 이미 있는 경우 중복 디렉터리 줄을 삭제함) `!.i18n-cache/cache.db`이(가) `cache.db`을(를) 유지할 수 있도록 합니다. `--strict`이(가) 설정되지 않은 경우 경고는 0을 반환하며, 설정된 경우 1을 반환합니다.
 
 **주요 옵션:** `--local`, `--strict`, `--json`, `--fix-gitignore`
 

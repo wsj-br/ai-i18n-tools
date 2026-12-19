@@ -134,6 +134,7 @@ describe("createTranslationDashboardApp", () => {
             pluralTotal: number;
             plainByLocale: Array<{ locale: string; translated: number; missing: number }>;
             pluralByLocale: Array<{ locale: string; complete: number; incomplete: number }>;
+            modelLocales: string[];
             byModel: Array<{ model: string; count: number }>;
             byModelLocale: Array<{ model: string; locale: string; count: number }>;
           };
@@ -153,6 +154,9 @@ describe("createTranslationDashboardApp", () => {
         expect(data.uiStrings.totalEntries).toBe(2);
         expect(data.uiStrings.plainTotal).toBe(2);
         expect(data.uiStrings.pluralTotal).toBe(0);
+        expect(data.uiStrings.plainByLocale.map((x) => x.locale)).toEqual(["de", "fr"]);
+        expect(data.uiStrings.pluralByLocale.map((x) => x.locale)).toEqual(["en", "de", "fr"]);
+        expect(data.uiStrings.modelLocales).toEqual(["de", "fr"]);
         const dePlain = data.uiStrings.plainByLocale.find((x) => x.locale === "de");
         expect(dePlain?.translated).toBe(1);
         expect(dePlain?.missing).toBe(1);

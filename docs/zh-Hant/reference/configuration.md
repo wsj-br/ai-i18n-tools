@@ -241,7 +241,7 @@
 
 在您的環境或 `.env` 檔案中設定作用中提供者的 API 金鑰環境變數（請參閱[預設集表格](/zh-Hant/guide/providers-and-models#built-in-providers)）。
 
-在變更模型清單之前，執行 `ai-i18n-tools check-models`。對於任何提供者，它會根據該提供者的即時模型清單 (`GET /models`) 驗證每個已設定的模型 ID（`translationModels`、`uiModels` 及所有 `localeModels` 項目），回報缺失或已過時的 ID (`expiration_date`)，列出有效模型，並在任一已設定的 ID 無效時以非零值結束。當提供者傳回定價（例如 OpenRouter）時，它也會顯示預估的輸入/輸出定價（每百萬權杖的美元計價）。
+在變更模型列表之前，請執行 `ai-i18n-tools check-models`。對於任何提供者，它都會根據該提供者的即時模型列表 (`GET /models`) 來驗證每個已設定的模型 ID (`translationModels`、`uiModels` 以及所有 `localeModels` 項目)，報告缺失或已過期 (`expiration_date`) 的 ID，列出有效的模型，並在任何已設定的 ID 無效時以非零狀態碼退出。當提供者回傳定價資訊時（例如 OpenRouter），它還會顯示預估的輸入/輸出定價（每 100 萬個 token 的美元價格）。對於 OpenRouter，如果某個 ID 雖然仍在列表中，但其 `GET /models/<id>/endpoints` 提供者列表為空，它也會拒絕該 ID。
 
 若要比較真實翻譯工作中的已設定模型，執行 `ai-i18n-tools bench-models`。它會對 `translationModels`、`uiModels` 和 `localeModels` 中的每個唯一模型 ID 進行基準測試，方式是隔離翻譯一個範例（平行執行，受限於 `concurrency`），並輸出每模型的輸入/輸出權杖數、牆上時鐘時間和美元成本，讓您在決定模型清單前能權衡速度與價格。
 

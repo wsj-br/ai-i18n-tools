@@ -101,6 +101,74 @@ describe("ensureProjectGitignore", () => {
     );
   });
 
+  it("leaves a cache-directory ignore in place unless rewriteDirectoryIgnore is set", () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "gitignore-"));
+    const file = path.join(root, ".gitignore");
+    const original = "# cache\n.translation-cache/\n!.translation-cache/cache.db\n";
+    fs.writeFileSync(file, original, "utf8");
+    expect(ensureProjectGitignore(root)).toBe("updated");
+    const appended = fs.readFileSync(file, "utf8");
+    expect(appended).toContain(".translation-cache/\n");
+    expect(appended).toContain(".translation-cache/*\n");
+
+    fs.writeFileSync(file, original, "utf8");
+    expect(
+      ensureProjectGitignore(root, ".translation-cache", "# ai-i18n-tools doctor fix", {
+        rewriteDirectoryIgnore: true,
+      })
+    ).toBe("updated");
+    const text = fs.readFileSync(file, "utf8");
+    expect(text.startsWith("# cache\n.translation-cache/*\n!.translation-cache/cache.db\n")).toBe(
+      true
+    );
+    expect(text).not.toContain(".translation-cache/\n");
+    expect(text).toContain(
+      "\n# ai-i18n-tools doctor fix\nbenchmark-scores.json\n.env\n.env.local\n.env.*.local\n*.tmp\n*.backup.*\n"
+    );
+    expect(text.match(/\.translation-cache\/\*/g)).toHaveLength(1);
+    expect(
+      ensureProjectGitignore(root, ".translation-cache", "# ai-i18n-tools doctor fix", {
+        rewriteDirectoryIgnore: true,
+      })
+    ).toBe("unchanged");
+    expect(fs.readFileSync(file, "utf8")).toBe(text);
+  });
+
+  it("replaces one directory ignore and drops a second", () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "gitignore-"));
+    const file = path.join(root, ".gitignore");
+    fs.writeFileSync(file, ".translation-cache\n.translation-cache/\n", "utf8");
+    expect(
+      ensureProjectGitignore(root, ".translation-cache", "# ai-i18n-tools doctor fix", {
+        rewriteDirectoryIgnore: true,
+      })
+    ).toBe("updated");
+    const text = fs.readFileSync(file, "utf8");
+    expect(text.startsWith(".translation-cache/*\n")).toBe(true);
+    expect(text.match(/\.translation-cache\/\*/g)).toHaveLength(1);
+    expect(text).not.toMatch(/^\.translation-cache$/m);
+    expect(text).not.toMatch(/^\.translation-cache\/$/m);
+  });
+
+  it("drops a directory ignore when the contents pattern is already present", () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), "gitignore-"));
+    const file = path.join(root, ".gitignore");
+    fs.writeFileSync(
+      file,
+      ".i18n-cache/\r\n.i18n-cache/*\r\n!.i18n-cache/cache.db\r\n# .i18n-cache/\r\n",
+      "utf8"
+    );
+    expect(
+      ensureProjectGitignore(root, ".i18n-cache", "# ai-i18n-tools doctor fix", {
+        rewriteDirectoryIgnore: true,
+      })
+    ).toBe("updated");
+    const text = fs.readFileSync(file, "utf8");
+    expect(text).toBe(
+      ".i18n-cache/*\r\n!.i18n-cache/cache.db\r\n# .i18n-cache/\r\n\r\n# ai-i18n-tools doctor fix\r\nbenchmark-scores.json\r\n.env\r\n.env.local\r\n.env.*.local\r\n*.tmp\r\n*.backup.*\r\n"
+    );
+  });
+
   it("keeps CRLF when appending", () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "gitignore-"));
     const file = path.join(root, ".gitignore");

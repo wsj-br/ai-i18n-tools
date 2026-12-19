@@ -20,10 +20,10 @@ export default async function Page({
     notFound();
   }
 
-  const Mdx = page.data.body;
+  const { body: Mdx, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={page.data.toc}>
+    <DocsPage toc={toc}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>

@@ -32,9 +32,11 @@ Affiché lorsque `strings.json` est disponible :
 | Section | Signification |
 | --- | --- |
 | Nombres simples vs pluriels | Total des entrées non-plurielles et des groupes pluriels |
-| Couverture simple par locale | Combien de chaînes simples ont une traduction par locale |
-| Complétude plurielle par locale | Combien de groupes pluriels ont toutes les formes CLDR requises |
-| Par modèle / modèle × locale | Même disposition matricielle que le cache de documentation |
+| Couverture simple par locale | Combien de chaînes simples possèdent une traduction par locale cible |
+| Complétude du pluriel par locale | Combien de groupes de pluriel possèdent les formes requises par `translate-ui`, y compris la locale source |
+| Par modèle / modèle × locale | Même disposition matricielle que le cache de documentation. La matrice de l'interface utilisateur inclut la locale source lorsque des groupes de pluriel existent, de sorte que les modèles enregistrés pour ces formes sont visibles |
+
+La couverture simple omet la locale source. Son texte est le champ `source` du catalogue, il n'est donc pas comptabilisé comme manquant. La complétude du pluriel conserve cette locale, car `translate-ui` génère des formes cardinales pour celle-ci.
 
 <a id="no-editing-on-this-tab"></a>
 ## Pas de modification sur cet onglet

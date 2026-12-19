@@ -304,10 +304,10 @@ Vercel AI SDK( `ai` + `@ai-sdk/openai-compatible` )를 기반으로 구축된 �
 
 이 도구는 CLI 도움말, 트래픽이 많은 로그/요약/오류 메시지, 번역 대시보드 등 자체 UI를 사용자가 번역하는 콘텐츠와 별도로 현지화합니다.
 
-- **로케일 해결** (`resolveUiLocale` in `src/core/ui-locale.ts`): UI 로케일을 `-L` / `--ui-lang` > `AI_I18N_LANG` > 구성 `uiLanguage` > 호스트 OS 로케일(`Intl.DateTimeFormat().resolvedOptions().locale`)에서 선택합니다. 후보는 정규화되어 제공된 번들 세트와 정확히 일치하거나 가장 가까운 변형으로 매칭되며(예: `pt-PT` → `pt-BR`, `en-US` → `en-GB`), 소스 로케일(`en-GB`)로 폴백합니다. CLI는 도움말이 빌드되기 전(사전 파싱 argv 스캔)에 한 번 해결하고, 구성 로드 후 다시 해결하여 `uiLanguage`가 적용됩니다(플래그와 환경 변수가 여전히 우선).
-- **런타임** (`src/i18n/index.ts`): `t(source, vars)` 최소 버전으로 <code v-pre>{{name}}</code> 보간을 지원하며, 영어 소스 문자열을 키로 사용하여 `src/i18n/locales/<code>.json`의 평면 로케일별 번들(빌드 시 `dist/i18n/locales`에 복사��)과 대조합니다. 누락된 키나 번들은 소스 텍스트를 반환합니다. 이는 UI 문자열과 동일한 키-기본값 모델입니다. 해시 조회는 없습니다.
-- **대시보드**: 서버는 해결된 UI 로케일에 대해 `{ locale, dir, bundle }`을 반환하는 `GET /api/ui-i18n`을 노출합니다. 프론트엔드는 `<html lang>` / `dir`을 설정하고 `data-i18n*` 속성을 통해 정적 마크업을 지역화합니다.
-- **도그푸딩**: 번들은 `pnpm i18n:self`(`sync-ui --ui-block src/i18n/strings.json`)에 의해 생성되며, 이는 `ai-i18n-tools.config.json`에서 CLI 및 대시보드 `ui` 블록을 추출하고 번역합니다. 카탈로그 키는 `src/cli/` 및 `src/i18n/` 전반의 `t()` 호출과 `src/dashboard-app/index.html`의 대시보드 `data-i18n*` 마커에서 비롯됩니다.
+- **로캘 확인** (`resolveUiLocale` 및 `src/core/ui-locale.ts`): `-L` / `--ui-lang` > `AI_I18N_LANG` > 구성 `uiLanguage` > 호스트 OS 로캘(`Intl.DateTimeFormat().resolvedOptions().locale`) 순서로 UI 로캘을 선택합니다. 후보 로캘은 정규화된 후 제공된 번들 세트와 정확히 일치하거나 가장 가까운 변형(예: `pt-PT` → `pt-BR`, `en-US` → `en-GB`)과 매칭되며, 일치하는 항목이 없으면 소스 로캘(`en-GB`)로 대체됩니다. CLI는 도움말이 빌드되기 전(사전 구문 분석 argv 스캔)에 한 번, 구성 로드 후에 다시 한 번 확인하여 `uiLanguage`가 적용되도록 합니다(플래그 및 환경 변수가 우선함).
+- **런타임** (`src/i18n/index.ts`): <code v-pre>{{name}}</code> 보간을 지원하는 최소한의 `t(source, vars)`로, `src/i18n/locales/<code>.json`(빌드 시 `dist/i18n/locales`에 복사됨)의 로캘별 플랫 번들을 기준으로 영어 소스 문자열을 키로 사용합니다. `plurals: true`을 사용한 호출은 해당 번들의 `<hash>_<form>` 키에서 CLDR 기수 형식을 선택하며, 여기에는 소스 로캘 파일도 포함됩니다. 키나 번들이 누락되면 소스 텍스트가 반환됩니다. 일반 문자열은 키가 기본값으로 유지되며, 별도의 해시 조회는 수행하지 않습니다. 메시지는 하나의 개수만 복수형으로 처리할 수 있으며, 두 번째로 계산되는 명사는 로그나 대시보드에서 결합되는 별도의 `t()` 호출로 처리해야 합니다.
+- **대시보드**: 서버는 확인된 UI 로캘에 대해 `{ locale, dir, bundle }`을 반환하는 `GET /api/ui-i18n`을 노출합니다. 프론트엔드는 `<html lang>` / `dir`을 설정하고, `data-i18n*` 속성을 통해 정적 마크업을 로컬라이징하며, 동일한 번들에서 복수형 호출을 확인합니다.
+- **도그푸딩**: 번들은 `sync-ui --ui-block src/i18n/strings.json`인 `pnpm i18n:self`에 의해 생성되며, 이는 `ai-i18n-tools.config.json` 내의 CLI 및 대시보드 `ui` 블록을 추출하고 번역합니다. 카탈로그 키는 `src/cli/` 및 `src/i18n/` 전반의 `t()` 호출과 `src/dashboard-app/index.html` 내 대시보드의 `data-i18n*` 마커에서 가져옵니다.
 
 ---
 

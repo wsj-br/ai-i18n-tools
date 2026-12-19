@@ -71,10 +71,11 @@ export function runMarkHtml(opts: RunMarkHtmlOptions): MarkHtmlSummary {
       const verb = write ? t("updated") : t("would update");
       console.log(
         chalk.cyan(
-          t("• {{file}}: {{verb}} (+{{added}} marker(s))", {
+          t("• {{file}}: {{verb}} (+{{count}} markers)", {
+            plurals: true,
             file: rel,
             verb,
-            added: result.added,
+            count: result.added,
           })
         )
       );
@@ -87,8 +88,8 @@ export function runMarkHtml(opts: RunMarkHtmlOptions): MarkHtmlSummary {
     console.log(
       chalk.yellow(
         t(
-          "⚠️  {{time}} - {{count}} element(s) have translatable text mixed with child elements; wrap each text run in <span data-i18n> manually:",
-          { time: timestamp(), count: skipped.length }
+          "⚠️  {{time}} - {{count}} elements have translatable text mixed with child elements; wrap each text run in <span data-i18n> manually:",
+          { plurals: true, time: timestamp(), count: skipped.length }
         )
       )
     );

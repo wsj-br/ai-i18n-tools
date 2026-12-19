@@ -11,7 +11,7 @@ Escolha a lista para este projeto com `suggest-models` ou com a mesma classifica
 <a id="from-the-command-line"></a>
 ### Pela linha de comando
 
-`suggest-models` classifica os modelos de chat que o provedor ativo oferece atualmente e imprime uma tabela curta. Qualidade é o padrão: o índice é languagebench ChrF e Arena Score. Preço é uma coluna separada e uma ordem de classificação, não parte do índice.
+O `suggest-models` classifica os modelos de chat que o provedor ativo oferece atualmente e exibe uma tabela curta. A qualidade é o padrão: o índice é o ChrF do languagebench e o Arena Score. O preço é uma coluna separada e uma ordem de classificação, não parte do índice. Para o OpenRouter, uma linha que nenhum provedor atende é omitida antes da classificação, portanto, não pode ser impressa ou escrita com `--apply`. A guia Models usa essa mesma lista.
 
 ```bash
 ai-i18n-tools suggest-models
@@ -27,7 +27,7 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply` substitui `providers.<active>.translationModels`. Ele copia a configuração atual para um `ai-i18n-tools.config.{timestamp}.backup.json` irmão primeiro. `uiModels` e `localeModels` permanecem como estão. `--top` (padrão 8) é quantos IDs a tabela e `--apply` incluem. O primeiro ID é o que a tradução tenta primeiro. Para essa lista, adicione `--max-price` e `--min-delta`. O limite de preço impede que um fallback custe mais do que o orçamento, e a lacuna de índice descarta um modelo que está apenas um pequeno passo de distância do que foi mantido acima dele.
+`--apply` substitui `providers.<active>.translationModels`. Ele copia a configuração atual para um `ai-i18n-tools.config.{timestamp}.backup.json` irmão primeiro. `uiModels` e `localeModels` permanecem como estão. `--top` (padrão 8) é a quantidade de IDs que a tabela e `--apply` incluem. O primeiro ID é aquele que a tradução tenta primeiro. Para essa lista, adicione `--max-price`, `--max-output` e `--min-delta`. Os limites de preço impedem que um fallback custe mais do que o orçamento, e o intervalo de índice descarta um modelo que está apenas a um pequeno passo de distância daquele mantido acima dele.
 
 `--price` lista os modelos mais baratos na fronteira qualidade-preço primeiro e ainda mantém um piso de qualidade, então um modelo barato sem medição permanece abaixo dos modelos que têm pontuações. `--quality` é o padrão. Passar ambas as flags é um erro.
 
@@ -42,16 +42,16 @@ ai-i18n-tools dashboard
 
 Abra **Modelos**. Escolha **Qualidade** ou **Preço**. Marque as linhas que você deseja. As linhas marcadas, de cima para baixo, definem a ordem que a tradução tentará. **Atualizar configuração** pede confirmação, grava o mesmo tipo de backup e salva essa ordem em `translationModels`. **Copiar JSON** coloca o fragmento `{ "translationModels": [...] }` na área de transferência quando você preferir colá-lo.
 
-**Preço combinado máximo** e **Delta mínimo do índice** correspondem a `suggest-models --max-price` e `--min-delta`. Controles e colunas: [guia Modelos](/pt-BR/guide/translation-dashboard/models).
+**Max blended price**, **Max output price** e **Min index delta** correspondem a `suggest-models --max-price`, `--max-output` e `--min-delta`. Controles e colunas: [Guia Models](/pt-BR/guide/translation-dashboard/models).
 
 <a id="how-the-ranking-chooses"></a>
 ### Como a classificação escolhe
 
 A lista é uma classificação de benchmark do catálogo de chat ao vivo do provedor. A primeira execução baixa três conjuntos de dados públicos e pode demorar um pouco. Execuções posteriores reutilizam o cache de 7 dias.
 
-| Sinal | O que ele contribui | Fonte |
-| --- | --- | --- |
-| ChrF | Qualidade da tradução para os idiomas do seu projeto | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
+| Sinal            | O que contribui                                         | Fonte                                                                                            |
+| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ChrF              | Qualidade de tradução para os idiomas do seu projeto            | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
 | Arena Score | Preferência geral de comparações diretas | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | USD por 1M de tokens | Preço de entrada, saída e combinado `(3 × input + output) / 4` | O catálogo do provedor quando ele publica as taxas, caso contrário [models.dev](https://models.dev/) (MIT) |
 
@@ -60,6 +60,8 @@ A partir desses sinais, o ranking deriva dois valores para cada modelo candidato
 O ChrF usa as pontuações de tradução do languagebench para seus `sourceLocale` e `targetLocales`. As localidades são mapeadas para um código de idioma do languagebench: a subtag primária, com aliases como `pt-BR` para `pt` e `zh-Hant` para `zh`. Um modelo que traduz bem esses idiomas supera um que só tem uma boa pontuação geral. Modelos de embeddings, imagem, fala e outros que não são de chat são ignorados, assim como os IDs que já passaram da data de validade.
 
 O índice é ChrF e Arena Score. O preço não faz parte dele. A pontuação pondera ChrF (padrão 55%) e Arena Score (padrão 45%), cada um normalizado em relação à pontuação mais alta no catálogo de chat do provedor, arredondado para uma casa decimal em uma escala de 0 a 100. Valores substitutos (`0.35` para ChrF, `0.45` para Arena) aplicam-se apenas quando uma medição está ausente; a tabela imprime `—`.
+
+Os IDs do OpenRouter que adicionam `:batch`, `:free` ou `:tee` usam as mesmas pontuações ChrF e Arena do ID base. A variante mantém seu próprio preço. Do GPT-5.6 em diante, um ID da OpenAI `-pro` é o mesmo modelo no modo de raciocínio pro, portanto, ele usa as pontuações do ID base quando os benchmarks não pontuaram o slug `-pro` separadamente.
 
 O piso de qualidade é um limite mínimo de ChrF (padrão 70% do melhor ChrF do pool de candidatos para qualidade e 60% para preço). Modelos abaixo deste piso, incluindo qualquer modelo sem medição de ChrF, são classificados após os modelos que o superam e mostram `—` na coluna de fronteira. Qualidade, o perfil padrão, classifica pelo índice e desempata índices iguais com o preço combinado mais barato. Preço ordena os modelos por nível de fronteira (nível 1 mais barato primeiro, depois nível 2, e assim por diante). Pesos e piso personalizados opcionais estão em [`modelSuggestion`](/pt-BR/reference/configuration#modelsuggestion-optional).
 
@@ -79,7 +81,7 @@ O nível 1 é uma verificação de eficiência: nada mais é estritamente mais b
 
 Um empate exato que não é um alias (o mesmo preço combinado e o mesmo índice, com preços de token diferentes ou pontuações diferentes) compartilha o nível. O índice é comparado conforme mostrado na tabela, arredondado para uma casa decimal.
 
-Os níveis são calculados sobre todo o catálogo, então `--max-price`, `--min-delta` e `--top` ocultam linhas sem renumerá-las. Um modelo que é nível 1 na lista completa permanece nível 1 após um limite de preço. `--max-price` remove modelos acima de um orçamento. Ele não remove todas as linhas dominadas abaixo do limite. A coluna de fronteira e a linha abaixo da tabela mostram isso.
+Os níveis (tiers) são calculados sobre todo o catálogo, portanto `--max-price`, `--max-output`, `--min-delta` e `--top` ocultam linhas sem renumerá-las. Um modelo que é nível 1 na lista completa permanece nível 1 após um limite de preço. `--max-price` descarta modelos acima de um orçamento combinado, e `--max-output` descarta modelos acima de um orçamento de saída. Nenhum deles remove todas as linhas dominadas abaixo do limite. A coluna de fronteira e a linha abaixo da tabela mostram isso.
 
 `--price` lista o nível 1 do mais barato ao mais caro, depois o nível 2 da mesma forma, e assim por diante. Qualidade, o padrão, classifica pelo índice e trata a coluna de fronteira como um rótulo.
 
@@ -91,7 +93,7 @@ Todas as flags, incluindo `--json`, `--list` e a fórmula de pontuação: [sugge
 ## Por que a lista tem mais de um modelo
 
 <a id="model-fallback-chain"></a>
-### Cadeia de fallback do modelo
+### Cadeia de fallback de modelo
 
 `translationModels` é uma lista ordenada. A CLI tenta o primeiro modelo. Em caso de falha na solicitação, uma resposta que não consegue analisar ou um texto no sistema de escrita errado, ela tenta o próximo id para aquele lote.
 
@@ -101,8 +103,8 @@ Um ID é um único ponto de falha. Um modelo pode atingir o tempo limite, retorn
 
 **Camadas de resolução** (deduplicadas, ordem preservada):
 
-| Pipeline | Ordem |
-| --- | --- |
+| Pipeline                                     | Ordem                                                     |
+| -------------------------------------------- | --------------------------------------------------------- |
 | UI (`translate-ui`, plurais, `proofread-ui`) | `localeModels(locale)` → `uiModels` → `translationModels` |
 | Documentos, JSON, SVG | `localeModels(locale)` → `translationModels` |
 
@@ -124,10 +126,7 @@ Exemplo (OpenRouter). Os ids mostram o formato das três listas. Obtenha `transl
         "deepseek/deepseek-v4-flash",
         "openai/gpt-5-mini"
       ],
-      "uiModels": [
-        "anthropic/claude-sonnet-latest",
-        "openai/gpt-5.4"
-      ],
+      "uiModels": ["anthropic/claude-sonnet-latest", "openai/gpt-5.4"],
       "localeModels": [
         { "locale": "ja", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
         { "locale": "ko", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
@@ -142,7 +141,7 @@ Exemplo (OpenRouter). Os ids mostram o formato das três listas. Obtenha `transl
 Listas predefinidas de `init`, e a referência de campo: [Configuração —](/pt-BR/reference/configuration#provider-and-providers) `provider` [e](/pt-BR/reference/configuration#provider-and-providers) `providers`.
 
 <a id="check-list-and-benchmark"></a>
-## Verificar, listar e comparar desempenho
+## Verificar, listar e comparar
 
 Depois que a lista estiver na configuração, esses comandos a inspecionam. A tradução pode ser executada antes de você usá-los.
 
@@ -153,17 +152,21 @@ Confirma que cada id configurado ainda é oferecido pelo provedor ativo.
 
 ```bash
 ai-i18n-tools check-models
+ai-i18n-tools check-models --refresh
 ```
 
-Ele chama o endpoint `GET /models` do provedor, verifica todos os ids em `translationModels`, `uiModels` e `localeModels`, relata os ids que estão faltando ou que passaram de `expiration_date` e sai com um código diferente de zero quando qualquer id configurado é inválido. Quando o provedor publica preços (OpenRouter e Cheaper Inference o fazem), ele também mostra o valor em USD por 1 milhão de tokens.
+Ele chama o endpoint `GET /models` do provedor, verifica cada ID em `translationModels`, `uiModels` e `localeModels`, relata IDs que estão ausentes ou expirados em `expiration_date` e encerra com um código diferente de zero quando qualquer ID configurado é inválido. Quando o provedor publica preços (como o OpenRouter e o Cheaper Inference fazem), ele também mostra o valor em USD por 1 milhão de tokens. Cada linha válida inclui `index`, o mesmo índice de qualidade que `suggest-models`. Uma linha que não está classificada, ou que não possui ChrF nem Arena, mostra `—`.
+
+O OpenRouter pode manter uma linha depois que todos os provedores pararam de atendê-la. `expiration_date` permanece vazio, e o chat falha com "nenhum provedor atende mais este modelo". A lista de provedores é `GET /models/<id>/endpoints`, não a linha em `GET /models`. `check-models`, `doctor`, `list-models`, `suggest-models` e o filtro que é executado antes da tradução usam essa lista de provedores. `check-models` e `doctor` rejeitam um id configurado cuja lista está vazia. `list-models` e `suggest-models` o omitem dos modelos disponíveis. Aliases rotativos (`~…`), roteadores `openrouter/…` e linhas com preço `-1` permanecem, porque esse documento de endpoints não é uma lista de provedores e o chat ainda aceita o id. Uma verificação de provedor bem-sucedida é reutilizada por seis horas a partir de `<cacheDir>/openrouter-serving-providers.json`. `--refresh` em `list-models`, `check-models` e `suggest-models` verifica novamente.
 
 <a id="list-models"></a>
 ### `list-models`
 
-Imprime o catálogo completo que o provedor anuncia, classificado por id. Use-o para procurar um id que a classificação deixou de fora.
+Imprime o catálogo anunciado pelo provedor, classificado por ID. Use-o para pesquisar um ID que a classificação deixou de fora. Cada linha inclui o mesmo `index` de qualidade que `suggest-models`. Para o OpenRouter, um ID que ainda está listado, mas possui uma lista de provedores vazia, é omitido. Linhas expiradas permanecem, marcadas como `[expired]`, com `—` para o índice. Uma linha sem ChrF nem Arena também mostra `—`.
 
 ```bash
 ai-i18n-tools list-models
+ai-i18n-tools list-models --refresh
 ```
 
 <a id="bench-models"></a>

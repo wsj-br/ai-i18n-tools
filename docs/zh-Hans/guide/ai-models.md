@@ -11,7 +11,7 @@
 <a id="from-the-command-line"></a>
 ### 从命令行
 
-`suggest-models` 对当前活跃提供商提供的聊天模型进行排名，并打印一个简短的表格。质量是默认设置：该指数是 languagebench ChrF 和 Arena Score。价格是一个单独的列和排序顺序，不属于该指数。
+`suggest-models` 会对当前活跃提供商所提供的聊天模型进行排名，并打印出一个简短的表格。默认排序依据为质量：索引基于 languagebench ChrF 和 Arena Score。价格作为单独的一列和排序方式，不包含在索引中。对于 OpenRouter，如果某一行没有提供商支持，则会在排名之前将其剔除，因此无法通过 `--apply` 打印或写入该模型。“模型”选项卡使用相同的列表。
 
 ```bash
 ai-i18n-tools suggest-models
@@ -27,7 +27,7 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply` 替换 `providers.<active>.translationModels`。它首先将当前配置复制到同级 `ai-i18n-tools.config.{timestamp}.backup.json`。`uiModels` 和 `localeModels` 保持不变。`--top`（默认为 8）是表格和 `--apply` 包含的 ID 数量。第一个 ID 是翻译首先尝试的 ID。对于该列表，添加 `--max-price` 和 `--min-delta`。价格上限可防止备用模型超出预算，而索引差距则会剔除与上方保留模型仅有一小步之遥的模型。
+`--apply` 将取代 `providers.<active>.translationModels`。它会首先将当前配置复制到同级的 `ai-i18n-tools.config.{timestamp}.backup.json`。`uiModels` 和 `localeModels` 保持不变。`--top`（默认值为 8）表示表格和 `--apply` 中包含的 ID 数量。第一个 ID 是翻译尝试使用的首选 ID。对于该列表，请添加 `--max-price`、`--max-output` 和 `--min-delta`。价格上限可防止回退项的成本超过预算，而索引间距则会剔除与上方保留模型相比仅有微小差异的模型。
 
 `--price` 首先列出质量-价格前沿上最便宜的模型，并且仍然保持质量底线，因此没有测量值的廉价模型会排在有分数的模型之后。`--quality` 是默认设置。同时传递这两个标志会报错。
 
@@ -42,16 +42,16 @@ ai-i18n-tools dashboard
 
 打开 **模型**。选择 **质量** 或 **价格**。选中您想要的行。选中行的顺序（从上到下）就是翻译功能将尝试的顺序。**更新配置** 会请求确认，写入同类备份，并将该顺序保存到 `translationModels`。当您希望自己粘贴时，**复制 JSON** 会将 `{ "translationModels": [...] }` 片段放到剪贴板上。
 
-**最大混合价格**和**最小指数差值**与`suggest-models --max-price`和`--min-delta`匹配。控件和列：[模型选项卡](/zh-Hans/guide/translation-dashboard/models)。
+**最大混合价格**、**最大输出价格** 和 **最小索引增量** 分别对应 `suggest-models --max-price`、`--max-output` 和 `--min-delta`。控件和列：[模型选项卡](/zh-Hans/guide/translation-dashboard/models)。
 
 <a id="how-the-ranking-chooses"></a>
-### 排名如何选择
+### 排名选择机制
 
 该列表是提供商实时聊天目录的基准排名。首次运行会下载三个公共数据集，可能需要一些时间。后续运行会重用 7 天的缓存。
 
-| 信号 | 贡献内容 | 来源 |
-| --- | --- | --- |
-| ChrF | 您项目语言的翻译质量 | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
+| 信号            | 贡献内容                                         | 来源                                                                                            |
+| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| ChrF              | 针对您项目语言的翻译质量            | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
 | Arena Score | 来自一对一比较的总体偏好 | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | 每百万令牌美元 | 输入、输出和混合价格 `(3 × input + output) / 4` | 提供商发布费率时的目录，否则为 [models.dev](https://models.dev/) (MIT) |
 
@@ -61,12 +61,14 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 
 指标是 ChrF 和 Arena Score。价格不包含在内。分数权重 ChrF（默认 55%）和 Arena Score（默认 45%），每个分数都根据提供商聊天目录中的最高分数进行归一化，并四舍五入到 0-100 范围内的一位小数。替补值（ChrF 为 `0.35`，Arena 为 `0.45`）仅在缺少测量值时适用；表格会打印 `—`。
 
+添加 `:batch`、`:free` 或 `:tee` 的 OpenRouter ID 使用与基础 ID 相同的 ChrF 和 Arena 分数。该变体保留其自己的价格。从 GPT-5.6 开始，OpenAI `-pro` ID 即为专业推理模式下的同一模型，因此当基准测试未单独对 `-pro` 标识符进行评分时，它会使用基础 ID 的分数。
+
 质量下限是 ChrF 的最低阈值（质量默认为候选池最佳 ChrF 的 70%，价格默认为 60%）。低于此下限的模型（包括任何没有 ChrF 测量的模型）会排在高于此下限的模型之后，并在“前沿”列中显示 `—`。质量（默认配置文件）按指标排序，并以更便宜的混合价格打破相同的指标。价格按前沿层级对模型进行排序（第 1 层最便宜，然后是第 2 层，依此类推）。可选的自定义权重和下限位于 [`modelSuggestion`](/zh-Hans/reference/configuration#modelsuggestion-optional) 中。
 
 共享 ChrF、Arena Score、输入价格和输出价格的两个 ID 是别名。建议保留较短的 ID，以及不带日期的 ID（而不是带日期的 ID），例如 `preview-06-05` 或 `20241022`。其他 ID 保留在完整排名中，因此 `--list` 仍然可以显示已配置的别名，并且它们被排除在表格、`--json` 和 `--apply` 之外。
 
 <a id="reading-the-frontier-column"></a>
-#### 解读前沿列
+#### 读取前沿列
 
 “前沿”列是一个层级，而不是分数。当另一个模型成本不高于（混合价格）且指标至少相同，并且在指标上严格更便宜或严格更高时，该模型就被支配。`2` 并不比 `1` 差两倍，层级数字不比较行之间的质量：只有指标才能做到这一点。两行可以显示 `3` 和 `4`，并且仍然与击败它们的第 1 层模型相差一个点。
 
@@ -79,7 +81,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 
 非别名的精确平局（相同的混合价格和相同的指标，但令牌价格或分数不同）共享层级。指标按照表格中所示进行比较，四舍五入到一位小数。
 
-层级是在整个目录中计算的，因此 `--max-price`、`--min-delta` 和 `--top` 会隐藏行而不会重新编号。在完整列表中为第 1 层的模型在价格上限后仍然是第 1 层。`--max-price` 会删除超出预算的模型。它不会删除上限下所有被支配的行。“前沿”列和表格下方的行会显示这些模型。
+层级是根据整个目录计算的，因此 `--max-price`、`--max-output`、`--min-delta` 和 `--top` 会隐藏行而不重新编号。在完整列表中处于第 1 层的模型在设置价格上限后仍保持第 1 层。`--max-price` 会剔除超出混合预算的模型，`--max-output` 会剔除超出输出预算的模型。两者都不会移除上限之下的所有受控行。前沿列和表格下方的线条会显示这些内容。
 
 `--price` 会列出从最便宜到最贵的第 1 层，然后以同样的方式列出第 2 层，依此类推。质量（默认）按指标排序，并将“前沿”列视为标签。
 
@@ -88,7 +90,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 所有标志（包括 `--json`、`--list`）和分数公式：[suggest-models](/zh-Hans/reference/cli-commands/models#suggest-models)。
 
 <a id="why-the-list-has-more-than-one-model"></a>
-## 为什么列表中有多个模型
+## 为什么列表中包含多个模型
 
 <a id="model-fallback-chain"></a>
 ### 模型回退链
@@ -101,8 +103,8 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 
 **分辨率层级**（去重，保留顺序）:
 
-| 管道 | 顺序 |
-| --- | --- |
+| 流水线                                     | 顺序                                                     |
+| -------------------------------------------- | --------------------------------------------------------- |
 | UI (`translate-ui`, 复数, `proofread-ui`) | `localeModels(locale)` → `uiModels` → `translationModels` |
 | 文档，JSON，SVG | `localeModels(locale)` → `translationModels` |
 
@@ -124,10 +126,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
         "deepseek/deepseek-v4-flash",
         "openai/gpt-5-mini"
       ],
-      "uiModels": [
-        "anthropic/claude-sonnet-latest",
-        "openai/gpt-5.4"
-      ],
+      "uiModels": ["anthropic/claude-sonnet-latest", "openai/gpt-5.4"],
       "localeModels": [
         { "locale": "ja", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
         { "locale": "ko", "models": ["z-ai/glm-5.3", "minimax/minimax-m2.7"] },
@@ -142,7 +141,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 来自 `init` 的预设列表，以及字段参考：[配置 —](/zh-Hans/reference/configuration#provider-and-providers) `provider` [和](/zh-Hans/reference/configuration#provider-and-providers) `providers`。
 
 <a id="check-list-and-benchmark"></a>
-## 检查、列出和基准测试
+## 检查、列出与基准测试
 
 一旦列表已在配置中，这些命令会检查它。您使用这些命令之前，翻译即可运行。
 
@@ -153,17 +152,21 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 
 ```bash
 ai-i18n-tools check-models
+ai-i18n-tools check-models --refresh
 ```
 
-它会调用提供商的 `GET /models` 端点，检查 `translationModels`、`uiModels` 和 `localeModels` 中的每个 ID，报告缺失或已过 `expiration_date` 的 ID，并在任何配置的 ID 无效时以非零值退出。当提供商公布价格时（OpenRouter 和 Cheaper Inference 会这样做），它还会显示每百万个令牌的美元价格。
+它调用提供商的 `GET /models` 端点，检查 `translationModels`、`uiModels` 和 `localeModels` 中的每个 ID，报告缺失或已过期 `expiration_date` 的 ID，并在任何配置的 ID 无效时以非零状态退出。当提供商发布价格时（OpenRouter 和 Cheaper Inference 会发布），它还会显示每百万 token 的美元价格。每一有效行都包含 `index`，即与 `suggest-models` 相同的质量索引。未排名或既没有 ChrF 也没有 Arena 分数的行将显示 `—`。
+
+即使所有提供商都已停止服务，OpenRouter 仍可能保留某一行。`expiration_date` 保持为空，此时聊天会失败并显示“no provider serves this model anymore”。提供商列表是 `GET /models/<id>/endpoints`，而不是 `GET /models` 上的行。`check-models`、`doctor`、`list-models`、`suggest-models` 以及在翻译前运行的过滤器都使用该提供商列表。`check-models` 和 `doctor` 会拒绝列表为空的已配置 id。`list-models` 和 `suggest-models` 会将其从可用模型中剔除。滚动别名 (`~…`)、`openrouter/…` 路由器以及定价为 `-1` 的行会保留，因为该端点文档并非提供商名册，且聊天仍接受该 id。成功的提供商检查结果会从 `<cacheDir>/openrouter-serving-providers.json` 起重复使用六小时。`--refresh` 在 `list-models`、`check-models` 和 `suggest-models` 上会再次进行检查。
 
 <a id="list-models"></a>
 ### `list-models`
 
-打印提供商公布的完整目录，按 ID 排序。用它来查找排名中遗漏的 ID。
+打印提供商公布的目录，按 ID 排序。使用此命令查找排名中遗漏的 ID。每一行都包含与 `suggest-models` 相同的质量 `index`。对于 OpenRouter，如果某个 ID 仍在列表中但提供商列表为空，则会被省略。过期的行会保留，标记为 `[expired]`，索引显示为 `—`。既没有 ChrF 也没有 Arena 分数的行也会显示 `—`。
 
 ```bash
 ai-i18n-tools list-models
+ai-i18n-tools list-models --refresh
 ```
 
 <a id="bench-models"></a>
@@ -184,7 +187,7 @@ ai-i18n-tools bench-models --text "Hello world" --source en --target de --model 
 命令详情：[CLI — 模型和语言](/zh-Hans/reference/cli-commands/models)。
 
 <a id="further-reference"></a>
-## 进一步参考
+## 更多参考
 
 - [LLM 提供商](/zh-Hans/guide/providers-and-models) — 预设、API 密钥以及使用 `-P` 切换提供商。
 - [模型选项卡](/zh-Hans/guide/translation-dashboard/models) — 仪表板中的相同排名。

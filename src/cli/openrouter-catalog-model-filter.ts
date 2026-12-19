@@ -1,7 +1,12 @@
 import chalk from "chalk";
 import type { I18nConfig } from "../core/types.js";
 import { t } from "../i18n/index.js";
-import { fetchOpenRouterModelsCatalog } from "../api/provider-models-catalog.js";
+import {
+  loadProviderModelList,
+  ProviderModelListError,
+  type ProviderModelList,
+} from "../core/list-provider-models.js";
+import { openRouterServingProviderCachePath } from "../core/openrouter-serving-provider-cache.js";
 import {
   OPENROUTER_PROVIDER_KEY,
   resolveActiveProvider,
@@ -13,47 +18,60 @@ export interface FilterTranslationModelsResult {
   models: string[];
   /** Configured ids not returned by OpenRouter `GET /models`. */
   unknownIds: string[];
+  /** Configured ids OpenRouter still lists, but no provider serves. */
+  unservedIds: string[];
 }
 
 /**
- * Drops model ids that do not appear in OpenRouter’s catalog so the client never targets removed/unknown slugs.
+ * Drops model ids that OpenRouter does not currently serve, so the client never targets a removed
+ * slug or a row whose provider list is empty.
  *
- * Only runs when the active provider is OpenRouter (the catalog is OpenRouter-specific). When the
- * active provider is anything else, the API key is unset, or `models` is empty, returns inputs
- * unchanged (no network). On fetch failure, logs once and returns inputs unchanged.
+ * Only runs when the active provider is OpenRouter. When the active provider is anything else, the
+ * API key is unset, or `models` is empty, returns inputs unchanged (no network). On catalog fetch
+ * failure, logs once and returns inputs unchanged. An endpoints request that fails keeps that id.
  */
 export async function filterTranslationModelsAgainstOpenRouterCatalog(
   models: string[],
-  config: Pick<I18nConfig, "provider" | "providers">
+  config: Pick<I18nConfig, "provider" | "providers"> & { cacheDir?: string },
+  projectRoot = process.cwd()
 ): Promise<FilterTranslationModelsResult> {
   if (models.length === 0) {
-    return { models, unknownIds: [] };
+    return { models, unknownIds: [], unservedIds: [] };
   }
   let activeProvider: string;
   try {
     activeProvider = resolveActiveProvider(config);
   } catch {
-    return { models, unknownIds: [] };
+    return { models, unknownIds: [], unservedIds: [] };
   }
   if (activeProvider !== OPENROUTER_PROVIDER_KEY) {
-    return { models, unknownIds: [] };
+    return { models, unknownIds: [], unservedIds: [] };
   }
   const settings = resolveProviderSettings(activeProvider, config);
   const apiKey = settings.apiKeyEnv ? (process.env[settings.apiKeyEnv]?.trim() ?? "") : "";
   if (!apiKey) {
-    return { models, unknownIds: [] };
+    return { models, unknownIds: [], unservedIds: [] };
   }
 
+  let loaded: ProviderModelList;
   try {
-    const catalog = await fetchOpenRouterModelsCatalog({
-      baseUrl: settings.baseUrl,
-      apiKey,
-      requestTimeoutMs: settings.requestTimeoutMs,
+    const servingProviderCachePath = openRouterServingProviderCachePath(
+      projectRoot,
+      config.cacheDir
+    );
+    loaded = await loadProviderModelList({
+      config,
+      provider: activeProvider,
+      xTitle: "ai-i18n-tools",
+      verifyServingProviders: { scope: "ids", ids: models },
+      ...(servingProviderCachePath
+        ? { servingProviderCache: { path: servingProviderCachePath } }
+        : {}),
     });
-    const unknownIds = models.filter((id) => !catalog.has(id));
-    const known = models.filter((id) => catalog.has(id));
-    return { models: known, unknownIds };
-  } catch {
+  } catch (e) {
+    if (!(e instanceof ProviderModelListError)) {
+      throw e;
+    }
     console.warn(
       chalk.yellow(
         t(
@@ -61,24 +79,21 @@ export async function filterTranslationModelsAgainstOpenRouterCatalog(
         )
       )
     );
-    return { models, unknownIds: [] };
+    return { models, unknownIds: [], unservedIds: [] };
   }
+
+  const unservedIds = new Set(loaded.unserved.map((item) => item.id));
+  const unknownIds = models.filter((id) => !loaded.catalog.has(id));
+  const known = models.filter((id) => loaded.catalog.has(id) && !unservedIds.has(id));
+  return { models: known, unknownIds, unservedIds: [...unservedIds] };
 }
 
-/** Warn about ids removed by {@link filterTranslationModelsAgainstOpenRouterCatalog}. */
-export function warnIgnoredUnknownOpenRouterModels(unknownIds: string[]): void {
-  if (unknownIds.length === 0) {
+function warnIgnoredModelIds(header: string, ids: readonly string[]): void {
+  if (ids.length === 0) {
     return;
   }
-  console.warn(
-    chalk.yellow(
-      t(
-        "[models] Ignoring {{count}} model id(s) not listed by the provider (removed or unknown slug):",
-        { count: unknownIds.length }
-      )
-    )
-  );
-  for (const id of unknownIds) {
+  console.warn(chalk.yellow(header));
+  for (const id of ids) {
     console.warn(chalk.yellow(`  • ${id}`));
   }
   console.warn(
@@ -88,6 +103,17 @@ export function warnIgnoredUnknownOpenRouterModels(unknownIds: string[]): void {
         command: "`ai-i18n-tools check-models`",
       })
     )
+  );
+}
+
+/** Warn about ids removed by {@link filterTranslationModelsAgainstOpenRouterCatalog}. */
+export function warnIgnoredUnknownOpenRouterModels(unknownIds: string[]): void {
+  warnIgnoredModelIds(
+    t(
+      "[models] Ignoring {{count}} model ids not listed by the provider (removed or unknown slug):",
+      { plurals: true, count: unknownIds.length }
+    ),
+    unknownIds
   );
 }
 

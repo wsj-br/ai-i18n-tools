@@ -253,7 +253,8 @@ export async function translateVitepressThemeCatalog(
 
   console.log(
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (vitepress-theme): {{count}} segment(s)", {
+      t("📄 {{locale}} {{path}} (vitepress-theme): {{count}} segments", {
+        plurals: true,
         locale,
         path: catalogRelPath,
         count: translatable.length,

@@ -396,11 +396,13 @@ export async function runPurgeLocale(opts: RunPurgeLocaleOptions): Promise<void>
 
       console.log(
         chalk.blue(
-          t("[purge-locale] {{locale}}: purged {{count}} cache row(s), {{files}} file(s)", {
+          t("[purge-locale] {{locale}}: purged {{count}} cache rows", {
+            plurals: true,
             locale: work.locale,
             count: cacheTotal(work),
-            files: deletedFiles,
-          })
+          }) +
+            ", " +
+            t("{{count}} files", { plurals: true, count: deletedFiles })
         )
       );
     }

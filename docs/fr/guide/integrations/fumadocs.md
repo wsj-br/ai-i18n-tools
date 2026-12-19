@@ -258,7 +258,7 @@ Maintenez `targetLocales` dans `ai-i18n-tools.config.json` aligné avec `defineI
 <a id="multiple-collections"></a>
 ## Collections multiples
 
-Les projets Fumadocs peuvent définir plusieurs blocs `defineDocs` dans `source.config.ts` (docs, blog, exemples). Ajoutez un bloc `docs[]` par collection que vous traduisez, chacun avec ses propres `contentPaths`, `outputDir` et `docsRoot`.
+Les projets Fumadocs peuvent définir plusieurs collections `defineDocs` (docs, blog, exemples). Ajoutez un bloc `docs[]` par collection que vous traduisez, chacun avec ses propres `contentPaths`, `outputDir` et `docsRoot`.
 
 <a id="example-project"></a>
 ## Exemple de projet

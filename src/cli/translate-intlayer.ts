@@ -308,10 +308,11 @@ export async function runTranslateIntlayer(
     for (const plan of plans) {
       console.log(
         chalk.gray(
-          t("• {{file}} ({{key}}): {{leaves}} leaf/leaves", {
+          t("• {{file}} ({{key}}): {{count}} leaves", {
+            plurals: true,
             file: plan.file,
             key: plan.dictKey || "?",
-            leaves: plan.leaves.length,
+            count: plan.leaves.length,
           })
         )
       );
@@ -417,7 +418,8 @@ export async function runTranslateIntlayer(
         filesChanged++;
         console.log(
           chalk.cyan(
-            t("• {{file}}: {{count}} locale leaf/leaves written", {
+            t("• {{file}}: {{count}} locale leaves written", {
+              plurals: true,
               file,
               count: result.appliedDotPaths.length,
             })
@@ -427,7 +429,8 @@ export async function runTranslateIntlayer(
       if (result.missingDotPaths.length > 0 && opts.verbose) {
         console.log(
           chalk.yellow(
-            t("  ⚠️  {{file}}: {{count}} leaf/leaves not found for write-back", {
+            t("  ⚠️  {{file}}: {{count}} leaves not found for write-back", {
+              plurals: true,
               file,
               count: result.missingDotPaths.length,
             })

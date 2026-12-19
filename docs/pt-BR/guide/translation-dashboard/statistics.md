@@ -32,9 +32,11 @@ Exibido quando `strings.json` está disponível:
 | Seção | Significado |
 | --- | --- |
 | Contagens simples vs. plurais | Total de entradas não plurais e de grupos plurais |
-| Cobertura simples por localidade | Quantas strings simples têm uma tradução por localidade |
-| Completude plural por localidade | Quantos grupos plurais têm todas as formas CLDR necessárias |
-| Por modelo / modelo × localidade | Mesmo layout de matriz que o cache de documentação |
+| Cobertura simples por localidade | Quantas strings simples possuem uma tradução por localidade de destino |
+| Completude de plural por localidade | Quantos grupos de plural possuem as formas que `translate-ui` exige, incluindo a localidade de origem |
+| Por modelo / modelo × localidade | Mesmo layout de matriz do cache de documentação. A matriz da interface inclui a localidade de origem quando existem grupos de plural, portanto, os modelos registrados para essas formas ficam visíveis |
+
+A cobertura simples omite a localidade de origem. Seu texto é o campo `source` do catálogo, portanto, não é contabilizado como ausente. A completude de plural mantém essa localidade, porque `translate-ui` gera formas cardinais para ela.
 
 <a id="no-editing-on-this-tab"></a>
 ## Nenhuma edição nesta guia

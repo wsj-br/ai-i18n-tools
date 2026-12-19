@@ -13,7 +13,7 @@
     "i18n:cleanup": "node ../../bin/ai-i18n-tools.mjs cleanup"
   },
   "dependencies": {
-    "next": "^16.5.1",
+    "next": "^16.5.3",
     "nextra": "^4.6.1",
     "nextra-theme-docs": "^4.6.1",
     "react": "^19.3.1",
@@ -21,9 +21,9 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "ai-i18n-tools": "^1.15.2",
+    "ai-i18n-tools": "^1.15.3",
     "typescript": "^6.0.3"
   },
   "engines": {

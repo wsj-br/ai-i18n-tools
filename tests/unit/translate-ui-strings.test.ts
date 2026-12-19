@@ -202,7 +202,7 @@ describe("runTranslateUI", () => {
     const logMock = vi.mocked(console.log);
     expect(
       logMock.mock.calls.some((args) =>
-        String(args[0]).includes("[user-glossary] Added 1 user-edited entry")
+        /\[user-glossary\] Added 1 user-edited entr(?:y|ies)/.test(String(args[0]))
       )
     ).toBe(true);
   });

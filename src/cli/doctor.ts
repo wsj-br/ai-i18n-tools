@@ -740,8 +740,9 @@ function checkPipelines(
             warn(
               section,
               t(
-                "ui[{{index}}] catalog has {{count}} translation(s) with a renamed, dropped, or rewritten placeholder. Example ({{locale}}): {{issue}}",
+                "ui[{{index}}] catalog has {{count}} translations with a renamed, dropped, or rewritten placeholder. Example ({{locale}}): {{issue}}",
                 {
+                  plurals: true,
                   index,
                   count: hits.length,
                   locale: example.locale,
@@ -1285,6 +1286,7 @@ async function checkProviders(
   }
   const status = await loadConfiguredModelCatalogStatus(config, {
     xTitle: "ai-i18n-tools doctor",
+    projectRoot,
     fetchImpl: options.fetchImpl,
   });
   if (status.error) {
@@ -1292,7 +1294,12 @@ async function checkProviders(
     return;
   }
   const total = status.configured.length;
-  if (status.missing.length > 0 || status.expired.length > 0) {
+  const hasCatalogProblem =
+    status.missing.length > 0 ||
+    status.expired.length > 0 ||
+    status.unserved.length > 0 ||
+    status.providerCheckErrors.length > 0;
+  if (hasCatalogProblem) {
     if (status.missing.length > 0) {
       fail(
         section,
@@ -1305,6 +1312,12 @@ async function checkProviders(
     }
     if (status.expired.length > 0) {
       fail(section, modelsExpiredInCatalogMessage(active, status.expired, total));
+    }
+    if (status.unserved.length > 0) {
+      fail(section, modelsUnservedMessage(active, status.unserved, total));
+    }
+    if (status.providerCheckErrors.length > 0) {
+      fail(section, providerCheckErrorsMessage(status.providerCheckErrors));
     }
     return;
   }
@@ -1363,6 +1376,57 @@ function catalogExpirationDay(value: string): string {
   const trimmed = value.trim();
   const day = trimmed.slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : trimmed;
+}
+
+function unservedIdLabel(item: { id: string; resolvedId: string }): string {
+  if (item.resolvedId === item.id) {
+    return item.id;
+  }
+  return `${item.id} (resolved as ${item.resolvedId})`;
+}
+
+function modelsUnservedMessage(
+  provider: string,
+  unserved: { id: string; resolvedId: string }[],
+  total: number
+): string {
+  const count = unserved.length;
+  const labels = unserved.map(unservedIdLabel);
+  if (count === 1 && total === 1) {
+    return t(
+      "the configured model is listed in {{provider}}'s catalog but no provider serves it: {{id}}",
+      { provider, id: labels[0]! }
+    );
+  }
+  if (count === 1) {
+    return t(
+      "1 of {{total}} configured models is listed in {{provider}}'s catalog but no provider serves it: {{id}}",
+      { provider, total, id: labels[0]! }
+    );
+  }
+  const ids = labels.join(", ");
+  if (count === total) {
+    return t(
+      "all {{total}} configured models are listed in {{provider}}'s catalog but no provider serves them: {{ids}}",
+      { provider, total, ids }
+    );
+  }
+  return t(
+    "{{count}} of {{total}} configured models are listed in {{provider}}'s catalog but no provider serves them: {{ids}}",
+    { provider, count, total, ids }
+  );
+}
+
+function providerCheckErrorsMessage(errors: { id: string; message: string }[]): string {
+  if (errors.length === 1) {
+    const item = errors[0]!;
+    return t("could not read OpenRouter providers for {{id}}: {{message}}", {
+      id: item.id,
+      message: item.message,
+    });
+  }
+  const details = errors.map((item) => `${item.id} (${item.message})`).join(", ");
+  return t("could not read OpenRouter providers for {{details}}", { details });
 }
 
 function modelsExpiredInCatalogMessage(
@@ -1444,7 +1508,9 @@ function checkGitignore(
   const required = requiredGitignorePatterns(cacheDir);
   if (fixGitignore) {
     try {
-      const wrote = ensureProjectGitignore(projectRoot, cacheDir, DOCTOR_GITIGNORE_COMMENT);
+      const wrote = ensureProjectGitignore(projectRoot, cacheDir, DOCTOR_GITIGNORE_COMMENT, {
+        rewriteDirectoryIgnore: true,
+      });
       if (wrote === "created") {
         pass(section, t("Wrote .gitignore"));
       } else if (wrote === "updated") {
@@ -1476,15 +1542,40 @@ function checkGitignore(
   }
   const blocking = cacheDirectoryIgnorePatterns(cacheDir).filter((pattern) => present.has(pattern));
   if (blocking.length > 0) {
-    const keep = cacheGitignorePatterns(cacheDir).keepDatabase;
+    const cache = cacheGitignorePatterns(cacheDir);
     warn(
       section,
-      t("{{patterns}} ignores the cache directory, so {{keep}} does not keep cache.db", {
-        patterns: blocking.join(", "),
-        keep,
-      })
+      cacheDirectoryIgnoreMessage(
+        blocking.join(", "),
+        cache.keepDatabase,
+        cache.contents,
+        !fixGitignore
+      )
     );
   }
+}
+
+function cacheDirectoryIgnoreMessage(
+  patterns: string,
+  keep: string,
+  contents: string,
+  suggestFix: boolean
+): string {
+  if (!suggestFix) {
+    return t("{{patterns}} ignores the cache directory, so {{keep}} does not keep cache.db", {
+      patterns,
+      keep,
+    });
+  }
+  return t(
+    "{{patterns}} ignores the cache directory, so {{keep}} does not keep cache.db. Run {{command}} to replace it with {{contents}}.",
+    {
+      patterns,
+      keep,
+      contents,
+      command: FIX_GITIGNORE_COMMAND,
+    }
+  );
 }
 
 function checkEnvironment(
