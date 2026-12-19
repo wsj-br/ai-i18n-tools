@@ -9,6 +9,8 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+## [1.15.3] - 2026-12-19
+
 - **Fixed**: model ranking — OpenRouter `:batch`, `:free`, and `:tee` ids use the base model's ChrF and Arena scores. GPT-5.6 and GPT-6 `-pro` ids do the same, including `:batch` rows such as `openai/gpt-6.2-astra-pro:batch`. Price stays the variant's own rate.
 - **Changed**: `list-models` and `check-models` — a model with neither ChrF nor Arena prints `—` for the index instead of the stand-in floor (`39.5` with the default weights). `suggest-models` and the dashboard Models tab still print that index.
 - **Changed**: examples — `examples/fumadocs-docs` moves to Fumadocs 17 (`fumadocs-core` and `fumadocs-ui` `^17.0.2`) with `fumadocs-mdx` `^16.1.6`. Collections use the Macro API in `lib/source.ts`, page content loads through `page.data.load()`, and the `fumadocs-mdx` postinstall step is gone.
