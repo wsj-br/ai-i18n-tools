@@ -9,15 +9,14 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+## [1.15.4] - 2026-12-20
+
 - **Changed**: `pre-release` — copies `provider` and `providers` from the root `ai-i18n-tools.config.json` into both `examples/test-markdown` configs (`scripts/sync-test-markdown-provider.mjs`), then runs the markdown stress-test build with the same models used for documentation translation.
 - **Fixed**: `translate-docs` — Markdown scanners stop an unmatched `{{` at a nested opener, backtick, tag, or line, so a leftover brace cannot swallow later code or interpolation. Source text that looks like a reserved marker (`{{URL_0}}`, `{{SE}}`, …) is isolated before masking and restored afterwards. Author interpolations keep exact spelling. HTML, JSON, SVG, and catalog translations now run the same placeholder checks on batch, retry, and cache hits.
 - **Changed**: `--check-cache` — re-opens file tracking for every locale so cached segments can be re-validated without `--force`. Valid cache rows are still reused.
 - **Fixed**: UI placeholders — a stray `{{` no longer swallows a later `{{name}}`, and malformed doubled braces are not treated as Python `{name}` fields.
 - **Changed**: `examples/test-markdown` — the stress fixture covers literal braces, leftover openers, exact interpolation spelling, reserved-looking code, and JSX labels; the live build checks those invariants and prefers the freshly built checkout CLI. The brace section is English, matching the rest of the stress-test source.
 - **Fixed**: `examples/test-markdown` — the live brace checker compares link destinations after the fixture's flat rewrite (`example.md` → `../example.md`), so a successful pre-release translation is not rejected for expected relative-path prefixes.
-
-## [1.15.4] - 2026-12-20
-
 - **Added**: dashboard — the header and browser tab title append the project folder after `ai-i18n-tools - Translation Dashboard`.
 - **Fixed**: dashboard — the header keeps a visible gap between the dashboard title and the project-folder dash.
 - **Fixed**: `translate-docs` — invented glossary `{{…}}` wrappers with spaces, accents, or non-Latin letters (for example `{{Configuración}}`, `{{Résumé quotidien}}`, `{{संस्करण}}`) fail quality checks, retry the next model, and are not reused from the segment cache. Source-owned forms such as `{{count}}`, `'{{.Config.Image}}'`, and JSX `style={{…}}` object literals stay allowed.
