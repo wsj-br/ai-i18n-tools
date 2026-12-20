@@ -16,6 +16,7 @@ import {
   isColonContainerInterior,
   parseColonContainers,
 } from "./colon-container-parser.js";
+import { findBoundedBraceTokenEnd } from "../core/document-placeholder-types.js";
 import { HTML_ID_ANCHOR_RE } from "./anchor-placeholders.js";
 import { isCodeFenceClose, matchCodeFenceOpen, type OpenCodeFence } from "./code-fence.js";
 import { computeSegmentHash } from "../utils/hash.js";
@@ -66,21 +67,7 @@ function isEscaped(text: string, index: number): boolean {
 }
 
 function findPlaceholderEnd(text: string, start: number): number {
-  if (text[start] !== "{" || text[start + 1] !== "{") {
-    return -1;
-  }
-  let i = start + 2;
-  while (i < text.length - 1) {
-    // Same boundary as the inline-code scan: do not pair `{{` with a `}}` inside a backtick span.
-    if (text[i] === "`") {
-      return -1;
-    }
-    if (text[i] === "}" && text[i + 1] === "}") {
-      return i + 2;
-    }
-    i++;
-  }
-  return -1;
+  return findBoundedBraceTokenEnd(text, start);
 }
 
 /** Strong run touching the given index from the right (only whitespace between). */

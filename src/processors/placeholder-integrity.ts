@@ -1,18 +1,17 @@
 /**
  * Post-protect / post-restore integrity checks for document translation placeholders.
  *
- * Layer A (pre-restore): model output must keep the same multiset of `{{IDENT}}`
+ * Layer A (pre-restore): model output must keep the same multiset of `{{…}}`
  * tokens; structural tokens (`{{HTM_N}}`, `{{ADM_*}}`) must keep their ordered
  * subsequence. Content tokens (`{{ILC_N}}`, `{{URL_N}}`, `{{SE}}`, …) may move with
  * natural word order — restore maps them by id / occurrence.
  * Layer B (post-restore): restored HTML tag kinds must match the source, and any
- * leftover `{{IDENT}}` must already have existed in the unprotected source.
+ * leftover `{{…}}` must already have existed in the unprotected source.
  */
 
+import { extractDocumentBraceTokens } from "../core/document-placeholder-types.js";
 import { protectHtmlTags } from "./html-tag-placeholders.js";
-
-/** Matches `{{IDENT}}` with optional inner whitespace; skips `style={{…}}` object literals. */
-const IDENT_TOKEN_RE = /\{\{\s*([A-Za-z_][A-Za-z0-9_-]*)\s*\}\}/g;
+import { canonicalGeneratedBraceToken } from "./reserved-brace-literals.js";
 
 /** Leftover JSX-attribute appendix line markers (not `{{IDENT}}` form). */
 const JXA_APPENDIX_LEAK_RE = /\|\|\s*JXA\d+:/i;
@@ -34,47 +33,31 @@ const NUMBERED_INTERNAL_PREFIXES = [
   "ILC",
   "ANC",
   "HDG",
+  "SRCLIT",
 ] as const;
 
 /**
- * Extract `{{IDENT}}` tokens in storage/logical order (not visual bidi order).
+ * Extract `{{…}}` tokens in storage/logical order (not visual bidi order).
  * Returns the full matched token spellings (including braces and any inner whitespace).
+ * Includes non-ASCII and spaced glossary wrappers so invented `{{Configuración}}`
+ * tokens are rejected after restore.
  */
 export function extractIdentTokens(text: string): string[] {
-  const out: string[] = [];
-  IDENT_TOKEN_RE.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = IDENT_TOKEN_RE.exec(text)) !== null) {
-    out.push(m[0]!);
-  }
-  return out;
+  return extractDocumentBraceTokens(text);
 }
 
 /**
  * Normalize a token spelling for sequence comparison:
- * - strip optional whitespace inside braces
- * - for numbered internals, unify `-` vs `_` and uppercase the prefix
+ * - generated markers: strip inner whitespace, unify `-` vs `_`, uppercase the prefix
  * - emphasis tokens compared case-insensitively as their canonical form
- * - author interpolations compared with exact inner name (case-sensitive) after whitespace strip
+ * - author interpolations keep the exact source spelling, including inner whitespace
  */
 export function normalizeIdentTokenForSequence(token: string): string {
-  const m = /^\{\{\s*([A-Za-z_][A-Za-z0-9_-]*)\s*\}\}$/.exec(token);
-  if (!m?.[1]) {
-    return token;
+  const generated = canonicalGeneratedBraceToken(token);
+  if (generated) {
+    return generated;
   }
-  const inner = m[1];
-  const upper = inner.toUpperCase();
-  if (EMPHASIS_TOKENS.has(upper)) {
-    return `{{${upper}}}`;
-  }
-  for (const prefix of NUMBERED_INTERNAL_PREFIXES) {
-    const re = new RegExp(`^${prefix}[-_]?(\\d+)$`, "i");
-    const nm = re.exec(inner);
-    if (nm?.[1]) {
-      return `{{${prefix}_${nm[1]}}}`;
-    }
-  }
-  return `{{${inner}}}`;
+  return token;
 }
 
 function sequenceKey(token: string): string {
@@ -182,20 +165,75 @@ export function protectedTextForSequenceCompare(state: {
  * Pre-restore check: model output IDENT sequence must match protected source.
  */
 export function collectPreRestorePlaceholderErrors(
-  protectedState: { text: string; jsxAttributeText?: string } | undefined,
+  protectedState:
+    { text: string; jsxAttributeText?: string; jsxAttributeMap?: string[] } | undefined,
   modelOutput: string,
   sourceHash?: string
 ): string[] {
   if (!protectedState) {
     return [];
   }
+  const suffix = sourceHash ? ` (hash ${sourceHash})` : "";
+  const errors: string[] = [];
   const expected = protectedTextForSequenceCompare(protectedState);
   const err = compareIdentTokenSequences(expected, modelOutput);
-  if (!err) {
+  if (err) {
+    errors.push(`${err}${suffix}`);
+  }
+  const appendixCount = protectedState.jsxAttributeMap?.length ?? 0;
+  if (appendixCount > 0 || protectedState.jsxAttributeText) {
+    for (const appendixErr of collectJsxAppendixErrors(
+      appendixCount || countJsxAppendixEntries(protectedState.jsxAttributeText ?? ""),
+      modelOutput
+    )) {
+      errors.push(`${appendixErr}${suffix}`);
+    }
+  }
+  return errors;
+}
+
+const JXA_APPENDIX_ENTRY_RE = /\|\|JXA(\d+):\s*(.*?)\|\|/gs;
+
+function countJsxAppendixEntries(appendixText: string): number {
+  const ids = new Set<number>();
+  JXA_APPENDIX_ENTRY_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = JXA_APPENDIX_ENTRY_RE.exec(appendixText)) !== null) {
+    ids.add(Number.parseInt(match[1]!, 10));
+  }
+  return ids.size;
+}
+
+/**
+ * Each JSX appendix id must appear once, with a payload that does not contain `||`.
+ */
+export function collectJsxAppendixErrors(expectedCount: number, modelOutput: string): string[] {
+  if (expectedCount <= 0) {
     return [];
   }
-  const suffix = sourceHash ? ` (hash ${sourceHash})` : "";
-  return [`${err}${suffix}`];
+  const seen = new Map<number, number>();
+  JXA_APPENDIX_ENTRY_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  const errors: string[] = [];
+  while ((match = JXA_APPENDIX_ENTRY_RE.exec(modelOutput)) !== null) {
+    const idx = Number.parseInt(match[1]!, 10);
+    seen.set(idx, (seen.get(idx) ?? 0) + 1);
+    if ((match[2] ?? "").includes("||")) {
+      errors.push(`JSX attribute appendix ${idx} payload is malformed`);
+    }
+  }
+  for (let i = 0; i < expectedCount; i++) {
+    const count = seen.get(i) ?? 0;
+    if (count !== 1) {
+      errors.push(`JSX attribute appendix ${i} missing or duplicated`);
+    }
+  }
+  for (const idx of seen.keys()) {
+    if (idx < 0 || idx >= expectedCount) {
+      errors.push(`JSX attribute appendix ${idx} is not in the source map`);
+    }
+  }
+  return errors;
 }
 
 /** Fingerprint for one HTML tag map entry: kind + lowercased tag name (attrs ignored). */
@@ -240,7 +278,7 @@ export function compareHtmlTagKindSequences(
 }
 
 /**
- * After restore, every `{{IDENT}}` in the output must already exist in the unprotected source.
+ * After restore, every `{{…}}` in the output must already exist in the unprotected source.
  * Also flags leftover `||JXA…:` appendix markers.
  */
 export function collectUnexpectedIdentErrors(
@@ -252,10 +290,13 @@ export function collectUnexpectedIdentErrors(
     errors.push("Internal translation placeholder leaked in output");
   }
 
-  const sourceTokens = new Set(extractIdentTokens(unprotectedSource));
+  const sourceTokens = extractIdentTokens(unprotectedSource);
+  const restoredTokens = extractIdentTokens(restoredText);
+  const sourceCounts = countByToken(sourceTokens);
+  const restoredCounts = countByToken(restoredTokens);
   const seenUnexpected = new Set<string>();
-  for (const token of extractIdentTokens(restoredText)) {
-    if (sourceTokens.has(token)) {
+  for (const token of restoredTokens) {
+    if (sourceCounts.has(token)) {
       continue;
     }
     if (seenUnexpected.has(token)) {
@@ -267,6 +308,12 @@ export function collectUnexpectedIdentErrors(
       errors.push("Internal translation placeholder leaked in output");
     } else {
       errors.push(`Unexpected {{…}} token in translation: ${token}`);
+    }
+  }
+  for (const [token, expected] of sourceCounts) {
+    const actual = restoredCounts.get(token) ?? 0;
+    if (actual !== expected) {
+      errors.push(`Source {{…}} token count changed: expected ${expected} ${token}, got ${actual}`);
     }
   }
   return errors;
@@ -297,14 +344,17 @@ function isOfficialInternalTokenSpelling(token: string): boolean {
 export function collectPostRestorePlaceholderErrors(
   unprotectedSource: string,
   restoredText: string,
-  sourceHash?: string
+  sourceHash?: string,
+  options?: { htmlTags?: boolean }
 ): string[] {
   const suffix = sourceHash ? ` (hash ${sourceHash})` : "";
   const errors: string[] = [];
 
-  const tagErr = compareHtmlTagKindSequences(unprotectedSource, restoredText);
-  if (tagErr) {
-    errors.push(`${tagErr}${suffix}`);
+  if (options?.htmlTags !== false) {
+    const tagErr = compareHtmlTagKindSequences(unprotectedSource, restoredText);
+    if (tagErr) {
+      errors.push(`${tagErr}${suffix}`);
+    }
   }
 
   for (const e of collectUnexpectedIdentErrors(unprotectedSource, restoredText)) {

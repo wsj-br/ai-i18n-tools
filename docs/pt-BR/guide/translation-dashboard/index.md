@@ -22,6 +22,8 @@ A porta de escuta padrão é **8675**. Se essa porta não estiver disponível, o
 
 A interface do painel usa a mesma resolução de localidade que a CLI: `-L` / `--ui-lang` → `AI_I18N_LANG` → configuração `uiLanguage` → localidade do SO. Consulte [Idioma da interface da ferramenta](/pt-BR/guide/tool-ui-language).
 
+O cabeçalho e o título da aba do navegador exibem a pasta do projeto após o nome do painel, por exemplo, `ai-i18n-tools - Translation Dashboard - /path/to/project`.
+
 ![Painel de Tradução mostrando a aba Estatísticas](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ A interface do painel usa a mesma resolução de localidade que a CLI: `-L` / `-
 | String ou plural da UI | `sync` ou `translate-ui` simples | `--force` (sobrescreve `user-edited` linhas) |
 | Linha do glossário | próximo `translate-ui` ou `proofread-ui` | — |
 
-**Documentação (cache SQLite)** — Edições manuais são marcadas com o modelo `user-edited` no cache. Edições que falham na verificação do sistema de escrita da localidade (por exemplo, hindi romanizado para `hi`) exibem um aviso; confirmar salva o texto mesmo assim. Executar novamente `translate-docs` ou `sync` em uma fonte inalterada reutiliza a tradução em cache (sem chamada de LLM). Execute `sync --force-update` ou `translate-docs --force-update` para atualizar o Markdown em disco a partir do cache. Use `--check-cache` para revalidar localidades de script nativo sem reescrever cada arquivo (incluindo edições confirmadas com script incorreto). Use `--force` apenas se quiser ignorar o cache e retraduzir do LLM (sobrescrevendo correções manuais).
+**Documentação (cache SQLite)** — Edições manuais são marcadas com o modelo `user-edited` no cache. Edições que falham na verificação do sistema de escrita do idioma (por exemplo, hindi romanizado para `hi`) exibem um aviso; confirmar salva o texto de qualquer maneira. Executar novamente `translate-docs` ou `sync` em uma fonte inalterada reutiliza a tradução em cache (sem chamada de LLM). Execute `sync --force-update` ou `translate-docs --force-update` para atualizar o markdown em disco a partir do cache. Use `--check-cache` para revalidar cada idioma sem reescrever todos os arquivos (incluindo edições confirmadas com script incorreto). Use `--force` apenas se desejar ignorar o cache e traduzir novamente a partir do LLM (sobrescrevendo correções manuais).
 
 **Strings da UI (`strings.json`)** — Edições manuais são marcadas com `user-edited` em `models[locale]`. Reexecutar `translate-ui` ou `sync` ignora entradas que já possuem uma tradução. Use `--force` nos comandos da UI para re-traduzir e sobrescrever correções manuais.
 

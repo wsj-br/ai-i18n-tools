@@ -434,3 +434,21 @@ export async function validateDocTranslatePair(
 
   return { ok: errors.length === 0, errors };
 }
+
+/**
+ * Placeholder checks for HTML, JSON, SVG, and catalog segments.
+ * Markdown AST, length ratio, and frontmatter rules stay on {@link validateDocTranslatePair}.
+ */
+export function validatePlaceholderTranslatePair(
+  source: Segment,
+  translatedText: string,
+  options?: { htmlTags?: boolean }
+): { ok: boolean; errors: string[] } {
+  const errors = collectPostRestorePlaceholderErrors(
+    source.content,
+    translatedText,
+    source.hash,
+    options
+  );
+  return { ok: errors.length === 0, errors };
+}

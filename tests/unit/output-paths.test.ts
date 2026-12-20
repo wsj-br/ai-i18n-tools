@@ -11,6 +11,8 @@ import {
   toPosix,
   vitepressLinkNormalizeContext,
   vitepressLocaleRoutePrefix,
+  nextraLinkNormalizeContext,
+  fumadocsLinkNormalizeContext,
 } from "../../src/core/output-paths.js";
 
 function cfg(over: Record<string, unknown> = {}) {
@@ -616,5 +618,79 @@ describe("output-paths", () => {
     });
     const out = resolveDocumentationOutputPath(c, cwd, "de", "foo.json", "json");
     expect(toPosix(out)).toBe(`${root}/i18n/j/de/foo.json`);
+  });
+
+  it("covers rewrite flags, nextra/fumadocs contexts, and html docsRoot stripping", () => {
+    const nested = cfg();
+    expect(shouldRewriteNextraLinks(nested)).toBe(false);
+    expect(shouldRewriteFumadocsLinks(nested)).toBe(false);
+    const forced = cfg({
+      docs: [
+        {
+          contentPaths: ["docs/index.md"],
+          outputDir: "docs",
+          docsOutput: {
+            style: "nested",
+            docsRoot: "docs",
+            rewriteVitepressLinks: true,
+            rewriteNextraLinks: true,
+            rewriteFumadocsLinks: true,
+            rewriteRelativeLinks: false,
+            pathTemplate: "{outputDir}/{locale}/{relPath}",
+          },
+        },
+      ],
+    });
+    expect(shouldRewriteVitepressLinks(forced)).toBe(true);
+    expect(shouldRewriteNextraLinks(forced)).toBe(true);
+    expect(shouldRewriteFumadocsLinks(forced)).toBe(true);
+    expect(shouldRewriteFlatMarkdownLinks(forced)).toBe(false);
+    const templatedFlat = cfg({
+      docs: [
+        {
+          contentPaths: ["README.md"],
+          outputDir: "out",
+          docsOutput: { style: "flat", pathTemplate: "{outputDir}/{stem}.{locale}{extension}" },
+        },
+      ],
+    });
+    expect(shouldRewriteFlatMarkdownLinks(templatedFlat)).toBe(false);
+
+    const nextra = cfg({
+      docs: [
+        {
+          contentPaths: ["content/en/index.mdx"],
+          outputDir: "content",
+          docsOutput: { style: "nextra" },
+        },
+      ],
+    });
+    expect(nextraLinkNormalizeContext(nextra, "content/en/index.mdx").docsRoot).toBe("content/en");
+    const fumadocs = cfg({
+      docs: [
+        {
+          contentPaths: ["content/docs/index.mdx"],
+          outputDir: "content/docs",
+          docsOutput: { style: "fumadocs" },
+        },
+      ],
+    });
+    expect(fumadocsLinkNormalizeContext(fumadocs, "content/docs/index.mdx").docsRoot).toBe(
+      "content/docs"
+    );
+
+    const html = cfg({
+      docs: [
+        {
+          contentPaths: ["site/"],
+          outputDir: "site",
+          docsOutput: { style: "nested", docsRoot: "site" },
+        },
+      ],
+    });
+    expect(toPosix(resolveDocumentationOutputPath(html, cwd, "de", "site", "html"))).toContain(
+      "index.html"
+    );
+    expect(vitepressLocaleRoutePrefix(html, cwd, "de", "site/index.html")).toBe("/de");
   });
 });

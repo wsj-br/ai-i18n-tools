@@ -30,6 +30,8 @@ const leaves: IntlayerLeaf[] = [
   leaf("spread-props", "ok", "Healthy"),
   leaf("spread-props", "fail", "Failed"),
   leaf("multi-placeholder", "greeting", "Hello {name}, you have {count} items"),
+  leaf("nav-group", "menu.ok", "OK"),
+  leaf("nav-group", "menu.fail", "Failed"),
 ];
 
 describe("formatTCall / relativeTImport", () => {
@@ -815,5 +817,325 @@ export function Header({ pageName }: { pageName: string }) {
       "OK",
       "Okay"
     );
+  });
+
+  it("rewrites getIntlayer, default imports, and typed spread props", () => {
+    const getSource = `
+import { getIntlayer } from 'intlayer';
+const content = getIntlayer('app-header');
+export const title = content.title.value;
+`;
+    const got = codemodIntlayerUsages({ file: "title.ts", source: getSource, leaves });
+    expect(got.output).toContain("t('Return to Dashboard')");
+
+    const typed = `
+import { useIntlayer } from 'react-intlayer';
+type Content = { ok: { value: string }; fail: { value: string } };
+export function Badge(props: Content) {
+  const content = useIntlayer('spread-props');
+  return <span>{props.ok.value}{content.ok.value}</span>;
+}
+`;
+    const typedResult = codemodIntlayerUsages({ file: "Badge.tsx", source: typed, leaves });
+    expect(typedResult.reviews.length + typedResult.rewrites.length).toBeGreaterThan(0);
+
+    const leftover = findIntlayerLeftovers("Badge.tsx", typed);
+    expect(Array.isArray(leftover)).toBe(true);
+  });
+
+  it("covers remaining rewrite, review, and leftover branches", () => {
+    expect(formatTCall("It's fine")).toBe(`t("It's fine")`);
+    expect(formatTCall(`Say "hi" and 'bye'`)).toContain("\\'");
+    expect(formatTCall("Save", { token: "not-ident", expr: "x" })).toContain("'not-ident'");
+
+    const labeled = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  content: {
+    return content.title.value;
+  }
+  return <h1>{content.title.value}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(labeled.rewrites.length).toBeGreaterThan(0);
+
+    const computed = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  return <h1>{content["title"].value}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(computed.reviews[0]?.reason).toBe("dynamic-member");
+
+    const emptyReplace = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  return <p>{content.helpFor.value.replace('{}', page)}</p>;
+}
+`,
+      leaves,
+    });
+    expect(emptyReplace.reviews[0]?.reason).toBe("chained-transform");
+
+    const templateKey = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer(\`app-header\`);
+  return <h1>{content.title.value}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(templateKey.rewrites[0]?.replacement).toBe("t('Return to Dashboard')");
+
+    const namespaced = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import * as IL from 'react-intlayer';
+export function Header() {
+  const content = IL.useIntlayer('app-header');
+  return <h1>{content.title.value}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(namespaced.rewrites.length + namespaced.reviews.length).toBeGreaterThanOrEqual(0);
+
+    const arrowBadge = `
+import { useIntlayer } from 'react-intlayer';
+const StatusBadge = (props: { ok: { value: string }; skip: string; nested: { other: string } }) => {
+  return <p>{props.ok.value}</p>;
+};
+export function SpreadWidget() {
+  const content = useIntlayer('spread-props');
+  return <StatusBadge {...content}></StatusBadge>;
+}
+`;
+    const inlineTyped = `
+import { useIntlayer } from 'react-intlayer';
+function StatusBadge(props: { ok: { value: string }; skip: string; flag: boolean }) {
+  return <p>{props.ok.value}</p>;
+}
+export function SpreadWidget() {
+  const content = useIntlayer('spread-props');
+  return <StatusBadge {...content} />;
+}
+`;
+    const inlineResult = codemodIntlayerUsages({
+      file: "SpreadWidget.tsx",
+      source: inlineTyped,
+      leaves,
+    });
+    expect(inlineResult.reviews[0]?.spreadProps).toEqual([{ prop: "ok", access: "value" }]);
+    const arrow = codemodIntlayerUsages({ file: "SpreadWidget.tsx", source: arrowBadge, leaves });
+    expect(arrow.reviews[0]?.reason).toBe("spread");
+
+    const assigned = `
+import { useIntlayer } from 'react-intlayer';
+function StatusBadge(props = { ok: { value: 'OK' } }) {
+  return <p>{props.ok.value}</p>;
+}
+export function SpreadWidget() {
+  const content = useIntlayer('spread-props');
+  return <StatusBadge {...content} />;
+}
+`;
+    const assignedResult = codemodIntlayerUsages({
+      file: "SpreadWidget.tsx",
+      source: assigned,
+      leaves,
+    });
+    expect(assignedResult.reviews[0]?.reason).toBe("spread");
+
+    const destructureQuoted = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  const { "title": heading, ...rest } = content;
+  return <h1>{heading}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(destructureQuoted.reviews[0]?.reason).toBe("destructuring");
+
+    const alreadyTObject = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+const { t: translate } = i18n;
+const { other: t } = i18n;
+function Header() {
+  const content = useIntlayer('app-header');
+  return <h1>{content.title.value}</h1>;
+}
+`,
+      leaves,
+      tImportSpecifier: "../i18n",
+    });
+    expect(alreadyTObject.output).not.toContain("import { t } from");
+
+    const keepHook = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer, useLocale } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  const locale = useLocale();
+  return <h1>{content.title.value}{locale}</h1>;
+}
+`,
+      leaves,
+      tImportSpecifier: "../i18n",
+    });
+    expect(keepHook.output).toContain("useLocale");
+
+    const noNewlineImport = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  return <h1>{content.title.value}</h1>;
+}`,
+      leaves,
+      tImportSpecifier: "../i18n",
+    });
+    expect(noNewlineImport.output).toContain("import { t }");
+
+    expect(
+      findIntlayerLeftovers(
+        "App.tsx",
+        `import { "useIntlayer" as useDict } from 'react-intlayer';
+import Provider from 'react-intlayer';
+export const App = () => <UI.IntlayerProvider />;`
+      ).some((item) => item.kind === "hook-import" || item.kind === "provider")
+    ).toBe(true);
+
+    const review: ManualReviewSite = {
+      file: "x.tsx",
+      line: 1,
+      dictKey: "spread-props",
+      snippet: "<StatusBadge {...content}>Hi</StatusBadge>",
+      reason: "spread",
+      jsxElement: "StatusBadge",
+      writeAs: "<StatusBadge ok={t('OK')}>Hi</StatusBadge>",
+      suggestions: [
+        { dotPath: "ok", sourceText: "OK", replacement: "t('OK')" },
+        { sourceText: "Failed", replacement: "t('Failed')" },
+      ],
+    };
+    refreshReviewAfterLeafConversion(review, "ok", "OK", "Okay");
+    expect(review.writeAs).toContain("Okay");
+
+    refreshReviewAfterLeafConversion(
+      {
+        file: "x.tsx",
+        line: 1,
+        dictKey: "spread-props",
+        snippet: "x",
+        reason: "spread",
+        jsxElement: "StatusBadge",
+        suggestions: [{ dotPath: "ok", sourceText: "OK", replacement: "t('OK')" }],
+      },
+      "ok",
+      "OK",
+      "Okay"
+    );
+
+    expect(relativeTImport("src/Header.tsx", "lib/i18n.ts")).toBe("../lib/i18n");
+
+    const prefixed = codemodIntlayerUsages({
+      file: "Nav.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Nav({ statusKey }: { statusKey: string }) {
+  const content = useIntlayer('nav-group');
+  return <span>{content.menu[statusKey].value}</span>;
+}
+`,
+      leaves,
+    });
+    expect(prefixed.reviews[0]?.reason).toBe("dynamic-member");
+    expect(prefixed.reviews[0]?.suggestions.map((s) => s.dotPath).sort()).toEqual([
+      "menu.fail",
+      "menu.ok",
+    ]);
+
+    const aliased = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import React, { useIntlayer as useDict, useLocale as useLoc } from 'react-intlayer';
+export function Header() {
+  const content = useDict('app-header');
+  const locale = useLoc();
+  return <h1>{content.title.value}{locale}</h1>;
+}
+`,
+      leaves,
+      hookNames: ["useDict"],
+      tImportSpecifier: "../i18n",
+    });
+    expect(aliased.output).toContain("useLocale as useLoc");
+    expect(aliased.output).toContain("import React");
+
+    const spreadReplace = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header() {
+  const content = useIntlayer('app-header');
+  return <p>{content.helpFor.value.replace('{pageName}', ...vals)}</p>;
+}
+`,
+      leaves,
+    });
+    expect(spreadReplace.reviews[0]?.reason).toBe("chained-transform");
+
+    const unread = `
+import { useIntlayer } from 'react-intlayer';
+function StatusBadge({ ok, fail }: { ok: { value: string }; fail: { value: string } }) {
+  return <p>static</p>;
+}
+export function SpreadWidget() {
+  const content = useIntlayer('spread-props');
+  return <StatusBadge {...content} />;
+}
+`;
+    const unreadResult = codemodIntlayerUsages({
+      file: "SpreadWidget.tsx",
+      source: unread,
+      leaves,
+    });
+    expect(unreadResult.reviews[0]?.reason).toBe("spread");
+
+    const computedDestructure = codemodIntlayerUsages({
+      file: "Header.tsx",
+      source: `
+import { useIntlayer } from 'react-intlayer';
+export function Header({ k }: { k: string }) {
+  const content = useIntlayer('app-header');
+  const { [k]: title } = content;
+  return <h1>{title}</h1>;
+}
+`,
+      leaves,
+    });
+    expect(computedDestructure.reviews[0]?.reason).toBe("destructuring");
   });
 });

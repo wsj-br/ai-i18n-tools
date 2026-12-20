@@ -112,4 +112,57 @@ describe("migrate-dotnet-i18n --wrap", () => {
     expect(reasons.some((message) => message.startsWith("comparison"))).toBe(true);
     expect(reasons.some((message) => message.startsWith("path"))).toBe(true);
   });
+
+  it("rewrites verbatim interpolations, alignment, format, and escaped braces", () => {
+    const source = [
+      'T($"Saved {{path}} to {path,8}");',
+      'T($"Cost {amount:C}");',
+      'T(@$"Line {name}");',
+      'T($@"Line {name}");',
+      'T($"Quote \\"{name}\\"");',
+      'T(string.Format(@"Hello {0}", name));',
+      'T("Hi " + @"there");',
+      'T($"Need { }");',
+      'T($"Open {name");',
+      'T($"Bad {name,wide}");',
+      'T($"Nest {outer:{inner}}");',
+    ].join("\n");
+    const result = once(source);
+    expect(result.content).toContain('T("Saved {{path}} to {0,8}", path)');
+    expect(result.content).toContain('T("Cost {0:C}", amount)');
+    expect(result.reviews.some((note) => note.message.includes("empty interpolation"))).toBe(true);
+    expect(result.reviews.some((note) => note.message.includes("unclosed interpolation"))).toBe(
+      true
+    );
+    expect(result.reviews.some((note) => note.message.includes("alignment"))).toBe(true);
+  });
+
+  it("wraps single-quoted XAML, apostrophes, comments, and C# sinks", () => {
+    const xaml = [
+      '<!-- Text="Hidden label" -->',
+      "<TextBlock Text='Cycle start' />",
+      '<TextBlock Text="Don\'t stop" />',
+      '<TextBlock ToolTip.Tip="Hint text" />',
+      '<TextBlock Foo.StringFormat="{0}" />',
+    ].join("\n");
+    const wrapped = migrateDotnetSource(xaml, FUNCS, "Views/MainWindow.axaml", { wrap: true });
+    expect(wrapped.content).toContain("loc:Tr");
+    expect(wrapped.content).toContain("Hidden label");
+    expect(wrapped.reviews.some((note) => note.message.includes("StringFormat"))).toBe(true);
+
+    const cs = [
+      '// Title = "Commented";',
+      '/* MessageBox.Show("Nope"); */',
+      'Status = "Ready now";',
+      'ConfirmDialog.Show("Sure?");',
+      'throw new InvalidOperationException("Boom");',
+      'Unknown = "Skip me";',
+      'Title = $"Hi {name}";',
+    ].join("\n");
+    const sinks = once(cs, true);
+    expect(sinks.content).toContain('Status = T("Ready now");');
+    expect(sinks.content).toContain("ConfirmDialog.Show(T(");
+    expect(sinks.content).toContain('Title = "Commented"');
+    expect(sinks.candidates.some((note) => note.message.includes("exception"))).toBe(true);
+  });
 });

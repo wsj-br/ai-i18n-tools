@@ -3,6 +3,8 @@
  * The whole span is non-translatable markup; isolating it avoids models breaking ** / ` pairing (e.g. CJK).
  */
 
+import { findBoundedBraceTokenEnd } from "../core/document-placeholder-types.js";
+
 const PLACEHOLDER_PREFIX = "{{BLD_";
 const PLACEHOLDER_SUFFIX = "}}";
 
@@ -12,20 +14,6 @@ function readRun(text: string, start: number, marker: string): number {
     i++;
   }
   return i - start;
-}
-
-function findPlaceholderEnd(text: string, start: number): number {
-  if (text[start] !== "{" || text[start + 1] !== "{") {
-    return -1;
-  }
-  let i = start + 2;
-  while (i < text.length - 1) {
-    if (text[i] === "}" && text[i + 1] === "}") {
-      return i + 2;
-    }
-    i++;
-  }
-  return -1;
 }
 
 function findCodeSpanEnd(text: string, tickStart: number, tickCount: number): number {
@@ -59,7 +47,7 @@ export function protectBoldWrappedInlineCode(text: string): ProtectedBoldCodeRes
 
   while (i < text.length) {
     if (text[i] === "{" && text[i + 1] === "{") {
-      const end = findPlaceholderEnd(text, i);
+      const end = findBoundedBraceTokenEnd(text, i);
       if (end !== -1) {
         out.push(text.slice(i, end));
         i = end;

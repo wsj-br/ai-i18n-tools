@@ -52,6 +52,20 @@ describe("createTranslationDashboardApp", () => {
     });
   });
 
+  it("GET /api/project returns the absolute project folder", async () => {
+    cache = new TranslationCache(":memory:");
+    const app = createTranslationDashboardApp(cache, {
+      cwd: "/tmp/example-project",
+      sourceLocale: "en",
+      targetLocales: ["de"],
+    });
+    await withHttpServer(app, async (base) => {
+      const res = await fetch(`${base}/api/project`);
+      expect(res.ok).toBe(true);
+      expect(await res.json()).toEqual({ cwd: path.resolve("/tmp/example-project") });
+    });
+  });
+
   it("POST /api/shutdown returns ok and invokes the onShutdown hook", async () => {
     cache = new TranslationCache(":memory:");
     const onShutdown = vi.fn();

@@ -197,4 +197,18 @@ import BrowserWindow from '@site/src/components/BrowserWindow';
 
 ---
 
+## Literal braces and interpolation
+
+Literal opening and closing braces stay in code: `<code>{{</code>` and `` `}}` ``, next to [a link](https://example.com/docs/page?query=1) and **`KEEP_CODE`**.
+
+A literal opener `{{` appears before the real placeholder {{count}} in this paragraph.
+
+The source examples keep the exact spacing {{ name }}, the Unicode ellipsis {{…}}, and the repeated placeholder {{count}} plus {{count}}.
+
+The code `{{URL_0}}` coexists with [another link](example.md) without swapping the destination.
+
+<TabItem label="Hello {{count}}">The JSX label carries a placeholder and "internal" quotes.</TabItem>
+
+---
+
 _End of fixture — add new cases above this line when placeholder behavior expands._

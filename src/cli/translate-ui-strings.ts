@@ -956,6 +956,14 @@ async function runTranslateUIBody(
           placeholderHealCount++;
           return true;
         }
+        if (entry.models?.[locale] === PLACEHOLDER_COPY_MODEL) {
+          if (
+            !isPlaceholderOnlyUiString(src, placeholderStyle) ||
+            String(translatedValue) !== src
+          ) {
+            return true;
+          }
+        }
         return false;
       });
 

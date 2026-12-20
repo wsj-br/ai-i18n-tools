@@ -2,17 +2,20 @@
 /**
  * Full release gate: sync example `ai-i18n-tools` pins and plugin manifest
  * versions, i18n:self, format,
- * lint, clean, build, test, the standalone executable, docs build, and
- * production builds for every workspace example with a site build.
+ * lint, clean, build, test, the standalone executable, docs build,
+ * the test-markdown stress translation, and production builds for every
+ * workspace example with a site build.
  *
  * Usage:
  *   node scripts/pre-release.mjs
  *   pnpm pre-release
  */
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnPackageManager } from "./lib/spawn-package-manager.mjs";
 import { syncExampleAiI18nToolsVersion } from "./sync-example-ai-i18n-tools-version.mjs";
+import { syncTestMarkdownProvider } from "./sync-test-markdown-provider.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const startedMs = Date.now();
@@ -72,6 +75,30 @@ function runPnpm(args, env = process.env) {
 
   if (result.error) {
     console.error(`pre-release: failed to start pnpm: ${result.error.message}`);
+    process.exit(1);
+  }
+
+  const status = result.status ?? 1;
+  if (status !== 0) {
+    process.exit(status);
+  }
+}
+
+/**
+ * Run a Node script from the repository root. Used for standalone fixtures
+ * that are not workspace packages, so pnpm does not try to install their
+ * unpublished `ai-i18n-tools` pin from npm.
+ * @param {string[]} args
+ */
+function runNode(args) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: root,
+    stdio: "inherit",
+    env: process.env,
+  });
+
+  if (result.error) {
+    console.error(`pre-release: failed to start node: ${result.error.message}`);
     process.exit(1);
   }
 
@@ -149,6 +176,31 @@ runPnpm(["i18n:translate:sync"]);
 // Build the docs
 banner("Building the docs");
 runPnpm(["run", "docs:build"]);
+
+// Copy the documentation provider/models, then run the markdown stress test.
+banner("Copying root provider and models into examples/test-markdown");
+{
+  let result;
+  try {
+    result = syncTestMarkdownProvider(root);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`pre-release: failed to copy test-markdown provider config: ${message}`);
+    process.exit(1);
+  }
+  if (result.updated.length > 0) {
+    for (const file of result.updated) {
+      console.log(`updated ${path.relative(root, file)} → provider ${result.provider}`);
+    }
+  } else {
+    console.log(
+      `examples/test-markdown provider configs already match root provider ${result.provider}`
+    );
+  }
+}
+
+banner("Building examples/test-markdown (build)");
+runNode(["examples/test-markdown/build.mjs"]);
 
 // Build the examples to check if they are working
 for (const [dir, script] of EXAMPLE_BUILDS) {

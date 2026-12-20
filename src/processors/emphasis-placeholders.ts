@@ -1,3 +1,5 @@
+import { findBoundedBraceTokenEnd } from "../core/document-placeholder-types.js";
+
 const ITALIC_ASTERISK_PLACEHOLDER = "{{IT}}";
 const ITALIC_UNDERSCORE_PLACEHOLDER = "{{IU}}";
 const STRONG_ASTERISK_PLACEHOLDER = "{{SE}}";
@@ -93,22 +95,7 @@ function scanDelimiters(
 }
 
 function findPlaceholderEnd(text: string, start: number): number {
-  if (text[start] !== "{" || text[start + 1] !== "{") {
-    return -1;
-  }
-  let i = start + 2;
-  while (i < text.length - 1) {
-    // A backtick is an inline-code delimiter. Pairing across it swallows the span, as in
-    // `<code v-pre>{{</code> and `}}``, and the leftover tick is reported as unclosed.
-    if (text[i] === "`") {
-      return -1;
-    }
-    if (text[i] === "}" && text[i + 1] === "}") {
-      return i + 2;
-    }
-    i++;
-  }
-  return -1;
+  return findBoundedBraceTokenEnd(text, start);
 }
 
 export function findCodeSpanEnd(text: string, tickStart: number, tickCount: number): number {

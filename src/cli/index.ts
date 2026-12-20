@@ -2139,9 +2139,7 @@ program
   )
   .option(
     "--check-cache",
-    t(
-      "Re-validate cached segments for locales with an enforced native script (hi, ja, ko, zh-Hans, zh-Hant, …) even when file tracking matches"
-    ),
+    t("Re-validate cached segments even when file tracking matches, for every locale"),
     false
   )
   .option(
@@ -2426,9 +2424,7 @@ program
   )
   .option(
     "--check-cache",
-    t(
-      "Re-validate cached segments for locales with an enforced native script (hi, ja, ko, zh-Hans, zh-Hant, …) even when file tracking matches"
-    ),
+    t("Re-validate cached segments even when file tracking matches, for every locale"),
     false
   )
   .option("-j, --concurrency <n>", t("Reserved for future parallel locales"))
@@ -2506,9 +2502,7 @@ program
   )
   .option(
     "--check-cache",
-    t(
-      "Re-validate cached segments for locales with an enforced native script (hi, ja, ko, zh-Hans, zh-Hant, …) even when file tracking matches"
-    ),
+    t("Re-validate cached segments even when file tracking matches, for every locale"),
     false
   )
   .option("--no-cache", t("Bypass SQLite cache"), false)
@@ -2957,9 +2951,7 @@ program
   )
   .option(
     "--check-cache",
-    t(
-      "Re-validate cached segments for locales with an enforced native script (hi, ja, ko, zh-Hans, zh-Hant, …) even when file tracking matches"
-    ),
+    t("Re-validate cached segments even when file tracking matches, for every locale"),
     false
   )
   .option(

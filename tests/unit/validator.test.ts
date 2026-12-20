@@ -5,6 +5,9 @@ import {
   compareMarkdownAST,
   isAcceptableLengthRatio,
   lengthRatioMin,
+  formatMarkdownStructureStats,
+  buildTranslationCheckSnapshot,
+  collectMarkdownStructure,
 } from "../../src/processors/validator.js";
 import type { Segment } from "../../src/core/types.js";
 
@@ -215,6 +218,40 @@ describe("validateDocTranslatePair", () => {
     expect(r.errors.some((e) => e.includes("HTML tag placeholders reused or dropped"))).toBe(true);
   });
 
+  it("fails on invented glossary wrappers that are not ASCII identifiers", async () => {
+    const srcEs = S({
+      type: "paragraph",
+      content:
+        "Neither format includes `/app/data/.duplistatus.key`. Back up that file as well if you need to restore encrypted settings on another instance. Keep the key private and preserve its `0400` permissions.",
+      hash: "5065d8485ccc402e",
+    });
+    const badEs =
+      "Ninguno de los formatos incluye `/app/data/.duplistatus.key`. Realice también una copia de seguridad de ese archivo si necesita restaurar la {{Configuración}} cifrada en otra instancia. Mantenga la clave privada y conserve sus permisos `0400`.";
+    const rEs = await validateDocTranslatePair(srcEs, badEs);
+    expect(rEs.ok).toBe(false);
+    expect(
+      rEs.errors.some(
+        (e) => e.includes("Unexpected {{…}} token") && e.includes("{{Configuración}}")
+      )
+    ).toBe(true);
+
+    const srcHi = S({
+      type: "paragraph",
+      content:
+        "### Available Backups {/* #available-backups */}\nThe `available_backups` field contains backup version timestamps (in ISO format) extracted from the log for that run. It reflects what Duplicati reported at the time and does not verify that those versions can still be restored. If the report did not include the relevant log lines, the detailed list is unavailable.",
+      hash: "179f529e52f4501b",
+    });
+    const badHi =
+      "### उपलब्ध बैकअप {/* #available-backups */}\n`available_backups` फ़ील्ड में उस रन के लिए लॉग से निकाले गए बैकअप {{संस्करण}} टाइमस्टैम्प (ISO प्रारूप में) शामिल हैं। यह दर्शाता है कि उस समय duplicati ने क्या रिपोर्ट किया था और यह सत्यापित नहीं करता है कि उन {{संस्करण}} को अभी भी पुनर्स्थापित किया जा सकता है। यदि रिपोर्ट में प्रासंगिक लॉग पंक्तियाँ शामिल नहीं थीं, तो विस्तृत सूची {{अनुपलब्ध}} है।";
+    const rHi = await validateDocTranslatePair(srcHi, badHi);
+    expect(rHi.ok).toBe(false);
+    expect(rHi.errors.some((e) => e.includes("{{संस्करण}}") || e.includes("{{अनुपलब्ध}}"))).toBe(true);
+
+    const goodEs =
+      "Ninguno de los formatos incluye `/app/data/.duplistatus.key`. Realice también una copia de seguridad de ese archivo si necesita restaurar la Configuración cifrada en otra instancia. Mantenga la clave privada y conserve sus permisos `0400`.";
+    expect((await validateDocTranslatePair(srcEs, goodEs)).ok).toBe(true);
+  });
+
   it("fails on invented {{TAM}} (corpus 1.2)", async () => {
     const src = S({
       type: "paragraph",
@@ -228,6 +265,19 @@ describe("validateDocTranslatePair", () => {
     expect(
       r.errors.some((e) => e.includes("Unexpected {{…}} token") && e.includes("{{TAM}}"))
     ).toBe(true);
+  });
+
+  it("accepts a translated line whose literal {{ and }} sit across restored markup", async () => {
+    const src = S({
+      type: "paragraph",
+      content:
+        "Doubled braces (<code v-pre>{{</code> and `}}`) are literal braces and must be copied unchanged.",
+      hash: "4c9e9f3fcb26ba43",
+    });
+    const goodDe =
+      "Doppelte geschweifte Klammern (<code v-pre>{{</code> und `}}`) sind literale geschweifte Klammern und müssen unverändert kopiert werden.";
+    const r = await validateDocTranslatePair(src, goodDe);
+    expect(r.ok).toBe(true);
   });
 
   it("accepts correct German HTML tags and Spanish without invented braces", async () => {
@@ -332,5 +382,49 @@ describe("validateDocTranslatePair", () => {
     const r = await validateDocTranslatePair(src, "![bad](/x.png)");
     expect(r.ok).toBe(false);
     expect(r.errors.some((e) => e.includes("Image alt contains markdown"))).toBe(true);
+  });
+
+  it("formats structure stats and builds a check snapshot", async () => {
+    const stats = await collectMarkdownStructure(
+      "![a](u)\n\n```\ncode\n```\n\n*em*\n\n| a |\n| - |\n| b |"
+    );
+    expect(stats.image).toBeGreaterThan(0);
+    expect(stats.code).toBeGreaterThan(0);
+    expect(stats.emphasis).toBeGreaterThan(0);
+    expect(stats.table).toBeGreaterThan(0);
+    expect(formatMarkdownStructureStats(stats)).not.toContain("indents=");
+    expect(formatMarkdownStructureStats(stats, [0, 2])).toContain("indents=[0,2]");
+    const snap = await buildTranslationCheckSnapshot("- a\n  - b", "- a\n  - b");
+    expect(snap.sourceAst).toContain("list=");
+  });
+
+  it("flags a modified code segment and a modified frontmatter shell", async () => {
+    const code = await validateDocTranslatePair(
+      S({ type: "code", content: "keep", hash: "h", translatable: false }),
+      "changed"
+    );
+    expect(code.ok).toBe(false);
+    const shell = S({
+      type: "frontmatter",
+      content: '__I18N_FM_SHELL__{"title":"A"}',
+      hash: "h",
+    });
+    expect((await validateDocTranslatePair(shell, shell.content)).ok).toBe(true);
+    expect((await validateDocTranslatePair(shell, "__I18N_FM_SHELL__{}")).ok).toBe(false);
+    const pair = await validateTranslation(
+      [S({ type: "code", content: "keep", hash: "c", translatable: false })],
+      [S({ type: "code", content: "changed", hash: "c", translatable: false })]
+    );
+    expect(pair.valid).toBe(false);
+    const fm = await validateTranslation(
+      [S({ type: "frontmatter", content: "__I18N_FM_SHELL__{}", hash: "f" })],
+      [S({ type: "frontmatter", content: '__I18N_FM_SHELL__{"a":1}', hash: "f" })]
+    );
+    expect(fm.valid).toBe(false);
+    const keys = await validateTranslation(
+      [S({ type: "frontmatter", content: "title: A\n", hash: "f" })],
+      [S({ type: "frontmatter", content: "title: A\ndescription: B\n", hash: "f" })]
+    );
+    expect(keys.valid).toBe(false);
   });
 });

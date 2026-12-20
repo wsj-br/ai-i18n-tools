@@ -6,7 +6,6 @@ import { jsonBlockFileTrackingKey } from "../core/doc-file-tracking.js";
 import { resolveUiGlossaryPaths } from "../core/ui-blocks.js";
 import { resolveContentPathEntries } from "../core/resolve-content-paths.js";
 import {
-  localeEnforcesOutputScript,
   localePathPlaceholders,
   normalizeLocale,
   translationScriptIssue,
@@ -26,6 +25,7 @@ import { usageRecorderForCache } from "../core/usage-recorder.js";
 import { hashFileContent, translatedOutputIsCurrent, writeAtomicUtf8 } from "./helpers.js";
 import type { Segment } from "../core/types.js";
 import {
+  cachedPlaceholderQualityIssue,
   protectSegmentForTranslation,
   translatePromptFormatToResponseFormat,
   translateSegmentsBatched,
@@ -133,7 +133,7 @@ export async function translateNestedJsonFile(
     cache &&
     !opts.noCache &&
     cachedMatches &&
-    !(opts.checkCache && localeEnforcesOutputScript(locale)) &&
+    !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
     if (opts.verbose) {
@@ -177,6 +177,7 @@ export async function translateNestedJsonFile(
     ReturnType<typeof protectSegmentForTranslation>["state"]
   >();
   const toBatch: Segment[] = [];
+  const originalContentByHash = new Map<string, string>();
   const segmentIndicesInDoc: number[] = [];
   let client: LlmClient | null = null;
   if (!opts.dryRun) {
@@ -195,7 +196,11 @@ export async function translateNestedJsonFile(
     }
     if (!opts.force && cache && !opts.noCache) {
       const hit = cache.getSegment(s.hash, locale, relSourcePath, undefined, promptContextHash);
-      if (hit && translationScriptIssue(hit, locale, s.content) === null) {
+      if (
+        hit &&
+        translationScriptIssue(hit, locale, s.content) === null &&
+        cachedPlaceholderQualityIssue(s.content, hit, { htmlTags: false }) === null
+      ) {
         translations.set(s.hash, { text: hit });
         segmentsCached++;
         continue;
@@ -208,6 +213,7 @@ export async function translateNestedJsonFile(
       false
     );
     placeholderById.set(s.id, state);
+    originalContentByHash.set(s.hash, s.content);
     toBatch.push({ ...s, content: protectedText });
     segmentIndicesInDoc.push(i);
   }
@@ -216,7 +222,7 @@ export async function translateNestedJsonFile(
     await translateSegmentsBatched(
       toBatch,
       placeholderById,
-      new Map(),
+      originalContentByHash,
       locale,
       glossary,
       client,

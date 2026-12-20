@@ -1,12 +1,101 @@
 /**
- * Classify `{{IDENT}}` tokens present in protected document text so prompts
+ * Classify `{{…}}` tokens present in protected document text so prompts
  * only advertise types the model will actually see.
  */
 
-/** Matches `{{IDENT}}` with optional inner whitespace; skips `style={{…}}` object literals. */
-const IDENT_TOKEN_RE = /\{\{\s*([A-Za-z_][A-Za-z0-9_-]*)\s*\}\}/g;
+/**
+ * Single-line, non-nested `{{…}}` spans. Broader than ASCII identifiers so
+ * invented glossary wrappers (`{{Configuración}}`, `{{not configured}}`) and
+ * source-owned forms (`{{.Config.Image}}`) are visible to classification and
+ * integrity checks. Nested object literals do not match.
+ */
+const DOUBLE_BRACE_SPAN_RE = /\{\{([^{}\r\n]*)\}\}/g;
+
+/**
+ * Inner text of a real interpolation / glossary wrapper does not contain HTML
+ * tags or inline-code ticks. A span that does is unpaired literal braces, such as
+ * a `<code v-pre>{{</code>` opener followed later by a closing-brace code span.
+ */
+const MARKUP_IN_BRACE_INNER_RE = /[<>`]/;
+
+/** JSX attribute assignment immediately before a `{{…}}` span. */
+const JSX_ATTR_ASSIGN_RE = /(?:^|[\s<])[A-Za-z_][A-Za-z0-9_:-]*\s*=\s*$/;
 
 const JXA_APPENDIX_RE = /\|\|\s*JXA\d+:/i;
+
+/**
+ * End-exclusive index of a bounded `{{…}}` token starting at `start`, or -1.
+ * An unmatched opener stops at a nested `{{`, a backtick, HTML markup, a newline,
+ * or a lone `}`, so it cannot swallow a later code span or interpolation.
+ */
+export function findBoundedBraceTokenEnd(text: string, start: number): number {
+  if (text[start] !== "{" || text[start + 1] !== "{") {
+    return -1;
+  }
+  let i = start + 2;
+  while (i < text.length - 1) {
+    const ch = text[i]!;
+    if (ch === "`" || ch === "\n" || ch === "\r" || ch === "{" || ch === "<" || ch === ">") {
+      return -1;
+    }
+    if (ch === "}") {
+      if (text[i + 1] === "}") {
+        return i + 2;
+      }
+      return -1;
+    }
+    i++;
+  }
+  return -1;
+}
+
+/** True when `index` sits inside an unclosed `<…>` tag on the same scan. */
+export function isInsideMarkupTag(text: string, index: number): boolean {
+  const before = text.slice(0, index);
+  return before.lastIndexOf("<") > before.lastIndexOf(">");
+}
+
+/**
+ * True when `{{inner}}` is a JSX attribute object literal (`style={{whiteSpace: 'nowrap'}}`,
+ * `config={{ label: "Hola" }}`, empty `{{}}`, or a spread), not an interpolation token.
+ * Invented shorthand such as `style={{Configuración}}` is not skipped.
+ * The exemption applies only inside a real tag, so prose such as `value={{ns:key}}` stays a token.
+ */
+function isJsxAttributeObjectLiteral(text: string, matchIndex: number, inner: string): boolean {
+  if (!isInsideMarkupTag(text, matchIndex)) {
+    return false;
+  }
+  const prefix = text.slice(0, matchIndex);
+  if (!JSX_ATTR_ASSIGN_RE.test(prefix)) {
+    return false;
+  }
+  const trimmed = inner.trim();
+  return trimmed === "" || trimmed.includes(":") || trimmed.includes("...");
+}
+
+/**
+ * Extract single-line non-nested `{{…}}` tokens in source order.
+ * Returns the full matched spellings (including braces and any inner whitespace).
+ * Skips JSX attribute object literals so preserved props are not treated as tokens.
+ * Skips spans whose inner text contains HTML or backticks, so a literal `{{`
+ * is not paired with a later `}}` across restored markup.
+ */
+export function extractDocumentBraceTokens(text: string): string[] {
+  const out: string[] = [];
+  DOUBLE_BRACE_SPAN_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = DOUBLE_BRACE_SPAN_RE.exec(text)) !== null) {
+    const inner = m[1] ?? "";
+    if (isJsxAttributeObjectLiteral(text, m.index, inner)) {
+      continue;
+    }
+    if (MARKUP_IN_BRACE_INNER_RE.test(inner)) {
+      continue;
+    }
+    out.push(m[0]!);
+  }
+  return out;
+}
 
 export const EMPHASIS_PLACEHOLDER_KINDS = ["IT", "IU", "SE", "SU", "ST"] as const;
 export const STRUCTURAL_PLACEHOLDER_KINDS = [
@@ -67,17 +156,15 @@ function classifyIdentInner(inner: string): DocumentPlaceholderKind {
 }
 
 /**
- * Union of official / author `{{IDENT}}` kinds (and JXA appendix markers) across `texts`.
+ * Union of official / author `{{…}}` kinds (and JXA appendix markers) across `texts`.
  */
 export function collectDocumentPlaceholderKinds(
   texts: readonly string[]
 ): Set<DocumentPlaceholderKind> {
   const kinds = new Set<DocumentPlaceholderKind>();
   for (const text of texts) {
-    IDENT_TOKEN_RE.lastIndex = 0;
-    let m: RegExpExecArray | null;
-    while ((m = IDENT_TOKEN_RE.exec(text)) !== null) {
-      kinds.add(classifyIdentInner(m[1]!));
+    for (const token of extractDocumentBraceTokens(text)) {
+      kinds.add(classifyIdentInner(token.slice(2, -2).trim()));
     }
     if (JXA_APPENDIX_RE.test(text)) {
       kinds.add("JXA");

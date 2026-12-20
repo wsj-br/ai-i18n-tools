@@ -182,6 +182,79 @@ describe("svg-asset-paths", () => {
     expect(relPathUnderSvgSource("images/icons/a.svg", ["images/*", "images/icons/*"])).toBe(
       "a.svg"
     );
+    expect(relPathUnderSvgSource("images", ["images"])).toBe("images");
+    expect(relPathUnderSvgSource("foo.svg", ["*.svg"])).toBe("foo.svg");
+    expect(relPathUnderSvgSource("images/foo.svg", ["other/*.svg"])).toBeNull();
+  });
+
+  it("rejects a pathTemplate that escapes the output dir and accepts an absolute template", () => {
+    const escapeCfg = parseI18nConfig(
+      mergeWithDefaults({
+        sourceLocale: "en-GB",
+        targetLocales: ["de"],
+        openrouter: {
+          baseUrl: "https://openrouter.ai/api/v1",
+          translationModels: ["m"],
+          maxTokens: 100,
+          temperature: 0.1,
+        },
+        cacheDir: ".cache",
+        docs: [{ contentPaths: [], outputDir: "./i18n" }],
+        svg: {
+          sourcePath: ["images"],
+          outputDir: "public/assets",
+          pathTemplate: "{outputDir}/../escape/{stem}{extension}",
+          style: "nested" as const,
+        },
+      })
+    );
+    expect(() => resolveSvgAssetOutputPath(escapeCfg, cwd, "de", "images/a.svg", "a.svg")).toThrow(
+      /escapes svg.outputDir/
+    );
+
+    const absCfg = parseI18nConfig(
+      mergeWithDefaults({
+        sourceLocale: "en-GB",
+        targetLocales: ["de"],
+        openrouter: {
+          baseUrl: "https://openrouter.ai/api/v1",
+          translationModels: ["m"],
+          maxTokens: 100,
+          temperature: 0.1,
+        },
+        cacheDir: ".cache",
+        docs: [{ contentPaths: [], outputDir: "./i18n" }],
+        svg: {
+          sourcePath: ["images"],
+          outputDir: "public/assets",
+          pathTemplate: "/tmp/svg-out/{stem}.{locale}{extension}",
+          style: "nested" as const,
+        },
+      })
+    );
+    expect(() => resolveSvgAssetOutputPath(absCfg, cwd, "de", "images/a.svg", "a.svg")).toThrow(
+      /escapes svg.outputDir/
+    );
+  });
+
+  it("throws when config.svg is missing", () => {
+    const noSvg = parseI18nConfig(
+      mergeWithDefaults({
+        sourceLocale: "en-GB",
+        targetLocales: ["de"],
+        openrouter: {
+          baseUrl: "https://openrouter.ai/api/v1",
+          translationModels: ["m"],
+          maxTokens: 100,
+          temperature: 0.1,
+        },
+        cacheDir: ".cache",
+        docs: [{ contentPaths: [], outputDir: "./i18n" }],
+      })
+    );
+    expect(() => resolveSvgAssetOutputPath(noSvg, cwd, "de", "images/a.svg", "a.svg")).toThrow(
+      /config.svg is required/
+    );
   });
 
   it("parses legacy svg.svgExtractor.forceLowercase into svg.forceLowercase", () => {

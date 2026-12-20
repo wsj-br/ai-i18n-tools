@@ -1420,6 +1420,11 @@ export function createTranslationDashboardApp(
     res.json({ ok: true });
   });
 
+  /** Absolute project folder the dashboard was started from (config directory / project root). */
+  app.get("/api/project", (_req, res) => {
+    res.json({ cwd: path.resolve(opts.cwd) });
+  });
+
   /** Self-localization payload for the dashboard's own UI (locale, layout direction, flat bundle). */
   app.get("/api/ui-i18n", (_req, res) => {
     res.json(opts.uiI18n ?? { locale: "en-GB", dir: "ltr", bundle: {} });

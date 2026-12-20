@@ -77,7 +77,7 @@ ai-i18n-tools init -t ui-json-bundles -P ollama
 ai-i18n-tools translate-json
 ```
 
-オプションフラグ（`translate-docs`と同様）: ターゲットのサブセットには`-l` / `--locale`、ファイルを限定するには`-p` / `--path`、`--dry-run`、`--force`（一致したファイルのファイルトラッキングとセグメントキャッシュをクリア）、`--force-update`（ファイルハッシュが一致する場合に再処理。セグメントキャッシュは引き続き適用）、`--check-cache`（ファイルトラッキングが一致する場合でも、ネイティブスクリプトが強制されるロケールのキャッシュ済みセグメントを再検証）、`-b` / `--batch-concurrency`、`--prompt-format`（`xml` \| `json-array` \| `json-object`）。
+オプションフラグ (`translate-docs` と同様の考え方): `-l` / `--locale` (ターゲットのサブセット用)、`-p` / `--path` (ファイル制限用)、`--dry-run`、`--force` (一致するファイルのファイル追跡とセグメントキャッシュをクリア)、`--force-update` (ファイルハッシュが一致する場合に再処理。セグメントキャッシュは引き続き適用)、`--check-cache` (ファイル追跡が一致する場合でも、すべてのロケールに対してキャッシュされたセグメントを再検証)、`-b` / `--batch-concurrency`、`--prompt-format` (`xml` \| `json-array` \| `json-object`)。
 
 JSONのみのプロジェクトは以下を実行できます:
 

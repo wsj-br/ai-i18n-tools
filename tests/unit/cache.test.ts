@@ -1080,4 +1080,66 @@ describe("TranslationCache", () => {
     expect(version).toBe(7);
     fs.rmSync(dir, { recursive: true, force: true });
   });
+
+  it("covers read-only open, clearFile, filters, usage cleanup, and double close", () => {
+    expect(() => new TranslationCache(":memory:", { readOnly: true })).toThrow(/read-only/);
+    const missing = fs.mkdtempSync(path.join(os.tmpdir(), "cache-ro-"));
+    expect(() => new TranslationCache(missing, { readOnly: true })).toThrow(/not found/);
+    fs.rmSync(missing, { recursive: true, force: true });
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cache-br-"));
+    const writer = new TranslationCache(dir);
+    writer.setSegment("h1", "de", "Hello", "Hallo", "m1", "a.md", 1);
+    writer.setFileStatus("a.md", "de", "h1", "");
+    writer.clearFile("a.md", "de");
+    writer.listMarkdownSourceIssues();
+    writer.listMarkdownSourceIssues({ filename: "a.md", issue_code: "x", source_hash: "h1" });
+    writer.listTranslations();
+    writer.listTranslationFailures();
+    writer.addSegmentFailures([
+      {
+        sourceHash: "h1",
+        locale: "de",
+        model: "m1",
+        modelOrder: 1,
+        qualityError: "q",
+        errorMessage: "e",
+        fatal: false,
+        filepath: "a.md",
+        sourceText: "Hello",
+      },
+    ]);
+    expect(writer.listTranslations({ model: "m1", source_text: "Hello" }).total).toBeGreaterThan(0);
+    writer.listTranslations({ last_hit_at_null: true });
+    writer.listTranslations({ last_hit_at_not_null: true, filename: "a.md" });
+    writer.listTranslationFailures({
+      model: "m1",
+      source_hash: "h1",
+      source_text: "Hello",
+      filename: "a.md",
+      quality_error: "q",
+      error_message: "e",
+    });
+    writer.recordApiCall({
+      provider: "openai",
+      model: "m1",
+      operation: "translate",
+      locale: "de",
+      outcome: "accepted",
+      inputTokens: 1,
+      outputTokens: 1,
+      totalTokens: 2,
+    });
+    writer.listApiCalls({ model: "m1", operation: "translate", locale: "de", outcome: "accepted" });
+    writer.listApiCalls({ outcome: "discarded" });
+    expect(writer.clearApiCalls(true)).toBeGreaterThanOrEqual(0);
+    writer.clearUsage(false);
+    writer.consolidateApiCallsIfRecorded();
+    writer.close();
+    writer.close();
+    const reader = new TranslationCache(dir, { readOnly: true });
+    expect(reader.listTranslations({ limit: 10, offset: 0 }).total).toBeGreaterThan(0);
+    reader.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
 });

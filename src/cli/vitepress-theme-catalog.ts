@@ -8,11 +8,7 @@ import type {
 } from "../core/types.js";
 import { vitepressThemeFileTrackingKey } from "../core/doc-file-tracking.js";
 import { matchesDocsOutputStylePreset } from "../core/docs-output-normalize.js";
-import {
-  localeEnforcesOutputScript,
-  localePathPlaceholders,
-  translationScriptIssue,
-} from "../core/locale-utils.js";
+import { localePathPlaceholders, translationScriptIssue } from "../core/locale-utils.js";
 import { NestedJsonExtractor } from "../extractors/nested-json-extractor.js";
 import {
   extractVitepressThemeCatalog,
@@ -24,6 +20,7 @@ import { Glossary } from "../glossary/glossary.js";
 import { computeGuidanceFingerprint } from "../glossary/translation-context.js";
 import { LlmClient } from "../api/llm-client.js";
 import {
+  cachedPlaceholderQualityIssue,
   protectSegmentForTranslation,
   translatePromptFormatToResponseFormat,
   translateSegmentsBatched,
@@ -230,7 +227,7 @@ export async function translateVitepressThemeCatalog(
     cache &&
     !opts.noCache &&
     cachedMatches &&
-    !(opts.checkCache && localeEnforcesOutputScript(locale)) &&
+    !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
     if (opts.verbose) {
@@ -265,6 +262,7 @@ export async function translateVitepressThemeCatalog(
   const translations = new Map<string, DocSegmentTranslation>();
   const placeholderById = new Map<string, ProtectState>();
   const toBatch: typeof segments = [];
+  const originalContentByHash = new Map<string, string>();
   const segmentIndicesInDoc: number[] = [];
   let segmentsCached = 0;
   const clearedFailureHashes = new Set<string>();
@@ -292,7 +290,11 @@ export async function translateVitepressThemeCatalog(
       const hit = await withCacheMutex(opts.cacheMutex, () =>
         cache.getSegment(s.hash, locale, catalogRelPath, undefined, promptContextHash)
       );
-      if (hit && translationScriptIssue(hit, locale, s.content) === null) {
+      if (
+        hit &&
+        translationScriptIssue(hit, locale, s.content) === null &&
+        cachedPlaceholderQualityIssue(s.content, hit, { htmlTags: false }) === null
+      ) {
         translations.set(s.hash, { text: hit });
         hitKeys?.add(`${s.hash}|${locale}`);
         segmentsCached++;
@@ -313,6 +315,7 @@ export async function translateVitepressThemeCatalog(
       false
     );
     placeholderById.set(s.id, st);
+    originalContentByHash.set(s.hash, s.content);
     toBatch.push({ ...s, content: protectedText });
     segmentIndicesInDoc.push(docIdx);
   }
@@ -324,7 +327,7 @@ export async function translateVitepressThemeCatalog(
   const { map, inTok, outTok, cost } = await translateSegmentsBatched(
     toBatch,
     placeholderById,
-    new Map(),
+    originalContentByHash,
     locale,
     glossary,
     client,

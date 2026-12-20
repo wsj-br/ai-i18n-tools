@@ -51,4 +51,24 @@ export default defineConfig({
       },
     });
   });
+
+  it("skips spreads, computed keys, non-config files, and string-literal keys", () => {
+    const src = `import { defineConfig } from "vitepress";
+const extra = { title: "Nope" };
+export default defineConfig({
+  ...extra,
+  ["title"]: "Quoted title",
+  description: "Desc",
+  themeConfig: {
+    nav: ["skip", { text: "Guide", link: "/guide/" }],
+    footer: { message: "MIT" },
+  },
+});
+export const other = notDefineConfig({ title: "X" });
+`;
+    const catalog = extractVitepressThemeCatalog(src, "config.mts");
+    expect(catalog.title).toBe("Quoted title");
+    expect(catalog.description).toBe("Desc");
+    expect(extractVitepressThemeCatalog("export default { title: 'X' };", "plain.ts")).toEqual({});
+  });
 });

@@ -19,6 +19,10 @@ import { protectHtmlTags, restoreHtmlTags } from "./html-tag-placeholders.js";
 import { protectMdx, restoreMdx } from "./mdx-placeholders.js";
 import type { ExpressionProtectionOptions } from "./expression-attribute-protection.js";
 import { protectMarkdownUrls, restoreMarkdownUrls } from "./url-placeholders.js";
+import {
+  quarantineReservedBraceLiterals,
+  restoreReservedBraceLiterals,
+} from "./reserved-brace-literals.js";
 
 /**
  * Emphasis spellings that already exist in the source (for example a documented
@@ -76,9 +80,12 @@ export class PlaceholderHandler {
     ilcMap: string[];
     codeFenceMap: string[];
     emphasisProtected: boolean;
+    /** Source tokens that looked like reserved markers and were isolated before masking. */
+    literalReservedMap: string[];
   } {
     const emphasisOn = options?.emphasis !== false;
-    const fences = protectFencedCodeBlocks(text);
+    const quarantined = quarantineReservedBraceLiterals(text, { includeGlossary: false });
+    const fences = protectFencedCodeBlocks(quarantined.text);
     const headingIds = stripHeadingIdSuffixes(fences.protected);
     const htmlTags = protectHtmlTags(headingIds.text);
     const ad = protectAdmonitionSyntax(htmlTags.protected);
@@ -108,6 +115,7 @@ export class PlaceholderHandler {
       ilcMap: ilc.ilcMap,
       codeFenceMap: fences.codeFenceMap,
       emphasisProtected: emphasisOn,
+      literalReservedMap: quarantined.literals,
     };
   }
 
@@ -137,7 +145,10 @@ export class PlaceholderHandler {
       codeFenceMap?: string[];
       /** When false or omitted, `restoreMarkdownEmphasis` is skipped (must match {@link protectForTranslation}). */
       emphasisProtected?: boolean;
-    }
+      /** Optional for callers that protected before reserved-literal quarantine shipped. */
+      literalReservedMap?: string[];
+    },
+    options?: { restoreLiterals?: boolean }
   ): string {
     let s =
       state.emphasisProtected === false
@@ -152,6 +163,9 @@ export class PlaceholderHandler {
     s = restoreHtmlTags(s, state.htmlTagMap);
     s = reattachHeadingIdSuffixes(s, state.headingIdSuffixes ?? []);
     s = restoreFencedCodeBlocks(s, state.codeFenceMap ?? []);
+    if (options?.restoreLiterals !== false) {
+      s = restoreReservedBraceLiterals(s, state.literalReservedMap ?? []);
+    }
     return s;
   }
 

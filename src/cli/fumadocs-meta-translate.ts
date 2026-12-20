@@ -16,6 +16,7 @@ import { Glossary } from "../glossary/glossary.js";
 import { computeGuidanceFingerprint } from "../glossary/translation-context.js";
 import { LlmClient } from "../api/llm-client.js";
 import {
+  cachedPlaceholderQualityIssue,
   protectSegmentForTranslation,
   translatePromptFormatToResponseFormat,
   translateSegmentsBatched,
@@ -32,7 +33,7 @@ import {
 } from "./helpers.js";
 import { throwIfAbortSignal } from "../utils/run-interrupt.js";
 import { AsyncMutex } from "../utils/concurrency.js";
-import { localeEnforcesOutputScript, translationScriptIssue } from "../core/locale-utils.js";
+import { translationScriptIssue } from "../core/locale-utils.js";
 import { t } from "../i18n/index.js";
 
 const META_FILENAME = "meta.json";
@@ -165,7 +166,7 @@ export async function translateFumadocsMetaFiles(
       cache &&
       !opts.noCache &&
       cachedFileHash &&
-      !(opts.checkCache && localeEnforcesOutputScript(locale)) &&
+      !opts.checkCache &&
       translatedOutputIsCurrent(outPath, sourceFileMtime)
     ) {
       if (opts.verbose) {
@@ -195,6 +196,7 @@ export async function translateFumadocsMetaFiles(
     const translations = new Map<string, DocSegmentTranslation>();
     const placeholderById = new Map<string, ProtectState>();
     const toBatch: typeof segments = [];
+    const originalContentByHash = new Map<string, string>();
     const segmentIndicesInDoc: number[] = [];
     let segmentsCached = 0;
     const clearedFailureHashes = new Set<string>();
@@ -222,7 +224,11 @@ export async function translateFumadocsMetaFiles(
         const hit = await withCacheMutex(opts.cacheMutex, () =>
           cache.getSegment(s.hash, locale, rel, undefined, promptContextHash)
         );
-        if (hit && translationScriptIssue(hit, locale, s.content) === null) {
+        if (
+          hit &&
+          translationScriptIssue(hit, locale, s.content) === null &&
+          cachedPlaceholderQualityIssue(s.content, hit, { htmlTags: false }) === null
+        ) {
           translations.set(s.hash, { text: hit });
           hitKeys?.add(`${s.hash}|${locale}`);
           segmentsCached++;
@@ -243,6 +249,7 @@ export async function translateFumadocsMetaFiles(
         false
       );
       placeholderById.set(s.id, st);
+      originalContentByHash.set(s.hash, s.content);
       toBatch.push({ ...s, content: protectedText });
       segmentIndicesInDoc.push(docIdx);
     }
@@ -254,7 +261,7 @@ export async function translateFumadocsMetaFiles(
     const { map, inTok, outTok, cost } = await translateSegmentsBatched(
       toBatch,
       placeholderById,
-      new Map(),
+      originalContentByHash,
       locale,
       glossary,
       client,

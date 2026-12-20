@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -9,6 +9,8 @@ import {
   computeGuidanceFingerprint,
   loadTranslationContext,
   sanitizePromptSupplementaryText,
+  loadTranslationContextFromConfig,
+  translationContextClientOpts,
 } from "../../src/glossary/translation-context.js";
 
 describe("sanitizePromptSupplementaryText", () => {
@@ -87,6 +89,52 @@ describe("loadTranslationContext", () => {
   it("defaults and hard-caps stay in range", () => {
     expect(DEFAULT_CONTEXT_MAX_CHARS).toBe(12_000);
     expect(CONTEXT_MAX_CHARS_HARD_LIMIT).toBe(100_000);
+  });
+
+  it("rejects blank paths, skips empty files, and loads an absolute path", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-ctx-abs-"));
+    try {
+      expect(() => loadTranslationContext({ cwd: dir, files: ["  "] })).toThrow(/non-empty/);
+      fs.writeFileSync(path.join(dir, "empty.md"), "\uFEFF  \n", "utf8");
+      expect(loadTranslationContext({ cwd: dir, files: ["empty.md"] })).toEqual({
+        text: "",
+        fingerprint: "",
+        truncated: false,
+        loadedPaths: [],
+      });
+      const abs = path.join(dir, "note.md");
+      fs.writeFileSync(abs, "Absolute note.\n", "utf8");
+      const loaded = loadTranslationContext({ cwd: dir, files: [abs] });
+      expect(loaded.text).toContain("Absolute note.");
+      expect(
+        loadTranslationContextFromConfig({ glossary: { contextFiles: ["note.md"] } }, dir).text
+      ).toContain("Absolute note.");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reports a non-Error read failure", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-ctx-read-"));
+    const file = path.join(dir, "note.md");
+    fs.writeFileSync(file, "hello", "utf8");
+    const spy = vi.spyOn(fs, "readFileSync").mockImplementation(() => {
+      // Cover the non-Error branch in loadTranslationContext.
+      throw "disk full"; // eslint-disable-line @typescript-eslint/only-throw-error
+    });
+    try {
+      expect(() => loadTranslationContext({ cwd: dir, files: ["note.md"] })).toThrow(/disk full/);
+    } finally {
+      spy.mockRestore();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("translationContextClientOpts", () => {
+  it("omits blank context and keeps trimmed text", () => {
+    expect(translationContextClientOpts("  ")).toEqual({});
+    expect(translationContextClientOpts("  notes  ")).toEqual({ translationContext: "notes" });
   });
 });
 

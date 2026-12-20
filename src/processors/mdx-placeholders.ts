@@ -10,6 +10,7 @@
  * before protectMarkdownUrls, the bold/inline-code scanners, and emphasis pairing.
  */
 
+import { findBoundedBraceTokenEnd } from "../core/document-placeholder-types.js";
 import {
   type ExpressionProtectionContext,
   type ExpressionProtectionOptions,
@@ -59,19 +60,24 @@ function makePlaceholder(idx: number): string {
   return `${PLACEHOLDER_PREFIX}${idx}${PLACEHOLDER_SUFFIX}`;
 }
 
+/** Escape the surrounding quote (or backslash) so translated attribute text cannot break the tag. */
+function escapeJsxAttributePayload(
+  entry: string,
+  offset: number,
+  length: number,
+  value: string
+): string {
+  const before = entry[offset - 1];
+  const after = entry[offset + length];
+  if ((before === '"' || before === "'") && after === before) {
+    return value.replace(/\\/g, "\\\\").split(before).join(`\\${before}`);
+  }
+  return value;
+}
+
 /** End-exclusive index of an existing placeholder starting at start, or -1. */
 function findExistingPlaceholderEnd(text: string, start: number): number {
-  if (text[start] !== "{" || text[start + 1] !== "{") {
-    return -1;
-  }
-  let i = start + 2;
-  while (i < text.length - 1) {
-    if (text[i] === "}" && text[i + 1] === "}") {
-      return i + 2;
-    }
-    i++;
-  }
-  return -1;
+  return findBoundedBraceTokenEnd(text, start);
 }
 
 /**
@@ -305,13 +311,11 @@ export function restoreMdx(text: string, mdxMap: string[], jsxAttributeMap?: str
     if (!jsxAttributeMap?.length) {
       return entry;
     }
-    return entry.replace(/\{\{JXA_(\d+)\}\}/g, (_, digits: string) => {
+    return entry.replace(/\{\{JXA_(\d+)\}\}/g, (full, digits: string, offset: number) => {
       const i = Number.parseInt(digits, 10);
-      const t = translatedByIndex.get(i);
-      if (t !== undefined) {
-        return t;
-      }
-      return jsxAttributeMap[i] ?? "";
+      const translated = translatedByIndex.get(i);
+      const value = translated !== undefined ? translated : (jsxAttributeMap[i] ?? "");
+      return escapeJsxAttributePayload(entry, offset, full.length, value);
     });
   });
 

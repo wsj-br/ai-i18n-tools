@@ -22,6 +22,8 @@ ai-i18n-tools dashboard
 
 仪表板 UI 使用与 CLI 相同的区域设置解析方式：`-L` / `--ui-lang` → `AI_I18N_LANG` → 配置 `uiLanguage` → 操作系统区域设置。请参阅[工具 UI 语言](/zh-Hans/guide/tool-ui-language)。
 
+标题和浏览器标签页名称会在仪表板名称后显示项目文件夹，例如 `ai-i18n-tools - Translation Dashboard - /path/to/project`。
+
 ![显示“统计”选项卡的翻译仪表板](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ ai-i18n-tools dashboard
 | UI 字符串或复数 | 纯 `sync` 或 `translate-ui` | `--force`（覆盖 `user-edited` 行） |
 | 词汇表行 | 下一个 `translate-ui` 或 `proofread-ui` | — |
 
-**文档（SQLite 缓存）** — 手动编辑在缓存中以模型 `user-edited` 进行标记。未通过区域设置书写系统检查的编辑（例如，`hi` 的罗马化印地语）会显示警告；确认后仍会保存文本。在未更改的源上重新运行 `translate-docs` 或 `sync` 会重用缓存的翻译（无需 LLM 调用）。运行 `sync --force-update` 或 `translate-docs --force-update` 以从缓存刷新磁盘上的 Markdown。使用 `--check-cache` 重新验证原生脚本区域设置，而无需重写每个文件（包括已确认的错误脚本编辑）。仅当您想绕过缓存并从 LLM 重新翻译时才使用 `--force`（会覆盖手动修复）。
+**文档（SQLite 缓存）** — 手动编辑的内容在缓存中标记为模型 `user-edited`。未通过区域设置书写系统检查的编辑（例如 `hi` 的罗马化印地语）会显示警告；确认后仍会保存文本。对未更改的源文件重新运行 `translate-docs` 或 `sync` 将重用缓存的翻译（不调用 LLM）。运行 `sync --force-update` 或 `translate-docs --force-update` 可从缓存刷新磁盘上的 Markdown 文件。使用 `--check-cache` 可重新验证每个区域设置，而无需重写每个文件（包括已确认的错误脚本编辑）。仅在希望绕过缓存并从 LLM 重新翻译（覆盖手动修复）时使用 `--force`。
 
 **UI 字符串 (`strings.json`)** — 手动编辑在 `models[locale]` 中用 `user-edited` 标记。重新运行 `translate-ui` 或 `sync` 会跳过已存在翻译的条目。在 UI 命令上使用 `--force` 以重新翻译并覆盖手动修复。
 

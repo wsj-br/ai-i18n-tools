@@ -6,7 +6,7 @@
 
 **Synopsis:** `ai-i18n-tools dashboard [-p <port>] [--no-open]`
 
-Starten Sie das Translation Dashboard (lokale Web-Benutzeroberfläche für Cache-Segmente, `strings.json`, Glossar, Fehler, Statistiken, Nutzung und Modellvorschläge). Standard-Port **8675** (bei Nichtverfügbarkeit wird der nächste Port versucht). Mit `--no-open` wird der Standard-Browser nicht automatisch geöffnet. `dash` ist ein gleichwertiger Alias. Der veraltete Alias `editor` funktioniert weiterhin, gibt jedoch eine Warnung aus.
+Starten Sie das Translation Dashboard (lokale Web-UI für Cache-Segmente, `strings.json`, Glossar, Fehler, Statistiken, Nutzung und Modellvorschläge). Standard-Port **8675** (versucht bei Nichtverfügbarkeit den nächsten Port). Mit `--no-open` wird der Standard-Browser nicht automatisch geöffnet. `dash` ist ein gleichwertiger Alias. Der veraltete Alias `editor` funktioniert weiterhin, gibt jedoch eine Warnung aus. Die Kopfzeile des Dashboards und der Titel des Browser-Tabs hängen den Projektordner an den Namen des Dashboards an.
 
 Wenn der aktive Provider einen API-Schlüssel erfordert und dieser fehlt, gibt der Befehl den Namen der erforderlichen Umgebungsvariable aus und beendet den Vorgang mit dem Status **1**, bevor der Server gestartet wird. Provider, die keinen Schlüssel erfordern, wie z. B. Ollama, können ohne einen solchen gestartet werden.
 

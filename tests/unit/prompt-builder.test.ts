@@ -245,6 +245,16 @@ describe("collectDocumentPlaceholderKinds / buildDocumentCoreRules", () => {
     expect(kinds.has("GLS")).toBe(false);
   });
 
+  it("classifies source-owned non-identifier {{…}} spans as AUTHOR and ignores JSX object literals", () => {
+    const kinds = collectDocumentPlaceholderKinds([
+      "Use '{{.Config.Image}}' as the image name",
+      '<td style={{whiteSpace: "nowrap"}}>Size</td>',
+    ]);
+    expect(kinds.has("AUTHOR")).toBe(true);
+    expect(kinds.has("ILC")).toBe(false);
+    expect([...kinds]).toEqual(["AUTHOR"]);
+  });
+
   it("omits unused official types from coreRules", () => {
     const none = buildDocumentCoreRules(new Set());
     expect(none).toContain("ordinary prose");

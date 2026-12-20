@@ -26,7 +26,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 987
+        "line": 1027
       }
     ]
   },
@@ -59,7 +59,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1072
+        "line": 1074
       }
     ]
   },
@@ -92,7 +92,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4330
+        "line": 4322
       }
     ]
   },
@@ -123,7 +123,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 745
+        "line": 747
       }
     ]
   },
@@ -156,7 +156,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3396
+        "line": 3388
       }
     ]
   },
@@ -282,7 +282,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 976
+        "line": 1016
       }
     ]
   },
@@ -317,7 +317,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3335
+        "line": 3375
       }
     ]
   },
@@ -476,7 +476,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 316
+        "line": 318
       }
     ]
   },
@@ -568,7 +568,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1257
+        "line": 1265
       }
     ]
   },
@@ -599,7 +599,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3854
+        "line": 3846
       }
     ]
   },
@@ -662,7 +662,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 256
+        "line": 253
       }
     ]
   },
@@ -724,7 +724,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 743
+        "line": 745
       }
     ]
   },
@@ -790,7 +790,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 563
+        "line": 565
       }
     ]
   },
@@ -821,11 +821,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3330
+        "line": 3322
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3398
+        "line": 3390
       }
     ]
   },
@@ -856,7 +856,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3710
+        "line": 3660
       }
     ]
   },
@@ -887,11 +887,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 908
+        "line": 910
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1011
+        "line": 1013
       }
     ]
   },
@@ -928,7 +928,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3246
+        "line": 3238
       }
     ]
   },
@@ -1087,7 +1087,7 @@
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 418
+        "line": 434
       }
     ]
   },
@@ -1483,19 +1483,19 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3616
+        "line": 3608
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3680
+        "line": 3672
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3741
+        "line": 3733
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3802
+        "line": 3794
       },
       {
         "file": "src/cli/usage.ts",
@@ -1503,43 +1503,43 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2937
+        "line": 2977
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3023
+        "line": 3063
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3105
+        "line": 3145
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3312
+        "line": 3352
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 193
+        "line": 195
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 293
+        "line": 295
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 466
+        "line": 468
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 564
+        "line": 566
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 886
+        "line": 888
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 989
+        "line": 991
       }
     ]
   },
@@ -1576,11 +1576,11 @@
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 908
+        "line": 910
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1011
+        "line": 1013
       }
     ]
   },
@@ -1617,11 +1617,11 @@
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 911
+        "line": 913
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1014
+        "line": 1016
       }
     ]
   },
@@ -2686,7 +2686,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 127
+        "line": 128
       }
     ]
   },
@@ -2719,7 +2719,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 150
+        "line": 151
       }
     ]
   },
@@ -2782,7 +2782,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 165
+        "line": 166
       }
     ]
   },
@@ -2813,7 +2813,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 313
+        "line": 327
       }
     ]
   },
@@ -2844,7 +2844,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 366
+        "line": 380
       }
     ]
   },
@@ -2875,7 +2875,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 376
+        "line": 390
       }
     ]
   },
@@ -2908,7 +2908,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 415
+        "line": 429
       }
     ]
   },
@@ -2968,7 +2968,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 484
+        "line": 498
       }
     ]
   },
@@ -3001,7 +3001,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 451
+        "line": 467
       }
     ]
   },
@@ -3034,7 +3034,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 564
+        "line": 580
       }
     ]
   },
@@ -3065,7 +3065,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 895
+        "line": 911
       }
     ]
   },
@@ -3096,7 +3096,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 912
+        "line": 928
       }
     ]
   },
@@ -3127,7 +3127,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1215
+        "line": 1252
       }
     ]
   },
@@ -3160,7 +3160,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1246
+        "line": 1283
       }
     ]
   },
@@ -3193,44 +3193,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1257
-      }
-    ]
-  },
-  "ec20677f": {
-    "source": "⚠️  {{loc}} {{path}}: batch failed (expected {{expected}} translated segments, got {{received}}); falling back to single-segment API calls",
-    "translated": {
-      "es": "⚠️  {{loc}} {{path}}: error en el lote (se esperaban {{expected}} segmentos traducidos, se obtuvieron {{received}}); recurriendo a llamadas API de segmento único",
-      "de": "⚠️  {{loc}} {{path}}: Batch fehlgeschlagen ({{expected}} übersetzte Segmente erwartet, {{received}} erhalten); Fallback auf einzelne API-Aufrufe",
-      "fr": "⚠️  {{loc}} {{path}} : échec du lot ({{expected}} segments traduits attendus, {{received}} reçus) ; repli sur les appels API segment par segment",
-      "ja": "⚠️  {{loc}} {{path}}: バッチ失敗（翻訳済みセグメント {{expected}} 個を期待しましたが、{{received}} 個を受信）。単一セグメントの API 呼び出しにフォールバックします",
-      "hi-Latn": "⚠️  {{loc}} {{path}}: batch fail hua ({{expected}} translated segments expected, {{received}} mile); single-segment API calls par ja raha hai",
-      "pt-BR": "⚠️  {{loc}} {{path}}: falha no lote (esperado {{expected}} segmentos traduzidos, recebido {{received}}); revertendo para chamadas de API por segmento individual",
-      "zh-Hant": "⚠️  {{loc}} {{path}}：批次失敗（預期 {{expected}} 個已翻譯片段，實際收到 {{received}} 個）；改為逐一呼叫單一片段 API",
-      "ko": "⚠️  {{loc}} {{path}}: 배치 실패 (번역된 세그먼트 {{expected}}개 예상, {{received}}개 수신); 단일 세그먼트 API 호출로 전환",
-      "zh-Hans": "⚠️  {{loc}} {{path}}: 批次失败（预期 {{expected}} 个已翻译片段，实际 {{received}} 个）；回退为单片段 API 调用",
-      "hi": "⚠️  {{loc}} {{path}}: बैच विफल (अपेक्षित {{expected}} अनुवादित सेगमेंट, प्राप्त हुए {{received}}); सिंगल-सेगमेंट API कॉल पर वापस जाया जा रहा है"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "openai/gpt-5.5",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/cli/doc-translate.ts",
-        "line": 1303
-      },
-      {
-        "file": "src/cli/doc-translate.ts",
-        "line": 1701
+        "line": 1294
       }
     ]
   },
@@ -3290,7 +3253,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1648
+        "line": 1592
       }
     ]
   },
@@ -3350,7 +3313,40 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1666
+        "line": 1610
+      }
+    ]
+  },
+  "ec20677f": {
+    "source": "⚠️  {{loc}} {{path}}: batch failed (expected {{expected}} translated segments, got {{received}}); falling back to single-segment API calls",
+    "translated": {
+      "es": "⚠️  {{loc}} {{path}}: error en el lote (se esperaban {{expected}} segmentos traducidos, se obtuvieron {{received}}); recurriendo a llamadas API de segmento único",
+      "de": "⚠️  {{loc}} {{path}}: Batch fehlgeschlagen ({{expected}} übersetzte Segmente erwartet, {{received}} erhalten); Fallback auf einzelne API-Aufrufe",
+      "fr": "⚠️  {{loc}} {{path}} : échec du lot ({{expected}} segments traduits attendus, {{received}} reçus) ; repli sur les appels API segment par segment",
+      "ja": "⚠️  {{loc}} {{path}}: バッチ失敗（翻訳済みセグメント {{expected}} 個を期待しましたが、{{received}} 個を受信）。単一セグメントの API 呼び出しにフォールバックします",
+      "hi-Latn": "⚠️  {{loc}} {{path}}: batch fail hua ({{expected}} translated segments expected, {{received}} mile); single-segment API calls par ja raha hai",
+      "pt-BR": "⚠️  {{loc}} {{path}}: falha no lote (esperado {{expected}} segmentos traduzidos, recebido {{received}}); revertendo para chamadas de API por segmento individual",
+      "zh-Hant": "⚠️  {{loc}} {{path}}：批次失敗（預期 {{expected}} 個已翻譯片段，實際收到 {{received}} 個）；改為逐一呼叫單一片段 API",
+      "ko": "⚠️  {{loc}} {{path}}: 배치 실패 (번역된 세그먼트 {{expected}}개 예상, {{received}}개 수신); 단일 세그먼트 API 호출로 전환",
+      "zh-Hans": "⚠️  {{loc}} {{path}}: 批次失败（预期 {{expected}} 个已翻译片段，实际 {{received}} 个）；回退为单片段 API 调用",
+      "hi": "⚠️  {{loc}} {{path}}: बैच विफल (अपेक्षित {{expected}} अनुवादित सेगमेंट, प्राप्त हुए {{received}}); सिंगल-सेगमेंट API कॉल पर वापस जाया जा रहा है"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "de": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "openai/gpt-5.5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/doc-translate.ts",
+        "line": 1645
       }
     ]
   },
@@ -3381,7 +3377,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1824
+        "line": 1768
       }
     ]
   },
@@ -3412,19 +3408,19 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1905
+        "line": 1849
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2325
+        "line": 2269
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3105
+        "line": 3049
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3367
+        "line": 3314
       }
     ]
   },
@@ -3457,15 +3453,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1935
+        "line": 1879
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2355
+        "line": 2299
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2746
+        "line": 2690
       }
     ]
   },
@@ -3525,7 +3521,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1956
+        "line": 1900
       }
     ]
   },
@@ -3556,15 +3552,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2051
+        "line": 1995
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2471
+        "line": 2415
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2855
+        "line": 2799
       }
     ]
   },
@@ -3624,7 +3620,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2380
+        "line": 2324
       }
     ]
   },
@@ -3655,7 +3651,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2766
+        "line": 2710
       }
     ]
   },
@@ -3715,7 +3711,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2778
+        "line": 2722
       }
     ]
   },
@@ -3748,11 +3744,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3056
+        "line": 3000
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3658
+        "line": 3608
       }
     ]
   },
@@ -3785,7 +3781,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3135
+        "line": 3079
       }
     ]
   },
@@ -3845,7 +3841,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3154
+        "line": 3098
       }
     ]
   },
@@ -3878,7 +3874,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3397
+        "line": 3344
       }
     ]
   },
@@ -3938,7 +3934,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3441
+        "line": 3388
       }
     ]
   },
@@ -3969,7 +3965,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3684
+        "line": 3634
       }
     ]
   },
@@ -4000,7 +3996,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3688
+        "line": 3638
       }
     ]
   },
@@ -4033,7 +4029,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3709
+        "line": 3659
       }
     ]
   },
@@ -4066,7 +4062,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3713
+        "line": 3663
       }
     ]
   },
@@ -4129,7 +4125,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3799
+        "line": 3749
       }
     ]
   },
@@ -4189,7 +4185,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3811
+        "line": 3761
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
@@ -4253,7 +4249,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3833
+        "line": 3783
       }
     ]
   },
@@ -4313,11 +4309,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3837
+        "line": 3787
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3838
+        "line": 3788
       },
       {
         "file": "src/cli/translate-svg.ts",
@@ -4381,7 +4377,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3838
+        "line": 3788
       }
     ]
   },
@@ -4412,7 +4408,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3854
+        "line": 3804
       }
     ]
   },
@@ -4443,7 +4439,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3857
+        "line": 3807
       }
     ]
   },
@@ -4506,7 +4502,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3859
+        "line": 3809
       },
       {
         "file": "src/cli/purge-locale.ts",
@@ -4573,7 +4569,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3864
+        "line": 3814
       }
     ]
   },
@@ -4604,7 +4600,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3872
+        "line": 3822
       }
     ]
   },
@@ -4635,7 +4631,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3875
+        "line": 3825
       }
     ]
   },
@@ -4666,7 +4662,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3878
+        "line": 3828
       }
     ]
   },
@@ -4697,7 +4693,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3892
+        "line": 3842
       }
     ]
   },
@@ -4728,7 +4724,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3894
+        "line": 3844
       }
     ]
   },
@@ -4759,7 +4755,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3897
+        "line": 3847
       }
     ]
   },
@@ -4790,7 +4786,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3900
+        "line": 3850
       }
     ]
   },
@@ -4821,7 +4817,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3903
+        "line": 3853
       }
     ]
   },
@@ -4852,7 +4848,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4285
+        "line": 4235
       }
     ]
   },
@@ -4885,7 +4881,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4333
+        "line": 4283
       }
     ]
   },
@@ -5075,7 +5071,7 @@
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 709
+        "line": 711
       }
     ]
   },
@@ -5180,11 +5176,11 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3311
+        "line": 3351
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 816
+        "line": 818
       }
     ]
   },
@@ -9646,7 +9642,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-meta-translate.ts",
-        "line": 173
+        "line": 174
       }
     ]
   },
@@ -9709,7 +9705,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-meta-translate.ts",
-        "line": 186
+        "line": 187
       }
     ]
   },
@@ -9742,7 +9738,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 136
+        "line": 133
       }
     ]
   },
@@ -9775,7 +9771,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 158
+        "line": 155
       }
     ]
   },
@@ -9808,7 +9804,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 231
+        "line": 228
       }
     ]
   },
@@ -9871,7 +9867,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 248
+        "line": 245
       }
     ]
   },
@@ -10785,7 +10781,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4092
+        "line": 4084
       }
     ]
   },
@@ -12499,19 +12495,19 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2419
+        "line": 2417
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2491
+        "line": 2487
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2832
+        "line": 2826
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2946
+        "line": 2940
       }
     ]
   },
@@ -12752,19 +12748,19 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2261
+        "line": 2259
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2455
+        "line": 2451
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2549
+        "line": 2543
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3049
+        "line": 3041
       }
     ]
   },
@@ -13082,23 +13078,23 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2596
+        "line": 2590
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2675
+        "line": 2669
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2775
+        "line": 2769
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2888
+        "line": 2882
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4334
+        "line": 4326
       }
     ]
   },
@@ -13139,7 +13135,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2706
+        "line": 2700
       }
     ]
   },
@@ -15557,7 +15553,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2489
+        "line": 2485
       }
     ]
   },
@@ -15594,15 +15590,15 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2420
+        "line": 2418
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2492
+        "line": 2488
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2591
+        "line": 2585
       }
     ]
   },
@@ -15639,7 +15635,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2495
+        "line": 2491
       }
     ]
   },
@@ -15676,33 +15672,33 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2502
+        "line": 2498
       }
     ]
   },
-  "46af9f3b": {
-    "source": "Re-validate cached segments for locales with an enforced native script (hi, ja, ko, zh-Hans, zh-Hant, …) even when file tracking matches",
+  "115f01c0": {
+    "source": "Re-validate cached segments even when file tracking matches, for every locale",
     "translated": {
-      "ja": "ファイルトラッキングが一致する場合でも、ネイティブスクリプトが必須のロケール（hi, ja, ko, zh-Hans, zh-Hant, …）のキャッシュされたセグメントを再検証",
-      "fr": "Revalider les segments en cache pour les paramètres régionaux avec une écriture native imposée (hi, ja, ko, zh-Hans, zh-Hant, …) même lorsque le suivi des fichiers correspond",
-      "es": "Volver a validar los segmentos en caché para los idiomas con escritura nativa forzada (hi, ja, ko, zh-Hans, zh-Hant, …) incluso cuando el seguimiento de archivos coincide",
-      "de": "Zwischengespeicherte Segmente für Sprachen mit erzwungener nativer Schrift (hi, ja, ko, zh-Hans, zh-Hant, …) erneut validieren, auch wenn die Dateiverfolgung übereinstimmt",
-      "hi": "उन लोकेल के लिए कैश किए गए सेगमेंट को फिर से मान्य करें जिनकी लिपि (script) अनिवार्य रूप से मूल है (hi, ja, ko, zh-Hans, zh-Hant, …), भले ही फ़ाइल ट्रैकिंग मेल खाती हो",
-      "ko": "파일 추적이 일치하더라도 지정된 기본 스크립트가 있는 로케일(hi, ja, ko, zh-Hans, zh-Hant, …)의 캐시된 세그먼트 재검증",
-      "zh-Hans": "即使文件跟踪匹配，也重新验证强制使用原生脚本的语言环境 (hi, ja, ko, zh-Hans, zh-Hant, …) 的缓存片段",
-      "pt-BR": "Revalidar segmentos em cache para idiomas com escrita nativa obrigatória (hi, ja, ko, zh-Hans, zh-Hant, …) mesmo quando o rastreamento de arquivos corresponde",
-      "zh-Hant": "針對強制使用原生文字的地區設定 (hi, ja, ko, zh-Hans, zh-Hant, …)，即使檔案追蹤相符，也重新驗證其快取區段"
+      "es": "Volver a validar los segmentos en caché aunque coincida el seguimiento de archivos, en todos los idiomas",
+      "fr": "Revalider les segments en cache même si le suivi des fichiers correspond, pour chaque langue",
+      "hi": "हर लोकैल के लिए कैश किए गए सेगमेंट को फ़ाइल ट्रैकिंग मेल खाने पर भी दोबारा सत्यापित करें",
+      "de": "Zwischengespeicherte Segmente auch bei übereinstimmender Dateiverfolgung für alle Sprachen erneut validieren",
+      "ja": "ファイルトラッキングが一致している場合でも、すべてのロケールでキャッシュされたセグメントを再検証する",
+      "zh-Hans": "即使文件跟踪匹配,也对所有语言区域重新验证缓存的片段",
+      "ko": "파일 추적이 일치하더라도 모든 로캘의 캐시된 세그먼트를 다시 검증",
+      "pt-BR": "Revalidar segmentos em cache mesmo quando o rastreamento de arquivos corresponder, para todos os idiomas",
+      "zh-Hant": "即使檔案追蹤相符，仍對每個語言地區重新驗證快取區段"
     },
     "models": {
-      "ja": "z-ai/glm-5.2",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "es": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "hi": "~anthropic/claude-sonnet-latest",
-      "ko": "z-ai/glm-5.2",
-      "zh-Hans": "z-ai/glm-5.2",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "z-ai/glm-5.2"
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
     },
     "locations": [
       {
@@ -15711,15 +15707,15 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2429
+        "line": 2427
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2509
+        "line": 2505
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2960
+        "line": 2954
       }
     ]
   },
@@ -15750,11 +15746,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2149
+        "line": 2147
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2967
+        "line": 2959
       }
     ]
   },
@@ -15787,7 +15783,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2154
+        "line": 2152
       }
     ]
   },
@@ -15820,7 +15816,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2155
+        "line": 2153
       }
     ]
   },
@@ -15851,7 +15847,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2156
+        "line": 2154
       }
     ]
   },
@@ -15884,7 +15880,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2157
+        "line": 2155
       }
     ]
   },
@@ -15917,7 +15913,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2158
+        "line": 2156
       }
     ]
   },
@@ -15950,11 +15946,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2159
+        "line": 2157
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2515
+        "line": 2509
       }
     ]
   },
@@ -15987,15 +15983,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2162
+        "line": 2160
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2437
+        "line": 2433
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2518
+        "line": 2512
       }
     ]
   },
@@ -16028,7 +16024,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2166
+        "line": 2164
       }
     ]
   },
@@ -16061,7 +16057,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2171
+        "line": 2169
       }
     ]
   },
@@ -16094,7 +16090,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2178
+        "line": 2176
       }
     ]
   },
@@ -16127,15 +16123,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2198
+        "line": 2196
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2530
+        "line": 2524
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3025
+        "line": 3017
       }
     ]
   },
@@ -16166,11 +16162,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2200
+        "line": 2198
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2532
+        "line": 2526
       }
     ]
   },
@@ -16201,11 +16197,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2202
+        "line": 2200
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2534
+        "line": 2528
       }
     ]
   },
@@ -16238,7 +16234,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2214
+        "line": 2212
       }
     ]
   },
@@ -16271,7 +16267,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2215
+        "line": 2213
       }
     ]
   },
@@ -16304,7 +16300,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2216
+        "line": 2214
       }
     ]
   },
@@ -16337,7 +16333,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2217
+        "line": 2215
       }
     ]
   },
@@ -16370,7 +16366,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2236
+        "line": 2234
       }
     ]
   },
@@ -16401,7 +16397,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2238
+        "line": 2236
       }
     ]
   },
@@ -16434,7 +16430,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2249
+        "line": 2247
       }
     ]
   },
@@ -16467,7 +16463,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2249
+        "line": 2247
       }
     ]
   },
@@ -16498,7 +16494,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2341
+        "line": 2339
       }
     ]
   },
@@ -16529,7 +16525,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2374
+        "line": 2372
       }
     ]
   },
@@ -16562,7 +16558,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2386
+        "line": 2384
       }
     ]
   },
@@ -16595,7 +16591,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2394
+        "line": 2392
       }
     ]
   },
@@ -16628,7 +16624,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2403
+        "line": 2401
       }
     ]
   },
@@ -16661,7 +16657,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2409
+        "line": 2407
       }
     ]
   },
@@ -16694,7 +16690,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2415
+        "line": 2413
       }
     ]
   },
@@ -16727,7 +16723,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2421
+        "line": 2419
       }
     ]
   },
@@ -16760,7 +16756,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2424
+        "line": 2422
       }
     ]
   },
@@ -16793,7 +16789,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2434
+        "line": 2430
       }
     ]
   },
@@ -16826,7 +16822,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2441
+        "line": 2437
       }
     ]
   },
@@ -16859,7 +16855,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2467
+        "line": 2463
       }
     ]
   },
@@ -16892,7 +16888,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2477
+        "line": 2473
       }
     ]
   },
@@ -16925,7 +16921,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2483
+        "line": 2479
       }
     ]
   },
@@ -16958,7 +16954,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2514
+        "line": 2508
       }
     ]
   },
@@ -16991,7 +16987,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2556
+        "line": 2550
       }
     ]
   },
@@ -17024,7 +17020,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2567
+        "line": 2561
       }
     ]
   },
@@ -17057,7 +17053,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2575
+        "line": 2569
       }
     ]
   },
@@ -17090,7 +17086,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2583
+        "line": 2577
       }
     ]
   },
@@ -17123,15 +17119,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2589
+        "line": 2583
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2668
+        "line": 2662
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2874
+        "line": 2868
       }
     ]
   },
@@ -17164,7 +17160,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2592
+        "line": 2586
       }
     ]
   },
@@ -17197,7 +17193,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2593
+        "line": 2587
       }
     ]
   },
@@ -17230,7 +17226,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2618
+        "line": 2612
       }
     ]
   },
@@ -17263,7 +17259,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2646
+        "line": 2640
       }
     ]
   },
@@ -17296,7 +17292,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2654
+        "line": 2648
       }
     ]
   },
@@ -17329,7 +17325,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2662
+        "line": 2656
       }
     ]
   },
@@ -17362,11 +17358,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2670
+        "line": 2664
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2947
+        "line": 2941
       }
     ]
   },
@@ -17399,7 +17395,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2671
+        "line": 2665
       }
     ]
   },
@@ -17432,7 +17428,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2672
+        "line": 2666
       }
     ]
   },
@@ -17465,7 +17461,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2698
+        "line": 2692
       }
     ]
   },
@@ -17498,7 +17494,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2717
+        "line": 2711
       }
     ]
   },
@@ -17531,7 +17527,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2748
+        "line": 2742
       }
     ]
   },
@@ -17564,7 +17560,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2756
+        "line": 2750
       }
     ]
   },
@@ -17597,7 +17593,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2764
+        "line": 2758
       }
     ]
   },
@@ -17630,7 +17626,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2768
+        "line": 2762
       }
     ]
   },
@@ -17663,7 +17659,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2769
+        "line": 2763
       }
     ]
   },
@@ -17696,7 +17692,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2770
+        "line": 2764
       }
     ]
   },
@@ -17729,7 +17725,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2771
+        "line": 2765
       }
     ]
   },
@@ -17762,7 +17758,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2772
+        "line": 2766
       }
     ]
   },
@@ -17795,11 +17791,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2806
+        "line": 2800
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2812
+        "line": 2806
       }
     ]
   },
@@ -17832,7 +17828,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2822
+        "line": 2816
       }
     ]
   },
@@ -17865,7 +17861,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2828
+        "line": 2822
       }
     ]
   },
@@ -17898,7 +17894,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2833
+        "line": 2827
       }
     ]
   },
@@ -17931,7 +17927,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2834
+        "line": 2828
       }
     ]
   },
@@ -17964,7 +17960,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2858
+        "line": 2852
       }
     ]
   },
@@ -17997,7 +17993,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2868
+        "line": 2862
       }
     ]
   },
@@ -18030,7 +18026,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2878
+        "line": 2872
       }
     ]
   },
@@ -18063,7 +18059,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2882
+        "line": 2876
       }
     ]
   },
@@ -18096,7 +18092,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2885
+        "line": 2879
       }
     ]
   },
@@ -18129,7 +18125,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2914
+        "line": 2908
       }
     ]
   },
@@ -18162,7 +18158,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2924
+        "line": 2918
       }
     ]
   },
@@ -18195,7 +18191,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2932
+        "line": 2926
       }
     ]
   },
@@ -18226,7 +18222,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2938
+        "line": 2932
       }
     ]
   },
@@ -18259,7 +18255,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2944
+        "line": 2938
       }
     ]
   },
@@ -18292,7 +18288,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2950
+        "line": 2944
       }
     ]
   },
@@ -18325,7 +18321,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2955
+        "line": 2949
       }
     ]
   },
@@ -18358,7 +18354,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2972
+        "line": 2964
       }
     ]
   },
@@ -18389,7 +18385,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2975
+        "line": 2967
       }
     ]
   },
@@ -18422,7 +18418,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2981
+        "line": 2973
       }
     ]
   },
@@ -18455,7 +18451,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2986
+        "line": 2978
       }
     ]
   },
@@ -18488,7 +18484,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2989
+        "line": 2981
       }
     ]
   },
@@ -18521,7 +18517,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2992
+        "line": 2984
       }
     ]
   },
@@ -18554,7 +18550,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2996
+        "line": 2988
       }
     ]
   },
@@ -18587,7 +18583,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3000
+        "line": 2992
       }
     ]
   },
@@ -18620,7 +18616,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3007
+        "line": 2999
       }
     ]
   },
@@ -18651,7 +18647,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3027
+        "line": 3019
       }
     ]
   },
@@ -18682,7 +18678,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3029
+        "line": 3021
       }
     ]
   },
@@ -18715,7 +18711,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3078
+        "line": 3070
       }
     ]
   },
@@ -18748,7 +18744,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3091
+        "line": 3083
       }
     ]
   },
@@ -18781,7 +18777,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3094
+        "line": 3086
       }
     ]
   },
@@ -18814,11 +18810,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3098
+        "line": 3090
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3499
+        "line": 3491
       }
     ]
   },
@@ -18851,7 +18847,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3117
+        "line": 3109
       }
     ]
   },
@@ -18884,15 +18880,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3166
+        "line": 3158
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3469
+        "line": 3461
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3544
+        "line": 3536
       }
     ]
   },
@@ -18925,43 +18921,43 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3207
+        "line": 3199
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3006
+        "line": 3046
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3067
+        "line": 3107
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3086
+        "line": 3126
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3315
+        "line": 3355
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 191
+        "line": 193
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 290
+        "line": 292
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 464
+        "line": 466
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 562
+        "line": 564
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 656
+        "line": 658
       }
     ]
   },
@@ -18994,15 +18990,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3208
+        "line": 3200
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3069
+        "line": 3109
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 465
+        "line": 467
       }
     ]
   },
@@ -19035,11 +19031,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3209
+        "line": 3201
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3071
+        "line": 3111
       }
     ]
   },
@@ -19070,7 +19066,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3210
+        "line": 3202
       }
     ]
   },
@@ -19103,23 +19099,23 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3211
+        "line": 3203
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3663
+        "line": 3655
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3788
+        "line": 3780
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3034
+        "line": 3074
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3116
+        "line": 3156
       }
     ]
   },
@@ -19152,7 +19148,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3320
+        "line": 3312
       }
     ]
   },
@@ -19185,7 +19181,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3323
+        "line": 3315
       }
     ]
   },
@@ -19218,7 +19214,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3324
+        "line": 3316
       }
     ]
   },
@@ -19251,7 +19247,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3328
+        "line": 3320
       }
     ]
   },
@@ -19282,11 +19278,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3332
+        "line": 3324
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3400
+        "line": 3392
       }
     ]
   },
@@ -19317,11 +19313,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3334
+        "line": 3326
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3402
+        "line": 3394
       }
     ]
   },
@@ -19352,11 +19348,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3336
+        "line": 3328
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3404
+        "line": 3396
       }
     ]
   },
@@ -19387,11 +19383,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3338
+        "line": 3330
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3406
+        "line": 3398
       }
     ]
   },
@@ -19424,7 +19420,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3489
+        "line": 3481
       }
     ]
   },
@@ -19457,7 +19453,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3495
+        "line": 3487
       }
     ]
   },
@@ -19490,7 +19486,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3587
+        "line": 3579
       }
     ]
   },
@@ -19523,11 +19519,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3593
+        "line": 3585
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3049
+        "line": 3089
       }
     ]
   },
@@ -19560,11 +19556,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3597
+        "line": 3589
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3053
+        "line": 3093
       }
     ]
   },
@@ -19597,11 +19593,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3606
+        "line": 3598
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3060
+        "line": 3100
       }
     ]
   },
@@ -19634,11 +19630,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3607
+        "line": 3599
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3061
+        "line": 3101
       }
     ]
   },
@@ -19671,11 +19667,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3617
+        "line": 3609
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3107
+        "line": 3147
       }
     ]
   },
@@ -19708,19 +19704,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3618
+        "line": 3610
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3743
+        "line": 3735
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3027
+        "line": 3067
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3109
+        "line": 3149
       }
     ]
   },
@@ -19753,11 +19749,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3641
+        "line": 3633
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3766
+        "line": 3758
       },
       {
         "file": "src/cli/usage.ts",
@@ -19765,15 +19761,15 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3021
+        "line": 3061
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3103
+        "line": 3143
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3312
+        "line": 3352
       }
     ]
   },
@@ -19806,23 +19802,23 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3713
+        "line": 3705
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3716
+        "line": 3708
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3835
+        "line": 3827
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3838
+        "line": 3830
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2934
+        "line": 2974
       }
     ]
   },
@@ -19855,11 +19851,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3714
+        "line": 3706
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3836
+        "line": 3828
       }
     ]
   },
@@ -19892,7 +19888,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3722
+        "line": 3714
       }
     ]
   },
@@ -19925,11 +19921,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3727
+        "line": 3719
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2995
+        "line": 3035
       }
     ]
   },
@@ -19962,19 +19958,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3728
+        "line": 3720
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2996
+        "line": 3036
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3010
+        "line": 3050
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 109
+        "line": 111
       }
     ]
   },
@@ -20007,19 +20003,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3729
+        "line": 3721
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2997
+        "line": 3037
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3012
+        "line": 3052
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 110
+        "line": 112
       }
     ]
   },
@@ -20052,11 +20048,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3730
+        "line": 3722
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2998
+        "line": 3038
       }
     ]
   },
@@ -20089,11 +20085,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3731
+        "line": 3723
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2999
+        "line": 3039
       }
     ]
   },
@@ -20126,11 +20122,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3732
+        "line": 3724
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3000
+        "line": 3040
       }
     ]
   },
@@ -20163,11 +20159,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3733
+        "line": 3725
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3001
+        "line": 3041
       }
     ]
   },
@@ -20200,15 +20196,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3742
+        "line": 3734
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3008
+        "line": 3048
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3025
+        "line": 3065
       }
     ]
   },
@@ -20239,7 +20235,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3848
+        "line": 3840
       }
     ]
   },
@@ -20270,7 +20266,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3858
+        "line": 3850
       }
     ]
   },
@@ -20301,7 +20297,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3859
+        "line": 3851
       }
     ]
   },
@@ -20332,7 +20328,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3860
+        "line": 3852
       }
     ]
   },
@@ -20365,11 +20361,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3861
+        "line": 3853
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 88
+        "line": 90
       }
     ]
   },
@@ -20400,7 +20396,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3862
+        "line": 3854
       }
     ]
   },
@@ -20431,7 +20427,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3863
+        "line": 3855
       }
     ]
   },
@@ -20462,7 +20458,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3866
+        "line": 3858
       }
     ]
   },
@@ -20493,7 +20489,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3868
+        "line": 3860
       }
     ]
   },
@@ -20524,7 +20520,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3888
+        "line": 3880
       }
     ]
   },
@@ -20555,7 +20551,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3892
+        "line": 3884
       }
     ]
   },
@@ -20586,7 +20582,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3912
+        "line": 3904
       }
     ]
   },
@@ -20619,7 +20615,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3916
+        "line": 3908
       }
     ]
   },
@@ -20652,7 +20648,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3919
+        "line": 3911
       }
     ]
   },
@@ -20683,7 +20679,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3925
+        "line": 3917
       },
       {
         "file": "src/cli/purge-locale.ts",
@@ -20724,7 +20720,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3951
+        "line": 3943
       }
     ]
   },
@@ -20757,7 +20753,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3961
+        "line": 3953
       }
     ]
   },
@@ -20790,7 +20786,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3987
+        "line": 3979
       }
     ]
   },
@@ -20850,7 +20846,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3991
+        "line": 3983
       }
     ]
   },
@@ -20883,7 +20879,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4006
+        "line": 3998
       }
     ]
   },
@@ -20916,7 +20912,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4023
+        "line": 4015
       }
     ]
   },
@@ -20949,7 +20945,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4033
+        "line": 4025
       }
     ]
   },
@@ -21009,7 +21005,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4039
+        "line": 4031
       }
     ]
   },
@@ -21042,7 +21038,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4062
+        "line": 4054
       }
     ]
   },
@@ -21075,7 +21071,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4066
+        "line": 4058
       }
     ]
   },
@@ -21108,7 +21104,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4067
+        "line": 4059
       }
     ]
   },
@@ -21141,7 +21137,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4068
+        "line": 4060
       }
     ]
   },
@@ -21174,7 +21170,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4081
+        "line": 4073
       }
     ]
   },
@@ -21207,7 +21203,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4087
+        "line": 4079
       }
     ]
   },
@@ -21240,7 +21236,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4091
+        "line": 4083
       }
     ]
   },
@@ -21273,7 +21269,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4093
+        "line": 4085
       }
     ]
   },
@@ -21306,7 +21302,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4096
+        "line": 4088
       }
     ]
   },
@@ -21337,7 +21333,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4101
+        "line": 4093
       }
     ]
   },
@@ -21370,7 +21366,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4107
+        "line": 4099
       }
     ]
   },
@@ -21403,7 +21399,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4128
+        "line": 4120
       }
     ]
   },
@@ -21434,7 +21430,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4156
+        "line": 4148
       }
     ]
   },
@@ -21467,7 +21463,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4232
+        "line": 4224
       }
     ]
   },
@@ -21500,7 +21496,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4257
+        "line": 4249
       }
     ]
   },
@@ -21533,7 +21529,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4275
+        "line": 4267
       }
     ]
   },
@@ -21566,7 +21562,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4279
+        "line": 4271
       }
     ]
   },
@@ -21599,7 +21595,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4291
+        "line": 4283
       }
     ]
   },
@@ -21632,7 +21628,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4293
+        "line": 4285
       }
     ]
   },
@@ -21663,7 +21659,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4305
+        "line": 4297
       }
     ]
   },
@@ -21696,11 +21692,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4309
+        "line": 4301
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4316
+        "line": 4308
       }
     ]
   },
@@ -21733,11 +21729,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4310
+        "line": 4302
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4317
+        "line": 4309
       }
     ]
   },
@@ -21770,7 +21766,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4315
+        "line": 4307
       }
     ]
   },
@@ -21803,7 +21799,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4320
+        "line": 4312
       }
     ]
   },
@@ -21836,7 +21832,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4328
+        "line": 4320
       }
     ]
   },
@@ -21869,7 +21865,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4331
+        "line": 4323
       }
     ]
   },
@@ -21902,7 +21898,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4345
+        "line": 4337
       }
     ]
   },
@@ -21933,7 +21929,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4352
+        "line": 4344
       }
     ]
   },
@@ -21966,7 +21962,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4377
+        "line": 4369
       }
     ]
   },
@@ -21999,7 +21995,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4381
+        "line": 4373
       }
     ]
   },
@@ -22032,7 +22028,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4392
+        "line": 4384
       }
     ]
   },
@@ -22065,7 +22061,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4403
+        "line": 4395
       }
     ]
   },
@@ -22098,7 +22094,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4406
+        "line": 4398
       }
     ]
   },
@@ -22131,7 +22127,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4416
+        "line": 4408
       }
     ]
   },
@@ -22164,7 +22160,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4420
+        "line": 4412
       }
     ]
   },
@@ -22234,7 +22230,7 @@
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 371
+        "line": 373
       }
     ]
   },
@@ -24928,7 +24924,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3916
+        "line": 3956
       }
     ]
   },
@@ -25087,7 +25083,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3573
+        "line": 3613
       }
     ]
   },
@@ -25122,7 +25118,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3853
+        "line": 3893
       }
     ]
   },
@@ -25157,7 +25153,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3857
+        "line": 3897
       }
     ]
   },
@@ -25192,7 +25188,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3861
+        "line": 3901
       }
     ]
   },
@@ -25755,7 +25751,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 284
+        "line": 290
       }
     ]
   },
@@ -25788,7 +25784,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 302
+        "line": 308
       }
     ]
   },
@@ -25821,7 +25817,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 310
+        "line": 316
       }
     ]
   },
@@ -25881,7 +25877,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 347
+        "line": 353
       }
     ]
   },
@@ -25914,11 +25910,11 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 377
+        "line": 383
       },
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 385
+        "line": 391
       }
     ]
   },
@@ -25949,11 +25945,11 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 378
+        "line": 384
       },
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 386
+        "line": 392
       }
     ]
   },
@@ -26671,7 +26667,7 @@
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1412
+        "line": 1420
       }
     ]
   },
@@ -27517,11 +27513,11 @@
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1428
+        "line": 1436
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1466
+        "line": 1474
       }
     ]
   },
@@ -27641,7 +27637,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 965
+        "line": 973
       }
     ]
   },
@@ -27672,11 +27668,11 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 977
+        "line": 985
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1208
+        "line": 1216
       }
     ]
   },
@@ -27736,7 +27732,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 998
+        "line": 1006
       }
     ]
   },
@@ -27769,7 +27765,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1028
+        "line": 1036
       }
     ]
   },
@@ -27829,7 +27825,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1065
+        "line": 1073
       }
     ]
   },
@@ -27862,7 +27858,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1112
+        "line": 1120
       }
     ]
   },
@@ -27895,7 +27891,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1123
+        "line": 1131
       }
     ]
   },
@@ -27928,7 +27924,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1168
+        "line": 1176
       }
     ]
   },
@@ -27988,7 +27984,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1243
+        "line": 1251
       }
     ]
   },
@@ -28021,7 +28017,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1282
+        "line": 1290
       }
     ]
   },
@@ -28052,7 +28048,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1328
+        "line": 1336
       }
     ]
   },
@@ -28085,7 +28081,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1337
+        "line": 1345
       }
     ]
   },
@@ -28118,7 +28114,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1398
+        "line": 1406
       }
     ]
   },
@@ -28149,7 +28145,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1440
+        "line": 1448
       }
     ]
   },
@@ -28182,7 +28178,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1491
+        "line": 1499
       }
     ]
   },
@@ -29358,7 +29354,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3422
+        "line": 3462
       }
     ]
   },
@@ -29429,7 +29425,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3424
+        "line": 3464
       }
     ]
   },
@@ -29495,7 +29491,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3420
+        "line": 3460
       }
     ]
   },
@@ -29565,11 +29561,11 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3235
+        "line": 3275
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3337
+        "line": 3377
       }
     ]
   },
@@ -29612,15 +29608,15 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3304
+        "line": 3344
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3339
+        "line": 3379
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 763
+        "line": 765
       }
     ]
   },
@@ -29659,15 +29655,15 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3305
+        "line": 3345
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3341
+        "line": 3381
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 764
+        "line": 766
       }
     ]
   },
@@ -29706,11 +29702,11 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3237
+        "line": 3277
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3343
+        "line": 3383
       }
     ]
   },
@@ -29753,15 +29749,15 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3239
+        "line": 3279
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3307
+        "line": 3347
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3345
+        "line": 3385
       }
     ]
   },
@@ -29827,7 +29823,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3303
+        "line": 3343
       }
     ]
   },
@@ -29893,7 +29889,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3306
+        "line": 3346
       }
     ]
   },
@@ -29990,7 +29986,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3311
+        "line": 3351
       }
     ]
   },
@@ -30033,7 +30029,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3225
+        "line": 3265
       }
     ]
   },
@@ -30099,7 +30095,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3314
+        "line": 3354
       }
     ]
   },
@@ -30134,7 +30130,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3314
+        "line": 3354
       }
     ]
   },
@@ -30169,7 +30165,7 @@
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3333
+        "line": 3373
       }
     ]
   },
@@ -30268,7 +30264,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 137
+        "line": 134
       }
     ]
   },
@@ -30301,7 +30297,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 163
+        "line": 160
       }
     ]
   },
@@ -30334,7 +30330,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 239
+        "line": 236
       }
     ]
   },
@@ -31019,6 +31015,47 @@
       }
     ]
   },
+  "836e2391": {
+    "source": "ai-i18n-tools - Translation Dashboard",
+    "translated": {
+      "es": "ai-i18n-tools - Panel de traducción",
+      "fr": "ai-i18n-tools - Tableau de bord de traduction",
+      "hi-Latn": "ai-i18n-tools - Translation Dashboard",
+      "ja": "ai-i18n-tools - 翻訳ダッシュボード",
+      "de": "ai-i18n-tools - Übersetzungs-Dashboard",
+      "pt-BR": "ai-i18n-tools - Painel de Tradução",
+      "zh-Hant": "ai-i18n-tools - 翻譯儀表板",
+      "ko": "ai-i18n-tools - 번역 대시보드",
+      "zh-Hans": "ai-i18n-tools - 翻译仪表板",
+      "hi": "ai-i18n-tools - अनुवाद डैशबोर्ड"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "~anthropic/claude-sonnet-latest",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "~anthropic/claude-sonnet-latest",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/dashboard-app/app.js",
+        "line": 186
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 6
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 25
+      }
+    ]
+  },
   "7dce1220": {
     "source": "Edit",
     "translated": {
@@ -31048,11 +31085,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 434
+        "line": 474
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1637
+        "line": 1677
       }
     ]
   },
@@ -31085,7 +31122,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 441
+        "line": 481
       }
     ]
   },
@@ -31118,15 +31155,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 448
+        "line": 488
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1649
+        "line": 1689
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2714
+        "line": 2754
       }
     ]
   },
@@ -31159,27 +31196,27 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 474
+        "line": 514
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1057
+        "line": 1097
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1332
+        "line": 1372
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1601
+        "line": 1641
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2245
+        "line": 2285
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2534
+        "line": 2574
       }
     ]
   },
@@ -31212,27 +31249,27 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 482
+        "line": 522
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1064
+        "line": 1104
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1339
+        "line": 1379
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1608
+        "line": 1648
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2252
+        "line": 2292
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2541
+        "line": 2581
       }
     ]
   },
@@ -31265,7 +31302,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 498
+        "line": 538
       }
     ]
   },
@@ -31298,23 +31335,23 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 502
+        "line": 542
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 115
+        "line": 117
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 253
+        "line": 255
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 345
+        "line": 347
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 769
+        "line": 771
       }
     ]
   },
@@ -31347,31 +31384,31 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 515
+        "line": 555
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1816
+        "line": 1856
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2165
+        "line": 2205
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 86
+        "line": 88
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 159
+        "line": 161
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 415
+        "line": 417
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 508
+        "line": 510
       }
     ]
   },
@@ -31402,7 +31439,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 566
+        "line": 606
       }
     ]
   },
@@ -31433,7 +31470,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 593
+        "line": 633
       }
     ]
   },
@@ -31466,19 +31503,19 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 622
+        "line": 662
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1709
+        "line": 1749
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2374
+        "line": 2414
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2641
+        "line": 2681
       }
     ]
   },
@@ -31511,11 +31548,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 641
+        "line": 681
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1282
+        "line": 1322
       }
     ]
   },
@@ -31548,15 +31585,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 647
+        "line": 687
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1288
+        "line": 1328
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1774
+        "line": 1814
       }
     ]
   },
@@ -31589,11 +31626,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 652
+        "line": 692
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1714
+        "line": 1754
       }
     ]
   },
@@ -31626,35 +31663,35 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 663
+        "line": 703
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 696
+        "line": 736
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 719
+        "line": 759
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1725
+        "line": 1765
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1750
+        "line": 1790
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2390
+        "line": 2430
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2415
+        "line": 2455
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2653
+        "line": 2693
       }
     ]
   },
@@ -31687,7 +31724,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 670
+        "line": 710
       }
     ]
   },
@@ -31747,7 +31784,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 673
+        "line": 713
       }
     ]
   },
@@ -31810,15 +31847,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 690
+        "line": 730
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 713
+        "line": 753
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1747
+        "line": 1787
       }
     ]
   },
@@ -31851,7 +31888,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 703
+        "line": 743
       }
     ]
   },
@@ -31884,15 +31921,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 729
+        "line": 769
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 190
+        "line": 192
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 292
+        "line": 294
       }
     ]
   },
@@ -31925,35 +31962,35 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 733
+        "line": 773
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1112
+        "line": 1152
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1799
+        "line": 1839
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2149
+        "line": 2189
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3282
+        "line": 3322
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 89
+        "line": 91
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 234
+        "line": 236
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 759
+        "line": 761
       }
     ]
   },
@@ -31986,43 +32023,43 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 751
+        "line": 791
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1125
+        "line": 1165
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1819
+        "line": 1859
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2167
+        "line": 2207
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3270
+        "line": 3310
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 92
+        "line": 94
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 237
+        "line": 239
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 435
+        "line": 437
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 533
+        "line": 535
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 753
+        "line": 755
       }
     ]
   },
@@ -32055,23 +32092,23 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 777
+        "line": 817
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1779
+        "line": 1819
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2129
+        "line": 2169
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2668
+        "line": 2708
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2744
+        "line": 2784
       }
     ]
   },
@@ -32104,11 +32141,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 927
+        "line": 967
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1300
+        "line": 1340
       }
     ]
   },
@@ -32141,7 +32178,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 943
+        "line": 983
       }
     ]
   },
@@ -32174,7 +32211,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 960
+        "line": 1000
       }
     ]
   },
@@ -32207,7 +32244,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 965
+        "line": 1005
       }
     ]
   },
@@ -32240,7 +32277,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 965
+        "line": 1005
       }
     ]
   },
@@ -32271,11 +32308,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 975
+        "line": 1015
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 702
+        "line": 704
       }
     ]
   },
@@ -32306,7 +32343,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 991
+        "line": 1031
       }
     ]
   },
@@ -32337,7 +32374,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 998
+        "line": 1038
       }
     ]
   },
@@ -32368,7 +32405,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1009
+        "line": 1049
       }
     ]
   },
@@ -32401,7 +32438,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1014
+        "line": 1054
       }
     ]
   },
@@ -32434,7 +32471,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1077
+        "line": 1117
       }
     ]
   },
@@ -32467,7 +32504,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1097
+        "line": 1137
       }
     ]
   },
@@ -32500,11 +32537,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1137
+        "line": 1177
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 240
+        "line": 242
       }
     ]
   },
@@ -32537,7 +32574,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1331
+        "line": 1371
       }
     ]
   },
@@ -32570,7 +32607,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1351
+        "line": 1391
       }
     ]
   },
@@ -32603,7 +32640,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1367
+        "line": 1407
       }
     ]
   },
@@ -32636,11 +32673,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1376
+        "line": 1416
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 336
+        "line": 338
       }
     ]
   },
@@ -32673,11 +32710,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1643
+        "line": 1683
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2291
+        "line": 2331
       }
     ]
   },
@@ -32710,7 +32747,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1664
+        "line": 1704
       }
     ]
   },
@@ -32743,11 +32780,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1674
+        "line": 1714
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1108
+        "line": 1110
       }
     ]
   },
@@ -32780,11 +32817,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1732
+        "line": 1772
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2397
+        "line": 2437
       }
     ]
   },
@@ -32844,7 +32881,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1735
+        "line": 1775
       }
     ]
   },
@@ -32877,7 +32914,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1768
+        "line": 1808
       }
     ]
   },
@@ -32910,7 +32947,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1785
+        "line": 1825
       }
     ]
   },
@@ -32943,11 +32980,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1786
+        "line": 1826
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2136
+        "line": 2176
       }
     ]
   },
@@ -32980,11 +33017,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1789
+        "line": 1829
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2139
+        "line": 2179
       }
     ]
   },
@@ -33017,19 +33054,19 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1791
+        "line": 1831
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2141
+        "line": 2181
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 463
+        "line": 465
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 561
+        "line": 563
       }
     ]
   },
@@ -33062,11 +33099,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1811
+        "line": 1851
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2161
+        "line": 2201
       }
     ]
   },
@@ -33099,11 +33136,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 1824
+        "line": 1864
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2171
+        "line": 2211
       }
     ]
   },
@@ -33136,7 +33173,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2135
+        "line": 2175
       }
     ]
   },
@@ -33169,7 +33206,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2270
+        "line": 2310
       }
     ]
   },
@@ -33202,7 +33239,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2285
+        "line": 2325
       }
     ]
   },
@@ -33235,7 +33272,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2297
+        "line": 2337
       }
     ]
   },
@@ -33268,7 +33305,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2324
+        "line": 2364
       }
     ]
   },
@@ -33301,7 +33338,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2329
+        "line": 2369
       }
     ]
   },
@@ -33334,11 +33371,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2353
+        "line": 2393
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1121
+        "line": 1123
       }
     ]
   },
@@ -33371,7 +33408,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2379
+        "line": 2419
       }
     ]
   },
@@ -33432,7 +33469,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2400
+        "line": 2440
       }
     ]
   },
@@ -33495,7 +33532,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2412
+        "line": 2452
       }
     ]
   },
@@ -33528,7 +33565,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2496
+        "line": 2536
       }
     ]
   },
@@ -33561,7 +33598,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2605
+        "line": 2645
       }
     ]
   },
@@ -33594,7 +33631,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2610
+        "line": 2650
       }
     ]
   },
@@ -33627,7 +33664,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2646
+        "line": 2686
       }
     ]
   },
@@ -33660,19 +33697,19 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2688
+        "line": 2728
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1101
+        "line": 1103
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1114
+        "line": 1116
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1127
+        "line": 1129
       }
     ]
   },
@@ -33703,11 +33740,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2695
+        "line": 2735
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2798
+        "line": 2838
       }
     ]
   },
@@ -33738,7 +33775,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2709
+        "line": 2749
       }
     ]
   },
@@ -33769,7 +33806,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2718
+        "line": 2758
       }
     ]
   },
@@ -33832,7 +33869,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2724
+        "line": 2764
       }
     ]
   },
@@ -33865,7 +33902,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2750
+        "line": 2790
       }
     ]
   },
@@ -33898,7 +33935,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2751
+        "line": 2791
       }
     ]
   },
@@ -33931,7 +33968,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2754
+        "line": 2794
       }
     ]
   },
@@ -33964,11 +34001,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2756
+        "line": 2796
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 655
+        "line": 657
       }
     ]
   },
@@ -34001,7 +34038,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2769
+        "line": 2809
       }
     ]
   },
@@ -34064,7 +34101,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2781
+        "line": 2821
       }
     ]
   },
@@ -34097,11 +34134,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2812
+        "line": 2852
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2833
+        "line": 2873
       }
     ]
   },
@@ -34134,7 +34171,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2824
+        "line": 2864
       }
     ]
   },
@@ -34167,11 +34204,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2851
+        "line": 2891
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2864
+        "line": 2904
       }
     ]
   },
@@ -34202,7 +34239,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2906
+        "line": 2946
       }
     ]
   },
@@ -34235,7 +34272,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2982
+        "line": 3022
       }
     ]
   },
@@ -34268,7 +34305,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 2992
+        "line": 3032
       }
     ]
   },
@@ -34301,7 +34338,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3044
+        "line": 3084
       }
     ]
   },
@@ -34334,7 +34371,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3064
+        "line": 3104
       }
     ]
   },
@@ -34367,11 +34404,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3073
+        "line": 3113
       },
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3092
+        "line": 3132
       }
     ]
   },
@@ -34404,7 +34441,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3082
+        "line": 3122
       }
     ]
   },
@@ -34437,11 +34474,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3088
+        "line": 3128
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 524
+        "line": 526
       }
     ]
   },
@@ -34474,11 +34511,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3090
+        "line": 3130
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 525
+        "line": 527
       }
     ]
   },
@@ -34511,7 +34548,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3144
+        "line": 3184
       }
     ]
   },
@@ -34544,7 +34581,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3152
+        "line": 3192
       }
     ]
   },
@@ -34575,11 +34612,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3264
+        "line": 3304
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 750
+        "line": 752
       }
     ]
   },
@@ -34610,11 +34647,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3276
+        "line": 3316
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 756
+        "line": 758
       }
     ]
   },
@@ -34645,7 +34682,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3315
+        "line": 3355
       }
     ]
   },
@@ -34676,7 +34713,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3354
+        "line": 3394
       }
     ]
   },
@@ -34707,7 +34744,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3359
+        "line": 3399
       }
     ]
   },
@@ -34738,7 +34775,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3402
+        "line": 3442
       }
     ]
   },
@@ -34769,7 +34806,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3403
+        "line": 3443
       }
     ]
   },
@@ -34800,7 +34837,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3407
+        "line": 3447
       }
     ]
   },
@@ -34831,7 +34868,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3475
+        "line": 3515
       }
     ]
   },
@@ -34894,7 +34931,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3486
+        "line": 3526
       }
     ]
   },
@@ -34925,7 +34962,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3508
+        "line": 3548
       }
     ]
   },
@@ -34956,7 +34993,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3602
+        "line": 3642
       }
     ]
   },
@@ -34987,7 +35024,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3603
+        "line": 3643
       }
     ]
   },
@@ -35018,7 +35055,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3608
+        "line": 3648
       }
     ]
   },
@@ -35049,7 +35086,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3616
+        "line": 3656
       }
     ]
   },
@@ -35080,7 +35117,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3670
+        "line": 3710
       }
     ]
   },
@@ -35111,7 +35148,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3681
+        "line": 3721
       }
     ]
   },
@@ -35142,7 +35179,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3690
+        "line": 3730
       }
     ]
   },
@@ -35173,7 +35210,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 3696
+        "line": 3736
       }
     ]
   },
@@ -35204,7 +35241,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 4012
+        "line": 4052
       }
     ]
   },
@@ -35267,7 +35304,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 4016
+        "line": 4056
       }
     ]
   },
@@ -35298,7 +35335,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 4022
+        "line": 4062
       }
     ]
   },
@@ -35329,7 +35366,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 4034
+        "line": 4074
       }
     ]
   },
@@ -35360,44 +35397,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/app.js",
-        "line": 4048
-      }
-    ]
-  },
-  "836e2391": {
-    "source": "ai-i18n-tools - Translation Dashboard",
-    "translated": {
-      "es": "ai-i18n-tools - Panel de traducción",
-      "fr": "ai-i18n-tools - Tableau de bord de traduction",
-      "hi-Latn": "ai-i18n-tools - Translation Dashboard",
-      "ja": "ai-i18n-tools - 翻訳ダッシュボード",
-      "de": "ai-i18n-tools - Übersetzungs-Dashboard",
-      "pt-BR": "ai-i18n-tools - Painel de Tradução",
-      "zh-Hant": "ai-i18n-tools - 翻譯儀表板",
-      "ko": "ai-i18n-tools - 번역 대시보드",
-      "zh-Hans": "ai-i18n-tools - 翻译仪表板",
-      "hi": "ai-i18n-tools - अनुवाद डैशबोर्ड"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "~anthropic/claude-sonnet-latest",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 6
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 24
+        "line": 4088
       }
     ]
   },
@@ -35430,7 +35430,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 51
+        "line": 53
       }
     ]
   },
@@ -35463,7 +35463,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 52
+        "line": 54
       }
     ]
   },
@@ -35496,7 +35496,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 53
+        "line": 55
       }
     ]
   },
@@ -35529,7 +35529,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 54
+        "line": 56
       }
     ]
   },
@@ -35562,11 +35562,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 55
+        "line": 57
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 324
+        "line": 326
       }
     ]
   },
@@ -35599,7 +35599,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 56
+        "line": 58
       }
     ]
   },
@@ -35632,7 +35632,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 57
+        "line": 59
       }
     ]
   },
@@ -35663,7 +35663,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 58
+        "line": 60
       }
     ]
   },
@@ -35694,7 +35694,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 59
+        "line": 61
       }
     ]
   },
@@ -35727,7 +35727,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 60
+        "line": 62
       }
     ]
   },
@@ -35760,7 +35760,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 60
+        "line": 62
       }
     ]
   },
@@ -35793,7 +35793,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 75
+        "line": 77
       }
     ]
   },
@@ -35826,7 +35826,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 81
+        "line": 83
       }
     ]
   },
@@ -35859,15 +35859,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 91
+        "line": 93
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 434
+        "line": 436
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 532
+        "line": 534
       }
     ]
   },
@@ -35900,15 +35900,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 94
+        "line": 96
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 402
+        "line": 404
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 495
+        "line": 497
       }
     ]
   },
@@ -35941,19 +35941,19 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 94
+        "line": 96
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 227
+        "line": 229
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 402
+        "line": 404
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 495
+        "line": 497
       }
     ]
   },
@@ -35986,7 +35986,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 103
+        "line": 105
       }
     ]
   },
@@ -36019,11 +36019,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 108
+        "line": 110
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 243
+        "line": 245
       }
     ]
   },
@@ -36056,31 +36056,31 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 112
+        "line": 114
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 250
+        "line": 252
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 342
+        "line": 344
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 445
+        "line": 447
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 543
+        "line": 545
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 637
+        "line": 639
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 766
+        "line": 768
       }
     ]
   },
@@ -36113,7 +36113,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 119
+        "line": 121
       }
     ]
   },
@@ -36146,27 +36146,27 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 119
+        "line": 121
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 189
+        "line": 191
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 256
+        "line": 258
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 291
+        "line": 293
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 348
+        "line": 350
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 370
+        "line": 372
       }
     ]
   },
@@ -36199,7 +36199,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 127
+        "line": 129
       }
     ]
   },
@@ -36232,11 +36232,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 127
+        "line": 129
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 262
+        "line": 264
       }
     ]
   },
@@ -36269,7 +36269,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 135
+        "line": 137
       }
     ]
   },
@@ -36302,7 +36302,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 135
+        "line": 137
       }
     ]
   },
@@ -36335,15 +36335,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 143
+        "line": 145
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 437
+        "line": 439
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 535
+        "line": 537
       }
     ]
   },
@@ -36376,7 +36376,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 155
+        "line": 157
       }
     ]
   },
@@ -36409,7 +36409,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 161
+        "line": 163
       }
     ]
   },
@@ -36426,83 +36426,6 @@
       "ko": "이전",
       "zh-Hans": "上一页",
       "hi": "पिछला"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "~anthropic/claude-sonnet-latest",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 169
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 206
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 279
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 307
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 359
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 383
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 452
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 476
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 550
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 574
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 646
-      },
-      {
-        "file": "src/dashboard-app/index.html",
-        "line": 669
-      }
-    ]
-  },
-  "10ac3d04": {
-    "source": "Next",
-    "translated": {
-      "es": "Siguiente",
-      "fr": "Suivant",
-      "hi-Latn": "Agla",
-      "ja": "次へ",
-      "de": "Weiter",
-      "pt-BR": "Próximo",
-      "zh-Hant": "下一頁",
-      "ko": "다음",
-      "zh-Hans": "下一页",
-      "hi": "अगला"
     },
     "models": {
       "es": "~anthropic/claude-sonnet-latest",
@@ -36567,6 +36490,83 @@
       }
     ]
   },
+  "10ac3d04": {
+    "source": "Next",
+    "translated": {
+      "es": "Siguiente",
+      "fr": "Suivant",
+      "hi-Latn": "Agla",
+      "ja": "次へ",
+      "de": "Weiter",
+      "pt-BR": "Próximo",
+      "zh-Hant": "下一頁",
+      "ko": "다음",
+      "zh-Hans": "下一页",
+      "hi": "अगला"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "~anthropic/claude-sonnet-latest",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "~anthropic/claude-sonnet-latest",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 173
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 210
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 283
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 311
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 363
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 387
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 456
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 480
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 554
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 578
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 650
+      },
+      {
+        "file": "src/dashboard-app/index.html",
+        "line": 673
+      }
+    ]
+  },
   "f91aeeef": {
     "source": "Page size:",
     "translated": {
@@ -36596,7 +36596,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 173
+        "line": 175
       }
     ]
   },
@@ -36629,11 +36629,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 187
+        "line": 189
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 288
+        "line": 290
       }
     ]
   },
@@ -36666,11 +36666,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 188
+        "line": 190
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 289
+        "line": 291
       }
     ]
   },
@@ -36703,7 +36703,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 192
+        "line": 194
       }
     ]
   },
@@ -36736,7 +36736,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 194
+        "line": 196
       }
     ]
   },
@@ -36769,7 +36769,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 195
+        "line": 197
       }
     ]
   },
@@ -36802,35 +36802,35 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 196
+        "line": 198
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 298
+        "line": 300
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 374
+        "line": 376
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 467
+        "line": 469
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 565
+        "line": 567
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 660
+        "line": 662
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 712
+        "line": 714
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 863
+        "line": 865
       }
     ]
   },
@@ -36861,7 +36861,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 216
+        "line": 218
       }
     ]
   },
@@ -36894,7 +36894,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 220
+        "line": 222
       }
     ]
   },
@@ -36927,7 +36927,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 222
+        "line": 224
       }
     ]
   },
@@ -36960,7 +36960,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 244
+        "line": 246
       }
     ]
   },
@@ -36993,7 +36993,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 247
+        "line": 249
       }
     ]
   },
@@ -37026,7 +37026,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 248
+        "line": 250
       }
     ]
   },
@@ -37059,7 +37059,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 268
+        "line": 270
       }
     ]
   },
@@ -37092,7 +37092,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 294
+        "line": 296
       }
     ]
   },
@@ -37125,7 +37125,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 295
+        "line": 297
       }
     ]
   },
@@ -37158,7 +37158,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 296
+        "line": 298
       }
     ]
   },
@@ -37191,7 +37191,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 297
+        "line": 299
       }
     ]
   },
@@ -37224,7 +37224,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 321
+        "line": 323
       }
     ]
   },
@@ -37257,7 +37257,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 323
+        "line": 325
       }
     ]
   },
@@ -37290,7 +37290,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 324
+        "line": 326
       }
     ]
   },
@@ -37323,7 +37323,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 329
+        "line": 331
       }
     ]
   },
@@ -37356,7 +37356,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 339
+        "line": 341
       }
     ]
   },
@@ -37389,7 +37389,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 340
+        "line": 342
       }
     ]
   },
@@ -37422,7 +37422,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 368
+        "line": 370
       }
     ]
   },
@@ -37455,7 +37455,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 369
+        "line": 371
       }
     ]
   },
@@ -37488,7 +37488,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 372
+        "line": 374
       }
     ]
   },
@@ -37521,7 +37521,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 373
+        "line": 375
       }
     ]
   },
@@ -37552,11 +37552,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 393
+        "line": 395
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 486
+        "line": 488
       }
     ]
   },
@@ -37589,11 +37589,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 401
+        "line": 403
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 494
+        "line": 496
       }
     ]
   },
@@ -37626,11 +37626,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 410
+        "line": 412
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 503
+        "line": 505
       }
     ]
   },
@@ -37663,11 +37663,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 417
+        "line": 419
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 510
+        "line": 512
       }
     ]
   },
@@ -37700,7 +37700,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 423
+        "line": 425
       }
     ]
   },
@@ -37733,7 +37733,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 429
+        "line": 431
       }
     ]
   },
@@ -37766,15 +37766,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 446
+        "line": 448
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 544
+        "line": 546
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 640
+        "line": 642
       }
     ]
   },
@@ -37807,11 +37807,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 461
+        "line": 463
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 559
+        "line": 561
       }
     ]
   },
@@ -37844,11 +37844,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 462
+        "line": 464
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 560
+        "line": 562
       }
     ]
   },
@@ -37881,7 +37881,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 516
+        "line": 518
       }
     ]
   },
@@ -37914,7 +37914,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 522
+        "line": 524
       }
     ]
   },
@@ -37947,7 +37947,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 523
+        "line": 525
       }
     ]
   },
@@ -37980,7 +37980,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 527
+        "line": 529
       }
     ]
   },
@@ -38013,7 +38013,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 588
+        "line": 590
       }
     ]
   },
@@ -38046,11 +38046,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 595
+        "line": 597
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 657
+        "line": 659
       }
     ]
   },
@@ -38081,7 +38081,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 601
+        "line": 603
       }
     ]
   },
@@ -38114,11 +38114,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 608
+        "line": 610
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 659
+        "line": 661
       }
     ]
   },
@@ -38151,7 +38151,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 610
+        "line": 612
       }
     ]
   },
@@ -38184,7 +38184,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 614
+        "line": 616
       }
     ]
   },
@@ -38217,7 +38217,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 620
+        "line": 622
       }
     ]
   },
@@ -38250,7 +38250,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 625
+        "line": 627
       }
     ]
   },
@@ -38281,7 +38281,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 631
+        "line": 633
       }
     ]
   },
@@ -38312,7 +38312,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 658
+        "line": 660
       }
     ]
   },
@@ -38343,7 +38343,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 676
+        "line": 678
       }
     ]
   },
@@ -38374,7 +38374,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 677
+        "line": 679
       }
     ]
   },
@@ -38405,11 +38405,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 683
+        "line": 685
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 708
+        "line": 710
       }
     ]
   },
@@ -38440,7 +38440,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 684
+        "line": 686
       }
     ]
   },
@@ -38471,7 +38471,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 690
+        "line": 692
       }
     ]
   },
@@ -38502,7 +38502,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 696
+        "line": 698
       }
     ]
   },
@@ -38533,7 +38533,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 710
+        "line": 712
       }
     ]
   },
@@ -38564,7 +38564,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 711
+        "line": 713
       }
     ]
   },
@@ -38597,7 +38597,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 722
+        "line": 724
       }
     ]
   },
@@ -38628,7 +38628,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 729
+        "line": 731
       }
     ]
   },
@@ -38659,7 +38659,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 738
+        "line": 740
       }
     ]
   },
@@ -38690,7 +38690,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 739
+        "line": 741
       }
     ]
   },
@@ -38721,7 +38721,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 740
+        "line": 742
       }
     ]
   },
@@ -38752,7 +38752,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 741
+        "line": 743
       }
     ]
   },
@@ -38783,7 +38783,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 742
+        "line": 744
       }
     ]
   },
@@ -38814,7 +38814,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 744
+        "line": 746
       }
     ]
   },
@@ -38845,7 +38845,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 746
+        "line": 748
       }
     ]
   },
@@ -38876,7 +38876,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 747
+        "line": 749
       }
     ]
   },
@@ -38907,7 +38907,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 762
+        "line": 764
       }
     ]
   },
@@ -38938,7 +38938,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 772
+        "line": 774
       }
     ]
   },
@@ -38969,7 +38969,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 775
+        "line": 777
       }
     ]
   },
@@ -39000,7 +39000,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 776
+        "line": 778
       }
     ]
   },
@@ -39031,7 +39031,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 777
+        "line": 779
       }
     ]
   },
@@ -39062,7 +39062,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 778
+        "line": 780
       }
     ]
   },
@@ -39093,7 +39093,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 779
+        "line": 781
       }
     ]
   },
@@ -39124,7 +39124,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 780
+        "line": 782
       }
     ]
   },
@@ -39155,7 +39155,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 782
+        "line": 784
       }
     ]
   },
@@ -39186,7 +39186,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 799
+        "line": 801
       }
     ]
   },
@@ -39217,7 +39217,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 814
+        "line": 816
       }
     ]
   },
@@ -39248,7 +39248,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 818
+        "line": 820
       }
     ]
   },
@@ -39279,7 +39279,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 819
+        "line": 821
       }
     ]
   },
@@ -39310,7 +39310,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 820
+        "line": 822
       }
     ]
   },
@@ -39341,7 +39341,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 824
+        "line": 826
       }
     ]
   },
@@ -39372,7 +39372,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 825
+        "line": 827
       }
     ]
   },
@@ -39403,7 +39403,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 825
+        "line": 827
       }
     ]
   },
@@ -39434,7 +39434,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 835
+        "line": 837
       }
     ]
   },
@@ -39465,7 +39465,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 835
+        "line": 837
       }
     ]
   },
@@ -39496,7 +39496,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 845
+        "line": 847
       }
     ]
   },
@@ -39527,7 +39527,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 845
+        "line": 847
       }
     ]
   },
@@ -39558,7 +39558,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 855
+        "line": 857
       }
     ]
   },
@@ -39589,7 +39589,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 864
+        "line": 866
       }
     ]
   },
@@ -39620,7 +39620,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 865
+        "line": 867
       }
     ]
   },
@@ -39651,7 +39651,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 872
+        "line": 874
       }
     ]
   },
@@ -39682,7 +39682,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 879
+        "line": 881
       }
     ]
   },
@@ -39713,7 +39713,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 879
+        "line": 881
       }
     ]
   },
@@ -39744,11 +39744,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 886
+        "line": 888
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 989
+        "line": 991
       }
     ]
   },
@@ -39779,11 +39779,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 889
+        "line": 891
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 992
+        "line": 994
       }
     ]
   },
@@ -39814,11 +39814,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 889
+        "line": 891
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 992
+        "line": 994
       }
     ]
   },
@@ -39849,11 +39849,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 896
+        "line": 898
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 999
+        "line": 1001
       }
     ]
   },
@@ -39884,11 +39884,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 902
+        "line": 904
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1005
+        "line": 1007
       }
     ]
   },
@@ -39919,11 +39919,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 911
+        "line": 913
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1014
+        "line": 1016
       }
     ]
   },
@@ -39954,11 +39954,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 914
+        "line": 916
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1017
+        "line": 1019
       }
     ]
   },
@@ -39989,11 +39989,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 914
+        "line": 916
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1017
+        "line": 1019
       }
     ]
   },
@@ -40024,11 +40024,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 921
+        "line": 923
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1024
+        "line": 1026
       }
     ]
   },
@@ -40059,11 +40059,11 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 921
+        "line": 923
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1024
+        "line": 1026
       }
     ]
   },
@@ -40094,7 +40094,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 939
+        "line": 941
       }
     ]
   },
@@ -40125,7 +40125,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 940
+        "line": 942
       }
     ]
   },
@@ -40156,7 +40156,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 948
+        "line": 950
       }
     ]
   },
@@ -40187,7 +40187,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 953
+        "line": 955
       }
     ]
   },
@@ -40218,7 +40218,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 955
+        "line": 957
       }
     ]
   },
@@ -40249,7 +40249,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 961
+        "line": 963
       }
     ]
   },
@@ -40280,7 +40280,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 972
+        "line": 974
       }
     ]
   },
@@ -40311,7 +40311,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 972
+        "line": 974
       }
     ]
   },
@@ -40342,7 +40342,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 982
+        "line": 984
       }
     ]
   },
@@ -40373,7 +40373,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 982
+        "line": 984
       }
     ]
   },
@@ -40406,7 +40406,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1066
+        "line": 1068
       }
     ]
   },
@@ -40439,7 +40439,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1067
+        "line": 1069
       }
     ]
   },
@@ -40472,7 +40472,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1074
+        "line": 1076
       }
     ]
   },
@@ -40505,7 +40505,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1079
+        "line": 1081
       }
     ]
   },
@@ -40538,7 +40538,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1079
+        "line": 1081
       }
     ]
   },
@@ -40571,7 +40571,7 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1095
+        "line": 1097
       }
     ]
   },
@@ -40604,15 +40604,15 @@
     "locations": [
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1098
+        "line": 1100
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1111
+        "line": 1113
       },
       {
         "file": "src/dashboard-app/index.html",
-        "line": 1124
+        "line": 1126
       }
     ]
   }

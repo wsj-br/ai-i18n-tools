@@ -35,6 +35,27 @@ describe("pluralAxisCount", () => {
     expect(pluralAxisCount("Deleted {{deleted}} translations.", { deleted: 1 })).toBe(1);
     expect(pluralAxisCount("{{count}} rows and {{files}} files", { files: 4, count: 2 })).toBe(2);
   });
+
+  it("reads n, numeric strings, and falls back to zero", () => {
+    expect(pluralAxisCount("{{n}} items", { n: "4" })).toBe(4);
+    expect(pluralAxisCount("{{n}} items", { n: "nope" })).toBe(0);
+    expect(pluralAxisCount("{{count}} and {{count}}", { extra: 1 })).toBe(0);
+    expect(pluralAxisCount("{{files}} files", { files: "x" })).toBe(0);
+    expect(pluralAxisCount("plain", {})).toBe(0);
+  });
+});
+
+describe("indexUiPluralForms", () => {
+  it("skips empty originals and empty form values", () => {
+    const index = indexUiPluralForms({
+      a1b2c3d4_original: "",
+      deadbeef_original: "Hello",
+      deadbeef_one: "",
+      deadbeef_other: "Hellos",
+    });
+    expect(index.has("")).toBe(false);
+    expect(index.get("Hello")).toEqual({ other: "Hellos" });
+  });
 });
 
 describe("resolveUiPluralText", () => {
@@ -64,5 +85,19 @@ describe("resolveUiPluralText", () => {
     expect(resolveUiPluralText(SOURCE, { plurals: true, count: 1 }, "en-GB", new Map())).toBe(
       SOURCE
     );
+    const trimmed = indexUiPluralForms(
+      bundleFor({ a1b2c3d4_other: "[cleanup] stale: {{count}} rows" })
+    );
+    expect(resolveUiPluralText(`  ${SOURCE}  `, { count: 2 }, "en-GB", trimmed)).toBe(
+      "[cleanup] stale: {{count}} rows"
+    );
+    const noOther = indexUiPluralForms(bundleFor({ a1b2c3d4_one: "one" }));
+    expect(resolveUiPluralText(SOURCE, { count: 2 }, "en-GB", noOther)).toBe(SOURCE);
+  });
+});
+
+describe("selectUiPluralForm fallbacks", () => {
+  it("uses English rules for an invalid locale and zero for a non-finite count", () => {
+    expect(selectUiPluralForm("not a locale!!", Number.NaN)).toBe("other");
   });
 });

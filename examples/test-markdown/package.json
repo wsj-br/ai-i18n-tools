@@ -4,10 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "rm -rf .translation-cache translated-docs/ && ai-i18n-tools translate-docs -c ai-i18n-tools.config.json && ai-i18n-tools translate-docs -c ai-i18n-tools.config-en-GB.json"
+    "build": "node ./build.mjs"
   },
   "dependencies": {
-    "ai-i18n-tools": "^1.15.3"
+    "ai-i18n-tools": "^1.15.4"
   },
   "engines": {
     "node": ">=22.16.0"

@@ -6,6 +6,7 @@ import {
   Glossary,
   glossaryCacheMissErrors,
   isUiLabelAbbreviation,
+  unknownLabelCheckSkipLocales,
 } from "../../src/glossary/glossary.js";
 import { USER_EDITED_MODEL } from "../../src/core/user-edited-model.js";
 
@@ -635,6 +636,54 @@ describe("Glossary", () => {
     fs.writeFileSync(user, '"broken', "utf8");
     try {
       expect(() => new Glossary(undefined, user, ["de"])).toThrow(/glossary-user\.csv:/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("reports unknown skip locales and user glossary term counts", () => {
+    expect(unknownLabelCheckSkipLocales(undefined, ["de"])).toEqual([]);
+    expect(
+      unknownLabelCheckSkipLocales(
+        [
+          { term: "Save", locales: ["*"] },
+          { term: "Open", locales: ["de", "zz"] },
+        ],
+        ["de"]
+      )
+    ).toEqual(["zz"]);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-user-"));
+    const user = path.join(dir, "user.csv");
+    fs.writeFileSync(
+      user,
+      `"Original language string","locale","Translation","Force"
+"Brand","de","Marke",
+"en-only","en","English",
+`,
+      "utf8"
+    );
+    try {
+      const g = new Glossary(undefined, user, ["de"]);
+      expect(g.userGlossaryTermCount).toBeGreaterThan(0);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("loads a UI CSV that uses english and skips locale columns", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-en-"));
+    const uiCsv = path.join(dir, "glossary-ui.csv");
+    fs.writeFileSync(
+      uiCsv,
+      `"english","locale","translation","de"
+"Save","de","Speichern","Speichern"
+"","de","x","x"
+`,
+      "utf8"
+    );
+    try {
+      const g = new Glossary(uiCsv, undefined, ["de"]);
+      expect(g.getTranslation("Save", "de")).toBe("Speichern");
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

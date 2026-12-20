@@ -97,5 +97,36 @@ describe("frontmatter-fields", () => {
     expect(resolveFrontmatterFieldAllowList(true)).toBeNull();
     expect(resolveFrontmatterFieldAllowList(false)).toEqual([]);
     expect(resolveFrontmatterFieldAllowList(["title"])).toEqual(["title"]);
+    expect(resolveFrontmatterFieldAllowList(undefined, false)).toEqual([]);
+  });
+
+  it("skips non-record hero, actions, and features, and rejects bad shells", () => {
+    expect(collectTranslatableFrontmatterFields({ hero: "nope" })).toEqual([]);
+    expect(
+      collectTranslatableFrontmatterFields({
+        hero: { actions: ["x", { text: "Go" }] },
+        features: ["x", { title: "T" }],
+      }).map((f) => f.path)
+    ).toEqual(["hero.actions.1.text", "features.1.title"]);
+    expect(() => decodeFrontmatterShell("not-a-shell")).toThrow(/Invalid front matter/);
+    expect(() =>
+      decodeFrontmatterShell(encodeFrontmatterShell([] as unknown as Record<string, unknown>))
+    ).toThrow(/must decode to an object/);
+  });
+
+  it("applies translations through arrays and ignores a broken path", () => {
+    const target: Record<string, unknown> = {
+      keywords: ["a", "b"],
+      hero: { actions: [{ text: "Go" }] },
+      plain: "x",
+    };
+    applyFrontmatterFieldTranslations(target, [
+      { path: "keywords.0", value: "A" },
+      { path: "hero.actions.0.text", value: "Los" },
+      { path: "plain.nested", value: "nope" },
+    ]);
+    expect(target.keywords).toEqual(["A", "b"]);
+    expect((target.hero as { actions: Array<{ text: string }> }).actions[0]?.text).toBe("Los");
+    expect(target.plain).toBe("x");
   });
 });

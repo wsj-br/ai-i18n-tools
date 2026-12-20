@@ -147,4 +147,48 @@ describe("writeIntlayerContentFile", () => {
       `heading: t({\n      en: "Overview",\n      de: "Übersicht",\n    })`
     );
   });
+
+  it("returns the source unchanged for unparsable files and missing structure", () => {
+    expect(
+      writeIntlayerContentFile("@@@", [{ dotPath: "a", localeKey: "de", text: "x" }]).changed
+    ).toBe(false);
+    expect(
+      writeIntlayerContentFile("export default 1;", [{ dotPath: "a", localeKey: "de", text: "x" }])
+        .missingDotPaths
+    ).toEqual(["a"]);
+    expect(
+      writeIntlayerContentFile("export default { key: 'x' };", [
+        { dotPath: "a", localeKey: "de", text: "x" },
+      ]).changed
+    ).toBe(false);
+    expect(
+      writeIntlayerContentFile("export default { content: 'nope' };", [
+        { dotPath: "a", localeKey: "de", text: "x" },
+      ]).changed
+    ).toBe(false);
+  });
+
+  it("writes intlayer.t leaves, string keys, spreads, and trailing commas", () => {
+    const src = `export default {
+  key: "app",
+  content: {
+    ...extra,
+    "save": intlayer.t({
+      en: "Save",
+    }),
+    nested: {
+      ...more,
+      ok: t({ en: insert("OK") }),
+    },
+  },
+};
+`;
+    const result = writeIntlayerContentFile(src, [
+      { dotPath: "save", localeKey: "de", text: "Speichern" },
+      { dotPath: "nested.ok", localeKey: "de", text: "OK" },
+    ]);
+    expect(result.changed).toBe(true);
+    expect(result.output).toContain(`de: "Speichern"`);
+    expect(result.output).toContain(`de: insert("OK")`);
+  });
 });

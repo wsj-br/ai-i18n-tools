@@ -203,19 +203,19 @@ describe("PlaceholderHandler", () => {
     const src = "Use **bold** and markers like <code v-pre>{{SE}}</code> here.";
     const st = h.protectForTranslation(src, { emphasis: true });
     expect(st.emphasisProtected).toBe(true);
-    expect(st.text).toContain("{{LIT_SE}}");
+    expect(st.text).toContain("{{SRCLIT_0}}");
     expect(st.text).toContain("{{SE}}bold{{SE}}");
     expect(st.text).not.toContain(">{{SE}}<");
     expect(h.restoreAfterTranslation(st.text, st)).toBe(src);
 
-    const literal = st.text.match(/\{\{HTM_\d+\}\}\{\{LIT_SE\}\}\{\{HTM_\d+\}\}/)?.[0];
+    const literal = st.text.match(/\{\{HTM_\d+\}\}\{\{SRCLIT_0\}\}\{\{HTM_\d+\}\}/)?.[0];
     expect(literal).toBeDefined();
     const swapped = `Markers ${literal} and use {{SE}}bold{{SE}}.`;
     expect(collectPreRestorePlaceholderErrors(st, swapped)).toEqual([]);
 
     const restored = h.restoreAfterTranslation(swapped, st);
     expect(restored).toBe("Markers <code v-pre>{{SE}}</code> and use **bold**.");
-    expect(restored).not.toContain("{{LIT_SE}}");
+    expect(restored).not.toContain("{{SRCLIT_0}}");
     expect(collectPostRestorePlaceholderErrors(src, restored)).toEqual([]);
 
     const once = escapeVueBracesInMarkdown(restored);
@@ -228,7 +228,8 @@ describe("PlaceholderHandler", () => {
     const h = new PlaceholderHandler();
     const src = "Markers like <code v-pre>{{SE}}</code> stay literal.";
     const st = h.protectForTranslation(src, { emphasis: false });
-    expect(st.text).toContain("{{SE}}");
+    expect(st.text).toContain("{{SRCLIT_0}}");
+    expect(st.text).not.toContain("{{SE}}");
     expect(st.text).not.toContain("{{LIT_SE}}");
     expect(h.restoreAfterTranslation(st.text, st)).toBe(src);
   });

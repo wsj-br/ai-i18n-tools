@@ -29,4 +29,27 @@ export const translations = defineTranslations().add({
     const existing = { "Search(search trigger)": "Search" };
     expect(mergeFumadocsUiCatalogs(existing, {})).toEqual(existing);
   });
+
+  it("skips spreads, urls, empty values, and member translation chains", () => {
+    const src = `import { defineTranslations } from "fumadocs-core/i18n";
+const extra = {};
+export const translations = fumadocs.defineTranslations().translations().add({
+  ...extra,
+  en: {
+    "Hello(label)": "Hello world",
+    empty: "  ",
+    site: "https://example.com",
+    path: "/docs",
+    count: 1,
+    ["quoted"]: "Quoted",
+  },
+});
+export const other = defineTranslations().add("nope");
+`;
+    const catalog = extractFumadocsUiCatalog(src, "layout.ts");
+    expect(catalog["Hello(label)"]).toBe("Hello world");
+    expect(catalog.quoted).toBe("Quoted");
+    expect(catalog.empty).toBeUndefined();
+    expect(catalog.site).toBeUndefined();
+  });
 });

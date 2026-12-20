@@ -56,6 +56,10 @@ function tryParseBraceField(text: string, start: number): ScannedPlaceholder | n
   if (text[start] !== "{") {
     return null;
   }
+  // A leftover doubled brace (`{{name}` or a stray `{{`) is not a Python/format field.
+  if (text[start + 1] === "{" || (start > 0 && text[start - 1] === "{")) {
+    return null;
+  }
   let j = start + 1;
   while (text[j] === " " || text[j] === "\t") {
     j++;
@@ -174,16 +178,26 @@ function tryParseMustache(text: string, start: number): ScannedPlaceholder | nul
   if (text[start] !== "{" || text[start + 1] !== "{") {
     return null;
   }
-  const close = text.indexOf("}}", start + 2);
-  if (close === -1) {
-    return null;
+  let i = start + 2;
+  while (i < text.length - 1) {
+    const ch = text[i]!;
+    if (ch === "\n" || ch === "\r" || ch === "{") {
+      return null;
+    }
+    if (ch === "}") {
+      if (text[i + 1] !== "}") {
+        return null;
+      }
+      const raw = text.slice(start, i + 2);
+      const inner = raw.slice(2, -2).trim();
+      if (inner === "") {
+        return null;
+      }
+      return { raw, family: inner, end: i + 2 };
+    }
+    i++;
   }
-  const raw = text.slice(start, close + 2);
-  const inner = raw.slice(2, -2).trim();
-  if (inner === "") {
-    return null;
-  }
-  return { raw, family: inner, end: close + 2 };
+  return null;
 }
 
 function tryParsePercent(

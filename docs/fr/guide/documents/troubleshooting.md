@@ -38,6 +38,6 @@ Certains modèles traduisent le sens mais écrivent le résultat en lettres lati
 
 **Correction**
 
-1. Vérifiez que le code de la locale correspond à l'écriture souhaitée (`hi` vs `hi-Latn`, `zh-Hans` vs `zh-Hant`, `sr` vs `sr-Latn`).
-2. Relancez la traduction pour que les lignes de cache avec une écriture incorrecte soient rejetées : `translate-ui --force` pour les chaînes de l'interface utilisateur, ou `translate-docs --check-cache` / `sync --check-cache` (l'omission au niveau du fichier est contournée uniquement pour les locales avec une écriture attendue ; le cache des segments valides est toujours réutilisé). `--force-update` traite à nouveau toutes les locales.
-3. Si un modèle continue d'échouer à la vérification de l'écriture, ajoutez une entrée `localeModels` pour cette locale afin qu'un modèle plus puissant soit essayé en premier. Voir la section [Modèles d'IA](/fr/guide/ai-models#model-fallback-chain).
+1. Confirmez que le code de langue correspond au script souhaité (`hi` vs `hi-Latn`, `zh-Hans` vs `zh-Hant`, `sr` vs `sr-Latn`).
+2. Relancez la traduction afin que les lignes de cache correspondant au mauvais script soient rejetées : `translate-ui --force` pour les chaînes de l'interface utilisateur, ou `translate-docs --check-cache` / `sync --check-cache` (l'omission au niveau du fichier est ignorée pour chaque langue ; le cache des segments valides est toujours réutilisé). `--force-update` retraite chaque langue.
+3. Si un modèle continue d'échouer lors de la vérification du script, ajoutez une entrée `localeModels` pour cette langue afin qu'un modèle plus robuste soit testé en priorité — voir [Modèles IA](/fr/guide/ai-models#model-fallback-chain).

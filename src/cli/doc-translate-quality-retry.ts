@@ -5,9 +5,14 @@ import { splitSegmentForQualityRetry } from "../extractors/markdown-quality-spli
 import { PlaceholderHandler } from "../processors/placeholder-handler.js";
 import { restoreGlossaryForcedTerms } from "../processors/glossary-force-placeholders.js";
 import {
+  canonicalizeGeneratedBraceTokens,
+  restoreReservedBraceLiterals,
+} from "../processors/reserved-brace-literals.js";
+import {
   buildTranslationCheckSnapshot,
   errorsIncludeAstMismatch,
   validateDocTranslatePair,
+  validatePlaceholderTranslatePair,
   type TranslationCheckSnapshot,
 } from "../processors/validator.js";
 import { collectPreRestorePlaceholderErrors } from "../processors/placeholder-integrity.js";
@@ -18,6 +23,7 @@ import { t } from "../i18n/index.js";
 
 type ProtectState = {
   glossaryForceReplacements?: string[];
+  sourceLiteralMap?: string[];
 } & ReturnType<PlaceholderHandler["protectForTranslation"]>;
 
 function restoreSegmentTranslation(
@@ -28,8 +34,11 @@ function restoreSegmentTranslation(
   if (!st) {
     return raw;
   }
-  let out = ph.restoreAfterTranslation(raw, st);
+  const canonical = canonicalizeGeneratedBraceTokens(raw);
+  let out = ph.restoreAfterTranslation(canonical, st, { restoreLiterals: false });
   out = restoreGlossaryForcedTerms(out, st.glossaryForceReplacements ?? []);
+  out = restoreReservedBraceLiterals(out, st.literalReservedMap ?? []);
+  out = restoreReservedBraceLiterals(out, st.sourceLiteralMap ?? []);
   return out;
 }
 
@@ -259,7 +268,12 @@ async function translateProtectedContent(
       single.content,
       segmentHash
     );
-    const v = await validateDocTranslatePair(origSeg, restored);
+    const v =
+      contentType === "markdown"
+        ? await validateDocTranslatePair(origSeg, restored)
+        : validatePlaceholderTranslatePair(origSeg, restored, {
+            htmlTags: contentType === "html",
+          });
     const labelIssues =
       contentType === "markdown"
         ? glossary.missingLockedUiLabels(originalContent, restored, locale, docLog?.relativePath)

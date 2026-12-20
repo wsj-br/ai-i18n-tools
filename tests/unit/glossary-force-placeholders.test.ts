@@ -54,4 +54,27 @@ describe("glossary-force-placeholders", () => {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("matches a term at the start and end, and skips an overlapping shorter term", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gff-edge-"));
+    const user = path.join(dir, "user.csv");
+    fs.writeFileSync(
+      user,
+      `"Original language string","locale","Translation","Force"
+"Brand Name","*","Marke","true"
+"Brand","*","Brand","true"
+`,
+      "utf8"
+    );
+    try {
+      const g = new Glossary(undefined, user, ["de"]);
+      const start = protectGlossaryForcedTerms("Brand Name here", g, "de");
+      expect(start.replacements).toContain("Marke");
+      const end = protectGlossaryForcedTerms("Use Brand", g, "de");
+      expect(end.replacements).toContain("Brand");
+      expect(restoreGlossaryForcedTerms("plain", [])).toBe("plain");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

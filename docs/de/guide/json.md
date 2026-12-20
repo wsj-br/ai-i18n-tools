@@ -77,7 +77,7 @@ Pfade verwenden die Punkt-Notation (`nav.home.label`). Ein einfacher Name wie `s
 ai-i18n-tools translate-json
 ```
 
-Optionale Flags (gleiche Ideen wie `translate-docs`): `-l` / `--locale` für eine Untermenge von Zielen, `-p` / `--path` zur Begrenzung von Dateien, `--dry-run`, `--force` (Dateiverfolgung und Segment-Cache für übereinstimmende Dateien löschen), `--force-update` (erneute Verarbeitung, wenn Dateihash übereinstimmt; Segment-Cache gilt weiterhin), `--check-cache` (erneute Validierung von gecachten Segmenten für Locales mit erzwungenem nativem Skript, selbst wenn die Dateiverfolgung übereinstimmt), `-b` / `--batch-concurrency`, `--prompt-format` (`xml` \| `json-array` \| `json-object`).
+Optionale Flags (gleiche Konzepte wie `translate-docs`): `-l` / `--locale` für eine Teilmenge von Zielen, `-p` / `--path` zur Einschränkung von Dateien, `--dry-run`, `--force` (löscht die Dateinachverfolgung und den Segment-Cache für übereinstimmende Dateien), `--force-update` (erneute Verarbeitung, wenn der Datei-Hash übereinstimmt; der Segment-Cache wird weiterhin angewendet), `--check-cache` (erneute Validierung zwischengespeicherter Segmente für jedes Gebietsschema, auch wenn die Dateinachverfolgung übereinstimmt), `-b` / `--batch-concurrency`, `--prompt-format` (`xml` \| `json-array` \| `json-object`).
 
 Projekte, die nur JSON verwenden, können ausführen:
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   protectFencedCodeBlocks,
   restoreFencedCodeBlocks,
@@ -31,5 +31,32 @@ describe("protectFencedCodeBlocks", () => {
 
   it("restores a token the model spaced out", () => {
     expect(restoreFencedCodeBlocks("{{ CDF_0 }}", ["```\ncode\n```"])).toBe("```\ncode\n```");
+  });
+
+  it("restores a missing fence map slot as empty text", () => {
+    const sparse: string[] = [];
+    sparse.length = 1;
+    expect(restoreFencedCodeBlocks("{{CDF_0}}", sparse)).toBe("");
+  });
+
+  it("treats missing split lines as empty text", () => {
+    const originalSplit = String.prototype.split.bind(String.prototype);
+    const split = vi.spyOn(String.prototype, "split").mockImplementation(function (
+      this: string,
+      separator: unknown,
+      limit?: number
+    ) {
+      if (separator === "\n" && String(this) === "HOLE-FENCE") {
+        return [undefined as unknown as string, "```js", "x", "```"];
+      }
+      return originalSplit.call(this, separator as string, limit);
+    });
+    try {
+      const result = protectFencedCodeBlocks("HOLE-FENCE");
+      expect(result.codeFenceMap).toEqual(["```js\nx\n```"]);
+      expect(result.protected).toBe("\n{{CDF_0}}");
+    } finally {
+      split.mockRestore();
+    }
   });
 });

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { splitSegmentForQualityRetry } from "../../src/extractors/markdown-quality-split.js";
 
 const THREE_ITEM_LIST = [
@@ -118,5 +118,148 @@ describe("splitSegmentForQualityRetry", () => {
     expect(body.length).toBeGreaterThan(80);
     expect(body.length).toBeLessThanOrEqual(160);
     expect(splitSegmentForQualityRetry(body, "paragraph", 0, 3)).toBeNull();
+  });
+
+  it("snaps a midpoint split out of a fenced sample and an unclosed fence", () => {
+    const closed = [
+      "Lead-in sentence that is long enough to sit before the sample block here.",
+      "```js",
+      "const a = 1;",
+      "const b = 2;",
+      "const c = 3;",
+      "```",
+      "Trailing sentence that is long enough to sit after the sample block here.",
+    ].join("\n");
+    const parts = splitSegmentForQualityRetry(closed, "paragraph", 0, 3);
+    expect(parts).not.toBeNull();
+    const owner = parts!.filter((part) => part.includes("const a"));
+    expect(owner).toHaveLength(1);
+    expect(owner[0]).toContain("```js");
+
+    const unclosed = [
+      "Lead-in sentence that is long enough to sit before the sample block here.",
+      "```js",
+      "const a = 1;",
+      "const b = 2;",
+      "const c = 3;",
+    ].join("\n");
+    const openParts = splitSegmentForQualityRetry(unclosed, "paragraph", 0, 3);
+    expect(openParts).not.toBeNull();
+  });
+
+  it("splits a long line on an em dash, hyphen, or later space", () => {
+    const dash = `${"word ".repeat(18)}— ${"tail ".repeat(18)}`.trim();
+    expect(dash.length).toBeGreaterThan(160);
+    const dashParts = splitSegmentForQualityRetry(dash, "paragraph", 0, 3);
+    expect(dashParts).toHaveLength(2);
+
+    const hyphen = `${"aaaa".repeat(22)}-${"bbbb".repeat(22)}`;
+    expect(hyphen.length).toBeGreaterThan(160);
+    const hyphenParts = splitSegmentForQualityRetry(hyphen, "paragraph", 0, 3);
+    expect(hyphenParts).not.toBeNull();
+  });
+
+  it("snaps a line split to the fence start when nothing remains after the closer", () => {
+    const body = [
+      "Lead-in sentence that is long enough to sit before the sample block here.",
+      "```js",
+      "const a = 1;",
+      "const b = 2;",
+      "const c = 3;",
+      "const d = 4;",
+      "```",
+    ].join("\n");
+    const parts = splitSegmentForQualityRetry(body, "paragraph", 0, 3);
+    expect(parts).not.toBeNull();
+    expect(parts!.join("\n")).toContain("const d = 4;");
+  });
+
+  it("snaps an unclosed fence split back to the opener", () => {
+    const body = [
+      "Lead-in sentence that is long enough to sit before the sample block here.",
+      "```js",
+      "const a = 1;",
+      "const b = 2;",
+      "const c = 3;",
+      "const d = 4;",
+    ].join("\n");
+    const parts = splitSegmentForQualityRetry(body, "paragraph", 0, 3);
+    expect(parts).not.toBeNull();
+  });
+
+  it("splits a long line with no nearby break and a later space", () => {
+    const noBreak = "x".repeat(201);
+    const noBreakParts = splitSegmentForQualityRetry(noBreak, "paragraph", 0, 3);
+    expect(noBreakParts).toHaveLength(2);
+    expect(noBreakParts!.join("")).toBe(noBreak);
+
+    const laterSpace = `${"x".repeat(120)} ${"y".repeat(80)}`;
+    const laterParts = splitSegmentForQualityRetry(laterSpace, "paragraph", 0, 3);
+    expect(laterParts).toHaveLength(2);
+    expect(laterParts!.join(" ")).toBe(laterSpace);
+  });
+
+  it("snaps a character split out of a closing fence line", () => {
+    const body = [
+      "Lead-in sentence that is long enough to sit before the sample block here and keep going.",
+      "```js",
+      "const value = 1;",
+      "```",
+      "Closing sentence that is also long enough to sit on the other side of a midpoint split.",
+    ].join("\n");
+    const padded = `${body}\n${"word ".repeat(20)}`;
+    const parts = splitSegmentForQualityRetry(padded, "paragraph", 2, 5);
+    expect(parts).not.toBeNull();
+  });
+
+  it("opens a fence while character-splitting a long single line", () => {
+    const body = `\`\`\`${"x".repeat(200)}`;
+    const parts = splitSegmentForQualityRetry(body, "paragraph", 0, 3);
+    expect(parts).toHaveLength(2);
+    expect(parts!.join("")).toBe(body);
+  });
+
+  it("character-splits a long line that has blank surrounding lines", () => {
+    const core = "z".repeat(201);
+    const body = `\n\n${core}\n\n`;
+    const parts = splitSegmentForQualityRetry(body, "paragraph", 0, 3);
+    expect(parts).not.toBeNull();
+    expect(parts!.join("")).toContain(core.slice(0, 20));
+  });
+
+  it("treats missing split lines as empty during a quality split", () => {
+    const body = `${"word ".repeat(20)}\n${"tail ".repeat(20)}`.trim();
+    const originalSplit = String.prototype.split.bind(String.prototype);
+    let splits = 0;
+    const split = vi.spyOn(String.prototype, "split").mockImplementation(function (
+      this: string,
+      separator: unknown,
+      limit?: number
+    ) {
+      const lines = originalSplit.call(this, separator as string, limit);
+      if (separator === "\n" && String(this) === body) {
+        splits++;
+        if (splits >= 4) {
+          return [undefined as unknown as string, ...lines];
+        }
+      }
+      return lines;
+    });
+    try {
+      const parts = splitSegmentForQualityRetry(body, "paragraph", 0, 3);
+      expect(parts).not.toBeNull();
+    } finally {
+      split.mockRestore();
+    }
+  });
+
+  it("splits a depth-1 non-list paragraph", () => {
+    const body = Array.from(
+      { length: 12 },
+      (_, i) => `Line ${i} has enough words to split later.`
+    ).join("\n");
+    const parts = splitSegmentForQualityRetry(body, "paragraph", 1, 3);
+    expect(parts).not.toBeNull();
+    expect(parts!.length).toBeGreaterThanOrEqual(2);
   });
 });

@@ -6,7 +6,7 @@
 
 **Synopsis :** `ai-i18n-tools dashboard [-p <port>] [--no-open]`
 
-Lancez le tableau de bord de traduction (interface Web locale pour les segments de cache, `strings.json`, glossaire, échecs, statistiques, utilisation et suggestions de modèles). Le port par défaut est **8675** (le port suivant est utilisé en cas d'indisponibilité). Avec `--no-open`, le navigateur par défaut ne s'ouvre pas automatiquement. `dash` est un alias équivalent. L'alias obsolète `editor` fonctionne toujours mais affiche un avertissement.
+Lancez le tableau de bord de traduction (interface web locale pour les segments de cache, `strings.json`, le glossaire, les échecs, les statistiques, l'utilisation et les suggestions de modèles). Le port par défaut est **8675** (il tente le port suivant s'il n'est pas disponible). Avec `--no-open`, le navigateur par défaut ne s'ouvre pas automatiquement. `dash` est un alias équivalent. L'alias obsolète `editor` fonctionne toujours mais affiche un avertissement. L'en-tête du tableau de bord et le titre de l'onglet du navigateur ajoutent le dossier du projet après le nom du tableau de bord.
 
 Si le fournisseur actif nécessite une clé API et qu'elle est manquante, la commande affiche le nom de la variable d'environnement requise et se termine avec le code de sortie **1** avant de démarrer le serveur. Les fournisseurs qui ne nécessitent pas de clé, comme Ollama, peuvent démarrer sans.
 

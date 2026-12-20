@@ -22,6 +22,8 @@ Der Standard-Listen-Port ist **8675**. Wenn dieser Port nicht verfügbar ist, ve
 
 Die Dashboard-Benutzeroberfläche verwendet dieselbe Gebietsschema-Auflösung wie die CLI: `-L` / `--ui-lang` → `AI_I18N_LANG` → Konfiguration `uiLanguage` → Betriebssystem-Gebietsschema. Siehe [Sprache der Tool-Benutzeroberfläche](/de/guide/tool-ui-language).
 
+Die Kopfzeile und der Browser-Tab-Titel zeigen den Projektordner nach dem Dashboard-Namen an, zum Beispiel `ai-i18n-tools - Translation Dashboard - /path/to/project`.
+
 ![Übersetzungs-Dashboard mit dem Tab „Statistiken“](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ Die Dashboard-Benutzeroberfläche verwendet dieselbe Gebietsschema-Auflösung wi
 | UI-String oder Plural | einfaches `sync` oder `translate-ui` | `--force` (überschreibt `user-edited`-Zeilen) |
 | Glossar-Zeile | nächstes `translate-ui` oder `proofread-ui` | — |
 
-**Dokumentation (SQLite-Cache)** — Manuelle Bearbeitungen werden im Cache mit dem Modell `user-edited` markiert. Bearbeitungen, die die Überprüfung des Schreibsystems des Gebietsschemas nicht bestehen (z. B. romanisiertes Hindi für `hi`), zeigen eine Warnung an; das Bestätigen speichert den Text trotzdem. Ein erneutes Ausführen von `translate-docs` oder `sync` bei unveränderter Quelle verwendet die zwischengespeicherte Übersetzung wieder (kein LLM-Aufruf). Führen Sie `sync --force-update` oder `translate-docs --force-update` aus, um Markdown auf der Festplatte aus dem Cache zu aktualisieren. Verwenden Sie `--check-cache`, um Gebietsschemas mit nativer Schrift erneut zu validieren, ohne jede Datei neu zu schreiben (einschließlich bestätigter Bearbeitungen mit falscher Schrift). Verwenden Sie `--force` nur, wenn Sie den Cache umgehen und vom LLM neu übersetzen möchten (manuelle Korrekturen überschreiben).
+**Dokumentation (SQLite-Cache)** — Manuelle Bearbeitungen werden im Cache mit dem Modell `user-edited` markiert. Bearbeitungen, die die Prüfung des Gebietsschema-Schriftsystems nicht bestehen (zum Beispiel romanisiertes Hindi für `hi`), zeigen eine Warnung an; durch Bestätigen wird der Text dennoch gespeichert. Ein erneutes Ausführen von `translate-docs` oder `sync` bei unveränderter Quelle verwendet die zwischengespeicherte Übersetzung wieder (kein LLM-Aufruf). Führen Sie `sync --force-update` oder `translate-docs --force-update` aus, um das Markdown auf der Festplatte aus dem Cache zu aktualisieren. Verwenden Sie `--check-cache`, um jedes Gebietsschema erneut zu validieren, ohne jede Datei neu zu schreiben (einschließlich bestätigter Bearbeitungen mit falschem Schriftsystem). Verwenden Sie `--force` nur, wenn Sie den Cache umgehen und eine erneute Übersetzung durch das LLM erzwingen möchten (wobei manuelle Korrekturen überschrieben werden).
 
 **UI-Strings (`strings.json`)** – Manuelle Bearbeitungen werden in `models[locale]` mit `user-edited` markiert. Wenn Sie `translate-ui` oder `sync` erneut ausführen, werden Einträge übersprungen, die bereits eine Übersetzung haben. Verwenden Sie `--force` für UI-Befehle, um manuelle Korrekturen neu zu übersetzen und zu überschreiben.
 

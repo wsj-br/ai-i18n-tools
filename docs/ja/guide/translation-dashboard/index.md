@@ -22,6 +22,8 @@ ai-i18n-tools dashboard
 
 ダッシュボードUIはCLIと同じロケール解決を使用します: `-L` / `--ui-lang` → `AI_I18N_LANG` → config `uiLanguage` → OSロケール。[ツールUI言語](/ja/guide/tool-ui-language)を参照してください。
 
+ヘッダーおよびブラウザタブのタイトルには、ダッシュボード名の後にプロジェクトフォルダが表示されます（例: `ai-i18n-tools - Translation Dashboard - /path/to/project`）。
+
 ![「統計」タブが表示されている翻訳ダッシュボード](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ ai-i18n-tools dashboard
 | UI文字列または複数形 | プレーンな `sync` または `translate-ui` | `--force` (`user-edited`行を上書きします) |
 | 用語集行 | 次の `translate-ui` または `proofread-ui` | — |
 
-**ドキュメント (SQLiteキャッシュ)** — 手動編集は、キャッシュ内でモデル`user-edited`としてタグ付けされます。ロケールの表記システムチェックに失敗した編集 (例えば、`hi`のローマ字表記ヒンディー語など) は警告を表示しますが、確認するとテキストはそのまま保存されます。変更されていないソースに対して`translate-docs`または`sync`を再実行すると、キャッシュされた翻訳が再利用されます (LLM呼び出しなし)。キャッシュからディスク上のMarkdownを更新するには、`sync --force-update`または`translate-docs --force-update`を実行します。すべてのファイル (確認済みの誤ったスクリプトの編集を含む) を書き換えずに、ネイティブスクリプトのロケールを再検証するには、`--check-cache`を使用します。キャッシュをバイパスしてLLMから再翻訳したい場合 (手動修正を上書きする場合) にのみ、`--force`を使用してください。
+**ドキュメント (SQLite キャッシュ)** — 手動編集はキャッシュ内でモデル `user-edited` としてタグ付けされます。ロケールの表記体系チェックに失敗した編集（例：`hi` のローマ字表記ヒンディー語など）は警告を表示しますが、確認することでテキストは保存されます。変更されていないソースに対して `translate-docs` または `sync` を再実行すると、キャッシュされた翻訳が再利用されます（LLM 呼び出しは発生しません）。ディスク上のマークダウンをキャッシュから更新するには、`sync --force-update` または `translate-docs --force-update` を実行してください。すべてのファイルを書き換えることなく（確認済みの誤ったスクリプト編集を含む）すべてのロケールを再検証するには、`--check-cache` を使用してください。キャッシュをバイパスして LLM から再翻訳（手動修正を上書き）したい場合にのみ、`--force` を使用してください。
 
 **UI 文字列 (`strings.json`)** — 手動編集は `models[locale]` 内で `user-edited` でタグ付けされます。`translate-ui` または `sync` を再実行すると、すでに翻訳があるエントリはスキップされます。手動修正を再翻訳して上書きするには、UI コマンドで `--force` を使用します。
 

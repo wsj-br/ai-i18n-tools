@@ -22,6 +22,8 @@ El puerto de escucha predeterminado es **8675**. Si ese puerto no está disponib
 
 La interfaz de usuario del panel de control utiliza la misma resolución de configuración regional que la CLI: `-L` / `--ui-lang` → `AI_I18N_LANG` → configuración `uiLanguage` → configuración regional del SO. Consulte [Idioma de la interfaz de usuario de la herramienta](/es/guide/tool-ui-language).
 
+El encabezado y el título de la pestaña del navegador muestran la carpeta del proyecto después del nombre del panel, por ejemplo, `ai-i18n-tools - Translation Dashboard - /path/to/project`.
+
 ![Panel de traducción que muestra la pestaña Estadísticas](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ La interfaz de usuario del panel de control utiliza la misma resolución de conf
 | Cadena o plural de la interfaz de usuario | `sync` o `translate-ui` simple | `--force` (sobrescribe `user-edited` filas) |
 | Fila del glosario | siguiente `translate-ui` o `proofread-ui` | — |
 
-**Documentación (caché de SQLite)** — Las ediciones manuales se etiquetan con el modelo `user-edited` en la caché. Las ediciones que fallan la comprobación del sistema de escritura de la configuración regional (por ejemplo, hindi romanizado para `hi`) muestran una advertencia; confirmar guarda el texto de todos modos. Volver a ejecutar `translate-docs` o `sync` en una fuente sin cambios reutiliza la traducción en caché (sin llamada a LLM). Ejecute `sync --force-update` o `translate-docs --force-update` para actualizar el markdown en disco desde la caché. Utilice `--check-cache` para revalidar las configuraciones regionales de script nativo sin reescribir cada archivo (incluidas las ediciones de script incorrecto confirmadas). Utilice `--force` solo si desea omitir la caché y volver a traducir desde el LLM (sobrescribiendo las correcciones manuales).
+**Documentación (caché de SQLite)** — Las ediciones manuales se marcan con el modelo `user-edited` en la caché. Las ediciones que no superan la comprobación del sistema de escritura de la configuración regional (por ejemplo, hindi romanizado para `hi`) muestran una advertencia; al confirmar, el texto se guarda de todos modos. Volver a ejecutar `translate-docs` o `sync` en una fuente sin cambios reutiliza la traducción almacenada en caché (sin llamada a LLM). Ejecute `sync --force-update` o `translate-docs --force-update` para actualizar el markdown en disco desde la caché. Utilice `--check-cache` para volver a validar cada configuración regional sin sobrescribir todos los archivos (incluidas las ediciones con script incorrecto confirmadas). Utilice `--force` solo si desea omitir la caché y volver a traducir desde el LLM (sobrescribiendo las correcciones manuales).
 
 **Cadenas de interfaz de usuario (`strings.json`)** — Las ediciones manuales se etiquetan con `user-edited` en `models[locale]`. Volver a ejecutar `translate-ui` o `sync` omite las entradas que ya tienen una traducción. Use `--force` en los comandos de la interfaz de usuario para volver a traducir y sobrescribir las correcciones manuales.
 

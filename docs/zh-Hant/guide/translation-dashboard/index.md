@@ -22,6 +22,8 @@ ai-i18n-tools dashboard
 
 儀表板 UI 使用與 CLI 相同的地區解析方式：`-L` / `--ui-lang` → `AI_I18N_LANG` → 設定 `uiLanguage` → 作業系統地區。請參閱[工具 UI 語言](/zh-Hant/guide/tool-ui-language)。
 
+標題和瀏覽器分頁標題會在儀表板名稱後顯示專案資料夾，例如 `ai-i18n-tools - Translation Dashboard - /path/to/project`。
+
 ![翻譯儀表板，其中顯示「統計資料」分頁](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ ai-i18n-tools dashboard
 | UI 字串或複數 | 純 `sync` 或 `translate-ui` | `--force` (覆寫 `user-edited` 列) |
 | 詞彙表列 | 下一個 `translate-ui` 或 `proofread-ui` | — |
 
-**文件 (SQLite 快取)** — 手動編輯會在快取中以模型 `user-edited` 標記。未通過地區設定書寫系統檢查的編輯 (例如 `hi` 的羅馬化印地語) 會顯示警告；確認後仍會儲存文字。在未變更的來源上重新執行 `translate-docs` 或 `sync` 會重複使用快取中的翻譯 (不會呼叫 LLM)。執行 `sync --force-update` 或 `translate-docs --force-update` 以從快取重新整理磁碟上的 Markdown。使用 `--check-cache` 以重新驗證原生指令碼地區設定，而無需重寫每個檔案 (包括已確認的錯誤指令碼編輯)。僅在您想要繞過快取並從 LLM 重新翻譯時 (覆寫手動修正) 才使用 `--force`。
+**文件（SQLite 快取）** — 手動編輯會在快取中標記為模型 `user-edited`。未通過地區書寫系統檢查的編輯（例如 `hi` 的羅馬化印地語）會顯示警告；確認後仍會儲存該文字。對未變更的來源重新執行 `translate-docs` 或 `sync` 將會重複使用快取的翻譯（不會呼叫 LLM）。執行 `sync --force-update` 或 `translate-docs --force-update` 可從快取重新整理磁碟上的 Markdown。使用 `--check-cache` 可在不重寫每個檔案的情況下重新驗證每個地區（包含已確認的錯誤指令碼編輯）。僅在您想要繞過快取並從 LLM 重新翻譯（覆寫手動修正）時才使用 `--force`。
 
 **UI 字串 (`strings.json`)** — 手動編輯在 `models[locale]` 中會標記為 `user-edited`。重新執行 `translate-ui` 或 `sync` 會跳過已翻譯的條目。在 UI 命令上使用 `--force` 以重新翻譯並覆寫手動修正。
 

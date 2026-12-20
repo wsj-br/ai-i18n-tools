@@ -10,7 +10,7 @@
 
 **主要選項：** `-l`、`-p` / `-f`、`--dry-run`、`-j`、`-b`、`--force`、`--force-update`、`--check-cache`、`--recheck-glossary-warnings`、`--no-ui`、`--no-svg`、`--no-docs`、`--no-json`
 
-`--force` 會清除文件、JSON 和 SVG 區段快取以及檔案追蹤。它不會轉發到 UI 翻譯；請使用 `translate-ui --force` 或 `sync-ui --force` 重新翻譯 `strings.json`。`--force-update` 適用於文件、JSON 和 SVG (不適用於 UI)。`--no-ui`、`--no-svg`、`--no-docs` 和 `--no-json` 會在執行一次時跳過該步驟。`--file` 限制翻譯哪些檔案，並且仍然使用文件區塊中的每個 Markdown 檔案重寫平面同級連結。`--check-cache` 會轉發到文件、JSON 和 SVG：它會針對具有強制原生指令碼的地區設定重新驗證快取的區段，即使檔案追蹤會跳過。文件階段也會轉發 `--emphasis-placeholders` (與 `translate-docs` 意義相同)。全域 `--debug-failed` 會在 `cacheDir` 下為每個捨棄的模型嘗試 (包括 SVG/文件指令碼備用) 寫入 `FAILED-TRANSLATION` 記錄，而不僅僅是在鏈中的每個模型都失敗時。`--prompt-format` 不是 `sync` 旗標；文件和 JSON 步驟使用內建預設值 (`json-array`)。
+`--force` 會清除文件、JSON 和 SVG 區段快取以及檔案追蹤。此指令不會轉發至 UI 翻譯；請使用 `translate-ui --force` 或 `sync-ui --force` 來重新翻譯 `strings.json`。`--force-update` 適用於文件、JSON 和 SVG（不適用於 UI）。`--no-ui`、`--no-svg`、`--no-docs` 和 `--no-json` 會在單次執行中跳過該步驟。`--file` 會限制翻譯哪些檔案，並仍會使用 docs 區塊中的每個 markdown 檔案來重寫平級連結。`--check-cache` 會轉發至文件、JSON 和 SVG：即使檔案追蹤原本會跳過，它仍會針對每個地區設定重新驗證快取的區段。文件階段也會轉發 `--emphasis-placeholders`（與 `translate-docs` 含義相同）。全域 `--debug-failed` 會將 `FAILED-TRANSLATION` 日誌寫入 `cacheDir` 下，用於記錄每次捨棄的模型嘗試（包括 SVG/文件指令碼備援），而不僅僅是在鏈中的每個模型都失敗時才記錄。`--prompt-format` 不是 `sync` 旗標；文件和 JSON 步驟會使用內建的預設值（`json-array`）。
 
 ---
 

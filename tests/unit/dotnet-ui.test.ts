@@ -13,7 +13,10 @@ import { isExcludedRelPath } from "../../src/cli/file-utils.js";
 import { renderDotnetI18nHelper } from "../../src/cli/dotnet-init-scaffold.js";
 import { UIStringExtractor } from "../../src/extractors/ui-string-extractor.js";
 import { extractCSharpUiCalls } from "../../src/extractors/csharp-string-extractor.js";
-import { extractXamlMarkupCalls } from "../../src/extractors/xaml-markup-extractor.js";
+import {
+  extractXamlMarkupCalls,
+  isXamlUiFile,
+} from "../../src/extractors/xaml-markup-extractor.js";
 import { extractUiCallsFromFileContent } from "../../src/extractors/ui-string-babel.js";
 
 const FUNCS = ["T", "Tn", "Tp", "N", "Tr", "Loc"];
@@ -88,6 +91,39 @@ describe("C# and XAML extraction", () => {
     expect(calls.map((call) => call.literal)).toEqual(["Export CSV"]);
   });
 
+  it("extracts C# comments, chars, escapes, indexers, and incomplete calls", () => {
+    const source = [
+      '/* T("block") */',
+      'T(/* keep */ "After comment");',
+      "T( // line",
+      '"After line");',
+      "var c = 'x';",
+      "var e = '\\n';",
+      'T("\\u0041\\x42\\q");',
+      'T(@"Say ""hi""");',
+      'T($@"Hi {name}");',
+      'T(@$"Hi {name}");',
+      'Tn("one");',
+      'Tn(name, "many");',
+      'Tp("menu");',
+      'Tp(ctx, "Open");',
+      "Loc[];",
+      'Loc["Idx"];',
+      'global::App.T("Qualified");',
+      'T("unterminated);',
+      'T("");',
+    ].join("\n");
+    const calls = extractCSharpUiCalls(source, "App.cs", FUNCS);
+    expect(calls.map((call) => call.literal)).toEqual(
+      expect.arrayContaining(["After comment", "After line", "ABq", 'Say "hi"', "Idx", "Qualified"])
+    );
+    expect(calls.some((call) => call.unsafe)).toBe(true);
+    const razor = '@* hidden *@\n@@\n@T("Razor")\n';
+    expect(
+      extractCSharpUiCalls(razor, "Views/Home.cshtml", FUNCS, { razor: true }).map((c) => c.literal)
+    ).toEqual(["Razor"]);
+  });
+
   it("extracts markup extension literals and skips bindings", () => {
     const axaml = `
       <TextBlock Text="{loc:Tr 'Sign in'}" />
@@ -105,6 +141,32 @@ describe("C# and XAML extraction", () => {
       "Cursor {0}",
       "Don't",
     ]);
+  });
+
+  it("covers XAML comments, escapes, skipped markup, and named placeholders", () => {
+    const axaml = ["<!-- {loc:Tr 'Hidden'} -->", "<!-- unclosed {loc:Tr 'Nope'}"].join("\n");
+    expect(extractXamlMarkupCalls(axaml, "Views\\Main.axaml", FUNCS)).toEqual([]);
+    const more = [
+      "{{ escaped }}",
+      "{ loc:Tr 'Nope'}",
+      "{loc:Tr}",
+      "{loc:Tr '  '}",
+      "{loc:Tr ' Hello '}",
+      "{loc:Tr 'Hi {name}'}",
+      "{loc:Tr &apos;Apos&apos;}",
+      "{Tr 'Bare'}",
+      "{loc:Tr '&#x41;&#66;'}",
+      "{loc:Tr 'Unclosed}",
+    ].join("\n");
+    const calls = extractXamlMarkupCalls(more, "Views/Main.axaml", FUNCS);
+    expect(calls.find((call) => call.literal === " Hello ")?.edgeWhitespace).toBe(true);
+    expect(calls.find((call) => call.literal === "Hi {name}")?.namedPlaceholders).toBe(true);
+    expect(calls.find((call) => call.literal === "  ")?.skipCatalog).toBe(true);
+    expect(calls.map((call) => call.literal)).toEqual(
+      expect.arrayContaining(["Apos", "Bare", "AB"])
+    );
+    expect(isXamlUiFile("Views/Main.XAML")).toBe(true);
+    expect(isXamlUiFile("Views/Main.cs")).toBe(false);
   });
 
   it("routes .cs files away from Babel and skips catalog flags", () => {

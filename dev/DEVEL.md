@@ -423,6 +423,7 @@ pnpm i18n:dashboard
 ### Testing Placeholders Handling
 
 ```bash
+node scripts/sync-test-markdown-provider.mjs
 cd examples/test-markdown
 node ../../bin/ai-i18n-tools.mjs translate-docs \
   -c ai-i18n-tools.config.json \
@@ -430,6 +431,8 @@ node ../../bin/ai-i18n-tools.mjs translate-docs \
   --locale=en-GB \
   --force
 ```
+
+`pnpm pre-release` runs that copy, then `node examples/test-markdown/build.mjs`.
 
 Check the output in `examples/test-markdown/translated-docs/test-markdown-stress-test.en-GB.md`.
 
@@ -594,9 +597,10 @@ pnpm pre-release
 5. `pnpm i18n:sync` — translate `docs/index.md` and refresh docs landing locale copies
 6. `pnpm i18n:update-headings` and `pnpm i18n:translate:sync` — refresh heading anchors and run the full `sync` pipeline
 7. `pnpm docs:build`
-8. Production checks for buildable examples: `examples/astro-docs`, `examples/astro-website`, `examples/console-app` (`start`), `examples/fumadocs-docs`, `examples/multi-provider`, `examples/docusaurus-docs`, `examples/nextjs-app`, `examples/nextjs-app/docs-site`, `examples/nextra-docs`, and `examples/vitepress-docs`
+8. Copy `provider` and `providers` from the root `ai-i18n-tools.config.json` into both `examples/test-markdown` configs (`scripts/sync-test-markdown-provider.mjs`), then run `node examples/test-markdown/build.mjs` (live markdown stress translation with the same models as documentation translation)
+9. Production checks for buildable examples: `examples/astro-docs`, `examples/astro-website`, `examples/console-app` (`start`), `examples/fumadocs-docs`, `examples/multi-provider`, `examples/docusaurus-docs`, `examples/nextjs-app`, `examples/nextjs-app/docs-site`, `examples/nextra-docs`, and `examples/vitepress-docs`
 
-It does **not** run `examples/test-markdown` (build invokes live translation and needs API keys). Resolve any failures locally; CI applies the same checks before npm publish.
+The `test-markdown` build needs the same API keys as documentation translation. Resolve any failures locally; CI applies the same checks before npm publish.
 
 ### Pre-release checklist
 

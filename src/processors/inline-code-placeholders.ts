@@ -3,6 +3,8 @@
  * Runs after bold-wrapped code (`**`...`**` → {{BLD_N}}) so remaining backticks are standalone code only.
  */
 
+import { findBoundedBraceTokenEnd } from "../core/document-placeholder-types.js";
+
 const PLACEHOLDER_PREFIX = "{{ILC_";
 const PLACEHOLDER_SUFFIX = "}}";
 
@@ -12,20 +14,6 @@ function readRun(text: string, start: number, marker: string): number {
     i++;
   }
   return i - start;
-}
-
-function findPlaceholderEnd(text: string, start: number): number {
-  if (text[start] !== "{" || text[start + 1] !== "{") {
-    return -1;
-  }
-  let i = start + 2;
-  while (i < text.length - 1) {
-    if (text[i] === "}" && text[i + 1] === "}") {
-      return i + 2;
-    }
-    i++;
-  }
-  return -1;
 }
 
 function findCodeSpanEnd(text: string, tickStart: number, tickCount: number): number {
@@ -56,7 +44,7 @@ export function protectInlineCodeSpans(text: string): ProtectedInlineCodeResult 
 
   while (i < text.length) {
     if (text[i] === "{" && text[i + 1] === "{") {
-      const end = findPlaceholderEnd(text, i);
+      const end = findBoundedBraceTokenEnd(text, i);
       if (end !== -1) {
         out.push(text.slice(i, end));
         i = end;

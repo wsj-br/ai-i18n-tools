@@ -43,6 +43,11 @@ import {
   protectGlossaryForcedTerms,
   restoreGlossaryForcedTerms,
 } from "../processors/glossary-force-placeholders.js";
+import {
+  canonicalizeGeneratedBraceTokens,
+  quarantineReservedBraceLiterals,
+  restoreReservedBraceLiterals,
+} from "../processors/reserved-brace-literals.js";
 import { splitTranslatableIntoBatches } from "../processors/batch-processor.js";
 import {
   Glossary,
@@ -63,7 +68,6 @@ import {
 import { LlmClient } from "../api/llm-client.js";
 import {
   dedupeOrderedModelIds,
-  localeEnforcesOutputScript,
   normalizeLocale,
   resolveTranslationModelsForLocale,
   translationScriptIssue,
@@ -74,10 +78,12 @@ import { usageRecorderForCache } from "../core/usage-recorder.js";
 import {
   buildTranslationCheckSnapshot,
   validateDocTranslatePair,
+  validatePlaceholderTranslatePair,
   validateTranslation,
   type TranslationCheckSnapshot,
 } from "../processors/validator.js";
 import {
+  collectPostRestorePlaceholderErrors,
   collectPreRestorePlaceholderErrors,
   compareHtmlTagKindSequences,
 } from "../processors/placeholder-integrity.js";
@@ -303,6 +309,8 @@ export interface TranslateTotals {
 
 type ProtectState = ReturnType<PlaceholderHandler["protectForTranslation"]> & {
   glossaryForceReplacements?: string[];
+  /** Reserved-looking source tokens isolated before glossary protection. */
+  sourceLiteralMap?: string[];
 };
 
 function emptyMarkdownProtectShell(): Omit<
@@ -325,6 +333,7 @@ function emptyMarkdownProtectShell(): Omit<
     ilcMap: [],
     codeFenceMap: [],
     emphasisProtected: false,
+    literalReservedMap: [],
   };
 }
 
@@ -337,8 +346,10 @@ export function protectSegmentForTranslation(
   emphasisPlaceholders = false,
   expressionProtection?: ExpressionProtectionOptions
 ): { text: string; state: ProtectState } {
-  const g = protectGlossaryForcedTerms(raw, glossary, locale);
+  const quarantined = quarantineReservedBraceLiterals(raw);
+  const g = protectGlossaryForcedTerms(quarantined.text, glossary, locale);
   const glossaryForceReplacements = g.replacements;
+  const sourceLiteralMap = quarantined.literals.length > 0 ? quarantined.literals : undefined;
 
   if (useMarkdownPlaceholders) {
     const ph = new PlaceholderHandler();
@@ -356,6 +367,7 @@ export function protectSegmentForTranslation(
         ...st,
         glossaryForceReplacements:
           glossaryForceReplacements.length > 0 ? glossaryForceReplacements : undefined,
+        sourceLiteralMap,
       },
     };
   }
@@ -367,6 +379,7 @@ export function protectSegmentForTranslation(
       ...emptyMarkdownProtectShell(),
       glossaryForceReplacements:
         glossaryForceReplacements.length > 0 ? glossaryForceReplacements : undefined,
+      sourceLiteralMap,
     },
   };
 }
@@ -379,8 +392,11 @@ function restoreSegmentTranslation(
   if (!st) {
     return raw;
   }
-  let out = ph.restoreAfterTranslation(raw, st);
+  const canonical = canonicalizeGeneratedBraceTokens(raw);
+  let out = ph.restoreAfterTranslation(canonical, st, { restoreLiterals: false });
   out = restoreGlossaryForcedTerms(out, st.glossaryForceReplacements ?? []);
+  out = restoreReservedBraceLiterals(out, st.literalReservedMap ?? []);
+  out = restoreReservedBraceLiterals(out, st.sourceLiteralMap ?? []);
   return out;
 }
 
@@ -927,9 +943,32 @@ async function withCacheMutex<T>(mutex: AsyncMutex | undefined, fn: () => T): Pr
   return mutex.runExclusive(async () => fn());
 }
 
-/** File-level skip is the default; `--check-cache` re-opens script-enforced locales to re-validate cache rows. */
-function canSkipUnchangedTranslatedFile(locale: string, checkCache: boolean | undefined): boolean {
-  return !checkCache || !localeEnforcesOutputScript(locale);
+/** File-level skip is the default; `--check-cache` re-opens every locale so cached segments can be re-validated. */
+function canSkipUnchangedTranslatedFile(_locale: string, checkCache: boolean | undefined): boolean {
+  return !checkCache;
+}
+
+async function validateTranslatedSegment(
+  contentType: DocumentPromptContentType,
+  source: Segment,
+  restored: string
+): Promise<{ ok: boolean; errors: string[] }> {
+  if (contentType === "markdown") {
+    return validateDocTranslatePair(source, restored);
+  }
+  return validatePlaceholderTranslatePair(source, restored, {
+    htmlTags: contentType === "html",
+  });
+}
+
+/** Reject a cached non-markdown segment whose restored placeholders no longer match the source. */
+export function cachedPlaceholderQualityIssue(
+  source: string,
+  cached: string,
+  options?: { htmlTags?: boolean }
+): string | null {
+  const errors = collectPostRestorePlaceholderErrors(source, cached, undefined, options);
+  return errors[0] ?? null;
 }
 
 /** Add YAML front matter fields to translated markdown (timestamp, source path, locale, models used). */
@@ -1099,7 +1138,7 @@ function buildRuntimeFailureRow(
 export async function translateSegmentsBatched(
   batchable: Segment[],
   placeholderById: Map<string, ProtectState>,
-  /** Pre-placeholder markdown source per segment hash; empty for json/svg (original is on the segment). */
+  /** Pre-placeholder source per segment hash. Required whenever batch content is the protected text. */
   originalContentByHash: Map<string, string>,
   locale: string,
   glossary: Glossary,
@@ -1199,8 +1238,6 @@ export async function translateSegmentsBatched(
     const markdownQuality = contentType === "markdown";
     const models = client?.getConfiguredModels() ?? [];
     const failureFp = failureDocMeta?.filepath ?? null;
-    const failureSrc = (seg: Segment): string =>
-      segmentOriginalContent(seg, originalContentByHash).content;
     const recordFailures = async (rows: TranslationFailureInsert[]) => {
       if (!failureTracker || rows.length === 0) {
         return;
@@ -1269,99 +1306,6 @@ export async function translateSegmentsBatched(
       }
     };
 
-    if (!markdownQuality) {
-      try {
-        const res = await client.translateDocumentBatch(batch, locale, hints, {
-          contentType,
-          responseFormat: batchResponseFormat,
-          docLogContext: docLog ? { relativePath: docLog.relativePath } : undefined,
-        });
-        throwIfAbortSignal(abortSignal);
-        localIn += res.usage.inputTokens;
-        localOut += res.usage.outputTokens;
-        localCost += res.cost ?? 0;
-        const ph = new PlaceholderHandler();
-        for (let i = 0; i < batch.length; i++) {
-          const s = batch[i]!;
-          const raw = res.translations.get(i);
-          if (raw === undefined) {
-            throw new Error(`Missing translation for batch index ${i}`);
-          }
-          const st = placeholderById.get(s.id);
-          const restored = restoreSegmentTranslation(ph, raw, st);
-          partial.set(s.hash, { text: restored, modelUsed: res.model });
-        }
-        logBatchSuccess(res);
-      } catch (e) {
-        if (isRunInterruptedError(e)) {
-          throw e;
-        }
-        if (e instanceof BatchTranslationError && client) {
-          if (verbose) {
-            console.warn(
-              chalk.yellow(
-                t(
-                  "⚠️  {{loc}} {{path}}: batch failed (expected {{expected}} translated segments, got {{received}}); falling back to single-segment API calls",
-                  {
-                    loc: locale,
-                    path: docLog?.relativePath ?? "?",
-                    expected: e.expected,
-                    received: e.received,
-                  }
-                )
-              )
-            );
-          }
-          const ph = new PlaceholderHandler();
-          for (const s of batch) {
-            throwIfAbortSignal(abortSignal);
-            const st = placeholderById.get(s.id);
-            localIndividualSegmentTranslations++;
-            let single;
-            try {
-              single = await client.translateDocumentSegment(s.content, locale, hints, {
-                contentType,
-                docLogContext:
-                  docLog && docLog.relativePath
-                    ? { locale, relativePath: docLog.relativePath }
-                    : undefined,
-              });
-            } catch (err) {
-              await recordFailures([
-                buildRuntimeFailureRow(
-                  s.hash,
-                  locale,
-                  models[0] ?? null,
-                  modelOrder1Based(models, models[0] ?? null),
-                  String(err),
-                  true,
-                  failureFp,
-                  failureSrc(s)
-                ),
-              ]);
-              throw err;
-            }
-            localIn += single.usage.inputTokens;
-            localOut += single.usage.outputTokens;
-            localCost += single.cost ?? 0;
-            const restored = restoreSegmentTranslation(ph, single.content, st);
-            partial.set(s.hash, { text: restored, modelUsed: single.model });
-          }
-        } else {
-          throw e;
-        }
-      }
-      return {
-        partial,
-        inTok: localIn,
-        outTok: localOut,
-        cost: localCost,
-        segmentValidationFailures: localSegmentValidationFailures,
-        individualSegmentTranslations: localIndividualSegmentTranslations,
-        segmentQualitySplitRetries: 0,
-      };
-    }
-
     const writeQualityFailureLog: DocQualityLogWriter | undefined =
       failureLogDirAbs && docLog
         ? (opts) =>
@@ -1422,7 +1366,7 @@ export async function translateSegmentsBatched(
           raw,
           glossary,
           locale,
-          true,
+          contentType === "markdown" || contentType === "html",
           qualityRetryOpts?.emphasisPlaceholders ?? false,
           qualityRetryOpts?.expressionProtection
         );
@@ -1437,7 +1381,7 @@ export async function translateSegmentsBatched(
         protectState: args.protectState,
         startModelIndex: args.startModelIndex,
         splitDepth: 0,
-        qualityRetrySplit: qualityRetryOpts?.qualityRetrySplit ?? true,
+        qualityRetrySplit: markdownQuality && (qualityRetryOpts?.qualityRetrySplit ?? true),
         maxQualityRetrySplitDepth: qualityRetryOpts?.maxQualityRetrySplitDepth ?? 3,
         protectForTranslation: protectForPart,
         abortSignal,
@@ -1546,7 +1490,7 @@ export async function translateSegmentsBatched(
         const restored = restoreSegmentTranslation(ph, raw, st);
         const origSeg = segmentOriginalContent(s, originalContentByHash);
         const preRestoreErrors = collectPreRestorePlaceholderErrors(st, raw, s.hash);
-        const v = await validateDocTranslatePair(origSeg, restored);
+        const v = await validateTranslatedSegment(contentType, origSeg, restored);
         const labelIssues = markdownQuality
           ? glossary.missingLockedUiLabels(origSeg.content, restored, locale, docLog?.relativePath)
           : [];
@@ -3179,6 +3123,7 @@ export async function translateJsonFile(
         }
       : undefined;
   let segmentsCached = 0;
+  const originalContentByHashJson = new Map<string, string>();
 
   for (let docIdx = 0; docIdx < segments.length; docIdx++) {
     const s = segments[docIdx]!;
@@ -3195,7 +3140,8 @@ export async function translateJsonFile(
       if (
         hit &&
         translationScriptIssue(hit.text, locale, s.content) === null &&
-        glossaryErrors.length === 0
+        glossaryErrors.length === 0 &&
+        cachedPlaceholderQualityIssue(s.content, hit.text, { htmlTags: false }) === null
       ) {
         translations.set(s.hash, { text: hit.text });
         hitKeys.add(`${s.hash}|${locale}`);
@@ -3217,6 +3163,7 @@ export async function translateJsonFile(
       false
     );
     placeholderByIdJson.set(s.id, st);
+    originalContentByHashJson.set(s.hash, s.content);
     toBatch.push({ ...s, content: protectedText });
     segmentIndicesInDoc.push(docIdx);
   }
@@ -3235,7 +3182,7 @@ export async function translateJsonFile(
   } = await translateSegmentsBatched(
     toBatch,
     placeholderByIdJson,
-    new Map(),
+    originalContentByHashJson,
     locale,
     glossary,
     client,
@@ -3466,6 +3413,7 @@ export async function translateSvgAssetFile(
         }
       : undefined;
   let segmentsCached = 0;
+  const originalContentByHashSvg = new Map<string, string>();
 
   for (let docIdx = 0; docIdx < segments.length; docIdx++) {
     const s = segments[docIdx]!;
@@ -3488,7 +3436,8 @@ export async function translateSvgAssetFile(
       if (
         hit &&
         translationScriptIssue(hit.text, locale, s.content) === null &&
-        glossaryErrors.length === 0
+        glossaryErrors.length === 0 &&
+        cachedPlaceholderQualityIssue(s.content, hit.text, { htmlTags: false }) === null
       ) {
         let translatedText = hit.text;
         if (forceLc) {
@@ -3514,6 +3463,7 @@ export async function translateSvgAssetFile(
       false
     );
     placeholderByIdSvg.set(s.id, st);
+    originalContentByHashSvg.set(s.hash, s.content);
     toBatch.push({ ...s, content: protectedText });
     segmentIndicesInDoc.push(docIdx);
   }
@@ -3532,7 +3482,7 @@ export async function translateSvgAssetFile(
   } = await translateSegmentsBatched(
     toBatch,
     placeholderByIdSvg,
-    new Map(),
+    originalContentByHashSvg,
     locale,
     glossary,
     client,

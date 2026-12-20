@@ -22,6 +22,8 @@ ai-i18n-tools dashboard
 
 대시보드 UI는 CLI와 동일한 로케일 결정 방식을 사용합니다: `-L` / `--ui-lang` → `AI_I18N_LANG` → config `uiLanguage` → OS 로케일. [도구 UI 언어](/ko/guide/tool-ui-language)를 참조하세요.
 
+헤더와 브라우저 탭 제목에는 대시보드 이름 뒤에 프로젝트 폴더가 표시됩니다(예: `ai-i18n-tools - Translation Dashboard - /path/to/project`).
+
 ![통계 탭이 표시된 번역 대시보드](/translation-dashboard.png)
 
 <a id="which-tab-should-i-use"></a>
@@ -48,7 +50,7 @@ ai-i18n-tools dashboard
 | UI 문자열 또는 복수형 | 일반 `sync` 또는 `translate-ui` | `--force` (`user-edited` 행을 덮어씁니다) |
 | 용어집 행 | 다음 `translate-ui` 또는 `proofread-ui` | — |
 
-**문서 (SQLite 캐시)** — 수동 편집은 캐시에서 모델 `user-edited`으로 태그됩니다. 로케일 쓰기 시스템 검사(예: `hi`에 대한 로마자 힌디어)에 실패한 편집은 경고를 표시하지만, 확인하면 텍스트가 저장됩니다. 변경되지 않은 소스에서 `translate-docs` 또는 `sync`을 다시 실행하면 캐시된 번역을 재사용합니다 (LLM 호출 없음). 캐시에서 디스크의 마크다운을 새로 고치려면 `sync --force-update` 또는 `translate-docs --force-update`를 실행하십시오. 모든 파일을 다시 작성하지 않고(확인된 잘못된 스크립트 편집 포함) 기본 스크립트 로케일을 다시 검증하려면 `--check-cache`을 사용하십시오. 캐시를 우회하고 LLM에서 다시 번역하려면(수동 수정 덮어쓰기) `--force`만 사용하십시오.
+**문서화 (SQLite 캐시)** — 수동 편집 내용은 캐시 내에 `user-edited` 모델로 태그됩니다. 로캘 문자 체계 검사를 통과하지 못한 편집 내용(`hi`에 대한 로마자 표기 힌디어 등)은 경고를 표시하지만, 확인을 누르면 텍스트가 저장됩니다. 변경되지 않은 소스에 대해 `translate-docs` 또는 `sync`을 다시 실행하면 캐시된 번역을 재사용합니다(LLM 호출 없음). 디스크상의 마크다운을 캐시에서 새로 고치려면 `sync --force-update` 또는 `translate-docs --force-update`를 실행하십시오. 모든 파일을 다시 작성하지 않고(확인된 잘못된 스크립트 편집 포함) 모든 로캘을 다시 검증하려면 `--check-cache`을 사용하십시오. 캐시를 우회하여 LLM에서 다시 번역하려는 경우(수동 수정 사항을 덮어씀)에만 `--force`을 사용하십시오.
 
 **UI 문자열(`strings.json`)** — 수동 편집은 `models[locale]`에서 `user-edited`로 태그됩니다. `translate-ui` 또는 `sync`를 다시 실행하면 이미 번역이 있는 항목은 건너뜁니다. UI 명령에서 `--force`를 사용하여 수동 수정을 다시 번역하고 덮어씁니다.
 

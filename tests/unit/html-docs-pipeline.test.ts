@@ -7,7 +7,9 @@ import { TranslationCache } from "../../src/core/cache.js";
 import { mergeWithDefaults, parseI18nConfig, toDocTranslateConfig } from "../../src/core/config.js";
 import {
   filterGeneratedHtmlOutputs,
+  htmlOutputLocales,
   isGeneratedHtmlOutput,
+  normalizeHtmlRel,
   overlappingHtmlSources,
 } from "../../src/core/html-source-filter.js";
 import { resolveDocumentationOutputPath } from "../../src/core/output-paths.js";
@@ -75,6 +77,17 @@ describe("generated HTML exclusion", () => {
     expect(
       overlappingHtmlSources(["public/index.html", "other.html"], ["public/index.html"])
     ).toEqual(["public/index.html"]);
+  });
+
+  it("rejects empty paths, the output dir itself, and files outside it", () => {
+    expect(isGeneratedHtmlOutput("", "site", ["de"])).toBe(false);
+    expect(isGeneratedHtmlOutput("site/de/index.html", "", ["de"])).toBe(false);
+    expect(isGeneratedHtmlOutput("site/de/index.html", ".", ["de"])).toBe(false);
+    expect(isGeneratedHtmlOutput("site", "site", ["de"])).toBe(false);
+    expect(isGeneratedHtmlOutput("other/de/index.html", "site", ["de"])).toBe(false);
+    expect(isGeneratedHtmlOutput("site/index.de.htm", "site", ["de"])).toBe(true);
+    expect(htmlOutputLocales("en", ["de", "  ", "en"])).toEqual(["en", "de"]);
+    expect(normalizeHtmlRel("./site/index.html")).toBe("site/index.html");
   });
 });
 
@@ -148,6 +161,57 @@ describe("HTML link rewrite", () => {
     });
     expect(skip).toContain('src="../img/other.png"');
     expect(skip).not.toContain("other-pt-BR");
+  });
+
+  it("rewrites icon links, single-quoted attrs, srcset, hashes, and always-on assets", () => {
+    const cwd = tmp();
+    const config = docConfig({ style: "nested", docsRoot: "site" });
+    const ctx = {
+      cwd,
+      config,
+      locale: "pt-BR",
+      sourceRelPath: "index.html",
+      translatedHtmlRelPaths: new Set(["about.html", "index.html"]),
+    };
+    const html = rewriteHtmlLinks(
+      [
+        `<link rel="icon" href="favicon.ico">`,
+        `<a href='about.html#top'>About</a>`,
+        `<a href="about.html?x=1">Q</a>`,
+        `<a href="/about.html">Root</a>`,
+        `<a href="">Empty</a>`,
+        `<img src="">`,
+        `<img srcset='pic.jpg 1x, , other.jpg 2x'>`,
+        `<img SRCSET="pic.jpg 1x">`,
+        `<video poster="cover.jpg"></video>`,
+        `<!-- skip -->`,
+        `</div>`,
+      ].join(""),
+      ctx
+    );
+    expect(html).toContain("favicon.ico");
+    expect(html).toContain("href='./about.html#top'");
+    expect(html).toContain('href="./about.html?x=1"');
+    expect(html).toContain('href="/about.html"');
+    const always = rewriteHtmlLinks(`<img src="pic.jpg">`, {
+      ...ctx,
+      localizedAssets: {
+        include: ["*.jpg"],
+        pattern: "{stem}-{locale}{ext}",
+        onlyIfExists: false,
+      },
+    });
+    expect(always).toContain("pic-pt-BR.jpg");
+    const rooted = rewriteHtmlLinks(`<img src="/img/pic.jpg">`, {
+      ...ctx,
+      localizedAssets: {
+        include: ["img/**"],
+        pattern: "{stem}-{locale}{ext}",
+        onlyIfExists: false,
+        assetRoot: "public",
+      },
+    });
+    expect(rooted).toContain("/img/pic-pt-BR.jpg");
   });
 });
 

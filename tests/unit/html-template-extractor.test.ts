@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { HtmlTemplateExtractor } from "../../src/extractors/html-template-extractor.js";
+import {
+  HtmlTemplateExtractor,
+  htmlOutputExtension,
+} from "../../src/extractors/html-template-extractor.js";
 
 function roundTrip(html: string): string {
   const extractor = new HtmlTemplateExtractor();
@@ -79,5 +82,39 @@ describe("HtmlTemplateExtractor", () => {
     const extractor = new HtmlTemplateExtractor();
     const segments = extractor.extract(html, "index.html");
     expect(segments.filter((s) => s.translatable)).toHaveLength(0);
+  });
+
+  it("handles .htm files, nested inline tags, numeric text, and extra meta names", () => {
+    const extractor = new HtmlTemplateExtractor();
+    expect(extractor.canHandle("page.HTM")).toBe(true);
+    expect(extractor.canHandle("page.md")).toBe(false);
+    expect(htmlOutputExtension("a.htm")).toBe(true);
+    expect(htmlOutputExtension("a.html")).toBe(true);
+    expect(htmlOutputExtension("a.md")).toBe(false);
+    const html = [
+      `<p>Hello <em>there <strong>now</strong></em></p>`,
+      `<p>123</p>`,
+      `<p></p>`,
+      `<input type="button" value="Go">`,
+      `<input type="text" value="Nope">`,
+      `<meta property="og:title" content="Home">`,
+      `<meta property="og:description" content="About">`,
+      `<meta name="keywords" content="a,b">`,
+      `<img alt="123" src="x.png">`,
+      `<div>Block <span>inline</span></div>`,
+    ].join("\n");
+    const segments = extractor.extract(html, "index.htm");
+    const texts = segments.filter((s) => s.translatable).map((s) => s.content);
+    expect(texts.some((t) => t.includes("Hello"))).toBe(true);
+    expect(texts).toContain("Go");
+    expect(texts).toContain("Home");
+    expect(texts).toContain("About");
+    expect(texts).not.toContain("Nope");
+    const withHtml = extractor.extract(
+      `<html lang="en"><body><p>Hi</p></body></html>`,
+      "index.htm"
+    );
+    extractor.setReassembleContext({ locale: "de" });
+    expect(extractor.reassemble(withHtml, new Map())).toContain('lang="de"');
   });
 });

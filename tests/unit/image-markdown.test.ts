@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   formatImageMarkdown,
   hasTranslatableImageAlt,
@@ -12,6 +12,18 @@ describe("image-markdown", () => {
       alt: "Alt text",
       url: "/path.png",
     });
+    expect(parseStandaloneImageMarkdown("![]()")).toEqual({ alt: "", url: "" });
+  });
+
+  it("treats missing capture groups as empty alt and url", () => {
+    const match = vi
+      .spyOn(String.prototype, "match")
+      .mockReturnValue(["![x](y)"] as unknown as RegExpMatchArray);
+    try {
+      expect(parseStandaloneImageMarkdown("![x](y)")).toEqual({ alt: "", url: "" });
+    } finally {
+      match.mockRestore();
+    }
   });
 
   it("returns null for inline image in prose", () => {

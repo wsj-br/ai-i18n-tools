@@ -128,7 +128,9 @@ ai-i18n-tools status
 
 `translate-docs` 会检查每个已翻译的段落是否保留了 markdown 结构（包括从文档解析出的强调标记），以及内部占位符标记是否能干净地还原。在一段话中堆叠大量 `bold` 片段并围绕 `` `inline code` ``、在加粗中嵌套反引号（例如模板字面量 `` `fetch(\`/locales/${code}.json\`)` ``），或在长句中交织加粗与代码的写法都很脆弱：某些语言区域需要不同的语序，这会改变翻译后 `**` 与 `` ` `` 的对齐方式，并触发诸如 `AST mismatch` 之类的 CLI 错误。
 
-在恢复后，`translate-docs` 也会拒绝重用或丢弃了 HTML 标签占位符的片段（因此恢复的标签不再与源映射匹配），或者模型生成了源中不存在的多余双花括号标记（例如编造的词汇表样式标记）的片段。恢复前的检查要求 <code v-pre>{{…}}</code> 标记的多重集相同，且结构标记（<code v-pre>{{HTM_N}}</code>、警告标记）的有序子序列相同；当每个 id / 类型的计数仍然匹配时，诸如 <code v-pre>{{ILC_N}}</code>、<code v-pre>{{URL_N}}</code> 等内容标记以及像 <code v-pre>{{SE}}</code> 这样的强调标记可以随自然语序移动。这些失败情况使用与多余的官方内部标记相同的模型回退路径。
+恢复后，`translate-docs` 还会拒绝那些重复使用或遗漏了 HTML 标签占位符（导致恢复后的标签与源映射不再匹配）的片段，或者模型凭空捏造了源文件中不存在的多余双大括号标记（例如编造的词汇表风格标记）的片段。恢复前检查要求必须包含相同的 <code v-pre>{{…}}</code> 标记多重集，以及相同的结构标记有序子序列（<code v-pre>{{HTM_N}}</code>，提示标记）；内容标记（如 <code v-pre>{{ILC_N}}</code>、<code v-pre>{{URL_N}}</code>）以及强调标记（如 <code v-pre>{{SE}}</code>）在保持每个 ID/类型计数匹配的前提下，可以随自然语序移动。作者插入的内容保持其确切拼写，包括内部空格，例如 <code v-pre>{{ name }}</code>。这些失败情况会使用与遗留的官方内部标记相同的模型回退路径。
+
+裸露的 <code v-pre>{{</code> and `}}` are ambiguous with real interpolation. Mark a literal opening brace and a literal closing brace separately, for example <code v-pre>{{</code> and `}}`，因此后续的真实占位符不会与遗留的起始标记配对。HTML、JSON、SVG 和框架目录片段使用相同的占位符检查；Markdown AST 比较仅保留在 Markdown 上。
 
 **如果您遇到此类验证失败，建议优先简化源语言文本** - 拆分段落、将示例移入围栏代码块，或者用更少的嵌套粗体/代码对来描述相同的概念 - 而不是期望每个模型和语言环境都能完美重现密集的内联标记。
 

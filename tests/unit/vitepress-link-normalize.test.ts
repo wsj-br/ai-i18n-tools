@@ -222,4 +222,50 @@ describe("prefixVitepressThemeConfigLinks", () => {
     expect(out.sidebar[0]?.items?.[0]?.link).toBe("/de/reference/configuration");
     expect(out.footer).toEqual({ message: "MIT" });
   });
+
+  it("returns the same config when no locale prefix is set", () => {
+    const themeConfig = { nav: [{ text: "Guide", link: "/guide/foo" }] };
+    expect(prefixVitepressThemeConfigLinks(themeConfig, null)).toBe(themeConfig);
+  });
+});
+
+describe("normalizeOneVitepressLink extra paths", () => {
+  it("rewrites remaining README-style and examples-page links", () => {
+    expect(normalizeOneVitepressLink("", ctx())).toBe("");
+    expect(normalizeOneVitepressLink("//cdn.example/x", ctx())).toBe("//cdn.example/x");
+    expect(normalizeOneVitepressLink("#", ctx())).toBe("#");
+    expect(normalizeOneVitepressLink("/reference/cli-commands", ctx())).toBe(
+      "/reference/cli-commands/"
+    );
+    expect(normalizeOneVitepressLink("docs/guide/json.md", ctx({ docsRoot: "docs" }))).toBe(
+      "/guide/json"
+    );
+    expect(normalizeOneVitepressLink("../examples/README.md", ctx())).toBe("/examples");
+    expect(normalizeOneVitepressLink("../docs/translation-dashboard.png", ctx())).toBe(
+      "/translation-dashboard.png"
+    );
+    expect(normalizeOneVitepressLink("../docs/GETTING_STARTED.md", ctx())).toBe(
+      "/guide/translation-dashboard"
+    );
+    expect(normalizeOneVitepressLink("../docs/GETTING_STARTED.md#install", ctx())).toBe(
+      "/guide/translation-dashboard#install"
+    );
+    expect(normalizeOneVitepressLink("./programmatic-api", ctx())).toBe(
+      "/reference/programmatic-api"
+    );
+    expect(normalizeOneVitepressLink("../README.md", ctx({ relPath: "docs/examples.md" }))).toBe(
+      "/"
+    );
+    expect(
+      normalizeOneVitepressLink("./console-app/", ctx({ relPath: "docs/examples/index.md" }))
+    ).toBe("#console-app");
+    expect(docsPathToVitepressRoute("docs", "")).toBe("/");
+    expect(docsPathToVitepressRoute("docs", "docs/index.md")).toBe("/docs/");
+    expect(normalizeVitepressDocLinks('<img src="docs/guide/json.md">', ctx())).toContain(
+      'src="/guide/json"'
+    );
+    expect(applyVitepressLocaleRoutePrefix("", "/pt-BR")).toBe("");
+    expect(applyVitepressLocaleRoutePrefix("#top", "/pt-BR")).toBe("#top");
+    expect(applyVitepressLocaleRoutePrefix("mailto:a@b", "/pt-BR")).toBe("mailto:a@b");
+  });
 });

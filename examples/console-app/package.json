@@ -16,7 +16,7 @@
     "i18n:clean": "rm -rf .translation-cache"
   },
   "dependencies": {
-    "ai-i18n-tools": "^1.15.3",
+    "ai-i18n-tools": "^1.15.4",
     "i18next": "^27.2.15"
   },
   "engines": {

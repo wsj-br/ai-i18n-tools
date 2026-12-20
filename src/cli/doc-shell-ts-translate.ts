@@ -8,6 +8,7 @@ import { Glossary } from "../glossary/glossary.js";
 import { computeGuidanceFingerprint } from "../glossary/translation-context.js";
 import { LlmClient } from "../api/llm-client.js";
 import {
+  cachedPlaceholderQualityIssue,
   protectSegmentForTranslation,
   translatePromptFormatToResponseFormat,
   translateSegmentsBatched,
@@ -25,7 +26,7 @@ import {
   type TsLiteralSpan,
   type TsObjectLiteralPolicy,
 } from "../extractors/ts-object-literal-extractor.js";
-import { localeEnforcesOutputScript, translationScriptIssue } from "../core/locale-utils.js";
+import { translationScriptIssue } from "../core/locale-utils.js";
 import { t } from "../i18n/index.js";
 
 type ProtectState = ReturnType<typeof protectSegmentForTranslation>["state"];
@@ -118,7 +119,7 @@ export async function translateTsObjectLiteralFile(
     cache &&
     !opts.noCache &&
     cachedFileHash &&
-    !(opts.checkCache && localeEnforcesOutputScript(locale)) &&
+    !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
     if (opts.verbose) {
@@ -176,6 +177,7 @@ export async function translateTsObjectLiteralFile(
   const translations = new Map<string, DocSegmentTranslation>();
   const placeholderById = new Map<string, ProtectState>();
   const toBatch: Segment[] = [];
+  const originalContentByHash = new Map<string, string>();
   const segmentIndicesInDoc: number[] = [];
   const clearedFailureHashes = new Set<string>();
   const failureTracker: FailureTracker | undefined =
@@ -202,7 +204,11 @@ export async function translateTsObjectLiteralFile(
       const hit = await withCacheMutex(opts.cacheMutex, () =>
         cache.getSegment(s.hash, locale, relPathFromCwd, undefined, promptContextHash)
       );
-      if (hit && translationScriptIssue(hit, locale, s.content) === null) {
+      if (
+        hit &&
+        translationScriptIssue(hit, locale, s.content) === null &&
+        cachedPlaceholderQualityIssue(s.content, hit, { htmlTags: false }) === null
+      ) {
         translations.set(s.hash, { text: hit });
         hitKeys?.add(`${s.hash}|${locale}`);
         segmentsCached++;
@@ -223,6 +229,7 @@ export async function translateTsObjectLiteralFile(
       false
     );
     placeholderById.set(s.id, st);
+    originalContentByHash.set(s.hash, s.content);
     toBatch.push({ ...s, content: protectedText });
     segmentIndicesInDoc.push(docIdx);
   }
@@ -235,7 +242,7 @@ export async function translateTsObjectLiteralFile(
     await translateSegmentsBatched(
       toBatch,
       placeholderById,
-      new Map(),
+      originalContentByHash,
       locale,
       glossary,
       client,

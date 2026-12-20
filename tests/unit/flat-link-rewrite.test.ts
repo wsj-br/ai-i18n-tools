@@ -349,4 +349,42 @@ describe("computePerFileDepthPrefix", () => {
     const prefix = computePerFileDepthPrefix(cwd, c, "de", "README.md");
     expect(prefix).toBe("../../");
   });
+
+  it("returns an empty prefix when output sits in the source directory", () => {
+    const c = cfg({
+      docs: [
+        {
+          contentPaths: ["README.md"],
+          outputDir: ".",
+          docsOutput: { style: "flat", linkRewriteDocsRoot: "." },
+        },
+      ],
+    });
+    expect(computePerFileDepthPrefix(cwd, c, "de", "README.md")).toBe("");
+  });
+});
+
+describe("rewriteDocLinksForFlatOutput blanks and queries", () => {
+  it("leaves empty urls and query-only fragments", () => {
+    const c = cfg({
+      docs: [
+        {
+          contentPaths: ["a.md"],
+          outputDir: "out",
+          docsOutput: { style: "flat", linkRewriteDocsRoot: "." },
+        },
+      ],
+    });
+    const ctx = {
+      cwd,
+      config: c,
+      currentSourceRelPath: "a.md",
+      translatedMarkdownRelPaths: new Set(["a.md"]),
+    };
+    expect(rewriteDocLinksForFlatOutput("[x]()", "de", "", "../", ctx)).toBe("[x]()");
+    expect(rewriteDocLinksForFlatOutput("[x](?q=1)", "de", "", "../", ctx)).toBe("[x](?q=1)");
+    expect(rewriteDocLinksForFlatOutput("[x](b.md?q=1#h)", "de", "", "../", ctx)).toContain(
+      "?q=1#h"
+    );
+  });
 });

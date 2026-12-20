@@ -310,6 +310,133 @@ describe("placeholder-integrity invented braces (corpus 3.*)", () => {
     expect(collectUnexpectedIdentErrors("hello", "x {{FOO}} y").length).toBeGreaterThan(0);
     expect(collectUnexpectedIdentErrors("hello", "x {{ count }} y").length).toBeGreaterThan(0);
   });
+
+  it("fails invented glossary wrappers with accents, spaces, or non-Latin letters", () => {
+    const cases: Array<{ source: string; bad: string; token: string }> = [
+      {
+        source: "restore encrypted settings on another instance",
+        bad: "restaurar la {{Configuración}} cifrada en otra instancia",
+        token: "{{Configuración}}",
+      },
+      {
+        source: "### Daily Summary {/* #daily-summary */}",
+        bad: "### {{Résumé quotidien}} {/* #daily-summary */}",
+        token: "{{Résumé quotidien}}",
+      },
+      {
+        source: "Default retention is 90 days if not configured",
+        bad: "La retención Predeterminada es de 90 días si {{not configured}}",
+        token: "{{not configured}}",
+      },
+      {
+        source: "Updates the documentation/package.json version field",
+        bad: "Atualiza o campo de {{Versão}} documentation/package.json",
+        token: "{{Versão}}",
+      },
+      {
+        source: "### Upgrade to Version 0.7.x",
+        bad: "### {{संस्करण}} 0.7.x पर अपग्रेड करना",
+        token: "{{संस्करण}}",
+      },
+      {
+        source: "If the Web Interface Address (URL) is not configured",
+        bad: "如果 Web 界面地址 (URL) {{未配置}}",
+        token: "{{未配置}}",
+      },
+      {
+        source: "include backup information for each server",
+        bad: "inclure les {{Informations de sauvegarde}} pour chaque serveur",
+        token: "{{Informations de sauvegarde}}",
+      },
+      {
+        source: "### External API protection {/* #external-api-protection */}",
+        bad: "### {{Protection de l'API externe}} {/* #external-api-protection */}",
+        token: "{{Protection de l'API externe}}",
+      },
+    ];
+    for (const { source, bad, token } of cases) {
+      const errs = collectUnexpectedIdentErrors(source, bad);
+      expect(errs.some((e) => e.includes("Unexpected {{…}} token") && e.includes(token))).toBe(
+        true
+      );
+      expect(collectPostRestorePlaceholderErrors(source, bad).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("fails a line that invents two spaced glossary wrappers", () => {
+    const source = "IP Allowlist and API Keys are independent features";
+    const bad =
+      "La {{Liste blanche IP}} et les {{Clés API}} sont des fonctionnalités indépendantes";
+    const errs = collectUnexpectedIdentErrors(source, bad);
+    expect(errs.some((e) => e.includes("{{Liste blanche IP}}"))).toBe(true);
+    expect(errs.some((e) => e.includes("{{Clés API}}"))).toBe(true);
+  });
+
+  it("fails invented JSX shorthand style={{Configuración}}", () => {
+    const src = '<td style={{verticalAlign: "top"}}>Size</td>';
+    const bad = "<td style={{Configuración}}>Tamaño</td>";
+    expect(collectUnexpectedIdentErrors(src, bad).length).toBeGreaterThan(0);
+  });
+
+  it("passes a glossary word with no braces", () => {
+    const source = "restore encrypted settings on another instance";
+    const good = "restaurar la Configuración cifrada en otra instancia";
+    expect(collectUnexpectedIdentErrors(source, good)).toEqual([]);
+    expect(collectPostRestorePlaceholderErrors(source, good)).toEqual([]);
+  });
+
+  it("passes source-owned Docker format strings such as {{.Config.Image}}", () => {
+    const src = "Use '{{.Config.Image}}' as the image name";
+    const out = "Utilisez '{{.Config.Image}}' comme nom d'image";
+    expect(extractIdentTokens(src)).toEqual(["{{.Config.Image}}"]);
+    expect(collectUnexpectedIdentErrors(src, out)).toEqual([]);
+    expect(collectPostRestorePlaceholderErrors(src, out)).toEqual([]);
+  });
+
+  it("does not treat a literal {{ paired with a later }} across markup as a token", () => {
+    const src =
+      "Doubled braces (<code v-pre>{{</code> and `}}`) are literal braces and must be copied unchanged.";
+    const out =
+      "Doppelte geschweifte Klammern (<code v-pre>{{</code> und `}}`) sind literale geschweifte Klammern und müssen unverändert kopiert werden.";
+    expect(extractIdentTokens(src)).toEqual([]);
+    expect(extractIdentTokens(out)).toEqual([]);
+    expect(collectUnexpectedIdentErrors(src, out)).toEqual([]);
+    expect(collectPostRestorePlaceholderErrors(src, out)).toEqual([]);
+  });
+
+  it("still extracts a real {{count}} token on a line that also has unpaired braces", () => {
+    const src = "Keep {{count}} and copy <code v-pre>{{</code> and `}}` unchanged.";
+    const out =
+      "Behalten Sie {{count}} und kopieren Sie <code v-pre>{{</code> und `}}` unverändert.";
+    expect(extractIdentTokens(src)).toEqual(["{{count}}"]);
+    expect(extractIdentTokens(out)).toEqual(["{{count}}"]);
+    expect(collectUnexpectedIdentErrors(src, out)).toEqual([]);
+    expect(collectPostRestorePlaceholderErrors(src, out)).toEqual([]);
+  });
+
+  it("passes translated JSX object-literal labels inside config={{…}}", () => {
+    const src = '<Comp config={{ label: "Hello" }} />';
+    const out = '<Comp config={{ label: "Hola" }} />';
+    expect(extractIdentTokens(src)).toEqual([]);
+    expect(collectUnexpectedIdentErrors(src, out)).toEqual([]);
+  });
+
+  it("rejects invented {{Configuración}} in the pre-restore sequence compare", () => {
+    expect(
+      compareIdentTokenSequences(
+        "restore encrypted settings",
+        "restaurar la {{Configuración}} cifrada"
+      )
+    ).toMatch(/Translation placeholder inventory mismatch/);
+  });
+
+  it("keeps source-owned {{.Config.Image}} in the pre-restore sequence compare", () => {
+    const src = "Use '{{.Config.Image}}' as the image name";
+    expect(compareIdentTokenSequences(src, src)).toBeNull();
+    expect(compareIdentTokenSequences(src, "Use the image name")).toMatch(
+      /Translation placeholder inventory mismatch/
+    );
+  });
 });
 
 describe("placeholder-integrity section 5 guards", () => {

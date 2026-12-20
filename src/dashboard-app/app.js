@@ -179,6 +179,45 @@
     });
   }
 
+  let projectCwd = "";
+
+  /** Append the project folder after the translated dashboard title. */
+  function applyProjectPath() {
+    const titleBase = t("ai-i18n-tools - Translation Dashboard");
+    const pathEl = document.getElementById("top-project-path");
+    if (!projectCwd) {
+      document.title = titleBase;
+      if (pathEl) {
+        pathEl.textContent = "";
+        pathEl.removeAttribute("title");
+        pathEl.hidden = true;
+      }
+      return;
+    }
+    document.title = titleBase + " - " + projectCwd;
+    if (pathEl) {
+      pathEl.textContent = "- " + projectCwd;
+      pathEl.setAttribute("title", projectCwd);
+      pathEl.hidden = false;
+    }
+  }
+
+  function loadProjectPath() {
+    return nativeFetch("/api/project", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.cwd === "string" && data.cwd.trim()) {
+          projectCwd = data.cwd.trim();
+        }
+      })
+      .catch(() => {
+        /* keep the title without a path when the endpoint is unavailable */
+      })
+      .finally(() => {
+        applyProjectPath();
+      });
+  }
+
   /** Fetch the resolved UI locale + flat bundle from the server, then apply it to the document. */
   function loadUiI18n() {
     return nativeFetch("/api/ui-i18n", { cache: "no-store" })
@@ -198,6 +237,7 @@
         document.documentElement.setAttribute("lang", I18N.locale);
         document.documentElement.setAttribute("dir", I18N.dir);
         applyStaticI18n();
+        applyProjectPath();
         bindModelsHeaderTooltips();
       });
   }
@@ -4086,4 +4126,5 @@
   usageInit();
   modelsInit();
   loadUiI18n();
+  loadProjectPath();
 })();

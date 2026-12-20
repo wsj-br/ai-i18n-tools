@@ -29,6 +29,7 @@ Each source document targets different failure modes:
 | MDX JSX and tabs                    | test-markdown-stress-test.md | Imports, components, `<Tabs>` / `<TabItem>`, brace expressions, and capitalized JSX tags                                                                   |
 | URLs and images                     | test-markdown-stress-test.md | External and same-site link destinations, image paths — URL placeholders must not leak into translated prose                                                |
 | Fenced code blocks                  | test-markdown-stress-test.md | Code inside fences must be skipped as non-translatable segments                                                                                             |
+| Literal braces and interpolation    | test-markdown-stress-test.md | Literal `{{` / `}}` beside code and links, leftover openers, exact `{{ name }}` spelling, reserved `{{URL_0}}` in code, and JSX labels with placeholders     |
 
 Running `translate-docs` writes outputs under [`translated-docs/`](./translated-docs/) (gitignored). Re-run translation after changing a source file or pipeline behaviour to refresh local results.
 
@@ -101,6 +102,8 @@ The simplest path is the `build` script, which clears the cache and translates b
 pnpm build
 ```
 
+From the monorepo, `pnpm pre-release` first copies `provider` and `providers` from the repository root `ai-i18n-tools.config.json` into both configs here (`node scripts/sync-test-markdown-provider.mjs`), so the stress test uses the same provider and model list as documentation translation.
+
 For finer control, call the installed CLI directly with `ai-i18n-tools …`.
 
 Check markdown sources for issues (no API key). Pass `-c` to select which config to scan:
@@ -159,12 +162,16 @@ Clear the SQLite cache and re-translate both configs. Both share `.translation-c
 pnpm build
 ```
 
+In the monorepo, run `node scripts/sync-test-markdown-provider.mjs` from the repository root first when you want the same provider and models as documentation translation.
+
 
 ## Project structure
 
 ```text
 examples/test-markdown/
 ├── README.md
+├── build.mjs                             # pnpm build: clear cache, translate both configs, check brace invariants
+├── check-brace-invariants.mjs            # compares code, braces, placeholders, and rewritten link destinations
 ├── ai-i18n-tools.config.json             # pt-BR: test-markdown-pt-BR.md + test-markdown-stress-test.md
 ├── ai-i18n-tools.config-en-GB.json       # en-GB: test-markdown-en-GB.md
 ├── test-markdown-pt-BR.md                # Portuguese source
