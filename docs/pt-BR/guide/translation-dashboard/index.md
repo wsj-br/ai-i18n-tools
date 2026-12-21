@@ -34,7 +34,7 @@ O cabeçalho e o título da aba do navegador exibem a pasta do projeto após o n
 | Corrigir segmentos de documentos que falharam na tradução | **Falhas** | [Falhas](/pt-BR/guide/translation-dashboard/failures) |
 | Corrigir o markdown de origem antes de traduzir | **Problemas de Markdown** | [Problemas de Markdown](/pt-BR/guide/translation-dashboard/markdown-issues) |
 | Substituir uma tradução de documento em cache | **Documentação** | [Cache de documentação](/pt-BR/guide/translation-dashboard/documentation-cache) |
-| Corrigir um rótulo da UI | **Strings da UI** | [Strings e plurais da UI](/pt-BR/guide/translation-dashboard/ui-strings) |
+| Corrigir um rótulo de UI | **Strings de UI** | [Strings de UI e plurais](/pt-BR/guide/translation-dashboard/ui-strings) |
 | Corrigir uma forma plural (`one`, `other`, …) | **Plurais da UI** | [Strings e plurais da UI](/pt-BR/guide/translation-dashboard/ui-strings) |
 | Bloquear terminologia para tradução da UI | **Glossário** | [Glossário](/pt-BR/guide/translation-dashboard/glossary) |
 | Revisar avisos de UI-label bloqueados | **Revisão de Glossário** | [Revisão de Glossário](/pt-BR/guide/translation-dashboard/glossary-review) |

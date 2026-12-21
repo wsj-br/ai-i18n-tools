@@ -110,7 +110,7 @@ C'est pourquoi la liste contient plusieurs identifiants, les plus forts en premi
 
 La plupart des projets ne définissent que `translationModels`. Les deux autres listes sont utilisées lorsqu'un type de texte ou une langue doit essayer d'autres modèles en premier.
 
-**Chaînes de l'interface utilisateur.** Le paramètre facultatif `uiModels` est essayé après toute substitution correspondante par paramètre régional et avant `translationModels`. Le texte de l'interface utilisateur est court et visible, l'utilisation d'un modèle plus performant dans cette chaîne est donc une division courante. `suggest-models --apply` n'écrit que `translationModels`.
+**Chaînes d'interface.** `uiModels` facultatif est tenté après toute substitution par paramètres régionaux correspondante et avant `translationModels`. Le texte de l'interface est court et visible, il est donc courant de diviser la chaîne en utilisant un modèle plus puissant pour cette partie. `suggest-models --apply` écrit uniquement `translationModels`.
 
 **Un seul paramètre régional.** Le paramètre facultatif `localeModels` mappe une étiquette BCP-47 sur des modèles essayés en premier pour ce paramètre régional dans chaque pipeline (`pt-br` correspond à `pt-BR`). Le japonais, le coréen et le chinois donnent souvent de meilleurs résultats avec des modèles adaptés à ces écritures, tels que `z-ai/glm-5.3` et `minimax/minimax-m2.7`, qu'avec un modèle de secours générique. Lorsqu'aucune entrée ne correspond, seuls les niveaux de pipeline supérieurs s'appliquent.
 

@@ -28,6 +28,7 @@ import {
 } from "../extractors/ts-object-literal-extractor.js";
 import { translationScriptIssue } from "../core/locale-utils.js";
 import { t } from "../i18n/index.js";
+import { reportFileDone, reportFileSkipped, reportFileStart } from "./progress-display.js";
 
 type ProtectState = ReturnType<typeof protectSegmentForTranslation>["state"];
 
@@ -122,18 +123,21 @@ export async function translateTsObjectLiteralFile(
     !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
-    if (opts.verbose) {
-      console.log(
-        chalk.gray(
-          t("⏭️  {{ts}} - {{locale}}  {{path}} ({{label}}, unchanged)", {
-            ts: timestamp(),
-            locale,
-            path: relPathFromCwd,
-            label: contentTypeLabel,
-          })
-        )
-      );
-    }
+    reportFileSkipped(
+      locale,
+      relPathFromCwd,
+      opts.verbose,
+      opts.verbose
+        ? chalk.gray(
+            t("⏭️  {{ts}} - {{locale}}  {{path}} ({{label}}, unchanged)", {
+              ts: timestamp(),
+              locale,
+              path: relPathFromCwd,
+              label: contentTypeLabel,
+            })
+          )
+        : undefined
+    );
     totals.filesSkipped = 1;
     totals.filesProcessed = 0;
     return { skipped: true, totals };
@@ -161,7 +165,13 @@ export async function translateTsObjectLiteralFile(
     return { skipped: true, totals };
   }
 
-  console.log(
+  reportFileStart(
+    {
+      locale,
+      path: relPathFromCwd,
+      total: segments.length,
+      translatable: translatable.length,
+    },
     chalk.yellow(
       t("📄 {{locale}} {{path}} ({{label}}): {{count}} segments ({{translatable}} translatable)", {
         plurals: true,
@@ -330,6 +340,12 @@ export async function translateTsObjectLiteralFile(
   totals.segmentsCached = segmentsCached;
   totals.segmentsTranslated = segmentsNew;
   totals.filesProcessed = 1;
+  reportFileDone({
+    locale,
+    path: relPathFromCwd,
+    cached: segmentsCached,
+    translated: translatable.length - segmentsCached,
+  });
   return { skipped: false, totals };
 }
 

@@ -40,9 +40,10 @@ import {
   printTranslationModelSummary,
   localeModelRowsForRun,
 } from "./format.js";
-import { printTranslationRunSummary } from "./translate-summary.js";
+import { printTranslationRunSummary, recordTranslateTotals } from "./translate-summary.js";
 import { safeResolveActiveProvider, localeModelsMapForProvider } from "../core/llm-providers.js";
 import { t } from "../i18n/index.js";
+import { getProgressSession, ttyProgressActive } from "./progress-display.js";
 
 function filterIgnored(files: string[], cwd: string): string[] {
   const ig = loadTranslateIgnore(".translate-ignore", cwd);
@@ -87,6 +88,10 @@ function printTranslateSvgSummary(
   outcome: "success" | "interrupted",
   provider?: string
 ): void {
+  recordTranslateTotals(opts.totalsSink, sum);
+  if (opts.suppressRunSummary) {
+    return;
+  }
   if (outcome === "interrupted") {
     printModelsTryInOrder(models, provider);
     console.log("");
@@ -120,6 +125,7 @@ async function runTranslateSvgBody(
     : undefined;
   const glossary = new Glossary(glossaryUi, glossaryUser, locales, {
     labelCheckSkips: config.glossary?.labelCheckSkips,
+    quiet: Boolean(opts.suppressRunHeader),
   });
   const translationContext = loadTranslationContextFromConfig(config, opts.cwd);
   const noopHitKeys = new Set<string>();
@@ -138,22 +144,24 @@ async function runTranslateSvgBody(
         `\n${t("🌐 Translating {{count}} SVG files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`
       )
   );
-  printTranslationModelSummary({
-    resolvedModels: displayModels,
-    provider: displayProvider,
-    localeModels:
-      displayProvider !== undefined
-        ? localeModelRowsForRun(localeModelsMapForProvider(config, displayProvider), locales)
-        : undefined,
-  });
-  console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+  if (!opts.suppressRunHeader) {
+    printTranslationModelSummary({
+      resolvedModels: displayModels,
+      provider: displayProvider,
+      localeModels:
+        displayProvider !== undefined
+          ? localeModelRowsForRun(localeModelsMapForProvider(config, displayProvider), locales)
+          : undefined,
+    });
+    console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+  }
   console.log(
     chalk.cyan(`${t("SVG output:")} `) + chalk.magenta(`${path.resolve(opts.cwd, svg.outputDir)}`)
   );
-  if (opts.logPath) {
+  if (!opts.suppressRunHeader && opts.logPath) {
     console.log(chalk.cyan(`${t("Output log:")} `) + chalk.magenta(opts.logPath));
   }
-  if (opts.dryRun) {
+  if (!opts.suppressRunHeader && opts.dryRun) {
     console.log(chalk.yellow(`\n${t("⚠️  Dry run mode - no changes will be made")}`));
   }
   console.log("");
@@ -164,12 +172,19 @@ async function runTranslateSvgBody(
     Math.floor(opts.batchConcurrency ?? config.batchConcurrency ?? 4)
   );
 
-  console.log(chalk.cyan(`${t("Locale concurrency:")} `) + chalk.magenta(`${localeConcurrency}`));
-  console.log(
-    chalk.cyan(`${t("Parallel API calls per file:")} `) +
-      chalk.magenta(`${batchConcurrencyEffective}`)
-  );
-  console.log("");
+  if (!opts.suppressRunHeader) {
+    console.log(chalk.cyan(`${t("Locale concurrency:")} `) + chalk.magenta(`${localeConcurrency}`));
+    console.log(
+      chalk.cyan(`${t("Parallel API calls per file:")} `) +
+        chalk.magenta(`${batchConcurrencyEffective}`)
+    );
+    console.log("");
+  }
+
+  getProgressSession()?.beginPhase(t("SVG translation"), {
+    total: totalFileCount * locales.length,
+    unit: t("files"),
+  });
 
   const wallStart = Date.now();
   const cacheMutex = cache && locales.length > 1 ? new AsyncMutex() : undefined;
@@ -290,7 +305,7 @@ async function runTranslateSvgBody(
     }
 
     const localeElapsed = Date.now() - localeStart;
-    if (localeElapsed > 0) {
+    if (localeElapsed > 0 && !ttyProgressActive()) {
       console.log(
         chalk.gray(
           `   ${t("[{{locale}}] Time: {{time}}", {
@@ -312,6 +327,13 @@ async function runTranslateSvgBody(
       runOpts.abortSignal
     );
 
+    getProgressSession()?.endPhase(
+      t("{{count}} files, {{time}}", {
+        plurals: true,
+        count: liveSum.filesProcessed ?? 0,
+        time: formatElapsedMmSs(Date.now() - wallStart),
+      })
+    );
     printTranslateSvgSummary(
       opts,
       liveSum,
@@ -323,6 +345,7 @@ async function runTranslateSvgBody(
     return liveSum;
   } catch (e) {
     if (isRunInterruptedError(e) || runOpts.abortSignal?.aborted) {
+      getProgressSession()?.endPhase(t("interrupted"));
       printTranslateSvgSummary(
         opts,
         liveSum,
@@ -333,6 +356,8 @@ async function runTranslateSvgBody(
       );
       throw isRunInterruptedError(e) ? e : interruptErrorFromSignal(runOpts.abortSignal!);
     }
+    getProgressSession()?.failPhase(e);
+    recordTranslateTotals(opts.totalsSink, liveSum);
     throw e;
   }
 }

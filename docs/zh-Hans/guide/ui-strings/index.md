@@ -1,5 +1,5 @@
 <a id="ui-strings"></a>
-# UI 字符串
+# 界面字符串
 
 `extract`和`translate-ui`的参考，此管道将`t()`调用转换为每个区域设置的目录。首次为应用添加i18n？请从[为JS/TS应用添加i18n](/zh-Hans/guide/add-i18n-to-js)、[为Python应用添加i18n](/zh-Hans/guide/add-i18n-to-python)或[为.NET应用添加i18n](/zh-Hans/guide/add-i18n-to-dotnet)开始。它们涵盖了包装步骤，然后将您引导回此处以完成步骤2至4。
 

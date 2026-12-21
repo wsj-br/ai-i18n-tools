@@ -35,6 +35,7 @@ import { throwIfAbortSignal } from "../utils/run-interrupt.js";
 import { AsyncMutex } from "../utils/concurrency.js";
 import { translationScriptIssue } from "../core/locale-utils.js";
 import { t } from "../i18n/index.js";
+import { reportFileDone, reportFileSkipped, reportFileStart } from "./progress-display.js";
 
 const META_FILENAME = "meta.json";
 const DEFAULT_META_KEYS = ["title", "description"];
@@ -169,11 +170,16 @@ export async function translateFumadocsMetaFiles(
       !opts.checkCache &&
       translatedOutputIsCurrent(outPath, sourceFileMtime)
     ) {
-      if (opts.verbose) {
-        console.log(
-          chalk.gray(t("⏭️  {{locale}} {{path}} (fumadocs-meta, unchanged)", { locale, path: rel }))
-        );
-      }
+      reportFileSkipped(
+        locale,
+        rel,
+        opts.verbose,
+        opts.verbose
+          ? chalk.gray(
+              t("⏭️  {{locale}} {{path}} (fumadocs-meta, unchanged)", { locale, path: rel })
+            )
+          : undefined
+      );
       totals.filesSkipped += 1;
       continue;
     }
@@ -182,7 +188,8 @@ export async function translateFumadocsMetaFiles(
     const segments = jx.extract(content, rel, keyPolicy);
     const translatable = segments.filter((s) => s.translatable);
 
-    console.log(
+    reportFileStart(
+      { locale, path: rel, total: translatable.length, translatable: translatable.length },
       chalk.yellow(
         t("📄 {{locale}} {{path}} (fumadocs-meta): {{count}} segments", {
           plurals: true,
@@ -331,6 +338,12 @@ export async function translateFumadocsMetaFiles(
       totals.filesWritten += 1;
     }
     totals.filesProcessed = (totals.filesProcessed ?? 0) + 1;
+    reportFileDone({
+      locale,
+      path: rel,
+      cached: segmentsCached,
+      translated: translatable.length - segmentsCached,
+    });
   }
 
   return totals;

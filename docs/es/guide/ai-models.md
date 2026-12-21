@@ -110,7 +110,7 @@ Por eso la lista contiene varios ID, los más fuertes primero. El orden en la li
 
 La mayoría de los proyectos solo establecen `translationModels`. Las otras dos listas existen para cuando un tipo de texto o un idioma deba probar primero modelos diferentes.
 
-**Cadenas de la IU.** El `uiModels` opcional se prueba después de cualquier anulación por configuración regional que coincida y antes de `translationModels`. El texto de la IU es corto y visible, por lo que una división común es usar un modelo más potente en esa cadena. `suggest-models --apply` solo escribe `translationModels`.
+**Cadenas de interfaz.** La `uiModels` opcional se intenta después de cualquier anulación por configuración regional coincidente y antes de `translationModels`. El texto de la interfaz es breve y visible, por lo que un modelo más potente en esa cadena es una división común. `suggest-models --apply` escribe solo `translationModels`.
 
 **Una configuración regional.** El `localeModels` opcional asigna una etiqueta BCP-47 a los modelos que se prueban primero para esa configuración regional en todas las canalizaciones (`pt-br` coincide con `pt-BR`). El japonés, el coreano y el chino suelen funcionar mejor con modelos ajustados para esas escrituras, como `z-ai/glm-5.3` y `minimax/minimax-m2.7`, que con un modelo de reserva de uso general. Cuando ninguna entrada coincide, solo se aplican los niveles de canalización superiores.
 

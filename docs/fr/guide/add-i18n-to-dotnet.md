@@ -517,7 +517,7 @@ T("Hello {name}")
 
 `extract` affiche un avertissement pour les trois premiers et s'arrête sur `{name}`. L'[étape suivante](#step-3-check-wrapped-calls) réécrit les trois premiers.
 
-Les espaces réservés restent sous la forme .NET : `{0}`, `{0,-10}`, `{0:C}`. `%` est du texte ordinaire, donc une traduction telle que `10% off` n'est pas un jeton printf. Les doubles accolades (`` et `}}`) sont des accolades littérales et doivent être copiées telles quelles. Plus de formes d'appel : [Appels qui se traduisent](/fr/guide/ui-strings/dotnet#calls-that-translate).
+Les espaces réservés restent sous la forme .NET : `{0}`, `{0,-10}`, `{0:C}`. `%` est du texte ordinaire, donc une traduction telle que `10% off` n'est pas un jeton printf. Les doubles accolades (<code v-pre></code> et `}}`) sont des accolades littérales et doivent être copiées telles quelles. Plus de formes d'appel : [Appels qui se traduisent](/fr/guide/ui-strings/dotnet#calls-that-translate).
 
 XAML et AXAML :
 

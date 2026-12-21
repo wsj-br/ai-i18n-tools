@@ -1,5 +1,5 @@
 <a id="ui-strings"></a>
-# Strings da UI
+# Strings de UI
 
 Referência para `extract` e `translate-ui`, o pipeline que transforma chamadas `t()` em catálogos por localidade. Adicionando i18n a um aplicativo pela primeira vez? Comece em [Adicionar i18n a um aplicativo JS/TS](/pt-BR/guide/add-i18n-to-js), [Adicionar i18n a um aplicativo Python](/pt-BR/guide/add-i18n-to-python) ou [Adicionar i18n a um aplicativo .NET](/pt-BR/guide/add-i18n-to-dotnet). Eles cobrem a etapa de encapsulamento e, em seguida, o enviam de volta aqui para as Etapas 2 a 4.
 

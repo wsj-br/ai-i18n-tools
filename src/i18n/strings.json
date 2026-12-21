@@ -92,7 +92,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4505
+        "line": 4602
       }
     ]
   },
@@ -156,7 +156,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3566
+        "line": 3661
       }
     ]
   },
@@ -189,7 +189,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1028
+        "line": 1038
       }
     ]
   },
@@ -250,8 +250,12 @@
     },
     "locations": [
       {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 127
+      },
+      {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 660
+        "line": 693
       }
     ]
   },
@@ -630,7 +634,11 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1282
+        "line": 810
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 1381
       }
     ]
   },
@@ -696,7 +704,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4024
+        "line": 4119
       }
     ]
   },
@@ -759,7 +767,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 253
+        "line": 258
       }
     ]
   },
@@ -854,7 +862,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1334
+        "line": 1344
       }
     ]
   },
@@ -957,11 +965,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3500
+        "line": 3595
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3568
+        "line": 3663
       }
     ]
   },
@@ -992,11 +1000,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3798
+        "line": 3895
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2539
+        "line": 2619
       }
     ]
   },
@@ -1072,7 +1080,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3416
+        "line": 3511
       }
     ]
   },
@@ -1196,7 +1204,7 @@
     "locations": [
       {
         "file": "src/api/llm-client.ts",
-        "line": 600
+        "line": 601
       }
     ]
   },
@@ -1227,7 +1235,7 @@
     "locations": [
       {
         "file": "src/api/llm-client.ts",
-        "line": 607
+        "line": 608
       }
     ]
   },
@@ -1258,11 +1266,11 @@
     "locations": [
       {
         "file": "src/api/llm-client.ts",
-        "line": 636
+        "line": 657
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 453
+        "line": 484
       }
     ]
   },
@@ -1658,19 +1666,19 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3786
+        "line": 3881
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3850
+        "line": 3945
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3911
+        "line": 4006
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3972
+        "line": 4067
       },
       {
         "file": "src/cli/usage.ts",
@@ -3292,7 +3300,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 128
+        "line": 132
       }
     ]
   },
@@ -3325,7 +3333,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 151
+        "line": 155
       }
     ]
   },
@@ -3388,7 +3396,7 @@
     "locations": [
       {
         "file": "src/cli/doc-shell-ts-translate.ts",
-        "line": 166
+        "line": 176
       }
     ]
   },
@@ -3419,7 +3427,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 336
+        "line": 338
       }
     ]
   },
@@ -3450,7 +3458,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 389
+        "line": 391
       }
     ]
   },
@@ -3481,7 +3489,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 399
+        "line": 401
       }
     ]
   },
@@ -3514,7 +3522,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 438
+        "line": 440
       }
     ]
   },
@@ -3574,7 +3582,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 507
+        "line": 509
       }
     ]
   },
@@ -3607,7 +3615,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 486
+        "line": 528
       }
     ]
   },
@@ -3640,7 +3648,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 599
+        "line": 659
       }
     ]
   },
@@ -3671,7 +3679,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 933
+        "line": 993
       }
     ]
   },
@@ -3702,7 +3710,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 950
+        "line": 1010
       }
     ]
   },
@@ -3733,7 +3741,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1279
+        "line": 1339
       }
     ]
   },
@@ -3766,7 +3774,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1310
+        "line": 1373
       }
     ]
   },
@@ -3799,7 +3807,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1321
+        "line": 1384
       }
     ]
   },
@@ -3859,7 +3867,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1625
+        "line": 1688
       }
     ]
   },
@@ -3919,7 +3927,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1643
+        "line": 1706
       }
     ]
   },
@@ -3952,7 +3960,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1678
+        "line": 1738
       }
     ]
   },
@@ -3983,7 +3991,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1801
+        "line": 1870
       }
     ]
   },
@@ -4014,19 +4022,19 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1936
+        "line": 2005
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2379
+        "line": 2453
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3182
+        "line": 3266
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3447
+        "line": 3536
       }
     ]
   },
@@ -4059,15 +4067,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1967
+        "line": 2038
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2410
+        "line": 2486
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2821
+        "line": 2902
       }
     ]
   },
@@ -4127,7 +4135,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1988
+        "line": 2059
       }
     ]
   },
@@ -4158,15 +4166,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2103
+        "line": 2174
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2546
+        "line": 2622
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2930
+        "line": 3011
       }
     ]
   },
@@ -4226,7 +4234,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2435
+        "line": 2511
       }
     ]
   },
@@ -4257,7 +4265,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2841
+        "line": 2921
       }
     ]
   },
@@ -4317,7 +4325,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2853
+        "line": 2934
       }
     ]
   },
@@ -4350,11 +4358,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3133
+        "line": 3217
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3741
+        "line": 3836
       }
     ]
   },
@@ -4387,7 +4395,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3212
+        "line": 3298
       }
     ]
   },
@@ -4447,7 +4455,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3231
+        "line": 3317
       }
     ]
   },
@@ -4480,7 +4488,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3477
+        "line": 3568
       }
     ]
   },
@@ -4540,7 +4548,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3521
+        "line": 3613
       }
     ]
   },
@@ -4571,7 +4579,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3767
+        "line": 3862
       }
     ]
   },
@@ -4602,7 +4610,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3771
+        "line": 3866
       }
     ]
   },
@@ -4635,11 +4643,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3797
+        "line": 3894
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2538
+        "line": 2618
       }
     ]
   },
@@ -4672,11 +4680,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3801
+        "line": 3898
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2542
+        "line": 2622
       }
     ]
   },
@@ -4707,7 +4715,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3888
+        "line": 3988
       }
     ]
   },
@@ -4770,7 +4778,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3901
+        "line": 4001
       }
     ]
   },
@@ -4830,11 +4838,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3912
+        "line": 4012
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 602
+        "line": 630
       }
     ]
   },
@@ -4894,7 +4902,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3933
+        "line": 4033
       }
     ]
   },
@@ -4954,15 +4962,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3937
+        "line": 4037
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3938
+        "line": 4038
       },
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 138
+        "line": 144
       }
     ]
   },
@@ -5022,7 +5030,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3938
+        "line": 4038
       }
     ]
   },
@@ -5053,7 +5061,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3954
+        "line": 4055
       }
     ]
   },
@@ -5084,7 +5092,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3957
+        "line": 4058
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 100
       }
     ]
   },
@@ -5147,11 +5159,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3959
+        "line": 4060
       },
       {
         "file": "src/cli/purge-locale.ts",
         "line": 405
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 102
       }
     ]
   },
@@ -5214,7 +5230,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3964
+        "line": 4065
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 107
       }
     ]
   },
@@ -5245,7 +5265,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3972
+        "line": 4074
       }
     ]
   },
@@ -5276,7 +5296,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3975
+        "line": 4077
       }
     ]
   },
@@ -5307,7 +5327,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3978
+        "line": 4080
       }
     ]
   },
@@ -5338,7 +5358,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3992
+        "line": 4095
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 146
       }
     ]
   },
@@ -5369,7 +5393,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3994
+        "line": 4097
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 153
       }
     ]
   },
@@ -5400,7 +5428,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3997
+        "line": 4100
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 157
       }
     ]
   },
@@ -5431,7 +5463,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4000
+        "line": 4103
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 161
       }
     ]
   },
@@ -5462,7 +5498,85 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4003
+        "line": 4106
+      },
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 174
+      }
+    ]
+  },
+  "a616318e": {
+    "source": "Documentation translation",
+    "translated": {
+      "es": "Traducción de documentación",
+      "fr": "Traduction de la documentation",
+      "de": "Übersetzung der Dokumentation",
+      "hi": "दस्तावेज़ीकरण अनुवाद",
+      "zh-Hans": "文档翻译",
+      "ja": "ドキュメントの翻訳",
+      "ko": "문서 번역",
+      "pt-BR": "Tradução da documentação",
+      "zh-Hant": "文件翻譯"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/doc-translate.ts",
+        "line": 4113
+      }
+    ]
+  },
+  "45b96339": {
+    "source": "files",
+    "translated": {
+      "es": "archivos",
+      "fr": "fichiers",
+      "de": "Dateien",
+      "hi": "फ़ाइलें",
+      "zh-Hans": "文件",
+      "ja": "ファイル",
+      "ko": "파일",
+      "pt-BR": "arquivos",
+      "zh-Hant": "檔案"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/doc-translate.ts",
+        "line": 4116
+      },
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 278
+      },
+      {
+        "file": "src/cli/translate-json-run.ts",
+        "line": 370
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 186
       }
     ]
   },
@@ -5493,7 +5607,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4385
+        "line": 4496
       }
     ]
   },
@@ -5526,7 +5640,121 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4433
+        "line": 4544
+      }
+    ]
+  },
+  "1b0898a5": {
+    "plural": true,
+    "source": "{{count}} files, {{time}}",
+    "translated": {
+      "en-GB": {
+        "one": "{{count}} file, {{time}}",
+        "other": "{{count}} files, {{time}}"
+      },
+      "es": {
+        "one": "{{count}} archivo, {{time}}",
+        "many": "{{count}} de archivos, {{time}}",
+        "other": "{{count}} archivos, {{time}}"
+      },
+      "fr": {
+        "one": "{{count}} fichier, {{time}}",
+        "many": "{{count}} de fichiers, {{time}}",
+        "other": "{{count}} fichiers, {{time}}"
+      },
+      "de": {
+        "one": "{{count}} Datei, {{time}}",
+        "other": "{{count}} Dateien, {{time}}"
+      },
+      "hi": {
+        "one": "{{count}} फ़ाइल, {{time}}",
+        "other": "{{count}} फ़ाइलें, {{time}}"
+      },
+      "zh-Hans": {
+        "other": "{{count}} 个文件，{{time}}"
+      },
+      "ko": {
+        "other": "파일 {{count}}개, {{time}}"
+      },
+      "ja": {
+        "other": "{{count}}個のファイル、{{time}}"
+      },
+      "pt-BR": {
+        "one": "{{count}} arquivo, {{time}}",
+        "many": "{{count}} de arquivos, {{time}}",
+        "other": "{{count}} arquivos, {{time}}"
+      },
+      "zh-Hant": {
+        "other": "{{count}} 個檔案，{{time}}"
+      }
+    },
+    "models": {
+      "en-GB": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/doc-translate.ts",
+        "line": 4587
+      },
+      {
+        "file": "src/cli/translate-json-run.ts",
+        "line": 420
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 331
+      }
+    ]
+  },
+  "fadb7676": {
+    "source": "interrupted",
+    "translated": {
+      "es": "interrumpido",
+      "fr": "interrompu",
+      "de": "unterbrochen",
+      "hi": "बाधित",
+      "zh-Hans": "已中断",
+      "ja": "中断されました",
+      "ko": "중단됨",
+      "pt-BR": "interrompido",
+      "zh-Hant": "已中斷"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/doc-translate.ts",
+        "line": 4598
+      },
+      {
+        "file": "src/cli/translate-json-run.ts",
+        "line": 438
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 348
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 1712
       }
     ]
   },
@@ -9025,7 +9253,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1261
+        "line": 1271
       }
     ]
   },
@@ -9060,7 +9288,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1263
+        "line": 1273
       }
     ]
   },
@@ -9528,7 +9756,7 @@
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 276
+        "line": 290
       }
     ]
   },
@@ -9596,7 +9824,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 368
+        "line": 377
       }
     ]
   },
@@ -10299,7 +10527,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-meta-translate.ts",
-        "line": 174
+        "line": 179
       }
     ]
   },
@@ -10362,7 +10590,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-meta-translate.ts",
-        "line": 187
+        "line": 194
       }
     ]
   },
@@ -10395,7 +10623,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 133
+        "line": 134
       }
     ]
   },
@@ -10428,7 +10656,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 155
+        "line": 156
       }
     ]
   },
@@ -10461,7 +10689,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 228
+        "line": 232
       }
     ]
   },
@@ -10524,7 +10752,7 @@
     "locations": [
       {
         "file": "src/cli/fumadocs-ui-catalog.ts",
-        "line": 245
+        "line": 250
       }
     ]
   },
@@ -10602,7 +10830,7 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4595
+        "line": 4692
       }
     ]
   },
@@ -11791,11 +12019,11 @@
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3377
+        "line": 3472
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4741
+        "line": 4838
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -12565,7 +12793,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 194
+        "line": 203
       }
     ]
   },
@@ -12598,7 +12826,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 237
+        "line": 246
       }
     ]
   },
@@ -12631,7 +12859,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 422
+        "line": 431
       }
     ]
   },
@@ -12664,7 +12892,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 452
+        "line": 461
       }
     ]
   },
@@ -12697,7 +12925,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 479
+        "line": 488
       }
     ]
   },
@@ -12730,7 +12958,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 499
+        "line": 508
       }
     ]
   },
@@ -12763,7 +12991,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 510
+        "line": 519
       }
     ]
   },
@@ -12796,7 +13024,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 518
+        "line": 527
       }
     ]
   },
@@ -12829,38 +13057,38 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 519
+        "line": 528
       }
     ]
   },
-  "02b10cdf": {
-    "source": "More detail:\n  ai-i18n-tools <command> --help          all options for that command\n  ai-i18n-tools help <command>            same output\n\nTarget locales (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, and export-ui-xliff accept\n  -l, --locale <codes> with comma-separated BCP-47 codes (e.g. de,fr,pt-BR).\n  When omitted, defaults come from config and ui-languages.json (see docs).\n\n  proofread-ui uses -l, --locale <code> for a single source locale to review.\n\nRelated globals (every command): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nProvider override (-P / --provider):\n  On translation commands, selects the active LLM provider for this run, overriding the config\n  \"provider\" key. The name must be configured under \"providers\" (e.g. -P openai).\n  On init, -P / --provider is required and selects which built-in preset to scaffold.",
+  "88c60a2a": {
+    "source": "More detail:\n  ai-i18n-tools <command> --help          all options for that command\n  ai-i18n-tools help <command>            same output\n\nTarget locales (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, and export-ui-xliff accept\n  -l, --locale <codes> with comma-separated BCP-47 codes (e.g. de,fr,pt-BR).\n  When omitted, defaults come from config and ui-languages.json (see docs).\n\n  proofread-ui uses -l, --locale <code> for a single source locale to review.\n\nRelated globals (every command): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nProvider override (-P / --provider):\n  On translation commands, selects the active LLM provider for this run, overriding the config\n  \"provider\" key. The name must be configured under \"providers\" (e.g. -P openai).\n  On init, -P / --provider is required and selects which built-in preset to scaffold.",
     "translated": {
-      "de": "Mehr Details:\n  ai-i18n-tools <command> --help          alle Optionen für diesen Befehl\n  ai-i18n-tools help <command>            gleiche Ausgabe\n\nZiel-Locales (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui und export-ui-xliff akzeptieren\n  -l, --locale <codes> mit kommagetrennten BCP-47-Codes (z. B. de,fr,pt-BR).\n  Wenn weggelassen, stammen die Standardwerte aus der Konfiguration und ui-languages.json (siehe Dokumentation).\n\n  proofread-ui verwendet -l, --locale <code> für eine einzelne Quell-Locale zur Überprüfung.\n\nZugehörige globale Optionen (jeder Befehl): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nAnbieter-Überschreibung (-P / --provider):\n  Bei Übersetzungsbefehlen wählt dies den aktiven LLM-Anbieter für diesen Lauf aus und überschreibt den Konfigurationsschlüssel „provider“.\n  Der Name muss unter „providers“ konfiguriert sein (z. B. -P openai).\n  Bei init ist -P / --provider erforderlich und wählt aus, welches integrierte Preset erstellt werden soll.",
-      "fr": "Plus de détails :\n  ai-i18n-tools <command> --help          toutes les options pour cette commande\n  ai-i18n-tools help <command>            même sortie\n\nLocales cibles (-l / --locale) :\n  translate-docs, translate-svg, translate-ui, sync, sync-ui et export-ui-xliff acceptent\n  -l, --locale <codes> avec des codes BCP-47 séparés par des virgules (par ex. de,fr,pt-BR).\n  Si omis, les valeurs par défaut proviennent de la configuration et de ui-languages.json (voir la documentation).\n\n  proofread-ui utilise -l, --locale <code> pour une seule locale source à réviser.\n\nOptions globales associées (toutes les commandes) : -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nSurcharge du fournisseur (-P / --provider) :\n  Sur les commandes de traduction, sélectionne le fournisseur LLM actif pour cette exécution, remplaçant la clé de configuration\n  \"provider\". Le nom doit être configuré sous \"providers\" (par ex. -P openai).\n  Lors de l'initialisation, -P / --provider est requis et sélectionne le préréglage intégré à échafauder.",
-      "es": "Más detalles:\n  ai-i18n-tools <command> --help          todas las opciones para ese comando\n  ai-i18n-tools help <command>            misma salida\n\nConfiguraciones regionales de destino (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui y export-ui-xliff aceptan\n  -l, --locale <codes> con códigos BCP-47 separados por comas (ej. de,fr,pt-BR).\n  Cuando se omite, los valores predeterminados provienen de la configuración y ui-languages.json (ver documentación).\n\n  proofread-ui usa -l, --locale <code> para una única configuración regional de origen a revisar.\n\nGlobales relacionados (todos los comandos): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nAnulación del proveedor (-P / --provider):\n  En los comandos de traducción, selecciona el proveedor LLM activo para esta ejecución, anulando la clave\n  \"provider\" de la configuración. El nombre debe configurarse en \"providers\" (ej. -P openai).\n  En init, -P / --provider es obligatorio y selecciona qué preajuste integrado se debe andamiar.",
-      "hi": "अधिक जानकारी:\n  ai-i18n-tools <command> --help          उस कमांड के लिए सभी विकल्प\n  ai-i18n-tools help <command>            वही आउटपुट\n\nलक्ष्य लोकेल (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, और export-ui-xliff स्वीकार करते हैं\n  -l, --locale <codes> कॉमा-सेपरेटेड BCP-47 कोड के साथ (उदा. de,fr,pt-BR)।\n  जब छोड़ा जाता है, तो डिफ़ॉल्ट कॉन्फ़िग और ui-languages.json से आते हैं (दस्तावेज़ देखें)।\n\n  proofread-ui समीक्षा के लिए एक एकल स्रोत लोकेल के लिए -l, --locale <code> का उपयोग करता है।\n\nसंबंधित वैश्विक (हर कमांड): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nप्रदाता ओवरराइड (-P / --provider):\n  अनुवाद कमांड पर, यह इस रन के लिए सक्रिय LLM प्रदाता का चयन करता है, कॉन्फ़िग\n  \"provider\" कुंजी को ओवरराइड करता है। नाम को \"providers\" के तहत कॉन्फ़िगर किया जाना चाहिए (उदा. -P openai)।\n  इनिट पर, -P / --provider आवश्यक है और यह चुनता है कि किस बिल्ट-इन प्रीसेट को स्केफ़ोल्ड करना है।",
-      "pt-BR": "Mais detalhes:\n  ai-i18n-tools <comando> --help          todas as opções para esse comando\n  ai-i18n-tools help <comando>            mesma saída\n\nLocales de destino (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui e export-ui-xliff aceitam\n  -l, --locale <códigos> com códigos BCP-47 separados por vírgulas (ex: de,fr,pt-BR).\n  Quando omitido, os padrões vêm da configuração e de ui-languages.json (consulte a documentação).\n\n  proofread-ui usa -l, --locale <code> para um único locale de origem para revisão.\n\nGlobais relacionados (todos os comandos): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\nSubstituição do provedor (-P / --provider):\n  Em comandos de tradução, seleciona o provedor LLM ativo para esta execução, substituindo a chave \"provider\" da configuração.\n  O nome deve ser configurado em \"providers\" (ex: -P openai).\n  Na inicialização, -P / --provider é obrigatório e seleciona qual predefinição integrada será usada para o scaffolding.",
-      "zh-Hans": "更多详情：\n  ai-i18n-tools <command> --help          该命令的所有选项\n  ai-i18n-tools help <command>            相同输出\n\n目标语言环境 (-l / --locale)：\n  translate-docs, translate-svg, translate-ui, sync, sync-ui 和 export-ui-xliff 接受\n  -l, --locale <codes>，使用逗号分隔的 BCP-47 代码（例如 de,fr,pt-BR）。\n  如果省略，则默认值来自配置和 ui-languages.json（请参阅文档）。\n\n  proofread-ui 使用 -l, --locale <code> 指定单个源语言环境进行审阅。\n\n相关全局选项（所有命令）：-c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed。\n\n提供商覆盖 (-P / --provider)：\n  在翻译命令中，选择本次运行的活动 LLM 提供商，覆盖配置中的“provider”键。\n  名称必须在“providers”下配置（例如 -P openai）。\n  在 init 命令中，-P / --provider 是必需的，用于选择要搭建的内置预设。",
-      "ko": "자세히 보기:\n  ai-i18n-tools <command> --help          해당 명령어의 모든 옵션\n  ai-i18n-tools help <command>            동일한 출력\n\n대상 로케일 (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, export-ui-xliff는 다음을 지원합니다.\n  -l, --locale <codes> (쉼표로 구분된 BCP-47 코드, 예: de,fr,pt-BR).\n  생략하면, 구성 및 ui-languages.json에서 기본값을 가져옵니다 (문서 참조).\n\n  proofread-ui는 단일 소스 로케일 검토를 위해 -l, --locale <code>를 사용합니다.\n\n관련 전역 설정 (모든 명령어): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.\n\n공급자 재정의 (-P / --provider):\n  번역 명령어에서, 이 실행을 위한 활성 LLM 공급자를 선택하여 구성의 \"provider\" 키를 재정의합니다.\n  이름은 \"providers\" 아래에 구성되어야 합니다 (예: -P openai).\n  초기화 시, -P / --provider는 필수이며 어떤 내장 사전 설정을 스캐폴드할지 선택합니다.",
-      "ja": "詳細:\n  ai-i18n-tools <command> --help          そのコマンドのすべてのオプション\n  ai-i18n-tools help <command>            同じ出力\n\nターゲットロケール (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, および export-ui-xliff は\n  カンマ区切りのBCP-47コード (-l, --locale <codes>) に対応しています (例: de,fr,pt-BR)。\n  省略した場合、設定と ui-languages.json からデフォルト値が取得されます (ドキュメントを参照)。\n\n  proofread-ui は、レビューする単一のソースロケールに -l, --locale <code> を使用します。\n\n関連するグローバルオプション (すべてのコマンド): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed。\n\nプロバイダーのオーバーライド (-P / --provider):\n  翻訳コマンドでは、この実行のアクティブなLLMプロバイダーを選択し、設定の「provider」キーを上書きします。\n  名前は「providers」の下で設定する必要があります (例: -P openai)。\n  init では、-P / --provider は必須であり、どの組み込みプリセットをスキャフォールドするかを選択します。",
-      "zh-Hant": "更多詳細資訊：\n  ai-i18n-tools <command> --help          該指令的所有選項\n  ai-i18n-tools help <command>            相同輸出\n\n目標語言環境 (-l / --locale)：\n  translate-docs、translate-svg、translate-ui、sync、sync-ui 和 export-ui-xliff 接受\n  -l, --locale <codes>，其為逗號分隔的 BCP-47 程式碼（例如 de,fr,pt-BR）。\n  省略時，預設值來自設定和 ui-languages.json（請參閱說明文件）。\n\n  proofread-ui 使用 -l, --locale <code> 來審閱單一來源語言環境。\n\n相關全域設定（所有指令）：-c/--config、-v/--verbose、-P/--provider、-w/--write-logs、--debug-failed。\n\n供應商覆寫 (-P / --provider)：\n  在翻譯指令上，選取本次執行的作用中 LLM 供應商，覆寫設定中的「provider」鍵。\n  名稱必須在「providers」下設定（例如 -P openai）。\n  在 init 上，-P / --provider 為必填項，並選取要建立的內建預設集。"
+      "de": "Weitere Details:\n  ai-i18n-tools <command> --help          alle Optionen für diesen Befehl\n  ai-i18n-tools help <command>            gleiche Ausgabe\n\nZielsprachen (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui und export-ui-xliff akzeptieren\n  -l, --locale <codes> mit durch Kommas getrennten BCP-47-Codes (z. B. de,fr,pt-BR).\n  Wenn nicht angegeben, stammen die Standardwerte aus der Konfiguration und ui-languages.json (siehe Dokumentation).\n\n  proofread-ui verwendet -l, --locale <code> für eine einzelne Quellsprache zur Überprüfung.\n\nVerwandte globale Optionen (für jeden Befehl): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nAnbieter überschreiben (-P / --provider):\n  Bei Übersetzungsbefehlen wählt dies den aktiven LLM-Anbieter für diesen Durchlauf aus und überschreibt den Konfigurationsschlüssel\n  \"provider\". Der Name muss unter \"providers\" konfiguriert sein (z. B. -P openai).\n  Bei init ist -P / --provider erforderlich und legt fest, welche integrierte Vorlage erstellt wird.",
+      "fr": "Plus de détails :\n  ai-i18n-tools <command> --help          toutes les options de cette commande\n  ai-i18n-tools help <command>            même résultat\n\nLocales cibles (-l / --locale) :\n  translate-docs, translate-svg, translate-ui, sync, sync-ui et export-ui-xliff acceptent\n  -l, --locale <codes> avec des codes BCP-47 séparés par des virgules (p. ex. de,fr,pt-BR).\n  En cas d'omission, les valeurs par défaut proviennent de la configuration et de ui-languages.json (voir la documentation).\n\n  proofread-ui utilise -l, --locale <code> pour une seule locale source à relire.\n\nOptions globales associées (toutes les commandes) : -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nRemplacement du fournisseur (-P / --provider) :\n  Pour les commandes de traduction, sélectionne le fournisseur LLM actif pour cette exécution, en remplaçant la clé\n  \"provider\" de la configuration. Le nom doit être configuré sous \"providers\" (p. ex. -P openai).\n  Pour init, -P / --provider est obligatoire et sélectionne le préréglage intégré à générer.",
+      "es": "Más detalles:\n  ai-i18n-tools <command> --help          todas las opciones de ese comando\n  ai-i18n-tools help <command>            misma salida\n\nIdiomas de destino (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui y export-ui-xliff aceptan\n  -l, --locale <codes> con códigos BCP-47 separados por comas (p. ej., de,fr,pt-BR).\n  Si se omite, los valores predeterminados proceden de la configuración y de ui-languages.json (consulte la documentación).\n\n  proofread-ui usa -l, --locale <code> para un único idioma de origen que se desea revisar.\n\nOpciones globales relacionadas (todos los comandos): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nSustitución del proveedor (-P / --provider):\n  En los comandos de traducción, selecciona el proveedor de LLM activo para esta ejecución, sustituyendo la clave\n  \"provider\" de la configuración. El nombre debe estar configurado en \"providers\" (p. ej., -P openai).\n  En init, -P / --provider es obligatorio y selecciona qué preajuste integrado se generará.",
+      "hi": "अधिक विवरण:\n  ai-i18n-tools <command> --help          उस कमांड के सभी विकल्प\n  ai-i18n-tools help <command>            वही आउटपुट\n\nलक्ष्य लोकेल (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui और export-ui-xliff\n  -l, --locale <codes> स्वीकार करते हैं, जिसमें अल्पविराम से अलग किए गए BCP-47 कोड होते हैं (जैसे de,fr,pt-BR)।\n  छोड़ने पर, डिफ़ॉल्ट मान कॉन्फ़िग और ui-languages.json से लिए जाते हैं (दस्तावेज़ देखें)।\n\n  proofread-ui समीक्षा के लिए एकल स्रोत लोकेल हेतु -l, --locale <code> का उपयोग करता है।\n\nसंबंधित ग्लोबल विकल्प (हर कमांड के लिए): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nप्रदाता ओवरराइड (-P / --provider):\n  अनुवाद कमांड में, यह इस रन के लिए सक्रिय LLM प्रदाता चुनता है और कॉन्फ़िग की\n  \"provider\" कुंजी को ओवरराइड करता है। नाम \"providers\" के अंतर्गत कॉन्फ़िगर किया होना चाहिए (जैसे -P openai)।\n  init पर, -P / --provider आवश्यक है और यह चुनता है कि कौन सा बिल्ट-इन प्रीसेट बनाया जाए।",
+      "zh-Hans": "更多详情：\n  ai-i18n-tools <command> --help          查看该命令的所有选项\n  ai-i18n-tools help <command>            输出相同\n\n目标语言区域（-l / --locale）：\n  translate-docs、translate-svg、translate-ui、sync、sync-ui 和 export-ui-xliff 均接受\n  -l, --locale <codes>，值为以逗号分隔的 BCP-47 代码（例如 de,fr,pt-BR）。\n  省略时，默认值来自配置和 ui-languages.json（参见文档）。\n\n  proofread-ui 使用 -l, --locale <code> 指定要审校的单个源语言区域。\n\n相关全局选项（适用于所有命令）：-c/--config、-v/--verbose、-P/--provider、-w/--write-logs、--progress、--debug-failed。\n\n提供商覆盖（-P / --provider）：\n  在翻译命令中，为本次运行选择当前使用的 LLM 提供商，并覆盖配置中的\n  \"provider\" 键。该名称必须已在 \"providers\" 下配置（例如 -P openai）。\n  在 init 命令中，必须使用 -P / --provider，用于选择要生成的内置预设。",
+      "pt-BR": "Mais detalhes:\n  ai-i18n-tools <command> --help          todas as opções desse comando\n  ai-i18n-tools help <command>            mesma saída\n\nIdiomas de destino (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui e export-ui-xliff aceitam\n  -l, --locale <codes> com códigos BCP-47 separados por vírgula (por exemplo, de,fr,pt-BR).\n  Quando omitido, os padrões vêm da configuração e de ui-languages.json (consulte a documentação).\n\n  proofread-ui usa -l, --locale <code> para um único idioma de origem a revisar.\n\nOpções globais relacionadas (todos os comandos): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\nSubstituição de provedor (-P / --provider):\n  Em comandos de tradução, seleciona o provedor de LLM ativo para esta execução, substituindo a chave\n  \"provider\" da configuração. O nome deve estar configurado em \"providers\" (por exemplo, -P openai).\n  Em init, -P / --provider é obrigatório e seleciona qual predefinição integrada será gerada.",
+      "ja": "詳細:\n  ai-i18n-tools <command> --help          そのコマンドのすべてのオプション\n  ai-i18n-tools help <command>            同じ内容を表示\n\n対象ロケール (-l / --locale):\n  translate-docs、translate-svg、translate-ui、sync、sync-ui、export-ui-xliff は\n  -l, --locale <codes> を指定でき、BCP-47 コードをカンマ区切りで指定します (例: de,fr,pt-BR)。\n  省略した場合、デフォルト値は設定と ui-languages.json から取得されます (ドキュメントを参照)。\n\n  proofread-ui は -l, --locale <code> を使用し、校正する単一のソースロケールを指定します。\n\n関連するグローバルオプション (全コマンド共通): -c/--config、-v/--verbose、-P/--provider、-w/--write-logs、--progress、--debug-failed。\n\nプロバイダーの上書き (-P / --provider):\n  翻訳コマンドでは、今回の実行で使用する LLM プロバイダーを選択し、設定の\n  \"provider\" キーより優先されます。指定する名前は \"providers\" に設定されている必要があります (例: -P openai)。\n  init では -P / --provider が必須で、スキャフォールドする組み込みプリセットを選択します。",
+      "ko": "자세한 정보:\n  ai-i18n-tools <command> --help          해당 명령어의 모든 옵션\n  ai-i18n-tools help <command>            동일한 출력\n\n대상 로캘 (-l / --locale):\n  translate-docs, translate-svg, translate-ui, sync, sync-ui, export-ui-xliff는\n  쉼표로 구분된 BCP-47 코드(예: de,fr,pt-BR)와 함께 -l, --locale <codes>를 사용할 수 있습니다.\n  생략하면 설정 및 ui-languages.json의 기본값이 사용됩니다(문서 참조).\n\n  proofread-ui는 검토할 단일 원본 로캘에 -l, --locale <code>를 사용합니다.\n\n관련 전역 옵션(모든 명령어): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.\n\n공급자 재정의 (-P / --provider):\n  번역 명령어에서 이번 실행에 사용할 LLM 공급자를 선택하며, 설정의\n  \"provider\" 키를 재정의합니다. 이름은 \"providers\"에 구성되어 있어야 합니다(예: -P openai).\n  init에서는 -P / --provider가 필수이며, 생성할 기본 제공 프리셋을 선택합니다.",
+      "zh-Hant": "更多詳細資訊:\n  ai-i18n-tools <command> --help          該指令的所有選項\n  ai-i18n-tools help <command>            輸出內容相同\n\n目標語言代碼 (-l / --locale):\n  translate-docs、translate-svg、translate-ui、sync、sync-ui 和 export-ui-xliff 接受\n  -l, --locale <codes>,可使用以逗號分隔的 BCP-47 代碼 (例如 de,fr,pt-BR)。\n  省略時,預設值取自設定檔和 ui-languages.json (請參閱文件)。\n\n  proofread-ui 使用 -l, --locale <code> 指定單一要審閱的來源語言代碼。\n\n相關全域選項 (適用於所有指令): -c/--config、-v/--verbose、-P/--provider、-w/--write-logs、--progress、--debug-failed。\n\n供應商覆寫 (-P / --provider):\n  在翻譯指令中,為本次執行選擇使用中的 LLM 供應商,並覆寫設定檔中的\n  \"provider\" 鍵。該名稱必須已在 \"providers\" 下設定 (例如 -P openai)。\n  在 init 中,必須提供 -P / --provider,用於選擇要建立的內建預設範本。"
     },
     "models": {
-      "de": "gemini-2.5-flash",
-      "fr": "gemini-2.5-flash",
-      "es": "gemini-2.5-flash",
-      "hi": "gemini-2.5-flash",
-      "pt-BR": "gemini-2.5-flash",
-      "zh-Hans": "gemini-2.5-flash",
-      "ko": "gemini-2.5-flash",
-      "ja": "gemini-2.5-flash",
-      "zh-Hant": "gemini-2.5-flash"
+      "de": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
     },
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 559
+        "line": 568
       }
     ]
   },
@@ -12891,7 +13119,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 582
+        "line": 591
       }
     ]
   },
@@ -12924,7 +13152,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 589
+        "line": 598
       }
     ]
   },
@@ -12957,11 +13185,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 590
+        "line": 599
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1046
+        "line": 1056
       }
     ]
   },
@@ -12994,7 +13222,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 591
+        "line": 600
       }
     ]
   },
@@ -13027,7 +13255,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 594
+        "line": 603
       }
     ]
   },
@@ -13060,7 +13288,38 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 600
+        "line": 609
+      }
+    ]
+  },
+  "00cbaffc": {
+    "source": "Progress display: auto, tty, or plain (default: auto)",
+    "translated": {
+      "es": "Visualización del progreso: auto, tty o plain (predeterminado: auto)",
+      "fr": "Affichage de la progression : auto, tty ou plain (par défaut : auto)",
+      "de": "Fortschrittsanzeige: auto, tty oder plain (Standard: auto)",
+      "hi": "प्रोग्रेस डिस्प्ले: auto, tty या plain (डिफ़ॉल्ट: auto)",
+      "zh-Hans": "进度显示：auto、tty 或 plain（默认：auto）",
+      "ja": "進行状況の表示: auto、tty、plain(デフォルト: auto)",
+      "ko": "진행률 표시: auto, tty 또는 plain (기본값: auto)",
+      "pt-BR": "Exibição do progresso: auto, tty ou plain (padrão: auto)",
+      "zh-Hant": "進度顯示：auto、tty 或 plain（預設：auto）"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/index.ts",
+        "line": 611
       }
     ]
   },
@@ -13091,7 +13350,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 604
+        "line": 614
       }
     ]
   },
@@ -13124,7 +13383,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 611
+        "line": 621
       }
     ]
   },
@@ -13155,7 +13414,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 613
+        "line": 623
       }
     ]
   },
@@ -13188,7 +13447,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 617
+        "line": 627
       }
     ]
   },
@@ -13219,7 +13478,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 693
+        "line": 703
       }
     ]
   },
@@ -13252,7 +13511,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 704
+        "line": 714
       }
     ]
   },
@@ -13283,7 +13542,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 711
+        "line": 721
       }
     ]
   },
@@ -13316,11 +13575,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 712
+        "line": 722
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4262
+        "line": 4359
       }
     ]
   },
@@ -13351,7 +13610,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 736
+        "line": 746
       }
     ]
   },
@@ -13382,7 +13641,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 744
+        "line": 754
       }
     ]
   },
@@ -13413,7 +13672,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 746
+        "line": 756
       }
     ]
   },
@@ -13444,7 +13703,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 747
+        "line": 757
       }
     ]
   },
@@ -13475,7 +13734,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 748
+        "line": 758
       }
     ]
   },
@@ -13506,7 +13765,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 751
+        "line": 761
       }
     ]
   },
@@ -13537,7 +13796,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 785
+        "line": 795
       }
     ]
   },
@@ -13568,7 +13827,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 796
+        "line": 806
       }
     ]
   },
@@ -13599,11 +13858,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 802
+        "line": 812
       },
       {
         "file": "src/cli/index.ts",
-        "line": 833
+        "line": 843
       }
     ]
   },
@@ -13634,7 +13893,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 819
+        "line": 829
       }
     ]
   },
@@ -13665,7 +13924,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 827
+        "line": 837
       }
     ]
   },
@@ -13696,7 +13955,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 850
+        "line": 860
       }
     ]
   },
@@ -13727,7 +13986,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 859
+        "line": 869
       }
     ]
   },
@@ -13758,7 +14017,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 865
+        "line": 875
       }
     ]
   },
@@ -13789,7 +14048,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 870
+        "line": 880
       }
     ]
   },
@@ -13820,7 +14079,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 873
+        "line": 883
       }
     ]
   },
@@ -13851,7 +14110,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 876
+        "line": 886
       }
     ]
   },
@@ -13882,7 +14141,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 879
+        "line": 889
       }
     ]
   },
@@ -13913,7 +14172,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 882
+        "line": 892
       }
     ]
   },
@@ -13944,7 +14203,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 887
+        "line": 897
       }
     ]
   },
@@ -13975,7 +14234,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 893
+        "line": 903
       }
     ]
   },
@@ -14006,7 +14265,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 897
+        "line": 907
       }
     ]
   },
@@ -14037,7 +14296,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 903
+        "line": 913
       }
     ]
   },
@@ -14068,7 +14327,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 960
+        "line": 970
       }
     ]
   },
@@ -14101,7 +14360,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 972
+        "line": 982
       }
     ]
   },
@@ -14132,7 +14391,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 978
+        "line": 988
       }
     ]
   },
@@ -14165,7 +14424,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 982
+        "line": 992
       }
     ]
   },
@@ -14198,7 +14457,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 983
+        "line": 993
       }
     ]
   },
@@ -14231,7 +14490,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 984
+        "line": 994
       }
     ]
   },
@@ -14264,7 +14523,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 987
+        "line": 997
       }
     ]
   },
@@ -14297,7 +14556,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1014
+        "line": 1024
       }
     ]
   },
@@ -14330,7 +14589,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1024
+        "line": 1034
       }
     ]
   },
@@ -14363,7 +14622,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1035
+        "line": 1045
       }
     ]
   },
@@ -14396,7 +14655,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1044
+        "line": 1054
       }
     ]
   },
@@ -14427,7 +14686,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1049
+        "line": 1059
       }
     ]
   },
@@ -14460,7 +14719,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1054
+        "line": 1064
       }
     ]
   },
@@ -14491,7 +14750,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1057
+        "line": 1067
       }
     ]
   },
@@ -14522,7 +14781,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1062
+        "line": 1072
       }
     ]
   },
@@ -14553,7 +14812,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1066
+        "line": 1076
       }
     ]
   },
@@ -14584,7 +14843,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1095
+        "line": 1105
       }
     ]
   },
@@ -14615,7 +14874,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1133
+        "line": 1143
       }
     ]
   },
@@ -14648,7 +14907,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1144
+        "line": 1154
       }
     ]
   },
@@ -14679,7 +14938,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1151
+        "line": 1161
       }
     ]
   },
@@ -14710,7 +14969,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1154
+        "line": 1164
       }
     ]
   },
@@ -14741,7 +15000,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1158
+        "line": 1168
       }
     ]
   },
@@ -14772,7 +15031,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1189
+        "line": 1199
       }
     ]
   },
@@ -14803,7 +15062,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1191
+        "line": 1201
       }
     ]
   },
@@ -14834,7 +15093,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1215
+        "line": 1225
       }
     ]
   },
@@ -14865,7 +15124,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1217
+        "line": 1227
       }
     ]
   },
@@ -14896,7 +15155,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1230
+        "line": 1240
       }
     ]
   },
@@ -14929,7 +15188,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1256
+        "line": 1266
       }
     ]
   },
@@ -14960,7 +15219,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1271
+        "line": 1281
       }
     ]
   },
@@ -14993,7 +15252,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1277
+        "line": 1287
       }
     ]
   },
@@ -15026,27 +15285,27 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1279
+        "line": 1289
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2277
+        "line": 2356
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2595
+        "line": 2677
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2665
+        "line": 2749
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3004
+        "line": 3097
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3118
+        "line": 3211
       }
     ]
   },
@@ -15079,7 +15338,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1285
+        "line": 1295
       }
     ]
   },
@@ -15112,7 +15371,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1286
+        "line": 1296
       }
     ]
   },
@@ -15145,7 +15404,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1287
+        "line": 1297
       }
     ]
   },
@@ -15178,7 +15437,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1288
+        "line": 1298
       }
     ]
   },
@@ -15209,7 +15468,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1291
+        "line": 1301
       }
     ]
   },
@@ -15242,7 +15501,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1294
+        "line": 1304
       }
     ]
   },
@@ -15275,31 +15534,31 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1318
+        "line": 1328
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1362
+        "line": 1372
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2204
+        "line": 2276
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2412
+        "line": 2491
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2629
+        "line": 2711
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2721
+        "line": 2805
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3219
+        "line": 3312
       }
     ]
   },
@@ -15330,7 +15589,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1333
+        "line": 1343
       }
     ]
   },
@@ -15363,7 +15622,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1343
+        "line": 1353
       }
     ]
   },
@@ -15396,7 +15655,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1368
+        "line": 1378
       }
     ]
   },
@@ -15456,7 +15715,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1393
+        "line": 1403
       }
     ]
   },
@@ -15516,7 +15775,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1403
+        "line": 1413
       }
     ]
   },
@@ -15549,7 +15808,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1414
+        "line": 1424
       }
     ]
   },
@@ -15582,7 +15841,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1428
+        "line": 1438
       }
     ]
   },
@@ -15613,27 +15872,27 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1434
+        "line": 1444
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2768
+        "line": 2852
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2847
+        "line": 2933
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2947
+        "line": 3040
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3060
+        "line": 3153
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4509
+        "line": 4606
       }
     ]
   },
@@ -15666,15 +15925,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1446
+        "line": 1456
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2043
+        "line": 2091
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2878
+        "line": 2966
       }
     ]
   },
@@ -15707,7 +15966,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1457
+        "line": 1467
       }
     ]
   },
@@ -15740,7 +15999,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1467
+        "line": 1477
       }
     ]
   },
@@ -15773,7 +16032,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1471
+        "line": 1481
       }
     ]
   },
@@ -15806,7 +16065,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1472
+        "line": 1482
       }
     ]
   },
@@ -15866,7 +16125,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1486
+        "line": 1496
       }
     ]
   },
@@ -15926,7 +16185,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1488
+        "line": 1498
       }
     ]
   },
@@ -15986,7 +16245,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1495
+        "line": 1505
       }
     ]
   },
@@ -16017,19 +16276,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1503
+        "line": 1513
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1590
+        "line": 1600
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1760
+        "line": 1770
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1846
+        "line": 1856
       }
     ]
   },
@@ -16062,7 +16321,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1508
+        "line": 1518
       }
     ]
   },
@@ -16093,7 +16352,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1518
+        "line": 1528
       }
     ]
   },
@@ -16124,11 +16383,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1522
+        "line": 1532
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1614
+        "line": 1624
       }
     ]
   },
@@ -16159,7 +16418,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1523
+        "line": 1533
       }
     ]
   },
@@ -16190,7 +16449,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1526
+        "line": 1536
       }
     ]
   },
@@ -16221,7 +16480,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1530
+        "line": 1540
       }
     ]
   },
@@ -16252,7 +16511,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1535
+        "line": 1545
       }
     ]
   },
@@ -16283,7 +16542,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1539
+        "line": 1549
       }
     ]
   },
@@ -16343,7 +16602,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1569
+        "line": 1579
       }
     ]
   },
@@ -16403,7 +16662,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1575
+        "line": 1585
       }
     ]
   },
@@ -16463,27 +16722,27 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1577
+        "line": 1587
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1588
+        "line": 1598
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1747
+        "line": 1757
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1758
+        "line": 1768
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1829
+        "line": 1839
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1842
+        "line": 1852
       },
       {
         "file": "src/cli/migrate-intlayer.ts",
@@ -16518,27 +16777,27 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1579
+        "line": 1589
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1592
+        "line": 1602
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1749
+        "line": 1759
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1762
+        "line": 1772
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1833
+        "line": 1843
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1848
+        "line": 1858
       }
     ]
   },
@@ -16598,7 +16857,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1580
+        "line": 1590
       }
     ]
   },
@@ -16658,7 +16917,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1586
+        "line": 1596
       }
     ]
   },
@@ -16689,7 +16948,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1597
+        "line": 1607
       }
     ]
   },
@@ -16720,7 +16979,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1610
+        "line": 1620
       }
     ]
   },
@@ -16751,7 +17010,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1617
+        "line": 1627
       }
     ]
   },
@@ -16782,7 +17041,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1621
+        "line": 1631
       }
     ]
   },
@@ -16813,7 +17072,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1623
+        "line": 1633
       }
     ]
   },
@@ -16844,7 +17103,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1626
+        "line": 1636
       }
     ]
   },
@@ -16905,7 +17164,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1662
+        "line": 1672
       }
     ]
   },
@@ -16936,7 +17195,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1667
+        "line": 1677
       }
     ]
   },
@@ -16996,11 +17255,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1673
+        "line": 1683
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1683
+        "line": 1693
       }
     ]
   },
@@ -17031,7 +17290,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1674
+        "line": 1684
       }
     ]
   },
@@ -17062,7 +17321,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1685
+        "line": 1695
       }
     ]
   },
@@ -17093,7 +17352,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1690
+        "line": 1700
       }
     ]
   },
@@ -17124,7 +17383,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1701
+        "line": 1711
       }
     ]
   },
@@ -17155,7 +17414,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1710
+        "line": 1720
       }
     ]
   },
@@ -17186,11 +17445,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1714
+        "line": 1724
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1784
+        "line": 1794
       }
     ]
   },
@@ -17221,7 +17480,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1717
+        "line": 1727
       }
     ]
   },
@@ -17252,11 +17511,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1721
+        "line": 1731
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1798
+        "line": 1808
       }
     ]
   },
@@ -17316,7 +17575,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1739
+        "line": 1749
       }
     ]
   },
@@ -17376,19 +17635,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1745
+        "line": 1755
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1756
+        "line": 1766
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1827
+        "line": 1837
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1840
+        "line": 1850
       },
       {
         "file": "src/cli/migrate-intlayer.ts",
@@ -17452,7 +17711,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1750
+        "line": 1760
       }
     ]
   },
@@ -17483,7 +17742,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1768
+        "line": 1778
       }
     ]
   },
@@ -17514,7 +17773,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1780
+        "line": 1790
       }
     ]
   },
@@ -17545,7 +17804,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1787
+        "line": 1797
       }
     ]
   },
@@ -17576,7 +17835,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1794
+        "line": 1804
       }
     ]
   },
@@ -17636,7 +17895,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1821
+        "line": 1831
       }
     ]
   },
@@ -17696,11 +17955,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1831
+        "line": 1841
       },
       {
         "file": "src/cli/index.ts",
-        "line": 1844
+        "line": 1854
       }
     ]
   },
@@ -17760,7 +18019,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1834
+        "line": 1844
       }
     ]
   },
@@ -17791,7 +18050,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1854
+        "line": 1864
       }
     ]
   },
@@ -17824,7 +18083,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1868
+        "line": 1878
       }
     ]
   },
@@ -17857,7 +18116,109 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 1959
+        "line": 1993
+      }
+    ]
+  },
+  "2495924d": {
+    "source": "Extract UI strings",
+    "translated": {
+      "es": "Extraer cadenas de la interfaz",
+      "fr": "Extraire les chaînes de l’interface",
+      "de": "UI-Zeichenfolgen extrahieren",
+      "hi": "UI स्ट्रिंग निकालें",
+      "zh-Hans": "提取界面字符串",
+      "ja": "UI文字列を抽出",
+      "ko": "UI 문자열 추출",
+      "pt-BR": "Extrair strings da interface",
+      "zh-Hant": "擷取介面字串"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/index.ts",
+        "line": 2087
+      },
+      {
+        "file": "src/cli/index.ts",
+        "line": 2962
+      }
+    ]
+  },
+  "dcb05b75": {
+    "plural": true,
+    "source": "{{count}} strings",
+    "translated": {
+      "en-GB": {
+        "one": "{{count}} string",
+        "other": "{{count}} strings"
+      },
+      "es": {
+        "one": "{{count}} cadena",
+        "many": "{{count}} de cadenas",
+        "other": "{{count}} cadenas"
+      },
+      "fr": {
+        "one": "{{count}} chaîne",
+        "many": "{{count}} de chaînes",
+        "other": "{{count}} chaînes"
+      },
+      "de": {
+        "one": "{{count}} Zeichenfolge",
+        "other": "{{count}} Zeichenfolgen"
+      },
+      "hi": {
+        "one": "{{count}} स्ट्रिंग",
+        "other": "{{count}} स्ट्रिंग"
+      },
+      "pt-BR": {
+        "one": "{{count}} string",
+        "many": "{{count}} de strings",
+        "other": "{{count}} strings"
+      },
+      "zh-Hans": {
+        "other": "{{count}} 个字符串"
+      },
+      "ja": {
+        "other": "{{count}} 件の文字列"
+      },
+      "ko": {
+        "other": "문자열 {{count}}개"
+      },
+      "zh-Hant": {
+        "other": "{{count}} 個字串"
+      }
+    },
+    "models": {
+      "en-GB": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/index.ts",
+        "line": 2099
+      },
+      {
+        "file": "src/cli/index.ts",
+        "line": 2974
       }
     ]
   },
@@ -17890,7 +18251,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2054
+        "line": 2104
       }
     ]
   },
@@ -17923,7 +18284,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2082
+        "line": 2139
       }
     ]
   },
@@ -17956,7 +18317,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2102
+        "line": 2164
       }
     ]
   },
@@ -17989,7 +18350,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2219
+        "line": 2298
       }
     ]
   },
@@ -18020,7 +18381,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2247
+        "line": 2326
       }
     ]
   },
@@ -18051,7 +18412,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2248
+        "line": 2327
       }
     ]
   },
@@ -18082,7 +18443,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2251
+        "line": 2330
       }
     ]
   },
@@ -18115,7 +18476,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2263
+        "line": 2342
       }
     ]
   },
@@ -18148,7 +18509,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2269
+        "line": 2348
       }
     ]
   },
@@ -18181,11 +18542,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2275
+        "line": 2354
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2663
+        "line": 2747
       }
     ]
   },
@@ -18218,19 +18579,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2278
+        "line": 2357
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2596
+        "line": 2678
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2666
+        "line": 2750
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2763
+        "line": 2847
       }
     ]
   },
@@ -18263,11 +18624,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2281
+        "line": 2360
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2669
+        "line": 2753
       }
     ]
   },
@@ -18300,11 +18661,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2288
+        "line": 2367
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2676
+        "line": 2760
       }
     ]
   },
@@ -18335,19 +18696,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2295
+        "line": 2374
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2605
+        "line": 2687
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2683
+        "line": 2767
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3132
+        "line": 3225
       }
     ]
   },
@@ -18378,11 +18739,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2300
+        "line": 2379
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3137
+        "line": 3230
       }
     ]
   },
@@ -18415,7 +18776,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2305
+        "line": 2384
       }
     ]
   },
@@ -18448,7 +18809,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2306
+        "line": 2385
       }
     ]
   },
@@ -18479,7 +18840,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2307
+        "line": 2386
       }
     ]
   },
@@ -18512,7 +18873,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2308
+        "line": 2387
       }
     ]
   },
@@ -18545,7 +18906,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2309
+        "line": 2388
       }
     ]
   },
@@ -18578,11 +18939,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2310
+        "line": 2389
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2687
+        "line": 2771
       }
     ]
   },
@@ -18615,15 +18976,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2313
+        "line": 2392
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2611
+        "line": 2693
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2690
+        "line": 2774
       }
     ]
   },
@@ -18656,7 +19017,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2317
+        "line": 2396
       }
     ]
   },
@@ -18689,7 +19050,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2322
+        "line": 2401
       }
     ]
   },
@@ -18722,7 +19083,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2329
+        "line": 2408
       }
     ]
   },
@@ -18755,15 +19116,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2349
+        "line": 2428
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2702
+        "line": 2786
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3195
+        "line": 3288
       }
     ]
   },
@@ -18794,11 +19155,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2351
+        "line": 2430
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2704
+        "line": 2788
       }
     ]
   },
@@ -18829,11 +19190,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2353
+        "line": 2432
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2706
+        "line": 2790
       }
     ]
   },
@@ -18866,7 +19227,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2365
+        "line": 2444
       }
     ]
   },
@@ -18899,7 +19260,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2366
+        "line": 2445
       }
     ]
   },
@@ -18932,7 +19293,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2367
+        "line": 2446
       }
     ]
   },
@@ -18965,7 +19326,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2368
+        "line": 2447
       }
     ]
   },
@@ -18998,7 +19359,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2387
+        "line": 2466
       }
     ]
   },
@@ -19029,7 +19390,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2389
+        "line": 2468
       }
     ]
   },
@@ -19062,7 +19423,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2400
+        "line": 2479
       }
     ]
   },
@@ -19095,7 +19456,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2400
+        "line": 2479
       }
     ]
   },
@@ -19126,7 +19487,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2496
+        "line": 2576
       }
     ]
   },
@@ -19157,11 +19518,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2550
+        "line": 2630
       },
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 291
+        "line": 306
       }
     ]
   },
@@ -19194,7 +19555,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2562
+        "line": 2642
       }
     ]
   },
@@ -19227,7 +19588,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2570
+        "line": 2652
       }
     ]
   },
@@ -19260,7 +19621,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2579
+        "line": 2661
       }
     ]
   },
@@ -19293,7 +19654,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2585
+        "line": 2667
       }
     ]
   },
@@ -19326,7 +19687,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2591
+        "line": 2673
       }
     ]
   },
@@ -19359,7 +19720,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2597
+        "line": 2679
       }
     ]
   },
@@ -19392,7 +19753,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2600
+        "line": 2682
       }
     ]
   },
@@ -19425,7 +19786,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2608
+        "line": 2690
       }
     ]
   },
@@ -19458,7 +19819,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2615
+        "line": 2697
       }
     ]
   },
@@ -19491,7 +19852,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2641
+        "line": 2725
       }
     ]
   },
@@ -19524,7 +19885,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2651
+        "line": 2735
       }
     ]
   },
@@ -19557,7 +19918,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2657
+        "line": 2741
       }
     ]
   },
@@ -19590,7 +19951,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2686
+        "line": 2770
       }
     ]
   },
@@ -19623,7 +19984,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2728
+        "line": 2812
       }
     ]
   },
@@ -19656,7 +20017,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2739
+        "line": 2823
       }
     ]
   },
@@ -19689,7 +20050,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2747
+        "line": 2831
       }
     ]
   },
@@ -19722,7 +20083,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2755
+        "line": 2839
       }
     ]
   },
@@ -19755,15 +20116,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2761
+        "line": 2845
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2840
+        "line": 2926
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3046
+        "line": 3139
       }
     ]
   },
@@ -19796,7 +20157,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2764
+        "line": 2848
       }
     ]
   },
@@ -19829,7 +20190,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2765
+        "line": 2849
       }
     ]
   },
@@ -19862,7 +20223,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2790
+        "line": 2874
       }
     ]
   },
@@ -19895,7 +20256,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2818
+        "line": 2904
       }
     ]
   },
@@ -19928,7 +20289,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2826
+        "line": 2912
       }
     ]
   },
@@ -19961,7 +20322,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2834
+        "line": 2920
       }
     ]
   },
@@ -19994,11 +20355,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2842
+        "line": 2928
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3119
+        "line": 3212
       }
     ]
   },
@@ -20031,7 +20392,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2843
+        "line": 2929
       }
     ]
   },
@@ -20064,7 +20425,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2844
+        "line": 2930
       }
     ]
   },
@@ -20097,7 +20458,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2870
+        "line": 2956
       }
     ]
   },
@@ -20130,7 +20491,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2889
+        "line": 2980
       }
     ]
   },
@@ -20163,7 +20524,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2920
+        "line": 3011
       }
     ]
   },
@@ -20196,7 +20557,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2928
+        "line": 3021
       }
     ]
   },
@@ -20229,7 +20590,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2936
+        "line": 3029
       }
     ]
   },
@@ -20262,7 +20623,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2940
+        "line": 3033
       }
     ]
   },
@@ -20295,7 +20656,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2941
+        "line": 3034
       }
     ]
   },
@@ -20328,7 +20689,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2942
+        "line": 3035
       }
     ]
   },
@@ -20361,7 +20722,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2943
+        "line": 3036
       }
     ]
   },
@@ -20394,7 +20755,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2944
+        "line": 3037
       }
     ]
   },
@@ -20427,11 +20788,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2978
+        "line": 3071
       },
       {
         "file": "src/cli/index.ts",
-        "line": 2984
+        "line": 3077
       }
     ]
   },
@@ -20464,7 +20825,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 2994
+        "line": 3087
       }
     ]
   },
@@ -20497,7 +20858,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3000
+        "line": 3093
       }
     ]
   },
@@ -20530,7 +20891,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3005
+        "line": 3098
       }
     ]
   },
@@ -20563,7 +20924,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3006
+        "line": 3099
       }
     ]
   },
@@ -20596,7 +20957,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3030
+        "line": 3123
       }
     ]
   },
@@ -20629,7 +20990,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3040
+        "line": 3133
       }
     ]
   },
@@ -20662,7 +21023,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3050
+        "line": 3143
       }
     ]
   },
@@ -20695,7 +21056,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3054
+        "line": 3147
       }
     ]
   },
@@ -20728,7 +21089,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3057
+        "line": 3150
       }
     ]
   },
@@ -20761,7 +21122,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3086
+        "line": 3179
       }
     ]
   },
@@ -20794,7 +21155,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3096
+        "line": 3189
       }
     ]
   },
@@ -20827,7 +21188,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3104
+        "line": 3197
       }
     ]
   },
@@ -20858,7 +21219,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3110
+        "line": 3203
       }
     ]
   },
@@ -20891,7 +21252,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3116
+        "line": 3209
       }
     ]
   },
@@ -20924,7 +21285,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3122
+        "line": 3215
       }
     ]
   },
@@ -20957,7 +21318,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3127
+        "line": 3220
       }
     ]
   },
@@ -20990,7 +21351,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3142
+        "line": 3235
       }
     ]
   },
@@ -21021,7 +21382,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3145
+        "line": 3238
       }
     ]
   },
@@ -21054,7 +21415,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3151
+        "line": 3244
       }
     ]
   },
@@ -21087,7 +21448,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3156
+        "line": 3249
       }
     ]
   },
@@ -21120,7 +21481,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3159
+        "line": 3252
       }
     ]
   },
@@ -21153,7 +21514,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3162
+        "line": 3255
       }
     ]
   },
@@ -21186,7 +21547,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3166
+        "line": 3259
       }
     ]
   },
@@ -21219,7 +21580,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3170
+        "line": 3263
       }
     ]
   },
@@ -21252,7 +21613,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3177
+        "line": 3270
       }
     ]
   },
@@ -21283,7 +21644,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3197
+        "line": 3290
       }
     ]
   },
@@ -21314,7 +21675,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3199
+        "line": 3292
       }
     ]
   },
@@ -21347,7 +21708,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3248
+        "line": 3343
       }
     ]
   },
@@ -21380,7 +21741,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3261
+        "line": 3356
       }
     ]
   },
@@ -21413,7 +21774,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3264
+        "line": 3359
       }
     ]
   },
@@ -21446,11 +21807,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3268
+        "line": 3363
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3669
+        "line": 3764
       }
     ]
   },
@@ -21483,7 +21844,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3287
+        "line": 3382
       },
       {
         "file": "src/dashboard-app/index.html",
@@ -21520,15 +21881,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3336
+        "line": 3431
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3639
+        "line": 3734
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3714
+        "line": 3809
       }
     ]
   },
@@ -21561,11 +21922,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3378
+        "line": 3473
       },
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 187
+        "line": 202
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -21610,7 +21971,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3379
+        "line": 3474
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -21645,7 +22006,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3380
+        "line": 3475
       }
     ]
   },
@@ -21678,19 +22039,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3381
+        "line": 3476
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3833
+        "line": 3928
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3958
+        "line": 4053
       },
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 360
+        "line": 375
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -21731,7 +22092,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3490
+        "line": 3585
       }
     ]
   },
@@ -21764,7 +22125,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3493
+        "line": 3588
       }
     ]
   },
@@ -21797,7 +22158,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3494
+        "line": 3589
       }
     ]
   },
@@ -21830,7 +22191,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3498
+        "line": 3593
       }
     ]
   },
@@ -21861,11 +22222,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3502
+        "line": 3597
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3570
+        "line": 3665
       }
     ]
   },
@@ -21896,11 +22257,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3504
+        "line": 3599
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3572
+        "line": 3667
       }
     ]
   },
@@ -21931,11 +22292,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3506
+        "line": 3601
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3574
+        "line": 3669
       }
     ]
   },
@@ -21966,11 +22327,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3508
+        "line": 3603
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3576
+        "line": 3671
       }
     ]
   },
@@ -22003,7 +22364,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3659
+        "line": 3754
       }
     ]
   },
@@ -22036,7 +22397,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3665
+        "line": 3760
       }
     ]
   },
@@ -22069,7 +22430,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3757
+        "line": 3852
       }
     ]
   },
@@ -22102,7 +22463,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3763
+        "line": 3858
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22139,7 +22500,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3767
+        "line": 3862
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22176,7 +22537,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3776
+        "line": 3871
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22213,7 +22574,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3777
+        "line": 3872
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22250,7 +22611,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3787
+        "line": 3882
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22287,11 +22648,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3788
+        "line": 3883
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3913
+        "line": 4008
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22332,11 +22693,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3811
+        "line": 3906
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3936
+        "line": 4031
       },
       {
         "file": "src/cli/usage.ts",
@@ -22385,19 +22746,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3883
+        "line": 3978
       },
       {
         "file": "src/cli/index.ts",
-        "line": 3886
+        "line": 3981
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4005
+        "line": 4100
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4008
+        "line": 4103
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22434,11 +22795,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3884
+        "line": 3979
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4006
+        "line": 4101
       }
     ]
   },
@@ -22471,7 +22832,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3892
+        "line": 3987
       }
     ]
   },
@@ -22504,7 +22865,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3897
+        "line": 3992
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22541,7 +22902,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3898
+        "line": 3993
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22586,7 +22947,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3899
+        "line": 3994
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22631,7 +22992,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3900
+        "line": 3995
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22668,7 +23029,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3901
+        "line": 3996
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22705,7 +23066,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3902
+        "line": 3997
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22742,7 +23103,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3903
+        "line": 3998
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22779,7 +23140,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 3912
+        "line": 4007
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -22818,7 +23179,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4018
+        "line": 4113
       }
     ]
   },
@@ -22849,7 +23210,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4028
+        "line": 4123
       }
     ]
   },
@@ -22880,7 +23241,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4029
+        "line": 4124
       }
     ]
   },
@@ -22911,7 +23272,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4030
+        "line": 4125
       }
     ]
   },
@@ -22944,15 +23305,15 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4031
+        "line": 4126
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4620
+        "line": 4717
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4646
+        "line": 4743
       },
       {
         "file": "src/dashboard-app/index.html",
@@ -22987,7 +23348,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4032
+        "line": 4127
       }
     ]
   },
@@ -23018,7 +23379,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4033
+        "line": 4128
       }
     ]
   },
@@ -23049,7 +23410,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4036
+        "line": 4131
       }
     ]
   },
@@ -23080,7 +23441,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4038
+        "line": 4133
       }
     ]
   },
@@ -23111,7 +23472,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4058
+        "line": 4153
       }
     ]
   },
@@ -23142,7 +23503,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4062
+        "line": 4157
       }
     ]
   },
@@ -23173,7 +23534,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4082
+        "line": 4177
       }
     ]
   },
@@ -23206,7 +23567,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4086
+        "line": 4181
       }
     ]
   },
@@ -23239,7 +23600,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4089
+        "line": 4184
       }
     ]
   },
@@ -23270,7 +23631,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4095
+        "line": 4190
       },
       {
         "file": "src/cli/purge-locale.ts",
@@ -23311,7 +23672,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4121
+        "line": 4216
       }
     ]
   },
@@ -23344,7 +23705,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4131
+        "line": 4226
       }
     ]
   },
@@ -23377,7 +23738,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4157
+        "line": 4254
       }
     ]
   },
@@ -23437,7 +23798,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4161
+        "line": 4258
       }
     ]
   },
@@ -23470,7 +23831,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4176
+        "line": 4273
       }
     ]
   },
@@ -23503,7 +23864,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4193
+        "line": 4290
       }
     ]
   },
@@ -23536,7 +23897,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4203
+        "line": 4300
       }
     ]
   },
@@ -23596,7 +23957,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4209
+        "line": 4306
       }
     ]
   },
@@ -23629,7 +23990,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4232
+        "line": 4329
       }
     ]
   },
@@ -23662,7 +24023,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4236
+        "line": 4333
       }
     ]
   },
@@ -23695,7 +24056,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4237
+        "line": 4334
       }
     ]
   },
@@ -23728,7 +24089,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4238
+        "line": 4335
       }
     ]
   },
@@ -23761,7 +24122,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4251
+        "line": 4348
       }
     ]
   },
@@ -23794,7 +24155,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4257
+        "line": 4354
       }
     ]
   },
@@ -23827,7 +24188,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4261
+        "line": 4358
       }
     ]
   },
@@ -23860,7 +24221,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4263
+        "line": 4360
       }
     ]
   },
@@ -23893,7 +24254,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4266
+        "line": 4363
       }
     ]
   },
@@ -23924,7 +24285,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4271
+        "line": 4368
       }
     ]
   },
@@ -23957,7 +24318,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4277
+        "line": 4374
       }
     ]
   },
@@ -23990,7 +24351,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4298
+        "line": 4395
       }
     ]
   },
@@ -24021,7 +24382,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4326
+        "line": 4423
       }
     ]
   },
@@ -24054,7 +24415,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4407
+        "line": 4504
       }
     ]
   },
@@ -24087,7 +24448,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4432
+        "line": 4529
       }
     ]
   },
@@ -24120,7 +24481,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4450
+        "line": 4547
       }
     ]
   },
@@ -24153,7 +24514,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4454
+        "line": 4551
       }
     ]
   },
@@ -24186,7 +24547,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4466
+        "line": 4563
       }
     ]
   },
@@ -24219,7 +24580,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4468
+        "line": 4565
       }
     ]
   },
@@ -24250,7 +24611,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4480
+        "line": 4577
       }
     ]
   },
@@ -24283,11 +24644,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4484
+        "line": 4581
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4491
+        "line": 4588
       }
     ]
   },
@@ -24320,11 +24681,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4485
+        "line": 4582
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4492
+        "line": 4589
       }
     ]
   },
@@ -24357,7 +24718,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4490
+        "line": 4587
       }
     ]
   },
@@ -24390,7 +24751,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4495
+        "line": 4592
       }
     ]
   },
@@ -24423,7 +24784,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4503
+        "line": 4600
       }
     ]
   },
@@ -24456,7 +24817,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4506
+        "line": 4603
       }
     ]
   },
@@ -24489,7 +24850,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4520
+        "line": 4617
       }
     ]
   },
@@ -24520,7 +24881,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4527
+        "line": 4624
       }
     ]
   },
@@ -24553,7 +24914,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4552
+        "line": 4649
       }
     ]
   },
@@ -24586,7 +24947,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4556
+        "line": 4653
       }
     ]
   },
@@ -24619,7 +24980,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4567
+        "line": 4664
       }
     ]
   },
@@ -24652,7 +25013,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4578
+        "line": 4675
       }
     ]
   },
@@ -24685,7 +25046,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4581
+        "line": 4678
       }
     ]
   },
@@ -24718,7 +25079,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4591
+        "line": 4688
       }
     ]
   },
@@ -24749,7 +25110,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4614
+        "line": 4711
       }
     ]
   },
@@ -24780,7 +25141,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4618
+        "line": 4715
       }
     ]
   },
@@ -24811,11 +25172,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4619
+        "line": 4716
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4645
+        "line": 4742
       }
     ]
   },
@@ -24846,11 +25207,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4621
+        "line": 4718
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4647
+        "line": 4744
       }
     ]
   },
@@ -24881,7 +25242,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4622
+        "line": 4719
       }
     ]
   },
@@ -24912,7 +25273,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4623
+        "line": 4720
       }
     ]
   },
@@ -24943,7 +25304,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4624
+        "line": 4721
       }
     ]
   },
@@ -24974,7 +25335,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4644
+        "line": 4741
       }
     ]
   },
@@ -25005,7 +25366,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4648
+        "line": 4745
       }
     ]
   },
@@ -25036,7 +25397,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4649
+        "line": 4746
       }
     ]
   },
@@ -25067,7 +25428,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4650
+        "line": 4747
       }
     ]
   },
@@ -25098,7 +25459,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4653
+        "line": 4750
       }
     ]
   },
@@ -25129,7 +25490,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4675
+        "line": 4772
       }
     ]
   },
@@ -25160,7 +25521,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4676
+        "line": 4773
       }
     ]
   },
@@ -25191,11 +25552,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4677
+        "line": 4774
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4698
+        "line": 4795
       }
     ]
   },
@@ -25226,23 +25587,23 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4678
+        "line": 4775
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4699
+        "line": 4796
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4723
+        "line": 4820
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4742
+        "line": 4839
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4782
+        "line": 4879
       }
     ]
   },
@@ -25273,19 +25634,19 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4679
+        "line": 4776
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4700
+        "line": 4797
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4724
+        "line": 4821
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4743
+        "line": 4840
       }
     ]
   },
@@ -25316,7 +25677,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4695
+        "line": 4792
       }
     ]
   },
@@ -25347,7 +25708,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4696
+        "line": 4793
       }
     ]
   },
@@ -25378,7 +25739,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4697
+        "line": 4794
       },
       {
         "file": "src/dashboard-app/index.html",
@@ -25413,7 +25774,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4721
+        "line": 4818
       }
     ]
   },
@@ -25444,7 +25805,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4722
+        "line": 4819
       }
     ]
   },
@@ -25475,7 +25836,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4737
+        "line": 4834
       }
     ]
   },
@@ -25506,7 +25867,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4738
+        "line": 4835
       }
     ]
   },
@@ -25537,7 +25898,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4739
+        "line": 4836
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -25572,7 +25933,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4740
+        "line": 4837
       },
       {
         "file": "src/dashboard-app/app.js",
@@ -25607,7 +25968,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4771
+        "line": 4868
       }
     ]
   },
@@ -25638,7 +25999,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4772
+        "line": 4869
       }
     ]
   },
@@ -25669,7 +26030,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4780
+        "line": 4877
       }
     ]
   },
@@ -25700,7 +26061,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4781
+        "line": 4878
       }
     ]
   },
@@ -25731,7 +26092,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4783
+        "line": 4880
       }
     ]
   },
@@ -25762,7 +26123,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4797
+        "line": 4894
       }
     ]
   },
@@ -25793,11 +26154,11 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4798
+        "line": 4895
       },
       {
         "file": "src/cli/index.ts",
-        "line": 4815
+        "line": 4912
       }
     ]
   },
@@ -25828,7 +26189,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4802
+        "line": 4899
       }
     ]
   },
@@ -25859,7 +26220,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4813
+        "line": 4910
       }
     ]
   },
@@ -25890,7 +26251,7 @@
     "locations": [
       {
         "file": "src/cli/index.ts",
-        "line": 4822
+        "line": 4919
       }
     ]
   },
@@ -27035,6 +27396,418 @@
       }
     ]
   },
+  "40051ae6": {
+    "source": "Invalid --progress value \"{{value}}\". Use auto, tty, or plain.",
+    "translated": {
+      "es": "Valor de --progress no válido \"{{value}}\". Use auto, tty o plain.",
+      "fr": "Valeur --progress « {{value}} » non valide. Utilisez auto, tty ou plain.",
+      "de": "Ungültiger --progress-Wert \"{{value}}\". Verwenden Sie auto, tty oder plain.",
+      "hi": "अमान्य --progress मान \"{{value}}\"। auto, tty या plain का उपयोग करें।",
+      "zh-Hans": "无效的 --progress 值“{{value}}”。请使用 auto、tty 或 plain。",
+      "ja": "--progress の値 \"{{value}}\" が無効です。auto、tty、plain のいずれかを使用してください。",
+      "ko": "잘못된 --progress 값 \"{{value}}\"입니다. auto, tty 또는 plain을 사용하세요.",
+      "pt-BR": "Valor de --progress inválido \"{{value}}\". Use auto, tty ou plain.",
+      "zh-Hant": "無效的 --progress 值「{{value}}」。請使用 auto、tty 或 plain。"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 98
+      }
+    ]
+  },
+  "9a43b1c3": {
+    "plural": true,
+    "source": "📄 {{locale}} {{path}}: {{count}} segments",
+    "translated": {
+      "en-GB": {
+        "one": "📄 {{locale}} {{path}}: {{count}} segment",
+        "other": "📄 {{locale}} {{path}}: {{count}} segments"
+      },
+      "fr": {
+        "one": "📄 {{locale}} {{path}} : {{count}} segment",
+        "many": "📄 {{locale}} {{path}} : {{count}} de segments",
+        "other": "📄 {{locale}} {{path}} : {{count}} segments"
+      },
+      "es": {
+        "one": "📄 {{locale}} {{path}}: {{count}} segmento",
+        "many": "📄 {{locale}} {{path}}: {{count}} de segmentos",
+        "other": "📄 {{locale}} {{path}}: {{count}} segmentos"
+      },
+      "de": {
+        "one": "📄 {{locale}} {{path}}: {{count}} Segment",
+        "other": "📄 {{locale}} {{path}}: {{count}} Segmente"
+      },
+      "hi": {
+        "one": "📄 {{locale}} {{path}}: {{count}} सेगमेंट",
+        "other": "📄 {{locale}} {{path}}: {{count}} सेगमेंट"
+      },
+      "ja": {
+        "other": "📄 {{locale}} {{path}}: {{count}} 個のセグメント"
+      },
+      "zh-Hans": {
+        "other": "📄 {{locale}} {{path}}：{{count}} 个片段"
+      },
+      "ko": {
+        "other": "📄 {{locale}} {{path}}: 세그먼트 {{count}}개"
+      },
+      "pt-BR": {
+        "one": "📄 {{locale}} {{path}}: {{count}} segmento",
+        "many": "📄 {{locale}} {{path}}: {{count}} de segmentos",
+        "other": "📄 {{locale}} {{path}}: {{count}} segmentos"
+      },
+      "zh-Hant": {
+        "other": "📄 {{locale}} {{path}}：{{count}} 個片段"
+      }
+    },
+    "models": {
+      "en-GB": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 359
+      }
+    ]
+  },
+  "7086110c": {
+    "source": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+    "translated": {
+      "es": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "fr": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "hi": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "de": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "ja": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "pt-BR": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "zh-Hans": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "ko": "✔️  {{locale}} {{path}}: {{done}}/{{total}}",
+      "zh-Hant": "✔️  {{locale}} {{path}}: {{done}}/{{total}}"
+    },
+    "models": {
+      "es": "placeholder-copy",
+      "fr": "placeholder-copy",
+      "hi": "placeholder-copy",
+      "de": "placeholder-copy",
+      "ja": "placeholder-copy",
+      "pt-BR": "placeholder-copy",
+      "zh-Hans": "placeholder-copy",
+      "ko": "placeholder-copy",
+      "zh-Hant": "placeholder-copy"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 385
+      },
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 426
+      }
+    ]
+  },
+  "548f379d": {
+    "source": "✔️  {{locale}} {{path}}: +{{delta}}",
+    "translated": {
+      "es": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "fr": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "hi": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "de": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "ja": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "pt-BR": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "zh-Hans": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "ko": "✔️  {{locale}} {{path}}: +{{delta}}",
+      "zh-Hant": "✔️  {{locale}} {{path}}: +{{delta}}"
+    },
+    "models": {
+      "es": "placeholder-copy",
+      "fr": "placeholder-copy",
+      "hi": "placeholder-copy",
+      "de": "placeholder-copy",
+      "ja": "placeholder-copy",
+      "pt-BR": "placeholder-copy",
+      "zh-Hans": "placeholder-copy",
+      "ko": "placeholder-copy",
+      "zh-Hant": "placeholder-copy"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 415
+      }
+    ]
+  },
+  "e9988717": {
+    "source": "  ⚠️  {{locale}} {{path}}: {{failedModel}} failed{{detail}}. Trying {{nextModel}}…",
+    "translated": {
+      "de": "  ⚠️  {{locale}} {{path}}: {{failedModel}} fehlgeschlagen{{detail}}. {{nextModel}} wird versucht…",
+      "hi": "  ⚠️  {{locale}} {{path}}: {{failedModel}} विफल रहा{{detail}}। {{nextModel}} आज़माया जा रहा है…",
+      "es": "  ⚠️  {{locale}} {{path}}: {{failedModel}} falló{{detail}}. Probando con {{nextModel}}…",
+      "fr": "  ⚠️  {{locale}} {{path}} : échec de {{failedModel}}{{detail}}. Essai avec {{nextModel}}…",
+      "zh-Hans": "  ⚠️  {{locale}} {{path}}:{{failedModel}} 失败{{detail}}。正在尝试 {{nextModel}}…",
+      "ko": "  ⚠️  {{locale}} {{path}}: {{failedModel}} 실패{{detail}}. {{nextModel}}을(를) 시도하는 중…",
+      "ja": "  ⚠️  {{locale}} {{path}}: {{failedModel}} が失敗しました{{detail}}。{{nextModel}} を試行しています…",
+      "pt-BR": "  ⚠️  {{locale}} {{path}}: falha em {{failedModel}}{{detail}}. Tentando {{nextModel}}…",
+      "zh-Hant": "  ⚠️  {{locale}} {{path}}:{{failedModel}} 失敗{{detail}}。正在嘗試 {{nextModel}}…"
+    },
+    "models": {
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 441
+      }
+    ]
+  },
+  "9274167f": {
+    "source": "  ⚠️  {{locale}} {{path}}: {{failedModel}} failed{{detail}}",
+    "translated": {
+      "de": "  ⚠️  {{locale}} {{path}}: {{failedModel}} fehlgeschlagen{{detail}}",
+      "hi": "  ⚠️  {{locale}} {{path}}: {{failedModel}} विफल रहा{{detail}}",
+      "es": "  ⚠️  {{locale}} {{path}}: {{failedModel}} falló{{detail}}",
+      "fr": "  ⚠️  {{locale}} {{path}} : échec de {{failedModel}}{{detail}}",
+      "zh-Hans": "  ⚠️  {{locale}} {{path}}:{{failedModel}} 失败{{detail}}",
+      "ko": "  ⚠️  {{locale}} {{path}}: {{failedModel}} 실패{{detail}}",
+      "ja": "  ⚠️  {{locale}} {{path}}: {{failedModel}} が失敗しました{{detail}}",
+      "pt-BR": "  ⚠️  {{locale}} {{path}}: falha em {{failedModel}}{{detail}}",
+      "zh-Hant": "  ⚠️  {{locale}} {{path}}:{{failedModel}} 失敗{{detail}}"
+    },
+    "models": {
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 448
+      }
+    ]
+  },
+  "aa8a0871": {
+    "source": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+    "translated": {
+      "es": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "fr": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "hi": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "de": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "ja": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "pt-BR": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "zh-Hans": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "ko": "  ⚠️  {{locale}} {{path}}: {{detail}}",
+      "zh-Hant": "  ⚠️  {{locale}} {{path}}: {{detail}}"
+    },
+    "models": {
+      "es": "placeholder-copy",
+      "fr": "placeholder-copy",
+      "hi": "placeholder-copy",
+      "de": "placeholder-copy",
+      "ja": "placeholder-copy",
+      "pt-BR": "placeholder-copy",
+      "zh-Hans": "placeholder-copy",
+      "ko": "placeholder-copy",
+      "zh-Hant": "placeholder-copy"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 472
+      },
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 506
+      }
+    ]
+  },
+  "822d300a": {
+    "source": "translation failed",
+    "translated": {
+      "es": "error de traducción",
+      "fr": "échec de la traduction",
+      "de": "Übersetzung fehlgeschlagen",
+      "hi": "अनुवाद विफल रहा",
+      "zh-Hans": "翻译失败",
+      "ja": "翻訳に失敗しました",
+      "ko": "번역 실패",
+      "pt-BR": "falha na tradução",
+      "zh-Hant": "翻譯失敗"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 475
+      }
+    ]
+  },
+  "5b2a94bb": {
+    "source": "✅ {{locale}} {{path}} ({{cached}} cached, {{translated}} new)",
+    "translated": {
+      "es": "✅ {{locale}} {{path}} ({{cached}} en caché, {{translated}} nuevas)",
+      "fr": "✅ {{locale}} {{path}} ({{cached}} en cache, {{translated}} nouveaux)",
+      "de": "✅ {{locale}} {{path}} ({{cached}} im Cache, {{translated}} neu)",
+      "hi": "✅ {{locale}} {{path}} ({{cached}} कैश्ड, {{translated}} नए)",
+      "zh-Hans": "✅ {{locale}} {{path}}（{{cached}} 个已缓存，{{translated}} 个新增）",
+      "ja": "✅ {{locale}} {{path}}(キャッシュ {{cached}} 件、新規 {{translated}} 件)",
+      "ko": "✅ {{locale}} {{path}} (캐시 {{cached}}개, 새 번역 {{translated}}개)",
+      "pt-BR": "✅ {{locale}} {{path}} ({{cached}} em cache, {{translated}} novos)",
+      "zh-Hant": "✅ {{locale}} {{path}}（{{cached}} 個已快取，{{translated}} 個新增）"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 491
+      }
+    ]
+  },
+  "1fb1a060": {
+    "source": "cached",
+    "translated": {
+      "es": "en caché",
+      "fr": "en cache",
+      "de": "im Cache",
+      "hi": "कैश्ड",
+      "zh-Hans": "已缓存",
+      "ja": "キャッシュ済み",
+      "ko": "캐시됨",
+      "pt-BR": "em cache",
+      "zh-Hant": "已快取"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 669
+      }
+    ]
+  },
+  "7be23e33": {
+    "source": "retry {{count}}",
+    "translated": {
+      "es": "reintento {{count}}",
+      "fr": "nouvelle tentative {{count}}",
+      "de": "Wiederholung {{count}}",
+      "hi": "पुनः प्रयास {{count}}",
+      "zh-Hans": "重试 {{count}}",
+      "ja": "再試行 {{count}}",
+      "ko": "재시도 {{count}}",
+      "pt-BR": "nova tentativa {{count}}",
+      "zh-Hant": "重試 {{count}}"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 670
+      }
+    ]
+  },
+  "093f288b": {
+    "source": "fail {{count}}",
+    "translated": {
+      "es": "error {{count}}",
+      "fr": "échec {{count}}",
+      "de": "Fehler {{count}}",
+      "hi": "विफल {{count}}",
+      "zh-Hans": "失败 {{count}}",
+      "ja": "失敗 {{count}}",
+      "ko": "실패 {{count}}",
+      "pt-BR": "falha {{count}}",
+      "zh-Hant": "失敗 {{count}}"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/progress-display.ts",
+        "line": 671
+      }
+    ]
+  },
   "57098d93": {
     "source": "[proofread-ui] Enable features.translateUIStrings in config (proofread-ui runs extract first so strings.json matches source).",
     "translated": {
@@ -27134,7 +27907,7 @@
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 513
+        "line": 540
       }
     ]
   },
@@ -29137,6 +29910,203 @@
       }
     ]
   },
+  "ef7e8702": {
+    "source": "Glossary terms:",
+    "translated": {
+      "es": "Términos del glosario:",
+      "fr": "Termes du glossaire :",
+      "hi-Latn": "Glossary terms:",
+      "ja": "用語集の用語:",
+      "de": "Glossarbegriffe:",
+      "pt-BR": "Termos do glossário:",
+      "zh-Hant": "詞彙表術語：",
+      "ko": "용어집 항목:",
+      "zh-Hans": "术语表条目：",
+      "hi": "शब्दावली शब्द:"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "openai/gpt-5.5",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "z-ai/glm-5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 94
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 156
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 685
+      }
+    ]
+  },
+  "03b9b9d9": {
+    "source": "Output log:",
+    "translated": {
+      "es": "Registro de salida:",
+      "fr": "Journal de sortie :",
+      "hi-Latn": "Output log:",
+      "ja": "出力ログ:",
+      "de": "Ausgabeprotokoll:",
+      "pt-BR": "Log de saída:",
+      "zh-Hant": "輸出記錄：",
+      "ko": "출력 로그:",
+      "zh-Hans": "输出日志：",
+      "hi": "आउटपुट लॉग:"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "openai/gpt-5.5",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "z-ai/glm-5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 117
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 162
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 689
+      }
+    ]
+  },
+  "31c1b29a": {
+    "source": "Parallel translations:",
+    "translated": {
+      "es": "Traducciones en paralelo:",
+      "fr": "Traductions parallèles :",
+      "hi-Latn": "Parallel translations:",
+      "ja": "並列翻訳:",
+      "de": "Parallele Übersetzungen:",
+      "pt-BR": "Traduções paralelas:",
+      "zh-Hant": "並行翻譯：",
+      "ko": "병렬 번역:",
+      "zh-Hans": "并行翻译：",
+      "hi": "समानांतर अनुवाद:"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "~anthropic/claude-sonnet-latest",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "openai/gpt-5.5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 131
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 697
+      }
+    ]
+  },
+  "6cf00654": {
+    "source": "up to {{count}}",
+    "translated": {
+      "es": "hasta {{count}}",
+      "fr": "jusqu'à {{count}}",
+      "hi-Latn": "up to {{count}}",
+      "ja": "最大 {{count}}",
+      "de": "bis zu {{count}}",
+      "pt-BR": "até {{count}}",
+      "zh-Hant": "最多 {{count}}",
+      "ko": "최대 {{count}}",
+      "zh-Hans": "最多 {{count}}",
+      "hi": "अधिकतम {{count}}"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "~anthropic/claude-sonnet-latest",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "openai/gpt-5.5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 132
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 698
+      }
+    ]
+  },
+  "9ee39506": {
+    "source": "⚠️  Dry run mode - no changes will be made",
+    "translated": {
+      "es": "⚠️  Modo simulacro - no se realizarán cambios",
+      "fr": "⚠️  Mode simulation — aucune modification ne sera effectuée",
+      "hi-Latn": "⚠️  Dry run mode - koi changes nahi honge",
+      "ja": "⚠️  ドライランモード - 変更は行われません",
+      "de": "⚠️  Dry-Run-Modus - es werden keine Änderungen vorgenommen",
+      "pt-BR": "⚠️  Modo de simulação - nenhuma alteração será feita",
+      "zh-Hant": "⚠️  試執行模式 — 不會進行任何變更",
+      "ko": "⚠️  드라이 런 모드 - 변경 사항이 적용되지 않음",
+      "zh-Hans": "⚠️  试运行模式 - 不会进行任何更改",
+      "hi": "⚠️  ड्राई रन मोड - कोई परिवर्तन नहीं किया जाएगा"
+    },
+    "models": {
+      "es": "~anthropic/claude-sonnet-latest",
+      "fr": "~anthropic/claude-sonnet-latest",
+      "hi-Latn": "~anthropic/claude-sonnet-latest",
+      "ja": "~anthropic/claude-sonnet-latest",
+      "de": "openai/gpt-5.5",
+      "pt-BR": "~anthropic/claude-sonnet-latest",
+      "zh-Hant": "~anthropic/claude-sonnet-latest",
+      "ko": "~anthropic/claude-sonnet-latest",
+      "zh-Hans": "z-ai/glm-5",
+      "hi": "~anthropic/claude-sonnet-latest"
+    },
+    "locations": [
+      {
+        "file": "src/cli/sync-run-header.ts",
+        "line": 180
+      },
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 165
+      },
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 702
+      }
+    ]
+  },
   "75f463e6": {
     "source": "Config has no ui block.",
     "translated": {
@@ -29201,7 +30171,7 @@
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 267
+        "line": 280
       }
     ]
   },
@@ -29390,7 +30360,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 136
+        "line": 148
       }
     ]
   },
@@ -29450,7 +30420,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 155
+        "line": 173
       }
     ]
   },
@@ -29481,7 +30451,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 284
+        "line": 308
       }
     ]
   },
@@ -29514,7 +30484,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 302
+        "line": 333
       }
     ]
   },
@@ -29547,7 +30517,38 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 310
+        "line": 341
+      }
+    ]
+  },
+  "e4b28515": {
+    "source": "JSON translation",
+    "translated": {
+      "es": "Traducción de JSON",
+      "fr": "Traduction JSON",
+      "de": "JSON-Übersetzung",
+      "hi": "JSON अनुवाद",
+      "zh-Hans": "JSON 翻译",
+      "ja": "JSONの翻訳",
+      "ko": "JSON 번역",
+      "pt-BR": "Tradução de JSON",
+      "zh-Hant": "JSON 翻譯"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/translate-json-run.ts",
+        "line": 368
       }
     ]
   },
@@ -29607,7 +30608,7 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 347
+        "line": 390
       }
     ]
   },
@@ -29640,11 +30641,11 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 377
+        "line": 429
       },
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 386
+        "line": 442
       }
     ]
   },
@@ -29675,11 +30676,11 @@
     "locations": [
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 378
+        "line": 430
       },
       {
         "file": "src/cli/translate-json-run.ts",
-        "line": 387
+        "line": 443
       }
     ]
   },
@@ -29710,7 +30711,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 109
+        "line": 123
       }
     ]
   },
@@ -29741,7 +30742,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 111
+        "line": 125
       }
     ]
   },
@@ -29772,7 +30773,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 113
+        "line": 127
       }
     ]
   },
@@ -29803,7 +30804,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 115
+        "line": 129
       }
     ]
   },
@@ -29834,7 +30835,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 181
+        "line": 196
       }
     ]
   },
@@ -29865,7 +30866,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 182
+        "line": 197
       }
     ]
   },
@@ -29896,7 +30897,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 184
+        "line": 199
       }
     ]
   },
@@ -29927,7 +30928,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 188
+        "line": 203
       }
     ]
   },
@@ -29958,7 +30959,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 190
+        "line": 205
       }
     ]
   },
@@ -29989,7 +30990,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 193
+        "line": 208
       }
     ]
   },
@@ -30020,7 +31021,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 195
+        "line": 210
       }
     ]
   },
@@ -30051,7 +31052,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 201
+        "line": 216
       }
     ]
   },
@@ -30082,7 +31083,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 203
+        "line": 218
       },
       {
         "file": "src/cli/usage.ts",
@@ -30139,7 +31140,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 322
+        "line": 337
       }
     ]
   },
@@ -30170,7 +31171,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 350
+        "line": 365
       }
     ]
   },
@@ -30201,7 +31202,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 351
+        "line": 366
       }
     ]
   },
@@ -30232,7 +31233,7 @@
     "locations": [
       {
         "file": "src/cli/translate-summary.ts",
-        "line": 360
+        "line": 375
       }
     ]
   },
@@ -30265,7 +31266,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 60
+        "line": 61
       }
     ]
   },
@@ -30298,7 +31299,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 95
+        "line": 100
       }
     ]
   },
@@ -30329,7 +31330,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 96
+        "line": 101
       }
     ]
   },
@@ -30389,44 +31390,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 138
-      }
-    ]
-  },
-  "ef7e8702": {
-    "source": "Glossary terms:",
-    "translated": {
-      "es": "Términos del glosario:",
-      "fr": "Termes du glossaire :",
-      "hi-Latn": "Glossary terms:",
-      "ja": "用語集の用語:",
-      "de": "Glossarbegriffe:",
-      "pt-BR": "Termos do glossário:",
-      "zh-Hant": "詞彙表術語：",
-      "ko": "용어집 항목:",
-      "zh-Hans": "术语表条目：",
-      "hi": "शब्दावली शब्द:"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "openai/gpt-5.5",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "z-ai/glm-5",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/cli/translate-svg.ts",
-        "line": 149
-      },
-      {
-        "file": "src/cli/translate-ui-strings.ts",
-        "line": 654
+        "line": 144
       }
     ]
   },
@@ -30459,81 +31423,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 151
-      }
-    ]
-  },
-  "03b9b9d9": {
-    "source": "Output log:",
-    "translated": {
-      "es": "Registro de salida:",
-      "fr": "Journal de sortie :",
-      "hi-Latn": "Output log:",
-      "ja": "出力ログ:",
-      "de": "Ausgabeprotokoll:",
-      "pt-BR": "Log de saída:",
-      "zh-Hant": "輸出記錄：",
-      "ko": "출력 로그:",
-      "zh-Hans": "输出日志：",
-      "hi": "आउटपुट लॉग:"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "openai/gpt-5.5",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "z-ai/glm-5",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/cli/translate-svg.ts",
-        "line": 154
-      },
-      {
-        "file": "src/cli/translate-ui-strings.ts",
-        "line": 657
-      }
-    ]
-  },
-  "9ee39506": {
-    "source": "⚠️  Dry run mode - no changes will be made",
-    "translated": {
-      "es": "⚠️  Modo simulacro - no se realizarán cambios",
-      "fr": "⚠️  Mode simulation — aucune modification ne sera effectuée",
-      "hi-Latn": "⚠️  Dry run mode - koi changes nahi honge",
-      "ja": "⚠️  ドライランモード - 変更は行われません",
-      "de": "⚠️  Dry-Run-Modus - es werden keine Änderungen vorgenommen",
-      "pt-BR": "⚠️  Modo de simulação - nenhuma alteração será feita",
-      "zh-Hant": "⚠️  試執行模式 — 不會進行任何變更",
-      "ko": "⚠️  드라이 런 모드 - 변경 사항이 적용되지 않음",
-      "zh-Hans": "⚠️  试运行模式 - 不会进行任何更改",
-      "hi": "⚠️  ड्राई रन मोड - कोई परिवर्तन नहीं किया जाएगा"
-    },
-    "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "openai/gpt-5.5",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "z-ai/glm-5",
-      "hi": "~anthropic/claude-sonnet-latest"
-    },
-    "locations": [
-      {
-        "file": "src/cli/translate-svg.ts",
-        "line": 157
-      },
-      {
-        "file": "src/cli/translate-ui-strings.ts",
-        "line": 669
+        "line": 159
       }
     ]
   },
@@ -30566,7 +31456,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 167
+        "line": 176
       }
     ]
   },
@@ -30599,7 +31489,38 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 169
+        "line": 178
+      }
+    ]
+  },
+  "28255b98": {
+    "source": "SVG translation",
+    "translated": {
+      "es": "Traducción de SVG",
+      "fr": "Traduction SVG",
+      "de": "SVG-Übersetzung",
+      "hi": "SVG अनुवाद",
+      "zh-Hans": "SVG 翻译",
+      "ja": "SVGの翻訳",
+      "ko": "SVG 번역",
+      "pt-BR": "Tradução de SVG",
+      "zh-Hant": "SVG 翻譯"
+    },
+    "models": {
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/translate-svg.ts",
+        "line": 184
       }
     ]
   },
@@ -30632,7 +31553,7 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 254
+        "line": 269
       }
     ]
   },
@@ -30665,11 +31586,11 @@
     "locations": [
       {
         "file": "src/cli/translate-svg.ts",
-        "line": 296
+        "line": 311
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1437
+        "line": 1550
       }
     ]
   },
@@ -30702,7 +31623,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 119
+        "line": 128
       }
     ]
   },
@@ -30735,7 +31656,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 121
+        "line": 130
       }
     ]
   },
@@ -30766,7 +31687,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 290
+        "line": 303
       }
     ]
   },
@@ -30799,11 +31720,11 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 311
+        "line": 324
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 529
+        "line": 556
       }
     ]
   },
@@ -30836,7 +31757,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 359
+        "line": 386
       }
     ]
   },
@@ -30867,7 +31788,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 360
+        "line": 387
       }
     ]
   },
@@ -30898,7 +31819,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 363
+        "line": 390
       }
     ]
   },
@@ -30929,7 +31850,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 394
+        "line": 421
       }
     ]
   },
@@ -30960,7 +31881,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 413
+        "line": 440
       }
     ]
   },
@@ -30991,7 +31912,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 484
+        "line": 511
       }
     ]
   },
@@ -31024,7 +31945,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 504
+        "line": 531
       }
     ]
   },
@@ -31086,7 +32007,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 586
+        "line": 613
       }
     ]
   },
@@ -31146,7 +32067,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 634
+        "line": 662
       }
     ]
   },
@@ -31179,7 +32100,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 651
+        "line": 681
       }
     ]
   },
@@ -31212,7 +32133,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 652
+        "line": 682
       }
     ]
   },
@@ -31243,73 +32164,69 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 655
+        "line": 687
       }
     ]
   },
-  "31c1b29a": {
-    "source": "Parallel translations:",
+  "b72d49aa": {
+    "source": "UI translation",
     "translated": {
-      "es": "Traducciones en paralelo:",
-      "fr": "Traductions parallèles :",
-      "hi-Latn": "Parallel translations:",
-      "ja": "並列翻訳:",
-      "de": "Parallele Übersetzungen:",
-      "pt-BR": "Traduções paralelas:",
-      "zh-Hant": "並行翻譯：",
-      "ko": "병렬 번역:",
-      "zh-Hans": "并行翻译：",
-      "hi": "समानांतर अनुवाद:"
+      "es": "Traducción de la interfaz",
+      "fr": "Traduction de l’interface",
+      "de": "UI-Übersetzung",
+      "hi": "UI अनुवाद",
+      "zh-Hans": "界面翻译",
+      "ja": "UIの翻訳",
+      "ko": "UI 번역",
+      "pt-BR": "Tradução da interface",
+      "zh-Hant": "介面翻譯"
     },
     "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "openai/gpt-5.5",
-      "hi": "~anthropic/claude-sonnet-latest"
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
     },
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 664
+        "line": 707
       }
     ]
   },
-  "6cf00654": {
-    "source": "up to {{count}}",
+  "5e749079": {
+    "source": "locales",
     "translated": {
-      "es": "hasta {{count}}",
-      "fr": "jusqu'à {{count}}",
-      "hi-Latn": "up to {{count}}",
-      "ja": "最大 {{count}}",
-      "de": "bis zu {{count}}",
-      "pt-BR": "até {{count}}",
-      "zh-Hant": "最多 {{count}}",
-      "ko": "최대 {{count}}",
-      "zh-Hans": "最多 {{count}}",
-      "hi": "अधिकतम {{count}}"
+      "es": "idiomas",
+      "fr": "langues",
+      "de": "Sprachen",
+      "hi": "लोकेल",
+      "zh-Hans": "语言区域",
+      "ja": "ロケール",
+      "ko": "로캘",
+      "pt-BR": "idiomas",
+      "zh-Hant": "地區設定"
     },
     "models": {
-      "es": "~anthropic/claude-sonnet-latest",
-      "fr": "~anthropic/claude-sonnet-latest",
-      "hi-Latn": "~anthropic/claude-sonnet-latest",
-      "ja": "~anthropic/claude-sonnet-latest",
-      "de": "~anthropic/claude-sonnet-latest",
-      "pt-BR": "~anthropic/claude-sonnet-latest",
-      "zh-Hant": "~anthropic/claude-sonnet-latest",
-      "ko": "~anthropic/claude-sonnet-latest",
-      "zh-Hans": "openai/gpt-5.5",
-      "hi": "~anthropic/claude-sonnet-latest"
+      "es": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
     },
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 665
+        "line": 709
       }
     ]
   },
@@ -31342,11 +32259,11 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 744
+        "line": 783
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 909
+        "line": 980
       }
     ]
   },
@@ -31379,7 +32296,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 751
+        "line": 790
       }
     ]
   },
@@ -31410,7 +32327,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 789
+        "line": 845
       }
     ]
   },
@@ -31441,7 +32358,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 824
+        "line": 880
       }
     ]
   },
@@ -31474,7 +32391,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 837
+        "line": 897
       }
     ]
   },
@@ -31507,19 +32424,19 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 874
+        "line": 944
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 931
+        "line": 1003
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1453
+        "line": 1567
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1491
+        "line": 1609
       }
     ]
   },
@@ -31579,7 +32496,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 879
+        "line": 950
       }
     ]
   },
@@ -31639,7 +32556,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 990
+        "line": 1063
       }
     ]
   },
@@ -31670,11 +32587,11 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1002
+        "line": 1075
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1233
+        "line": 1326
       }
     ]
   },
@@ -31734,7 +32651,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1023
+        "line": 1102
       }
     ]
   },
@@ -31767,7 +32684,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1053
+        "line": 1132
       }
     ]
   },
@@ -31827,7 +32744,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1090
+        "line": 1169
       }
     ]
   },
@@ -31860,7 +32777,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1137
+        "line": 1216
       }
     ]
   },
@@ -31893,7 +32810,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1148
+        "line": 1227
       }
     ]
   },
@@ -31926,7 +32843,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1193
+        "line": 1271
       }
     ]
   },
@@ -31986,7 +32903,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1268
+        "line": 1361
       }
     ]
   },
@@ -32019,7 +32936,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1307
+        "line": 1406
       }
     ]
   },
@@ -32050,7 +32967,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1353
+        "line": 1452
       }
     ]
   },
@@ -32083,7 +33000,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1362
+        "line": 1465
       }
     ]
   },
@@ -32116,7 +33033,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1423
+        "line": 1536
       }
     ]
   },
@@ -32147,7 +33064,7 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1465
+        "line": 1581
       }
     ]
   },
@@ -32180,7 +33097,70 @@
     "locations": [
       {
         "file": "src/cli/translate-ui-strings.ts",
-        "line": 1516
+        "line": 1635
+      }
+    ]
+  },
+  "ee7e4313": {
+    "plural": true,
+    "source": "{{count}} locales, {{time}}",
+    "translated": {
+      "en-GB": {
+        "one": "{{count}} locale, {{time}}",
+        "other": "{{count}} locales, {{time}}"
+      },
+      "fr": {
+        "one": "{{count}} paramètre régional, {{time}}",
+        "many": "{{count}} de paramètres régionaux, {{time}}",
+        "other": "{{count}} paramètres régionaux, {{time}}"
+      },
+      "es": {
+        "one": "{{count}} configuración regional, {{time}}",
+        "many": "{{count}} de configuraciones regionales, {{time}}",
+        "other": "{{count}} configuraciones regionales, {{time}}"
+      },
+      "de": {
+        "one": "{{count}} Gebietsschema, {{time}}",
+        "other": "{{count}} Gebietsschemas, {{time}}"
+      },
+      "hi": {
+        "one": "{{count}} लोकेल, {{time}}",
+        "other": "{{count}} लोकेल, {{time}}"
+      },
+      "zh-Hans": {
+        "other": "{{count}} 个语言区域，{{time}}"
+      },
+      "ja": {
+        "other": "{{count}} 件のロケール、{{time}}"
+      },
+      "ko": {
+        "other": "로캘 {{count}}개, {{time}}"
+      },
+      "pt-BR": {
+        "one": "{{count}} localidade, {{time}}",
+        "many": "{{count}} de localidades, {{time}}",
+        "other": "{{count}} localidades, {{time}}"
+      },
+      "zh-Hant": {
+        "other": "{{count}} 個語言區域，{{time}}"
+      }
+    },
+    "models": {
+      "en-GB": "anthropic/claude-sonnet-5.5",
+      "fr": "anthropic/claude-sonnet-5.5",
+      "es": "anthropic/claude-sonnet-5.5",
+      "de": "anthropic/claude-sonnet-5.5",
+      "hi": "anthropic/claude-sonnet-5.5",
+      "zh-Hans": "anthropic/claude-sonnet-5.5",
+      "ja": "anthropic/claude-sonnet-5.5",
+      "ko": "anthropic/claude-sonnet-5.5",
+      "pt-BR": "anthropic/claude-sonnet-5.5",
+      "zh-Hant": "anthropic/claude-sonnet-5.5"
+    },
+    "locations": [
+      {
+        "file": "src/cli/translate-ui-strings.ts",
+        "line": 1673
       }
     ]
   },
@@ -34250,7 +35230,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 134
+        "line": 135
       }
     ]
   },
@@ -34283,7 +35263,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 160
+        "line": 161
       }
     ]
   },
@@ -34316,7 +35296,7 @@
     "locations": [
       {
         "file": "src/cli/vitepress-theme-catalog.ts",
-        "line": 236
+        "line": 240
       }
     ]
   },

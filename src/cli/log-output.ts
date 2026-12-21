@@ -5,6 +5,7 @@
 
 import fs from "fs";
 import path from "path";
+import { ttyProgressActive } from "./progress-display.js";
 
 function isoTimestamp(): string {
   return new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -37,8 +38,12 @@ export function setupLogOutput(options?: {
   const originalStderrWrite = process.stderr.write.bind(process.stderr);
 
   function isProgressLine(chunk: unknown): boolean {
-    if (typeof chunk === "string") return chunk.startsWith("\r");
-    if (Buffer.isBuffer(chunk)) return chunk[0] === 0x0d;
+    if (typeof chunk === "string") {
+      return chunk.startsWith("\r") || chunk.includes("\u001B[");
+    }
+    if (Buffer.isBuffer(chunk)) {
+      return chunk[0] === 0x0d || chunk.includes(0x1b);
+    }
     return false;
   }
 
@@ -46,12 +51,13 @@ export function setupLogOutput(options?: {
     original: NodeJS.WritableStream["write"],
     chunk: unknown,
     encodingOrCallback?: BufferEncoding | ((err?: Error) => void),
-    callback?: (err?: Error) => void
+    callback?: (err?: Error) => void,
+    skipTtyStdout = false
   ): boolean {
     const enc = typeof encodingOrCallback === "string" ? encodingOrCallback : undefined;
     const cb = typeof encodingOrCallback === "function" ? encodingOrCallback : callback;
     try {
-      if (!isProgressLine(chunk)) {
+      if (!skipTtyStdout && !isProgressLine(chunk)) {
         const s = typeof chunk === "string" ? chunk : (chunk as Buffer).toString(enc ?? "utf8");
         fs.appendFileSync(logPath, s, "utf8");
       }
@@ -73,7 +79,7 @@ export function setupLogOutput(options?: {
     encodingOrCallback?: BufferEncoding | ((err?: Error) => void),
     callback?: (err?: Error) => void
   ): boolean {
-    return tee(originalStdoutWrite, chunk, encodingOrCallback, callback);
+    return tee(originalStdoutWrite, chunk, encodingOrCallback, callback, ttyProgressActive());
   };
 
   process.stderr.write = function (

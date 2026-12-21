@@ -108,9 +108,11 @@ import {
   accumulateTranslateTotals,
   emptyTranslateTotals,
   printOverallTranslationRunSummary,
+  type TranslateTotalsSink,
   type TranslationPipelineSummary,
   type TranslationSummaryOutcome,
 } from "./translate-summary.js";
+import { printSyncRunHeader } from "./sync-run-header.js";
 import {
   filterGeneratedHtmlOutputs,
   htmlOutputLocales,
@@ -141,6 +143,13 @@ import {
 import { TranslationCache } from "../core/cache.js";
 import { collectProviderPricing } from "../core/usage-stats.js";
 import { setupLogOutput } from "./log-output.js";
+import {
+  getProgressSession,
+  parseProgressMode,
+  startProgressSession,
+  stopProgressSession,
+  type ProgressModeRequest,
+} from "./progress-display.js";
 import { stripAnsi } from "../utils/logger.js";
 import { displayWidth } from "../utils/table.js";
 import {
@@ -567,7 +576,7 @@ Target locales (-l / --locale):
 
   proofread-ui uses -l, --locale <code> for a single source locale to review.
 
-Related globals (every command): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --debug-failed.
+Related globals (every command): -c/--config, -v/--verbose, -P/--provider, -w/--write-logs, --progress, --debug-failed.
 
 Provider override (-P / --provider):
   On translation commands, selects the active LLM provider for this run, overriding the config
@@ -599,6 +608,7 @@ program
     "-w, --write-logs [path]",
     t("Tee console output to a .log file (default path: under cacheDir)")
   )
+  .option("--progress <mode>", t("Progress display: auto, tty, or plain (default: auto)"))
   .option(
     "--debug-failed",
     t(
@@ -1882,6 +1892,30 @@ function activateWriteLogs(
   return logPath;
 }
 
+function activateTranslationProgress(cmd: Command, logPath?: string): void {
+  const g = cmd.optsWithGlobals() as { progress?: string };
+  let mode: ProgressModeRequest;
+  try {
+    mode = parseProgressMode(g.progress);
+  } catch (e) {
+    throw new InvalidArgumentError(e instanceof Error ? e.message : String(e));
+  }
+  startProgressSession({ mode, logPath });
+}
+
+async function withTranslationProgress<T>(
+  cmd: Command,
+  logPath: string | undefined,
+  run: () => Promise<T>
+): Promise<T> {
+  activateTranslationProgress(cmd, logPath);
+  try {
+    return await run();
+  } finally {
+    stopProgressSession();
+  }
+}
+
 function buildTranslateOpts(
   cmd: Command,
   config: I18nConfig,
@@ -2027,7 +2061,20 @@ async function runSyncPipeline(args: {
     ...translateOpts,
     abortSignal: interrupt.signal,
     runSummaryWarnings,
+    suppressRunSummary: true,
+    suppressRunHeader: true,
   };
+  printSyncRunHeader({
+    config,
+    projectRoot,
+    uiLocales,
+    svgLocales,
+    translateOpts: sharedOpts,
+    noUi,
+    noSvg,
+    noDocs,
+    noJson,
+  });
   const wallStart = Date.now();
   const pipelines: TranslationPipelineSummary[] = [];
   const warningLines: string[] = [];
@@ -2037,6 +2084,7 @@ async function runSyncPipeline(args: {
   try {
     if (config.features.translateUIStrings && configHasUiWork(config) && !noUi) {
       try {
+        getProgressSession()?.beginPhase(t("Extract UI strings"));
         const s = runExtract(config, projectRoot, uiBlock);
         console.log(
           chalk.green(
@@ -2048,7 +2096,9 @@ async function runSyncPipeline(args: {
             })
           )
         );
+        getProgressSession()?.endPhase(t("{{count}} strings", { plurals: true, count: s.found }));
       } catch (e) {
+        getProgressSession()?.failPhase(e);
         console.error(
           chalk.red(
             t("❌ [sync][extract] {{error}}", {
@@ -2058,6 +2108,7 @@ async function runSyncPipeline(args: {
         );
         throw e;
       }
+      const uiSink: TranslateTotalsSink = {};
       try {
         const uiSummary = await runTranslateUI(config, {
           cwd: projectRoot,
@@ -2071,9 +2122,15 @@ async function runSyncPipeline(args: {
           concurrency: sharedOpts.concurrency,
           abortSignal: interrupt.signal,
           debugFailed: sharedOpts.debugFailed,
+          suppressRunSummary: true,
+          suppressRunHeader: true,
+          totalsSink: uiSink,
         });
         pipelines.push({ id: "ui", totals: uiSummary.totals });
       } catch (e) {
+        if (uiSink.current) {
+          pipelines.push({ id: "ui", totals: uiSink.current });
+        }
         if (isRunInterruptedError(e)) {
           throw e;
         }
@@ -2086,14 +2143,19 @@ async function runSyncPipeline(args: {
       }
     }
     if (config.features.translateSVG && config.svg && !noSvg) {
+      const svgSink: TranslateTotalsSink = {};
       try {
         const svgOpts: TranslateRunOptions = {
           ...sharedOpts,
           locales: svgLocales,
+          totalsSink: svgSink,
         };
         const svgTotals = await runTranslateSvg(config, svgOpts);
         pipelines.push({ id: "svg", totals: svgTotals });
       } catch (e) {
+        if (svgSink.current) {
+          pipelines.push({ id: "svg", totals: svgSink.current });
+        }
         if (isRunInterruptedError(e)) {
           throw e;
         }
@@ -2173,22 +2235,32 @@ async function runSyncPipeline(args: {
           ) {
             continue;
           }
-          const blockOpts = { ...sharedOpts, documentationBlockIndex: bi };
-          const blockSum = await runTranslate(
-            view,
-            blockOpts,
-            {
-              markdown: mdScoped,
-              markdownForLinkRewrite: md,
-              json: jsonScoped,
-              astro: astroScoped,
-              html: htmlScoped,
-            },
-            jsonRoot
-          );
-          docsRan = true;
-          accumulateTranslateTotals(docsTotals, blockSum);
-          glossaryReviewRunItems.push(...(blockOpts.glossaryWarningCollector?.items ?? []));
+          const blockSink: TranslateTotalsSink = {};
+          const blockOpts = { ...sharedOpts, documentationBlockIndex: bi, totalsSink: blockSink };
+          try {
+            const blockSum = await runTranslate(
+              view,
+              blockOpts,
+              {
+                markdown: mdScoped,
+                markdownForLinkRewrite: md,
+                json: jsonScoped,
+                astro: astroScoped,
+                html: htmlScoped,
+              },
+              jsonRoot
+            );
+            docsRan = true;
+            accumulateTranslateTotals(docsTotals, blockSum);
+            glossaryReviewRunItems.push(...(blockOpts.glossaryWarningCollector?.items ?? []));
+          } catch (e) {
+            if (blockSink.current) {
+              docsRan = true;
+              accumulateTranslateTotals(docsTotals, blockSink.current);
+              glossaryReviewRunItems.push(...(blockOpts.glossaryWarningCollector?.items ?? []));
+            }
+            throw e;
+          }
         }
         if (docsRan) {
           pipelines.push({ id: "docs", totals: docsTotals });
@@ -2207,10 +2279,17 @@ async function runSyncPipeline(args: {
       }
     }
     if (!noJson && config.features.translateJson && configHasJsonWork(config)) {
+      const jsonSink: TranslateTotalsSink = {};
       try {
-        const jsonTotals = await runTranslateJson(config, projectRoot, sharedOpts);
+        const jsonTotals = await runTranslateJson(config, projectRoot, {
+          ...sharedOpts,
+          totalsSink: jsonSink,
+        });
         pipelines.push({ id: "json", totals: jsonTotals });
       } catch (e) {
+        if (jsonSink.current) {
+          pipelines.push({ id: "json", totals: jsonSink.current });
+        }
         if (isRunInterruptedError(e)) {
           throw e;
         }
@@ -2421,6 +2500,7 @@ program
     translateOpts.runSummaryWarnings = runSummaryWarnings;
     const glossaryReviewRunItems: GlossaryReviewRunItem[] = [];
     try {
+      activateTranslationProgress(cmd, logPath);
       for (let bi = 0; bi < config.docs.length; bi++) {
         const block = config.docs[bi]!;
         const view = toDocTranslateConfig(config, block);
@@ -2563,6 +2643,8 @@ program
         )
       );
       process.exit(1);
+    } finally {
+      stopProgressSession();
     }
   })
   .addHelpText(
@@ -2631,7 +2713,9 @@ program
       process.exit(1);
     }
     try {
-      await runTranslateJson(config, projectRoot, translateOpts);
+      await withTranslationProgress(cmd, logPath, () =>
+        runTranslateJson(config, projectRoot, translateOpts)
+      );
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
         return;
@@ -2729,7 +2813,7 @@ program
       process.exit(1);
     }
     try {
-      await runTranslateSvg(config, translateOpts);
+      await withTranslationProgress(cmd, logPath, () => runTranslateSvg(config, translateOpts));
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
         return;
@@ -2794,21 +2878,23 @@ program
     const cacheDir = path.join(projectRoot, config.cacheDir);
     const logPath = activateWriteLogs(g.writeLogs, cacheDir, "translate-ui");
     try {
-      await runTranslateUI(config, {
-        cwd: projectRoot,
-        locales,
-        localeFilter: o.locale,
-        uiBlock: o.uiBlock,
-        force: Boolean(o.force),
-        dryRun: Boolean(o.dryRun),
-        verbose: Boolean(g.verbose),
-        logPath,
-        concurrency:
-          o.concurrency !== undefined
-            ? parsePositiveInt("Concurrency (-j)", o.concurrency)
-            : undefined,
-        debugFailed: Boolean(g.debugFailed),
-      });
+      await withTranslationProgress(cmd, logPath, () =>
+        runTranslateUI(config, {
+          cwd: projectRoot,
+          locales,
+          localeFilter: o.locale,
+          uiBlock: o.uiBlock,
+          force: Boolean(o.force),
+          dryRun: Boolean(o.dryRun),
+          verbose: Boolean(g.verbose),
+          logPath,
+          concurrency:
+            o.concurrency !== undefined
+              ? parsePositiveInt("Concurrency (-j)", o.concurrency)
+              : undefined,
+          debugFailed: Boolean(g.debugFailed),
+        })
+      );
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
         return;
@@ -2871,7 +2957,9 @@ program
       process.exit(1);
     }
 
+    activateTranslationProgress(cmd, logPath);
     try {
+      getProgressSession()?.beginPhase(t("Extract UI strings"));
       const s = runExtract(config, projectRoot, o.uiBlock);
       console.log(
         chalk.green(
@@ -2883,7 +2971,10 @@ program
           })
         )
       );
+      getProgressSession()?.endPhase(t("{{count}} strings", { plurals: true, count: s.found }));
     } catch (e) {
+      getProgressSession()?.failPhase(e);
+      stopProgressSession();
       console.error(
         chalk.red(
           t("❌ [sync-ui][extract] {{error}}", {
@@ -2921,6 +3012,8 @@ program
         )
       );
       process.exit(1);
+    } finally {
+      stopProgressSession();
     }
   })
   .addHelpText(
@@ -3223,19 +3316,21 @@ program
     const localeOpt = cmd.opts() as { locale?: string };
     const svgLocales = resolveLocalesForSvg(config, projectRoot, localeOpt.locale ?? null);
     try {
-      await runSyncPipeline({
-        config,
-        projectRoot,
-        uiLocales,
-        svgLocales,
-        translateOpts,
-        noUi,
-        noSvg,
-        noDocs,
-        noJson,
-        uiBlock: (cmd.opts() as { uiBlock?: string }).uiBlock,
-        localeFilter: localeOpt.locale,
-      });
+      await withTranslationProgress(cmd, logPath, () =>
+        runSyncPipeline({
+          config,
+          projectRoot,
+          uiLocales,
+          svgLocales,
+          translateOpts,
+          noUi,
+          noSvg,
+          noDocs,
+          noJson,
+          uiBlock: (cmd.opts() as { uiBlock?: string }).uiBlock,
+          localeFilter: localeOpt.locale,
+        })
+      );
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
         return;
@@ -4130,17 +4225,19 @@ program
 
     console.log(chalk.cyan(t("[cleanup] Running sync --force-update first…")));
     try {
-      await runSyncPipeline({
-        config: loaded,
-        projectRoot,
-        uiLocales,
-        svgLocales,
-        translateOpts,
-        noUi: false,
-        noSvg: false,
-        noDocs: false,
-        noJson: false,
-      });
+      await withTranslationProgress(cmd, logPath, () =>
+        runSyncPipeline({
+          config: loaded,
+          projectRoot,
+          uiLocales,
+          svgLocales,
+          translateOpts,
+          noUi: false,
+          noSvg: false,
+          noDocs: false,
+          noJson: false,
+        })
+      );
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
         return;

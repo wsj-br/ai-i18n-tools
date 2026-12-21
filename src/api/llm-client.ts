@@ -73,6 +73,7 @@ import {
 } from "../core/ui-placeholders.js";
 import type { Logger } from "../utils/logger.js";
 import { t } from "../i18n/index.js";
+import { reportFileRetry } from "../cli/progress-display.js";
 import {
   warnTranslationFailureLogPath,
   writeTranslationFailureLog,
@@ -610,7 +611,18 @@ export class LlmClient {
           failedModel,
           detail,
         });
-    console.warn(chalk.yellow(line));
+    reportFileRetry(
+      {
+        locale: localeCode,
+        path: relativePath && relativePath !== "" ? relativePath : localeCode,
+        failedModel,
+        nextModel,
+        detail,
+      },
+      () => {
+        console.warn(chalk.yellow(line));
+      }
+    );
   }
 
   /**
@@ -631,13 +643,24 @@ export class LlmClient {
     const detail = error instanceof Error ? error.message : String(error);
     const seg = segmentsLabel ? `: ${segmentsLabel}` : "";
     const ordinal = ` (${nextModelOrdinal.index1Based}/${nextModelOrdinal.total})`;
-    console.warn(
-      chalk.yellow(
-        t(
-          "  ⚠️  {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
-          { loc, seg, failedModel, detail, nextModel, ordinal }
-        )
-      )
+    reportFileRetry(
+      {
+        locale: localeCode,
+        path: relativePath && relativePath !== "" ? relativePath : localeCode,
+        failedModel,
+        nextModel,
+        detail,
+      },
+      () => {
+        console.warn(
+          chalk.yellow(
+            t(
+              "  ⚠️  {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
+              { loc, seg, failedModel, detail, nextModel, ordinal }
+            )
+          )
+        );
+      }
     );
   }
 

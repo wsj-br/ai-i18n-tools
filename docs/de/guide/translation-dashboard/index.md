@@ -34,7 +34,7 @@ Die Kopfzeile und der Browser-Tab-Titel zeigen den Projektordner nach dem Dashbo
 | Dokumentationssegmente reparieren, die bei der Übersetzung fehlgeschlagen sind | **Fehler** | [Fehler](/de/guide/translation-dashboard/failures) |
 | Quell-Markdown vor der Übersetzung reparieren | **Markdown-Probleme** | [Markdown-Probleme](/de/guide/translation-dashboard/markdown-issues) |
 | Eine zwischengespeicherte Dokumentationsübersetzung überschreiben | **Dokumentation** | [Dokumentations-Cache](/de/guide/translation-dashboard/documentation-cache) |
-| Eine UI-Beschriftung korrigieren | **UI-Strings** | [UI-Strings & Plurale](/de/guide/translation-dashboard/ui-strings) |
+| UI-Bezeichnung korrigieren | **UI-Zeichenketten** | [UI-Zeichenketten & Pluralformen](/de/guide/translation-dashboard/ui-strings) |
 | Eine Pluralform korrigieren (`one`, `other`, …) | **UI-Plurale** | [UI-Strings & Plurale](/de/guide/translation-dashboard/ui-strings) |
 | Terminologie für die UI-Übersetzung sperren | **Glossar** | [Glossar](/de/guide/translation-dashboard/glossary) |
 | Warnungen zu gesperrten UI-Labels überprüfen | **Glossar-Überprüfung** | [Glossar-Überprüfung](/de/guide/translation-dashboard/glossary-review) |

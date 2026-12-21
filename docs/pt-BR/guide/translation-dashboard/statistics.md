@@ -25,7 +25,7 @@ Use-a para responder: *quanto foi traduzido, quais modelos foram usados e onde e
 - **Matriz Modelo × localidade** — tabulação cruzada completa (o mesmo que o limite `--max-columns` da CLI na saída do terminal)
 
 <a id="ui-strings"></a>
-## Strings da interface do usuário
+## Strings de UI
 
 Exibido quando `strings.json` está disponível:
 

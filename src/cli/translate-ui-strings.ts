@@ -57,7 +57,9 @@ import {
   accumulateTranslateTotals,
   emptyTranslateTotals,
   printTranslationRunSummary,
+  recordTranslateTotals,
   UI_STRING_SUMMARY_LABELS,
+  type TranslateTotalsSink,
 } from "./translate-summary.js";
 import { runMapWithConcurrency } from "../utils/concurrency.js";
 import {
@@ -91,6 +93,13 @@ import {
   uiModelsForProvider,
 } from "../core/llm-providers.js";
 import { t } from "../i18n/index.js";
+import {
+  getProgressSession,
+  reportBatchProgress,
+  reportFileDone,
+  reportFileStart,
+  ttyProgressActive,
+} from "./progress-display.js";
 const UI_CHUNK = 50;
 
 /** Model id stored when a placeholder-only string is copied instead of sent to a model. */
@@ -158,6 +167,10 @@ export interface TranslateUIOptions {
   uiBlock?: string;
   /** Skip the per-block completion summary so the caller can print one aggregate. */
   suppressRunSummary?: boolean;
+  /** Latest totals for this run, including interrupt and failure. */
+  totalsSink?: TranslateTotalsSink;
+  /** Skip the per-workflow provider/model/concurrency banner; `sync` prints one shared header. */
+  suppressRunHeader?: boolean;
 }
 
 export interface TranslateUISummary {
@@ -270,12 +283,12 @@ export async function runTranslateUI(
   const { opts: boundOpts, scope: interruptScope } = bindRunInterruptScope(opts);
   opts = boundOpts;
 
+  const summaries: TranslateUISummary[] = [];
   try {
     const selected = selectUiBlocks(config, opts.uiBlock);
     if (selected.length === 0) {
       throw new Error(t("ui.sourceRoots must be non-empty to extract UI strings"));
     }
-    const summaries: TranslateUISummary[] = [];
     const uiWallStart = Date.now();
     for (const item of selected) {
       const locales = resolveLocalesForUiBlock(config, item.block, opts.cwd, opts.localeFilter);
@@ -303,7 +316,7 @@ export async function runTranslateUI(
         await runTranslateUIBody(view, {
           ...opts,
           locales: requested,
-          suppressRunSummary: selected.length > 1,
+          suppressRunSummary: Boolean(opts.suppressRunSummary) || selected.length > 1,
         })
       );
     }
@@ -311,7 +324,8 @@ export async function runTranslateUI(
       throw new Error(t("No target locales after excluding sourceLocale"));
     }
     if (summaries.length === 1) {
-      if (selected.length > 1) {
+      recordTranslateTotals(opts.totalsSink, summaries[0]!.totals);
+      if (selected.length > 1 && !opts.suppressRunSummary) {
         printTranslateUiRunSummary(opts, summaries[0]!.totals, Date.now() - uiWallStart, "success");
       }
       return summaries[0]!;
@@ -337,8 +351,21 @@ export async function runTranslateUI(
         totals: emptyTranslateTotals(),
       }
     );
-    printTranslateUiRunSummary(opts, merged.totals, Date.now() - uiWallStart, "success");
+    recordTranslateTotals(opts.totalsSink, merged.totals);
+    if (!opts.suppressRunSummary) {
+      printTranslateUiRunSummary(opts, merged.totals, Date.now() - uiWallStart, "success");
+    }
     return merged;
+  } catch (e) {
+    if (opts.totalsSink?.current && summaries.length > 0) {
+      const combined = emptyTranslateTotals();
+      for (const item of summaries) {
+        accumulateTranslateTotals(combined, item.totals);
+      }
+      accumulateTranslateTotals(combined, opts.totalsSink.current);
+      recordTranslateTotals(opts.totalsSink, combined);
+    }
+    throw e;
   } finally {
     interruptScope.dispose();
   }
@@ -594,6 +621,7 @@ async function runTranslateUIBody(
 
   const glossary = new Glossary(undefined, glossaryUser, targets, {
     labelCheckSkips: config.glossary?.labelCheckSkips,
+    quiet: Boolean(opts.suppressRunHeader),
   });
   const translationContext = loadTranslationContextFromConfig(config, opts.cwd);
   if (translationContext.truncated) {
@@ -635,40 +663,51 @@ async function runTranslateUIBody(
       )
   );
   const provider = safeResolveActiveProvider(config);
-  printTranslationModelSummary({
-    resolvedModels: displayModels,
-    provider,
-    uiModels: provider !== undefined ? uiModelsForProvider(config, provider) : undefined,
-    localeModels:
-      provider !== undefined
-        ? localeModelRowsForRun(
-            localeModelsMapForProvider(config, provider),
-            targets.map((loc) => normalizeLocale(loc))
-          )
-        : undefined,
-  });
+  if (!opts.suppressRunHeader) {
+    printTranslationModelSummary({
+      resolvedModels: displayModels,
+      provider,
+      uiModels: provider !== undefined ? uiModelsForProvider(config, provider) : undefined,
+      localeModels:
+        provider !== undefined
+          ? localeModelRowsForRun(
+              localeModelsMapForProvider(config, provider),
+              targets.map((loc) => normalizeLocale(loc))
+            )
+          : undefined,
+    });
+  }
   console.log(
     chalk.cyan(`${t("Strings:")} `) +
       chalk.magenta(t("{{count}} total entries", { count: entries.length }))
   );
-  console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+  if (!opts.suppressRunHeader) {
+    console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+  }
   console.log(chalk.cyan(`${t("Output directory:")} `) + chalk.magenta(outDir));
-  if (opts.logPath) {
+  if (!opts.suppressRunHeader && opts.logPath) {
     console.log(chalk.cyan(`${t("Output log:")} `) + chalk.magenta(opts.logPath));
   }
-  console.log(
-    chalk.cyan(`${t("Parallel UI batches per locale:")} `) + chalk.magenta(`${uiBatchLimit}`)
-  );
-  if (targets.length > 1) {
+  if (!opts.suppressRunHeader) {
     console.log(
-      chalk.cyan(`${t("Parallel translations:")} `) +
-        chalk.magenta(t("up to {{count}}", { count: Math.min(parallelLimit, targets.length) }))
+      chalk.cyan(`${t("Parallel UI batches per locale:")} `) + chalk.magenta(`${uiBatchLimit}`)
     );
-  }
-  if (opts.dryRun) {
-    console.log(chalk.yellow(`\n${t("⚠️  Dry run mode - no changes will be made")}`));
+    if (targets.length > 1) {
+      console.log(
+        chalk.cyan(`${t("Parallel translations:")} `) +
+          chalk.magenta(t("up to {{count}}", { count: Math.min(parallelLimit, targets.length) }))
+      );
+    }
+    if (opts.dryRun) {
+      console.log(chalk.yellow(`\n${t("⚠️  Dry run mode - no changes will be made")}`));
+    }
   }
   console.log("");
+
+  getProgressSession()?.beginPhase(t("UI translation"), {
+    total: targets.length,
+    unit: t("locales"),
+  });
 
   let stringsUpdated = 0;
   let inputTokens = 0;
@@ -764,6 +803,19 @@ async function runTranslateUIBody(
       );
       const step0Total = step0Targets.length;
       let step0Error: Error | undefined;
+      if (step0Total > 0) {
+        reportFileStart(
+          { locale: srcNorm, path: "[plural]", total: step0Total, translatable: step0Total },
+          chalk.yellow(
+            t("📄 {{timestamp}} - {{locale}} [plural]: {{count}} groups to translate", {
+              plurals: true,
+              timestamp: timestamp(),
+              locale: srcNorm,
+              count: step0Total,
+            })
+          )
+        );
+      }
       try {
         for (let si = 0; si < step0Targets.length; si++) {
           if (opts.abortSignal?.aborted) {
@@ -784,7 +836,11 @@ async function runTranslateUIBody(
               ent.models[srcNorm] = "plural-source";
               stringsUpdated++;
               step0Count++;
-              console.log(
+              reportBatchProgress(
+                srcNorm,
+                "[plural]",
+                1,
+                "plural-source",
                 chalk.green(
                   t(
                     "✔️  {{locale}} {{path}}: plural Step 0 {{index}}/{{total}} ({{id}}) seeded from pluralSource",
@@ -832,7 +888,11 @@ async function runTranslateUIBody(
             CldrPluralForm,
             string
           >;
-          console.log(
+          reportBatchProgress(
+            srcNorm,
+            "[plural]",
+            1,
+            batch.model,
             chalk.green(
               t(
                 "✔️  {{locale}} {{path}}: plural Step 0 {{index}}/{{total}} ({{id}}) (1 plural group in batch, {{tokens}} tokens, model: {{model}})",
@@ -870,8 +930,19 @@ async function runTranslateUIBody(
       } catch (e) {
         step0Error = e instanceof Error ? e : new Error(String(e));
       } finally {
+        if (step0Total > 0) {
+          reportFileDone({
+            locale: srcNorm,
+            path: "[plural]",
+            cached: 0,
+            translated: step0Count,
+            advancePhase: false,
+          });
+        }
         if (step0Count > 0) {
-          console.log(chalk.blue(t("💾 Writing strings.json")));
+          if (!ttyProgressActive()) {
+            console.log(chalk.blue(t("💾 Writing strings.json")));
+          }
           persistStep0Files();
           if (step0Error === undefined) {
             console.log(
@@ -928,7 +999,9 @@ async function runTranslateUIBody(
         if (opts.dryRun || stringsUpdated === updatedBefore) {
           return;
         }
-        console.log(chalk.blue(t("💾 Writing strings.json")));
+        if (!ttyProgressActive()) {
+          console.log(chalk.blue(t("💾 Writing strings.json")));
+        }
         persistTargetLocaleFiles(locale);
       };
 
@@ -1018,7 +1091,13 @@ async function runTranslateUIBody(
       const plainUpdatedBefore = stringsUpdated;
       try {
         if (missingPlain.length > 0) {
-          console.log(
+          reportFileStart(
+            {
+              locale,
+              path: "[plain]",
+              total: missingPlain.length,
+              translatable: missingPlain.length,
+            },
             chalk.yellow(
               t("📄 {{timestamp}} - {{locale}} [plain]: {{count}} strings to translate", {
                 plurals: true,
@@ -1156,7 +1235,7 @@ async function runTranslateUIBody(
                         model: uiBatch.model,
                       }
                     );
-              console.log(chalk.green(batchMsg));
+              reportBatchProgress(locale, "[plain]", n, uiBatch.model, chalk.green(batchMsg));
 
               const batchUpdatedBefore = stringsUpdated;
               translateIndexes.forEach((chunkIndex, batchIndex) => {
@@ -1188,16 +1267,30 @@ async function runTranslateUIBody(
             opts.abortSignal
           );
         } else {
-          console.log(
-            chalk.gray(
-              t("⏭️  {{timestamp}} - {{locale}} [plain]: up to date", {
-                timestamp: timestamp(),
-                locale,
-              })
-            )
+          const upToDateLine = chalk.gray(
+            t("⏭️  {{timestamp}} - {{locale}} [plain]: up to date", {
+              timestamp: timestamp(),
+              locale,
+            })
           );
+          reportFileStart({ locale, path: "[plain]", total: 0, translatable: 0 }, upToDateLine);
+          reportFileDone({
+            locale,
+            path: "[plain]",
+            skipped: true,
+            advancePhase: false,
+          });
         }
       } finally {
+        if (missingPlain.length > 0) {
+          reportFileDone({
+            locale,
+            path: "[plain]",
+            cached: 0,
+            translated: missingPlain.length,
+            advancePhase: false,
+          });
+        }
         persistCompletedPhase(plainUpdatedBefore);
       }
 
@@ -1277,7 +1370,13 @@ async function runTranslateUIBody(
       stringsCached += pluralEligible - pluralTargets.length;
 
       if (pluralTargets.length > 0) {
-        console.log(
+        reportFileStart(
+          {
+            locale,
+            path: "[plural]",
+            total: pluralTargets.length,
+            translatable: pluralTargets.length,
+          },
           chalk.yellow(
             t("📄 {{timestamp}} - {{locale}} [plural]: {{count}} groups to translate", {
               plurals: true,
@@ -1357,7 +1456,11 @@ async function runTranslateUIBody(
                 }),
                 segmentKeys: [h],
               });
-              console.log(
+              reportBatchProgress(
+                locale,
+                "[plural]",
+                1,
+                batch.model,
                 chalk.green(
                   t(
                     "✔️  {{locale}} {{path}}: plural {{index}}/{{total}} ({{id}}) (1 plural group in batch, {{tokens}} tokens, model: {{model}})",
@@ -1403,6 +1506,15 @@ async function runTranslateUIBody(
           );
         }
       } finally {
+        if (pluralTargets.length > 0) {
+          reportFileDone({
+            locale,
+            path: "[plural]",
+            cached: 0,
+            translated: pluralTargets.length,
+            advancePhase: false,
+          });
+        }
         persistCompletedPhase(pluralUpdatedBefore);
       }
 
@@ -1411,6 +1523,7 @@ async function runTranslateUIBody(
       } else {
         localesProcessed++;
       }
+      getProgressSession()?.notePhaseItemDone();
 
       const flat = buildFlatJsonForLocale(strings, locale);
       const localePath = path.join(outDir, `${locale}.json`);
@@ -1431,7 +1544,7 @@ async function runTranslateUIBody(
       }
 
       const localeElapsed = Date.now() - localeStart;
-      if (localeElapsed > 0) {
+      if (localeElapsed > 0 && !ttyProgressActive()) {
         console.log(
           chalk.gray(
             `   ${t("[{{locale}}] Time: {{time}}", {
@@ -1450,7 +1563,9 @@ async function runTranslateUIBody(
       }
       await translateOneTargetLocale(targets[0]!);
       if (!opts.dryRun) {
-        console.log(chalk.blue(t("💾 Writing strings.json")));
+        if (!ttyProgressActive()) {
+          console.log(chalk.blue(t("💾 Writing strings.json")));
+        }
         writeAtomicUtf8(stringsPath, `${JSON.stringify(strings, null, 2)}\n`);
       }
     } else {
@@ -1459,17 +1574,19 @@ async function runTranslateUIBody(
         const langList = batch
           .map((loc) => `${localeLabelForPrompt(config, loc)} (${loc})`)
           .join(" • ");
-        console.log(chalk.yellow(RULE));
-        console.log(
-          chalk.yellow(
-            ` ${t("🚀 Running in parallel: {{completed}}/{{total}} - {{langList}}   ", {
-              langList,
-              completed: langProgress.completed,
-              total: langProgress.total,
-            })}`
-          )
-        );
-        console.log(chalk.yellow(RULE));
+        if (!ttyProgressActive()) {
+          console.log(chalk.yellow(RULE));
+          console.log(
+            chalk.yellow(
+              ` ${t("🚀 Running in parallel: {{completed}}/{{total}} - {{langList}}   ", {
+                langList,
+                completed: langProgress.completed,
+                total: langProgress.total,
+              })}`
+            )
+          );
+          console.log(chalk.yellow(RULE));
+        }
         const waveErrors: Error[] = [];
         await runMapWithConcurrency(
           batch,
@@ -1488,7 +1605,9 @@ async function runTranslateUIBody(
           opts.abortSignal
         );
         if (!opts.dryRun) {
-          console.log(chalk.blue(t("💾 Writing strings.json")));
+          if (!ttyProgressActive()) {
+            console.log(chalk.blue(t("💾 Writing strings.json")));
+          }
           writeAtomicUtf8(stringsPath, `${JSON.stringify(strings, null, 2)}\n`);
         }
         const waveError = waveErrors[0];
@@ -1550,6 +1669,14 @@ async function runTranslateUIBody(
       segmentValidationFailures,
     };
 
+    getProgressSession()?.endPhase(
+      t("{{count}} locales, {{time}}", {
+        plurals: true,
+        count: targets.length,
+        time: formatElapsedMmSs(wallElapsed),
+      })
+    );
+    recordTranslateTotals(opts.totalsSink, sum);
     if (!opts.suppressRunSummary) {
       printTranslateUiRunSummary(opts, sum, wallElapsed, "success");
     }
@@ -1582,11 +1709,14 @@ async function runTranslateUIBody(
         segmentsTranslated: stringsTranslated,
         segmentValidationFailures,
       };
+      getProgressSession()?.endPhase(t("interrupted"));
+      recordTranslateTotals(opts.totalsSink, sum);
       if (!opts.suppressRunSummary) {
         printTranslateUiRunSummary(opts, sum, Date.now() - wallStart, "interrupted");
       }
       throw isRunInterruptedError(e) ? e : interruptErrorFromSignal(opts.abortSignal!);
     }
+    getProgressSession()?.failPhase(e);
     let filesWritten = 0;
     if (!opts.dryRun) {
       filesWritten = targets.length;
@@ -1611,6 +1741,7 @@ async function runTranslateUIBody(
       stringsUpdated > 0 ||
       inputTokens + outputTokens > 0 ||
       localesProcessed > 0;
+    recordTranslateTotals(opts.totalsSink, failureSum);
     if (!opts.suppressRunSummary && started) {
       printTranslateUiRunSummary(opts, failureSum, Date.now() - wallStart, "failure");
     }

@@ -34,7 +34,7 @@ El encabezado y el título de la pestaña del navegador muestran la carpeta del 
 | Corregir segmentos de documentos que fallaron en la traducción | **Fallos** | [Fallos](/es/guide/translation-dashboard/failures) |
 | Corregir el Markdown de origen antes de traducir | **Problemas de Markdown** | [Problemas de Markdown](/es/guide/translation-dashboard/markdown-issues) |
 | Anular una traducción de documento en caché | **Documentación** | [Caché de documentación](/es/guide/translation-dashboard/documentation-cache) |
-| Corregir una etiqueta de la interfaz de usuario | **Cadenas de la interfaz de usuario** | [Cadenas y plurales de la interfaz de usuario](/es/guide/translation-dashboard/ui-strings) |
+| Corregir una etiqueta de interfaz | **Cadenas de interfaz** | [Cadenas de interfaz y plurales](/es/guide/translation-dashboard/ui-strings) |
 | Corregir una forma plural (`one`, `other`, …) | **Plurales de la interfaz de usuario** | [Cadenas y plurales de la interfaz de usuario](/es/guide/translation-dashboard/ui-strings) |
 | Bloquear la terminología para la traducción de la interfaz de usuario | **Glosario** | [Glosario](/es/guide/translation-dashboard/glossary) |
 | Revisar advertencias de etiquetas de interfaz bloqueadas | **Revisión del glosario** | [Revisión del glosario](/es/guide/translation-dashboard/glossary-review) |

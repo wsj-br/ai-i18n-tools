@@ -39,6 +39,7 @@ import {
   emptyTranslateTotals,
   mergeTranslateTotals,
   printTranslationRunSummary,
+  recordTranslateTotals,
 } from "./translate-summary.js";
 import {
   bindRunInterruptScope,
@@ -46,6 +47,13 @@ import {
   isRunInterruptedError,
 } from "../utils/run-interrupt.js";
 import { t } from "../i18n/index.js";
+import {
+  getProgressSession,
+  reportFileDone,
+  reportFileSkipped,
+  reportFileStart,
+} from "./progress-display.js";
+import { formatElapsedMmSs } from "./format.js";
 
 export function expandJsonBlockOutputPath(
   template: string,
@@ -106,6 +114,7 @@ export async function translateNestedJsonFile(
     : undefined;
   const glossary = new Glossary(glossaryUi, glossaryUser, [locale], {
     labelCheckSkips: config.glossary?.labelCheckSkips,
+    quiet: Boolean(opts.suppressRunHeader),
   });
   const promptContextHash = computeGuidanceFingerprint(
     glossary,
@@ -130,17 +139,20 @@ export async function translateNestedJsonFile(
     !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
-    if (opts.verbose) {
-      console.log(
-        chalk.gray(
-          t("⏭️  {{time}} - {{locale}}  {{path}} (json, unchanged)", {
-            time: timestamp(),
-            locale,
-            path: relSourcePath,
-          })
-        )
-      );
-    }
+    reportFileSkipped(
+      locale,
+      relSourcePath,
+      opts.verbose,
+      opts.verbose
+        ? chalk.gray(
+            t("⏭️  {{time}} - {{locale}}  {{path}} (json, unchanged)", {
+              time: timestamp(),
+              locale,
+              path: relSourcePath,
+            })
+          )
+        : undefined
+    );
     totals.filesSkipped = 1;
     totals.filesProcessed = 0;
     return { skipped: true, totals };
@@ -150,7 +162,13 @@ export async function translateNestedJsonFile(
   const segments = jx.extract(content, relSourcePath, block.keyPolicy);
   const translatableCount = segments.filter((s) => s.translatable).length;
   let segmentsCached = 0;
-  console.log(
+  reportFileStart(
+    {
+      locale,
+      path: relSourcePath,
+      total: segments.length,
+      translatable: translatableCount,
+    },
     chalk.yellow(
       t(
         "📄 {{locale}} {{path}} (nested-json): {{count}} segments ({{translatableCount}} translatable)",
@@ -279,7 +297,13 @@ export async function translateNestedJsonFile(
         }
       }
     }
-    console.log(
+    reportFileDone(
+      {
+        locale,
+        path: relSourcePath,
+        cached: segmentsCached,
+        translated: translatableCount - segmentsCached,
+      },
       chalk.green(
         t("   ✓ {{locale}} → {{path}}", {
           locale,
@@ -288,6 +312,13 @@ export async function translateNestedJsonFile(
       )
     );
     totals.filesWritten = 1;
+  } else {
+    reportFileDone({
+      locale,
+      path: relSourcePath,
+      cached: segmentsCached,
+      translated: translatableCount - segmentsCached,
+    });
   }
 
   return { skipped: false, totals };
@@ -326,6 +357,18 @@ export async function runTranslateJson(
   const sum = emptyTranslateTotals();
 
   try {
+    let jsonJobs = 0;
+    for (const block of config.json) {
+      jsonJobs +=
+        resolveContentPathEntries(block.contentPaths, {
+          projectRoot,
+          extensions: [".json"],
+        }).length * targets.length;
+    }
+    getProgressSession()?.beginPhase(t("JSON translation"), {
+      total: jsonJobs,
+      unit: t("files"),
+    });
     for (let bi = 0; bi < config.json.length; bi++) {
       if (opts.abortSignal?.aborted) {
         throw interruptErrorFromSignal(opts.abortSignal);
@@ -373,23 +416,39 @@ export async function runTranslateJson(
         }
       }
     }
-    printTranslationRunSummary(opts, sum, Date.now() - wallStart, "success", {
-      success: t("✅ JSON translation complete!"),
-      interrupted: t(
-        "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
-      ),
-    });
-    return sum;
-  } catch (e) {
-    if (isRunInterruptedError(e) || opts.abortSignal?.aborted) {
-      printTranslationRunSummary(opts, sum, Date.now() - wallStart, "interrupted", {
+    getProgressSession()?.endPhase(
+      t("{{count}} files, {{time}}", {
+        plurals: true,
+        count: sum.filesProcessed ?? 0,
+        time: formatElapsedMmSs(Date.now() - wallStart),
+      })
+    );
+    recordTranslateTotals(opts.totalsSink, sum);
+    if (!opts.suppressRunSummary) {
+      printTranslationRunSummary(opts, sum, Date.now() - wallStart, "success", {
         success: t("✅ JSON translation complete!"),
         interrupted: t(
           "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
         ),
       });
+    }
+    return sum;
+  } catch (e) {
+    if (isRunInterruptedError(e) || opts.abortSignal?.aborted) {
+      getProgressSession()?.endPhase(t("interrupted"));
+      recordTranslateTotals(opts.totalsSink, sum);
+      if (!opts.suppressRunSummary) {
+        printTranslationRunSummary(opts, sum, Date.now() - wallStart, "interrupted", {
+          success: t("✅ JSON translation complete!"),
+          interrupted: t(
+            "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+          ),
+        });
+      }
       throw isRunInterruptedError(e) ? e : interruptErrorFromSignal(opts.abortSignal!);
     }
+    getProgressSession()?.failPhase(e);
+    recordTranslateTotals(opts.totalsSink, sum);
     throw e;
   } finally {
     interruptScope.dispose();

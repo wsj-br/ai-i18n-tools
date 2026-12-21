@@ -103,6 +103,20 @@ export interface TranslationPipelineSummary {
   totals: TranslateTotals;
 }
 
+/** Lets a caller collect pipeline totals when the per-run summary is suppressed. */
+export interface TranslateTotalsSink {
+  current?: TranslateTotals;
+}
+
+export function recordTranslateTotals(
+  sink: TranslateTotalsSink | undefined,
+  totals: TranslateTotals
+): void {
+  if (sink) {
+    sink.current = totals;
+  }
+}
+
 function pipelineTitle(id: TranslationPipelineId): string {
   switch (id) {
     case "ui":
@@ -135,10 +149,11 @@ function printPipeTable(headers: string[], rows: string[][]): void {
   );
   const formatRow = (cells: string[]): string =>
     cells.map((cell, col) => padVis(cell, widths[col]!)).join(" | ");
-  console.log(formatRow(headers.map((header) => chalk.bold(header))));
-  console.log(widths.map((width) => "-".repeat(width)).join(" | "));
+  const indent = "  ";
+  console.log(`${indent}${formatRow(headers.map((header) => chalk.bold(header)))}`);
+  console.log(`${indent}${widths.map((width) => "-".repeat(width)).join(" | ")}`);
   for (const row of rows) {
-    console.log(formatRow(row));
+    console.log(`${indent}${formatRow(row)}`);
   }
 }
 

@@ -34,6 +34,7 @@ const LOCALE_FLAGS = new Set(["locale", "clear-cache"]);
 const FLAG_CHOICES: Record<string, readonly string[]> = {
   type: ["markdown", "json", "astro", "html"],
   "prompt-format": ["xml", "json-array", "json-object"],
+  progress: ["auto", "tty", "plain"],
   "slug-style": ["github", "bitbucket", "gitlab", "pymdown", "azure-devops", "mdx-comment"],
   "pymdown-case": ["lower", "title", "none"],
   "pymdown-normalize": ["nfc", "nfd", "none"],

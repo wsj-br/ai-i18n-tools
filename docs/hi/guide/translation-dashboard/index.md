@@ -34,7 +34,7 @@ ai-i18n-tools dashboard
 | अनुवाद में विफल रहे डॉक सेगमेंट को ठीक करें | **विफलताएँ** | [विफलताएँ](/hi/guide/translation-dashboard/failures) |
 | अनुवाद करने से पहले स्रोत मार्कडाउन को ठीक करें | **मार्कडाउन समस्याएँ** | [मार्कडाउन समस्याएँ](/hi/guide/translation-dashboard/markdown-issues) |
 | कैश किए गए डॉक अनुवाद को ओवरराइड करें | **दस्तावेज़** | [दस्तावेज़ कैश](/hi/guide/translation-dashboard/documentation-cache) |
-| एक UI लेबल को ठीक करें | **UI स्ट्रिंग** | [UI स्ट्रिंग और बहुवचन](/hi/guide/translation-dashboard/ui-strings) |
+| UI लेबल ठीक करें | **UI स्ट्रिंग्स** | [UI स्ट्रिंग्स और बहुवचन](/hi/guide/translation-dashboard/ui-strings) |
 | एक बहुवचन रूप को ठीक करें (`one`, `other`, …) | **UI बहुवचन** | [UI स्ट्रिंग और बहुवचन](/hi/guide/translation-dashboard/ui-strings) |
 | UI अनुवाद के लिए शब्दावली लॉक करें | **शब्दावली** | [शब्दावली](/hi/guide/translation-dashboard/glossary) |
 | लॉक किए गए UI-label चेतावनियों की समीक्षा करें | **शब्दकोश समीक्षा** | [शब्दकोश समीक्षा](/hi/guide/translation-dashboard/glossary-review) |

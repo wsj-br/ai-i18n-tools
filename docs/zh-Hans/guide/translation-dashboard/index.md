@@ -34,7 +34,7 @@ ai-i18n-tools dashboard
 | 修复翻译失败的文档段 | **失败** | [失败](/zh-Hans/guide/translation-dashboard/failures) |
 | 在翻译前修复源 Markdown | **Markdown 问题** | [Markdown 问题](/zh-Hans/guide/translation-dashboard/markdown-issues) |
 | 覆盖缓存的文档翻译 | **文档** | [文档缓存](/zh-Hans/guide/translation-dashboard/documentation-cache) |
-| 修复 UI 标签 | **UI 字符串** | [UI 字符串和复数](/zh-Hans/guide/translation-dashboard/ui-strings) |
+| 修复界面字符串 | **界面字符串** | [界面字符串与复数](/zh-Hans/guide/translation-dashboard/ui-strings) |
 | 修复复数形式 (`one`、`other`、…) | **UI 复数** | [UI 字符串和复数](/zh-Hans/guide/translation-dashboard/ui-strings) |
 | 锁定 UI 翻译的术语 | **词汇表** | [词汇表](/zh-Hans/guide/translation-dashboard/glossary) |
 | 查看已锁定的 UI 标签警告 | **术语表审查** | [术语表审查](/zh-Hans/guide/translation-dashboard/glossary-review) |

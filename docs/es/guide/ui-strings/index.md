@@ -1,5 +1,5 @@
 <a id="ui-strings"></a>
-# Cadenas de la interfaz de usuario
+# Cadenas de interfaz
 
 Referencia para `extract` y `translate-ui`, el pipeline que convierte las llamadas a `t()` en catálogos por configuración regional. ¿Añadiendo i18n a una aplicación por primera vez? Comienza en [Añadir i18n a una aplicación JS/TS](/es/guide/add-i18n-to-js), [Añadir i18n a una aplicación Python](/es/guide/add-i18n-to-python) o [Añadir i18n a una aplicación .NET](/es/guide/add-i18n-to-dotnet). Cubren el paso de envoltura y luego te envían de vuelta aquí para los Pasos 2 a 4.
 

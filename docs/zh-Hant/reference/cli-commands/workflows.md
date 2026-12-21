@@ -8,9 +8,9 @@
 
 擷取（若已啟用），接著 UI 翻譯，然後在設定 `features.translateSVG` 與 `config.svg` 時執行 `translate-svg`，接著文件翻譯，然後在設定 `features.translateJson` 與 `json[]` 時執行 `translate-json` — 除非以 `--no-ui`、`--no-svg`、`--no-docs` 或 `--no-json` 跳過。
 
-**主要選項：** `-l`、`-p` / `-f`、`--dry-run`、`-j`、`-b`、`--force`、`--force-update`、`--check-cache`、`--recheck-glossary-warnings`、`--no-ui`、`--no-svg`、`--no-docs`、`--no-json`
+**主要選項：** `-l`, `-p` / `-f`, `--dry-run`, `-j`, `-b`, `--force`, `--force-update`, `--check-cache`, `--recheck-glossary-warnings`, `--no-ui`, `--no-svg`, `--no-docs`, `--no-json`, `--progress`
 
-每個已啟用的管線仍會列印其各自的摘要。在執行結束時，`sync` 會列印一份總體摘要表格：每個管線佔一欄，外加一個 **Total** 欄，以及表格下方的任何詞彙表審閱或其他執行警告。`--force` 會清除文件、JSON 和 SVG 的區段快取與檔案追蹤。此指令不會轉發至 UI 翻譯；請使用 `translate-ui --force` 或 `sync-ui --force` 來重新翻譯 `strings.json`。`--force-update` 適用於文件、JSON 和 SVG（不適用於 UI）。`--no-ui`、`--no-svg`、`--no-docs` 和 `--no-json` 會在單次執行中跳過該步驟。`--file` 會限制翻譯哪些檔案，並仍會使用 docs 區塊中的每個 Markdown 檔案來重寫平級連結。`--check-cache` 會轉發至文件、JSON 和 SVG：即使檔案追蹤功能會跳過，它仍會針對每個地區設定重新驗證快取的區段。文件階段也會轉發 `--emphasis-placeholders`（與 `translate-docs` 含義相同）。全域 `--debug-failed` 會針對每次捨棄的模型嘗試（包括 SVG/文件指令碼後備方案）將 `FAILED-TRANSLATION` 記錄寫入 `cacheDir`，而不僅僅是在鏈中的每個模型都失敗時才寫入。`--prompt-format` 並非 `sync` 旗標；文件和 JSON 步驟會使用內建的預設值（`json-array`）。
+在執行開始時，`sync` 會為每個已啟用的管線列印一個共用的提供者、模型、術語表和並行處理橫幅。接著，每個工作流程僅會列印其專屬的標題、計數和輸出路徑。在執行結束時，`sync` 會列印一個整體摘要表格：每個管線佔一欄，外加一個 **Total** 欄，以及表格下方的任何術語表審閱或其他執行警告。在 `sync` 期間會省略各管線的完成摘要；`translate-ui`、`translate-docs`、`translate-svg` 和 `translate-json` 則會保留其各自的摘要。在 TTY 上，`--progress=auto`（預設值）會為目前階段保留一個簡短的即時區域：每個傳輸中的檔案或 UI 語言環境佔一行，並就地更新區段計數、重試次數和失敗次數。當階段結束時，該區域會收合為單行標題。`--progress=plain` 會保留 CI、管線和 `--write-logs` 所使用的完整逐行記錄。`--force` 會清除文件、JSON 和 SVG 的區段快取與檔案追蹤。此指令不會轉發至 UI 翻譯；請使用 `translate-ui --force` 或 `sync-ui --force` 來重新翻譯 `strings.json`。`--force-update` 適用於文件、JSON 和 SVG（不適用於 UI）。`--no-ui`、`--no-svg`、`--no-docs` 和 `--no-json` 會在單次執行中跳過該步驟。`--file` 會限制翻譯哪些檔案，並仍會使用文件區塊中的每個 Markdown 檔案來重寫平級連結。`--check-cache` 會轉發至文件、JSON 和 SVG：即使檔案追蹤會跳過，它仍會針對每個語言環境重新驗證快取的區段。文件階段也會轉發 `--emphasis-placeholders`（與 `translate-docs` 含義相同）。全域 `--debug-failed` 會在 `cacheDir` 下為每次捨棄的模型嘗試（包括 SVG/文件指令碼備援）寫入 `FAILED-TRANSLATION` 記錄，而不僅僅是在鏈中的每個模型都失敗時才寫入。`--prompt-format` 不是 `sync` 旗標；文件和 JSON 步驟會使用內建的預設值 (`json-array`)。
 
 ---
 

@@ -25,7 +25,7 @@
 - **模型 × 语言环境矩阵** — 完整交叉表（与 CLI `--max-columns` 限制在终端输出中相同）
 
 <a id="ui-strings"></a>
-## UI 字符串
+## 界面字符串
 
 当 `strings.json` 可用时显示：
 

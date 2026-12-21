@@ -9,6 +9,12 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Changed**: `sync` — each pipeline no longer prints its own completion summary. The run ends with the overall summary table, including partial pipeline totals after an interrupt or failure.
+- **Fixed**: cli — TTY progress keeps blank `console.log` lines, so the overall summary table has a blank line before and after it.
+- **Changed**: `sync` overall summary — the metrics table is indented by two spaces.
+- **Changed**: `sync` — prints one shared provider, model, glossary, and concurrency banner at the start of the run. Each workflow keeps its headline, counts, and output path, without repeating that banner.
+- **Changed**: `translate-docs` — a locked UI-label miss retries the remaining configured models instead of stopping after three identical failures. Other quality errors still stop after three identical failures.
+- **Added**: cli — translation commands can show Docker-style TTY progress. `--progress auto|tty|plain` (default `auto`) keeps one live line per in-flight file or UI locale and collapses each finished phase to a header. CI, pipes, and `--progress=plain` keep the existing line-by-line logs, and `--write-logs` still records that full plain transcript.
 - **Fixed**: docs — VitePress highlights `tcsh` and `ksh` code fences as `bash`, so the shell-completions pages no longer warn that those languages are not loaded.
 - **Added**: cli — static Tab completion scripts for bash, zsh, fish, tcsh, ksh93, and PowerShell. `completions <shell>` prints a script, `completions install` writes the user file, and `completions refresh` plus the first command of a new version rewrite completion files that are already installed. Tab does not start the CLI.
 - **Changed**: markdown source diagnostics — the `STRONG_OUTSIDE_LINK` warning now tells authors to put the `**` inside the `[]` as `[**text**](url)`.

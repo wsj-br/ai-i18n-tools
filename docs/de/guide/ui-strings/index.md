@@ -1,5 +1,5 @@
 <a id="ui-strings"></a>
-# Benutzeroberflächen-Strings
+# UI-Zeichenketten
 
 Referenz für `extract` und `translate-ui`, die Pipeline, die `t()`-Aufrufe in sprachspezifische Kataloge umwandelt. Fügen Sie einer App zum ersten Mal i18n hinzu? Beginnen Sie bei [i18n zu einer JS/TS-App hinzufügen](/de/guide/add-i18n-to-js), [i18n zu einer Python-App hinzufügen](/de/guide/add-i18n-to-python) oder [i18n zu einer .NET-App hinzufügen](/de/guide/add-i18n-to-dotnet). Sie behandeln den Wrapping-Schritt und leiten Sie dann für die Schritte 2 bis 4 hierher zurück.
 

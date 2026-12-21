@@ -25,7 +25,7 @@ Verwenden Sie sie, um folgende Fragen zu beantworten: *Wie viel ist übersetzt, 
 - **Modell × Gebietsschema-Matrix** – vollständige Kreuztabelle (entspricht dem CLI `--max-columns`-Limit in der Terminalausgabe)
 
 <a id="ui-strings"></a>
-## UI-Strings
+## UI-Zeichenketten
 
 Wird angezeigt, wenn `strings.json` verfügbar ist:
 

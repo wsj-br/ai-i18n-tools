@@ -110,7 +110,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 
 大多数项目只设置 `translationModels`。当某一类文本或某一种语言应该首先尝试不同的模型时，才会使用另外两个列表。
 
-**UI 字符串。** 可选的 `uiModels` 会在任何匹配的按区域设置的覆盖项之后、在 `translationModels` 之前尝试。UI 文案简短且可见，因此在该链上使用更强的模型是一种常见的区分处理方式。`suggest-models --apply` 只写入 `translationModels`。
+**界面字符串。** 在任何匹配的按区域设置覆盖之后以及 `translationModels` 之前，会尝试使用可选的 `uiModels`。界面文案简短且可见，因此在该链中使用更强大的模型是一种常见的拆分方式。`suggest-models --apply` 仅写入 `translationModels`。
 
 **单个区域设置。** 可选的 `localeModels` 将一个 BCP-47 标签映射到模型，这些模型会在每个流水线中为该区域设置首先尝试（`pt-br` 匹配 `pt-BR`）。对于日语、韩语和中文，使用为这些文字调整过的模型（例如 `z-ai/glm-5.3` 和 `minimax/minimax-m2.7`）通常比使用通用后备模型效果更好。当没有条目匹配时，仅应用上述的流水线层级。
 

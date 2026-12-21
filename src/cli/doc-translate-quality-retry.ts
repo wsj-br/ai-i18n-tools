@@ -301,7 +301,9 @@ async function translateProtectedContent(
       repeatedIdentical = seen >= IDENTICAL_QUALITY_FAILURE_LIMIT;
     }
     const modelsExhausted = nextIdx >= models.length;
-    const stopRetrying = modelsExhausted || repeatedIdentical;
+    // Locked-label misses keep going through the remaining models. Other quality
+    // errors still stop early after the same failure repeats.
+    const stopRetrying = modelsExhausted || (repeatedIdentical && !softOnly);
     const line = perSegLine(params, ok, allErrors, partLabel);
     const logOutcome: DocQualityLogOutcome = ok
       ? "individual_success"
@@ -391,7 +393,7 @@ async function translateProtectedContent(
     }
 
     if (stopRetrying) {
-      if (repeatedIdentical && !modelsExhausted) {
+      if (repeatedIdentical && !softOnly && !modelsExhausted) {
         const loc = docLog?.relativePath ? `${locale} ${docLog.relativePath}` : locale;
         const seg = params.segLabelSingle ? `: ${params.segLabelSingle}` : "";
         console.warn(

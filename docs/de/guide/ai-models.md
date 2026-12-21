@@ -110,7 +110,7 @@ Deshalb enthält die Liste mehrere IDs, die stärksten zuerst. Die Reihenfolge i
 
 Die meisten Projekte setzen nur `translationModels`. Die anderen beiden Listen sind vorhanden, wenn eine Textart oder eine Sprache zuerst verschiedene Modelle ausprobieren soll.
 
-**UI-Strings.** Optionales `uiModels` wird nach jeder passenden pro-Locale-Überschreibung und vor `translationModels` versucht. UI-Text ist kurz und sichtbar, daher ist ein stärkeres Modell in dieser Kette eine übliche Aufteilung. `suggest-models --apply` schreibt nur `translationModels`.
+**UI-Zeichenketten.** `uiModels` wird optional nach jeder passenden gebietsschemaspezifischen Überschreibung und vor `translationModels` versucht. UI-Texte sind kurz und sichtbar, daher ist ein stärkeres Modell in dieser Kette eine gängige Aufteilung. `suggest-models --apply` schreibt nur `translationModels`.
 
 **Ein Locale.** Optionales `localeModels` ordnet einen BCP-47-Tag Modellen zu, die zuerst für dieses Locale in jeder Pipeline versucht werden (`pt-br` entspricht `pt-BR`). Japanisch, Koreanisch und Chinesisch schneiden oft besser mit Modellen ab, die für diese Schriften optimiert sind, wie z.B. `z-ai/glm-5.3` und `minimax/minimax-m2.7`, als mit einem allgemeinen Fallback. Wenn kein Eintrag übereinstimmt, gelten nur die oben genannten Pipeline-Stufen.
 

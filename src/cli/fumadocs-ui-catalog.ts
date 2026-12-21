@@ -33,6 +33,7 @@ import { hashFileContent, translatedOutputIsCurrent, writeAtomicUtf8 } from "./h
 import { throwIfAbortSignal } from "../utils/run-interrupt.js";
 import { AsyncMutex } from "../utils/concurrency.js";
 import { t } from "../i18n/index.js";
+import { reportFileDone, reportFileSkipped, reportFileStart } from "./progress-display.js";
 
 type ProtectState = ReturnType<typeof protectSegmentForTranslation>["state"];
 
@@ -222,16 +223,19 @@ export async function translateFumadocsUiCatalog(
     !opts.checkCache &&
     translatedOutputIsCurrent(outPath, sourceFileMtime)
   ) {
-    if (opts.verbose) {
-      console.log(
-        chalk.gray(
-          t("⏭️  {{locale}} {{path}} (fumadocs-ui, unchanged)", {
-            locale,
-            path: catalogRelPath,
-          })
-        )
-      );
-    }
+    reportFileSkipped(
+      locale,
+      catalogRelPath,
+      opts.verbose,
+      opts.verbose
+        ? chalk.gray(
+            t("⏭️  {{locale}} {{path}} (fumadocs-ui, unchanged)", {
+              locale,
+              path: catalogRelPath,
+            })
+          )
+        : undefined
+    );
     totals.filesSkipped = 1;
     return totals;
   }
@@ -240,7 +244,8 @@ export async function translateFumadocsUiCatalog(
   const segments = jx.extract(content, catalogRelPath, DEFAULT_UI_KEY_POLICY);
   const translatable = segments.filter((s) => s.translatable);
 
-  console.log(
+  reportFileStart(
+    { locale, path: catalogRelPath, total: translatable.length, translatable: translatable.length },
     chalk.yellow(
       t("📄 {{locale}} {{path}} (fumadocs-ui): {{count}} segments", {
         plurals: true,
@@ -389,6 +394,12 @@ export async function translateFumadocsUiCatalog(
   }
 
   totals.filesProcessed = 1;
+  reportFileDone({
+    locale,
+    path: catalogRelPath,
+    cached: segmentsCached,
+    translated: translatable.length - segmentsCached,
+  });
   return totals;
 }
 

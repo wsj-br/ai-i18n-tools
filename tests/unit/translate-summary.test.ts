@@ -4,6 +4,7 @@ import {
   emptyTranslateTotals,
   printOverallTranslationRunSummary,
   printTranslationRunSummary,
+  recordTranslateTotals,
 } from "../../src/cli/translate-summary.js";
 import { formatSegmentCacheHitSuffix } from "../../src/cli/format.js";
 
@@ -58,6 +59,20 @@ describe("printTranslationRunSummary", () => {
     expect(text).toContain("0.120000");
 
     vi.restoreAllMocks();
+  });
+});
+
+describe("recordTranslateTotals", () => {
+  it("stores the latest totals on the sink", () => {
+    const sink = {};
+    const totals = emptyTranslateTotals();
+    totals.filesProcessed = 2;
+    recordTranslateTotals(sink, totals);
+    expect(sink).toEqual({ current: totals });
+  });
+
+  it("ignores a missing sink", () => {
+    expect(() => recordTranslateTotals(undefined, emptyTranslateTotals())).not.toThrow();
   });
 });
 
@@ -141,6 +156,16 @@ describe("printOverallTranslationRunSummary", () => {
     const text = logs.join("\n");
     expect(text).toContain("Sync complete!");
     expect(text).toContain("Overall summary:");
+    const elapsedIdx = logs.findIndex((line) => line.includes("Total elapsed time"));
+    const metricIdx = logs.findIndex((line) => line.includes("Metric"));
+    const costIdx = logs.findIndex((line) => line.includes("Cost"));
+    expect(elapsedIdx).toBeGreaterThanOrEqual(0);
+    expect(metricIdx).toBe(elapsedIdx + 2);
+    expect(logs[elapsedIdx + 1]).toBe("");
+    expect(costIdx).toBeGreaterThan(metricIdx);
+    expect(logs[costIdx + 1]).toBe("");
+    expect(logs[metricIdx]?.startsWith("  ")).toBe(true);
+    expect(logs[costIdx]?.startsWith("  Cost")).toBe(true);
     expect(text).toContain("Metric");
     expect(text).toContain("UI");
     expect(text).toContain("JSON");
