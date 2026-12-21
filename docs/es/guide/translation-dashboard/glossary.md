@@ -19,7 +19,7 @@ La pestaña está oculta cuando `glossary.userGlossary` no está configurado.
 <a id="add-a-row"></a>
 ## Añadir una fila
 
-Utilice el formulario en la parte superior de la pestaña:
+La página agrupa **Add row** y **Filters**. Utilice la tarjeta **Add row**:
 
 1. Introduzca **Original**, **idioma** (`*` o un código de idioma de destino) y **Traducción**.
 2. Opcionalmente, añada **Contexto** (notas de uso) y marque **Forzar**.
@@ -38,16 +38,16 @@ Los cambios surten efecto en la siguiente ejecución de `translate-ui`, `proofre
 <a id="label-check-skips"></a>
 ## Exclusiones de verificación de etiquetas
 
-Debajo de la tabla CSV, **Exclusiones de verificación de etiquetas** edita `glossary.labelCheckSkips` en la configuración del proyecto. Cada fila desactiva la verificación de etiquetas de interfaz de usuario bloqueadas para un término en inglés y una o más configuraciones regionales. Los globs de archivo opcionales limitan la exclusión a los documentos coincidentes. El término permanece como una sugerencia de aviso.
+Debajo de la tabla CSV, la tarjeta **Label check skips** edita `glossary.labelCheckSkips` en la configuración del proyecto. Cada fila desactiva la comprobación de etiquetas de interfaz bloqueadas para un término en inglés y uno o más idiomas. Los patrones de archivo opcionales limitan la omisión a los documentos coincidentes. El término permanece como una sugerencia de aviso.
 
-Añada una fila desde este panel, o use **Añadir omisión** en una fila de Fallos cuyo error sea `Glossary label missing`. Guardar escribe la configuración y deja un `.backup.json` con marca de tiempo a su lado. La siguiente ejecución de `translate-docs` o `sync` usa la lista. Una fila de caché marcada se reintenta con `--recheck-glossary-warnings`.
+Añada una fila desde este panel o utilice **Add skip** en una fila de Failures cuyo error sea `Glossary label missing`. Al guardar, se escribe la configuración y se deja una `.backup.json` con marca de tiempo junto a ella. La siguiente ejecución de `translate-docs` o `sync` utiliza la lista. Una fila de caché marcada se reintenta con `--recheck-glossary-warnings`. Las confirmaciones y correcciones por segmento pertenecen a [Glossary Review](/es/guide/translation-dashboard/glossary-review).
 
 Mantén los archivos de contexto como resúmenes concisos en Markdown o texto plano fuera de los árboles `docs[]` traducidos. El texto se envía al LLM en cada solicitud coincidente; no incluyas secretos ni datos personales. Cómo se crean esos archivos y el CSV se explica en [Glosario](/es/guide/glossary).
 
 <a id="filters"></a>
 ## Filtros
 
-Filtre por **texto original**, **idioma** (incluido `*`), **texto de traducción** o subcadena de **Contexto**, y luego haga clic en **Aplicar**.
+Filtre por **original text**, **locale** (incluido `*`), **translation text** o subcadena de **Context** y, a continuación, pulse **Apply filters**, **Enter** o **Clear**.
 
 <a id="dashboard-edits-and-glossary-auto-add"></a>
 ## Ediciones del panel y adición automática al glosario

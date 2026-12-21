@@ -1,7 +1,7 @@
 <a id="markdown-issues-static-checks"></a>
 # Markdown issues (static checks)
 
-The **Markdown issues** tab lists rows from the `markdown_source_issues` SQLite table. Each row is a **pre-translation** finding: for example delimiter runs that never pair as emphasis/strikethrough under the same CommonMark-style rules `translate-docs` uses for masking, an inline code span opened with backticks but never closed, or `STRONG_OUTSIDE_LINK` when `**` / `__` wrap a `[text](url)` link (put bold inside the link text only).
+The **Markdown issues** tab lists rows from the `markdown_source_issues` SQLite table. Each row is a **pre-translation** finding: for example delimiter runs that never pair as emphasis/strikethrough under the same CommonMark-style rules `translate-docs` uses for masking, an inline code span opened with backticks but never closed, or `STRONG_OUTSIDE_LINK` when `**` / `__` wrap a `[text](url)` link (put the `**` inside the `[]` as `[**text**](url)`).
 
 This is **not** the same as **Failures**, which records per-locale model output and post-translation validation problems (`AST mismatch`, placeholder leaks, and similar).
 
@@ -14,7 +14,7 @@ Use this tab when you want to fix **source markdown** before spending tokens —
 ## How to use the tab
 
 1. Read the **summary** strip — total issue rows and counts per issue code.
-2. Filter by filepath (partial match against the cache key, including `doc-block:{index}:` prefixes), **issue code**, or **source hash**.
+2. Use the labeled **Filters** card: filepath (partial match against the cache key, including `doc-block:{index}:` prefixes), **issue code**, sort, or **source hash**, then press **Apply**, **Enter**, or **Clear**.
 3. Sort by **filepath + line** (default) or by **newest scan time**.
 4. The 🔗 link button logs file/line hints to the terminal where `ai-i18n-tools dashboard` is running.
 
@@ -37,6 +37,6 @@ Fix the source file, then re-run translation.
 | --- | --- |
 | Unpaired emphasis / strikethrough | Delimiter runs that never close under CommonMark rules |
 | Unclosed inline code | Backtick span opened but not closed |
-| `STRONG_OUTSIDE_LINK` | Bold markers wrap a markdown link — move bold inside the link text |
+| `STRONG_OUTSIDE_LINK` | Bold markers wrap a markdown link — put the `**` inside the `[]` as `[**text**](url)` |
 
 See also [Complex Markdown and failed quality checks](/guide/documents/#complex-markdown-and-failed-quality-checks).

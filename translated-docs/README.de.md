@@ -22,7 +22,7 @@ Funktioniert mit [VitePress](https://vitepress.dev/), [Starlight](https://starli
 
 | | |
 | --- | --- |
-| **UI-Strings** | Extrahiert `t("…")` / `_()` aus JS/TS/Astro und Python, `T("…")` aus C# und XAML oder `data-i18n*` in einer HTML-Datei → flaches JSON pro Gebietsschema, `.resx`-Satelliten oder GNU gettext |
+| **UI-Zeichenketten** | Extrahieren Sie `t("…")` / `_()` aus JS/TS/Astro und Python, `T("…")` aus C# und XAML oder `data-i18n*` in einer HTML-Datei → flaches JSON pro Gebietsschema, `.resx`-Satelliten oder GNU gettext |
 | **Dokumente** | Übersetzen Sie Markdown-, MDX-, `.astro`- und HTML-Seiten (eine Datei pro Locale) |
 | **JSON** | Übersetzen Sie verschachtelte Gebietsschema-Bundles, wenn der Inhalt außerhalb von `t()`-Aufrufen liegt |
 | **SVG** | Übersetzen Sie illustrierte SVG-Beschriftungen über `translate-svg` |
@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-Konfigurieren Sie den reinen `ai-i18n-tools`-Befehl (direnv, PATH, `package.json`-Skripte oder `npx`) — siehe [Installation](https://wsj-br.github.io/ai-i18n-tools/de/guide/installation).
+Konfigurieren Sie den reinen `ai-i18n-tools`-Befehl (direnv, PATH, `package.json`-Skripte oder `npx`) — siehe [Installation](https://wsj-br.github.io/ai-i18n-tools/de/guide/installation). Tab-Vervollständigung: [Shell-Vervollständigungen](https://wsj-br.github.io/ai-i18n-tools/de/guide/shell-completions).
 
 <a id="python-no-nodejs"></a>
 ### Python, kein Node.js

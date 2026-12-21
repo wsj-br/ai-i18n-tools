@@ -12,7 +12,9 @@ Traduz markdown, MDX, `.astro`, JSON de catálogo Docusaurus opcional (`docusaur
 
 `-j`: número máximo de localidades paralelas; `-b`: número máximo de chamadas de API em lote paralelas por arquivo. `--prompt-format`: formato de transmissão em lote (`xml` | `json-array` | `json-object`).
 
-**Ver também:** [Comportamento do cache e sinalizadores `translate-docs`](/pt-BR/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Formato de prompt em lote](/pt-BR/guide/documents/cli-options#batch-prompt-format)
+Ao final da execução, o `translate-docs` exibe um resumo de revisão de glossário de todo o projeto quando qualquer aviso de rótulo bloqueado ou decisão salva ainda precisa de atenção, inclusive quando todos os arquivos foram ignorados. Esses avisos aparecem em uma seção final de **Warnings**, após uma tabela de resumo geral quando mais de um bloco `docs[]` foi executado.
+
+**Veja também:** [Comportamento de cache e sinalizadores do `translate-docs`](/pt-BR/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Formato de prompt em lote](/pt-BR/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

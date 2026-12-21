@@ -28,7 +28,7 @@ Les nouveaux appels stockent ce montant sur la ligne `api_calls`. Les lignes plu
 <a id="filters"></a>
 ## Filtres
 
-Filtrer par fenêtre de temps, fournisseur, modèle, opération (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), locale et résultat (accepté vs ignoré).
+La page regroupe **Filtres** et **Maintenance**. Filtrez par fenêtre temporelle, fournisseur, modèle, opération (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), paramètres régionaux et résultat (accepté ou rejeté), puis appuyez sur **Appliquer** ou **Effacer**.
 
 Fenêtres de temps :
 
@@ -36,7 +36,7 @@ Fenêtres de temps :
 - `Last 2 months` / `Last 3 months` commencent à 00:00 UTC le premier jour du mois calendaire en cours moins 1 / 2 mois. **Utilisation au fil du temps** affiche les lignes quotidiennes conservées plus une ligne par mois.
 - `All time` inclut chaque total mensuel et les lignes quotidiennes conservées.
 
-Pour supprimer les anciennes utilisations, choisissez une période sous **Supprimer les entrées antérieures à** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` ou `all data (clear)`), puis cliquez sur **Supprimer les données**. Le menu commence à `-`, ce qui laisse **Supprimer les données** désactivé jusqu'à ce qu'une période soit choisie. Les mêmes périodes sont disponibles sous forme de `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Les dates de coupure calendaires conservent le mois en cours (`1mo`) ou le mois en cours plus les mois précédents.
+Pour supprimer les anciennes utilisations, utilisez **Maintenance** : choisissez une fenêtre sous **Supprimer les entrées antérieures à** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` ou `all data (clear)`), puis cliquez sur **Supprimer les données**. Le menu commence par `-`, ce qui laisse **Supprimer les données** désactivé tant qu'une fenêtre n'est pas choisie. Les mêmes fenêtres sont disponibles sous `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Les dates limites du calendrier conservent le mois en cours (`1mo`) ou le mois en cours ainsi que les mois précédents.
 
 <a id="command-line"></a>
 ## Ligne de commande

@@ -28,7 +28,7 @@
 <a id="filters"></a>
 ## 篩選器
 
-依時間範圍、供應商、模型、操作（`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`）、語系及結果（已採用 vs 已捨棄）進行篩選。
+此頁面將 **篩選器** 與 **維護** 分組。您可以按時間範圍、提供者、模型、操作 (`translate-docs`、`translate-ui`、`translate-json`、`translate-svg`、`proofread-ui`、`bench-models`)、地區設定以及結果（已接受與已捨棄）進行篩選，然後按下 **套用** 或 **清除**。
 
 時間範圍：
 
@@ -36,7 +36,7 @@
 - `Last 2 months` / `Last 3 months` 從當前日曆月第一天 UTC 00:00 起往前推 1 / 2 個月開始。**Usage over time** 會顯示保留的每日列，加上每個月一列。
 - `All time` 包含所有月度總計與保留的每日列。
 
-若要捨棄舊的使用量，請在 **刪除早於以下時間的項目** 下方選擇一個時間範圍（`> 1 month`、`> 2 months`、`> 3 months`、`> 6 months`、`> 1 year` 或 `all data (clear)`），然後按一下 **刪除資料**。選單起始值為 `-`，這會讓 **刪除資料** 保持停用狀態，直到選擇時間範圍為止。相同的時間範圍也可作為 `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` 使用。日曆截止時間會保留當月 (`1mo`) 或當月加上前幾個月。
+若要刪除舊的使用記錄，請使用 **維護**：在 **刪除早於以下時間的項目** 下選擇一個時間範圍 (`> 1 month`、`> 2 months`、`> 3 months`、`> 6 months`、`> 1 year` 或 `all data (clear)`)，然後點選 **刪除資料**。選單預設為 `-`，在選擇時間範圍前，**刪除資料** 按鈕將保持停用狀態。相同的時間範圍也適用於 `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`。日曆截止日期會保留當前月份 (`1mo`) 或當前月份加上之前的月份。
 
 <a id="command-line"></a>
 ## 命令列

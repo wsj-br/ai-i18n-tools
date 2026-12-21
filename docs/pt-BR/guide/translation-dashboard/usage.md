@@ -28,7 +28,7 @@ Novas chamadas armazenam esse valor na linha `api_calls`. Linhas mais antigas qu
 <a id="filters"></a>
 ## Filtros
 
-Filtre por janela de tempo, provedor, modelo, operação (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), localidade e resultado (aceito vs. descartado).
+A página agrupa **Filtros** e **Manutenção**. Filtre por janela de tempo, provedor, modelo, operação (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), localidade e resultado (aceito vs descartado) e, em seguida, pressione **Aplicar** ou **Limpar**.
 
 Janelas de tempo:
 
@@ -36,7 +36,7 @@ Janelas de tempo:
 - `Last 2 months` / `Last 3 months` começam às 00:00 UTC no primeiro dia do mês calendário atual menos 1 / 2 meses. **Uso ao longo do tempo** mostra as linhas diárias retidas mais uma linha por mês.
 - `All time` inclui todos os totais mensais e as linhas diárias retidas.
 
-Para remover o uso antigo, escolha uma janela em **Excluir entradas anteriores a** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` ou `all data (clear)`) e, em seguida, **Excluir dados**. O menu começa em `-`, o que deixa **Excluir dados** desabilitado até que uma janela seja escolhida. As mesmas janelas estão disponíveis como `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Os limites de calendário mantêm o mês atual (`1mo`) ou o mês atual mais os meses anteriores.
+Para descartar o uso antigo, use **Manutenção**: escolha uma janela em **Excluir entradas anteriores a** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` ou `all data (clear)`) e, em seguida, **Excluir dados**. O menu inicia em `-`, o que deixa **Excluir dados** desativado até que uma janela seja escolhida. As mesmas janelas estão disponíveis como `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Os cortes de calendário mantêm o mês atual (`1mo`) ou o mês atual mais os meses anteriores.
 
 <a id="command-line"></a>
 ## Linha de comando

@@ -10,6 +10,8 @@
 
 `strings.json`からの複数形ではないエントリを、文字列IDとロケールごとに1行でリスト表示します。
 
+複数のカタログが利用可能な場合、**Catalog**カードが**Filters**の上に表示されます。**Filters**カードには、ラベル付きフィールド、**Apply filters**、**Clear**、および**Delete filtered**が保持されています。**Apply filters**、**Enter**、または**Clear**を押してください。
+
 <a id="filters"></a>
 ### フィルター
 
@@ -45,7 +47,7 @@
 <a id="ui-plurals-tab"></a>
 ## UI複数形タブ
 
-複数形グループのエントリ（`"plural": true` in `strings.json`）をリストします。各行は、1つのロケールの基本形式（`one`、`other`、およびロケール固有の形式）を表示します。
+複数形のグループエントリ（`"plural": true`、`strings.json`内）を一覧表示します。各行には、1つのロケールの基数形式（`one`、`other`、およびロケール固有の形式）が表示されます。UI文字列タブと同じ**Catalog**カードおよび**Filters**カードが表示されます。
 
 <a id="filters-1"></a>
 ### フィルター

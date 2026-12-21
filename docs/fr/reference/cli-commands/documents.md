@@ -12,7 +12,9 @@ Traduit le Markdown, le MDX, `.astro`, le JSON de catalogue Docusaurus facultati
 
 `-j` : nombre maximal de locales parallèles ; `-b` : nombre maximal d'appels d'API par lot parallèles par fichier. `--prompt-format` : format de transmission par lot (`xml` | `json-array` | `json-object`).
 
-**Voir aussi :** [Comportement du cache et indicateurs `translate-docs`](/fr/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Format d'invite par lot](/fr/guide/documents/cli-options#batch-prompt-format)
+À la fin de l'exécution, `translate-docs` affiche un résumé de révision du glossaire à l'échelle du projet lorsqu'un avertissement de libellé verrouillé ou une décision enregistrée nécessite encore une attention particulière, y compris lorsque tous les fichiers ont été ignorés. Ces avertissements apparaissent dans une section **Warnings** finale, après un tableau récapitulatif global lorsque plusieurs blocs `docs[]` ont été exécutés.
+
+**Voir aussi :** [Comportement du cache et indicateurs `translate-docs`](/fr/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Format de prompt par lots](/fr/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

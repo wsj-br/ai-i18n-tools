@@ -16,6 +16,7 @@ Execute `ai-i18n-tools <command> --help` para cada flag em um comando. As págin
 | [`init`](setup#init) | Grava uma configuração inicial; `-t` seleciona um modelo de scaffold. |
 | [`doctor`](setup#doctor) | Verifique se a configuração, os caminhos, os provedores e o ambiente estão prontos para traduzir. |
 | [`help`](setup#help) | Exibir ajuda para um subcomando. |
+| [`completions`](setup#completions) | Imprime, instala ou atualiza scripts de preenchimento automático do shell. |
 
 <a id="models--languagesmodels"></a>
 ### [Modelos e idiomas](models)
@@ -86,6 +87,7 @@ Execute `ai-i18n-tools <command> --help` para cada flag em um comando. As págin
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | Inicia a interface de usuário web do Painel de Tradução. |
 | [`glossary-generate`](tools#glossary-generate) | Grava um modelo `glossary-user.csv` vazio. |
+| [`glossary-review`](tools#glossary-review) | Revise, reconheça, corrija e, opcionalmente, verifique o modelo de avisos de rótulos de interface bloqueados. |
 
 <a id="synopsis"></a>
 ## Sinopse

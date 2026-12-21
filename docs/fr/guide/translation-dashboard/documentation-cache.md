@@ -8,6 +8,8 @@ Utilisez cet onglet lorsque vous souhaitez **examiner, remplacer ou nettoyer** l
 <a id="filters"></a>
 ## Filtres
 
+La page empile une carte **Filters** au-dessus d'une carte **Actions**. Les champs de filtre possèdent des étiquettes. Appuyez sur **Apply**, **Enter** ou **Clear**. **Delete filtered** et **Delete all** se trouvent dans **Actions**.
+
 | Filtre | Objectif |
 | --- | --- |
 | **Sélectionner le chemin du fichier** / **Nom du fichier (partiel)** | Réduire à un seul fichier ou à une sous-chaîne de chemin |
@@ -28,6 +30,8 @@ Cliquez sur **Appliquer** après avoir modifié les filtres. **Effacer** réinit
 Si le nouveau texte échoue à la vérification du système d'écriture de la locale (par exemple, de l'hindi romanisé pour `hi`), le tableau de bord avertit et vous demande de confirmer. La confirmation enregistre le texte quand même. Une `sync --check-cache` ultérieure revalide toujours cette ligne et peut la retraduire.
 
 Le cache stocke le `user-edited` du modèle pour cette ligne. Exécutez `sync --force-update` ou `translate-docs --force-update` pour que les sorties Markdown sur disque correspondent au cache.
+
+Si **Glossary Review** contient une correction active pour ce document, cette locale et cette source, la prochaine exécution de traduction utilisera la formulation approuvée. Une modification du cache de documentation ne remplace pas cette correction.
 
 Si le **texte source** de votre référentiel change ultérieurement, le hachage du segment change et les modifications manuelles de l'ancien texte sont remplacées lors de la prochaine exécution de la traduction.
 

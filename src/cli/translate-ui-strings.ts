@@ -53,7 +53,12 @@ import {
   localeModelRowsForRun,
 } from "./format.js";
 import type { TranslateTotals } from "./doc-translate.js";
-import { printTranslationRunSummary, UI_STRING_SUMMARY_LABELS } from "./translate-summary.js";
+import {
+  accumulateTranslateTotals,
+  emptyTranslateTotals,
+  printTranslationRunSummary,
+  UI_STRING_SUMMARY_LABELS,
+} from "./translate-summary.js";
 import { runMapWithConcurrency } from "../utils/concurrency.js";
 import {
   bindRunInterruptScope,
@@ -161,6 +166,7 @@ export interface TranslateUISummary {
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
+  totals: TranslateTotals;
 }
 
 type StringsFile = Record<string, StringsJsonEntry>;
@@ -270,6 +276,7 @@ export async function runTranslateUI(
       throw new Error(t("ui.sourceRoots must be non-empty to extract UI strings"));
     }
     const summaries: TranslateUISummary[] = [];
+    const uiWallStart = Date.now();
     for (const item of selected) {
       const locales = resolveLocalesForUiBlock(config, item.block, opts.cwd, opts.localeFilter);
       const requested = opts.localeFilter
@@ -304,24 +311,34 @@ export async function runTranslateUI(
       throw new Error(t("No target locales after excluding sourceLocale"));
     }
     if (summaries.length === 1) {
+      if (selected.length > 1) {
+        printTranslateUiRunSummary(opts, summaries[0]!.totals, Date.now() - uiWallStart, "success");
+      }
       return summaries[0]!;
     }
-    return summaries.reduce(
-      (sum, item) => ({
-        stringsUpdated: sum.stringsUpdated + item.stringsUpdated,
-        localesTouched: [...new Set([...sum.localesTouched, ...item.localesTouched])],
-        inputTokens: sum.inputTokens + item.inputTokens,
-        outputTokens: sum.outputTokens + item.outputTokens,
-        costUsd: sum.costUsd + item.costUsd,
-      }),
+    const merged = summaries.reduce(
+      (sum, item) => {
+        accumulateTranslateTotals(sum.totals, item.totals);
+        return {
+          stringsUpdated: sum.stringsUpdated + item.stringsUpdated,
+          localesTouched: [...new Set([...sum.localesTouched, ...item.localesTouched])],
+          inputTokens: sum.inputTokens + item.inputTokens,
+          outputTokens: sum.outputTokens + item.outputTokens,
+          costUsd: sum.costUsd + item.costUsd,
+          totals: sum.totals,
+        };
+      },
       {
         stringsUpdated: 0,
         localesTouched: [] as string[],
         inputTokens: 0,
         outputTokens: 0,
         costUsd: 0,
+        totals: emptyTranslateTotals(),
       }
     );
+    printTranslateUiRunSummary(opts, merged.totals, Date.now() - uiWallStart, "success");
+    return merged;
   } finally {
     interruptScope.dispose();
   }
@@ -1543,6 +1560,7 @@ async function runTranslateUIBody(
       inputTokens,
       outputTokens,
       costUsd,
+      totals: sum,
     };
   } catch (e) {
     if (isRunInterruptedError(e) || opts.abortSignal?.aborted) {

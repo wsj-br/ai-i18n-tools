@@ -22,7 +22,7 @@
 
 | | |
 | --- | --- |
-| **UI 字符串** | 从 JS/TS/Astro 和 Python 中提取 `t("…")` / `_()`，从 C# 和 XAML 中提取 `T("…")`，或从一个 HTML 文件中提取 `data-i18n*` → 平面按区域设置 JSON、`.resx` 卫星程序集或 GNU gettext |
+| **界面字符串** | 从 JS/TS/Astro 和 Python 中提取 `t("…")` / `_()`，从 C# 和 XAML 中提取 `T("…")`，或在单个 HTML 文件中提取 `data-i18n*` → 扁平的各语言环境 JSON、`.resx` 卫星文件或 GNU gettext |
 | **文档** | 翻译 Markdown、MDX、`.astro` 和 HTML 页面（每个语言区域一个文件） |
 | **JSON** | 当文案位于 `t()` 调用之外时翻译嵌套的区域设置包 |
 | **SVG** | 通过 `translate-svg` 翻译带插图的 SVG 标签 |
@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-配置 `ai-i18n-tools` 基础命令（direnv、PATH、`package.json` 脚本或 `npx`）——请参阅[安装](https://wsj-br.github.io/ai-i18n-tools/zh-Hans/guide/installation)。
+配置基础 `ai-i18n-tools` 命令（direnv、PATH、`package.json` 脚本或 `npx`）— 请参阅 [安装](https://wsj-br.github.io/ai-i18n-tools/zh-Hans/guide/installation)。Tab 键补全：[Shell 补全](https://wsj-br.github.io/ai-i18n-tools/zh-Hans/guide/shell-completions)。
 
 <a id="python-no-nodejs"></a>
 ### Python，无需 Node.js

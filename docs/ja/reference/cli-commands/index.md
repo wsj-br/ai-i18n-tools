@@ -16,6 +16,7 @@
 | [`init`](setup#init) | 初期設定ファイルを書き出します。`-t` がスキャフォールドテンプレートを選択します。 |
 | [`doctor`](setup#doctor) | 設定、パス、プロバイダー、および環境が翻訳可能であることを確認します。 |
 | [`help`](setup#help) | サブコマンドのヘルプを表示します。 |
+| [`completions`](setup#completions) | シェル補完スクリプトの出力、インストール、または更新を行います。 |
 
 <a id="models--languagesmodels"></a>
 ### [モデルと言語](models)
@@ -86,6 +87,7 @@
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | 翻訳ダッシュボードのWeb UIを起動します。 |
 | [`glossary-generate`](tools#glossary-generate) | 空の`glossary-user.csv`テンプレートを書き込みます。 |
+| [`glossary-review`](tools#glossary-review) | ロックされたUIラベルの警告を確認、承認、修正し、必要に応じてモデルチェックを行います。 |
 
 <a id="synopsis"></a>
 ## 概要

@@ -21,6 +21,8 @@ Node.js 설치는 npm 레지스트리에서 `latest` dist-tag를 읽습니다. �
 
 독립 실행형 실행 파일은 최신 GitHub 릴리스를 읽고, 현재 운영 체제 및 아키텍처에 맞는 gzip 아카이브를 다운로드하고, `SHA256SUMS.txt`를 확인한 다음, 실행 중인 파일을 교체합니다. 게시된 아카이브는 Linux x64, Linux arm64, macOS arm64, macOS x64 및 Windows x64입니다.
 
+다른 명령어들은 더 최신 릴리스를 사용할 수 있을 때 stderr에 한 줄짜리 알림을 출력하며, 이때 하루 동안 캐시된 결과를 사용합니다. 이를 끄려면 [Update check](/ko/reference/environment-variables#update-check)를 참조하십시오.
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ API 키 값은 절대 출력되지 않습니다. 설정된 변수는 `Configured
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**개요:** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+`bash`, `zsh`, `fish`, `tcsh`, `ksh` 또는 `powershell`에 대한 정적 완성 스크립트를 출력합니다. `install`은(는) 스크립트를 사용자 완성 디렉토리에 기록합니다. `refresh`은(는) 이미 설치된 완성 파일을 다시 작성합니다. `completion`은(는) 별칭입니다. [셸 완성](/ko/guide/shell-completions)을(를) 참조하십시오.
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

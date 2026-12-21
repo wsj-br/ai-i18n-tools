@@ -46,4 +46,27 @@
 | `NO_COLOR`             | 当 `1` 时，禁用日志输出中的 ANSI 颜色。              |
 | `I18N_LOG_SESSION_MAX` | 每个日志会话保留的最大行数（默认 `5000`）。           |
 
+<a id="update-check"></a>
+### 更新检查
+
+在终端中执行命令结束后，CLI 会检查 GitHub 上的最新发布版本，并在有新版本可用时向 stderr 打印通知。翻译仪表板（Translation Dashboard）也会在其页眉中显示相同的通知。检查结果会在 `update-check.json` 中缓存一天，存放于用户缓存目录（Linux 上为 `$XDG_CACHE_HOME/ai-i18n-tools` 或 `~/.cache/ai-i18n-tools`，macOS 上为 `~/Library/Caches/ai-i18n-tools`，Windows 上为 `%LOCALAPPDATA%\ai-i18n-tools\Cache`）。请求失败时也会进行缓存，且不会打印任何内容。在 shell 中设置以下任意变量即可关闭该检查：
+
+| 变量 | 说明 |
+| --- | --- |
+| `AI_I18N_NO_UPDATE_CHECK` | 设置为除空值、`0` 或 `false` 以外的任何值均可禁用检查。 |
+| `NO_UPDATE_NOTIFIER` | 与 `AI_I18N_NO_UPDATE_CHECK` 相同。 |
+| `CI` | 与 `AI_I18N_NO_UPDATE_CHECK` 相同。大多数 CI 服务都会设置此变量。 |
+
+这些变量不会从 `.env` 文件中读取。
+
+<a id="completion-refresh"></a>
+### 补全刷新
+
+在升级后，或在运行新版本的第一个命令时，CLI 会重写已安装的 shell 补全文件。请参阅 [Shell 补全](/zh-Hans/guide/shell-completions#refresh-after-an-upgrade)。设置此变量可跳过该刷新过程：
+
+| 变量 | 说明 |
+| --- | --- |
+| `AI_I18N_NO_COMPLETION_REFRESH` | 除空值、`0` 或 `false` 之外的任何值都会禁用刷新。 |
+| `CI` | 与 `AI_I18N_NO_COMPLETION_REFRESH` 相同。大多数 CI 服务都会设置此变量。 |
+
 当未设置提供商 API 密钥时，CLI 和 `doctor` 会从包含 `ai-i18n-tools.config.json` 的目录中读取 `.env` 和 `.env.local`。仅复制上面表格中的变量（以及自定义的 `providers.*.apiKeyEnv`），并且仅当该变量未设置时。当两个文件设置了相同的名称时，`.env.local` 优先。警告会指明读取的文件和变量。`doctor` 会在“环境”部分为每个文件重复一条警告，并在摘要中统计每个警告。该警告以 0 退出，除非设置了 `--strict`，此时以 1 退出。错误以 2 退出。如果任何提供商 API 密钥已具有值，则不读取任何文件。

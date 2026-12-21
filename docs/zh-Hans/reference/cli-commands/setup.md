@@ -21,6 +21,8 @@ Node.js 安装会从 npm 注册表读取 `latest` dist-tag。项目依赖项会�
 
 独立可执行文件会读取最新的 GitHub 发布版本，下载适用于当前操作系统和架构的 gzip 归档文件，检查 `SHA256SUMS.txt`，并替换正在运行的文件。已发布的归档文件包括 Linux x64、Linux arm64、macOS arm64、macOS x64 和 Windows x64。
 
+当有更新的版本可用时，其他命令会在 stderr 上打印一条单行通知，该通知使用缓存一天的结果。请参阅 [Update check](/zh-Hans/reference/environment-variables#update-check) 以将其关闭。
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ API 密钥值绝不会被打印。已设置的变量按字母顺序以 `Configur
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**概要：** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+打印用于 `bash`、`zsh`、`fish`、`tcsh`、`ksh` 或 `powershell` 的静态补全脚本。`install` 将脚本写入用户补全目录。`refresh` 会重写已安装的补全文件。`completion` 是一个别名。请参阅 [Shell 补全](/zh-Hans/guide/shell-completions)。
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

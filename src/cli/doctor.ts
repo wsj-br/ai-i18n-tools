@@ -40,6 +40,11 @@ import type { I18nConfig } from "../core/types.js";
 import { i18nConfigSchema } from "../core/types.js";
 import { getUiExtractorConfig } from "../core/ui-extractor-config.js";
 import {
+  compareRelease,
+  GITHUB_RELEASES_LATEST,
+  GITHUB_RELEASES_PAGE,
+} from "../core/update-check.js";
+import {
   configHasDocWork,
   configHasJsonWork,
   configHasUiWork,
@@ -76,11 +81,9 @@ const require = createRequire(import.meta.url);
 const DOC_EXTENSIONS = [".md", ".mdx", ".astro", ".html", ".htm"] as const;
 const JSON_EXTENSIONS = [".json"] as const;
 const DEFAULT_UI_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"];
-const GITHUB_RELEASES_LATEST = "https://api.github.com/repos/wsj-br/ai-i18n-tools/releases/latest";
 /** Whole doctor line, including the `  ✓  ` prefix, stays within a normal terminal width. */
 const REPORT_LINE_WIDTH = 80;
 const PASSING_CHECK_PREFIX = "  ✓  ";
-const GITHUB_RELEASES_PAGE = "https://github.com/wsj-br/ai-i18n-tools/releases";
 
 export type DoctorStatus = "pass" | "warn" | "fail";
 
@@ -157,42 +160,6 @@ export function describeInstalledVersion(latestRelease = false): string {
     return t("version {{version}} (latest release)", { version: label });
   }
   return t("version {{version}}", { version: label });
-}
-
-interface Semver {
-  major: number;
-  minor: number;
-  patch: number;
-}
-
-function parseSemver(raw: string): Semver | null {
-  const match = raw
-    .trim()
-    .replace(/^v/i, "")
-    .match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!match) {
-    return null;
-  }
-  return { major: Number(match[1]), minor: Number(match[2]), patch: Number(match[3]) };
-}
-
-/** Negative when `installed` is older than `remote`. */
-export function compareRelease(installed: string, remote: string): -1 | 0 | 1 | null {
-  const left = parseSemver(installed);
-  const right = parseSemver(remote);
-  if (!left || !right) {
-    return null;
-  }
-  if (left.major !== right.major) {
-    return left.major < right.major ? -1 : 1;
-  }
-  if (left.minor !== right.minor) {
-    return left.minor < right.minor ? -1 : 1;
-  }
-  if (left.patch !== right.patch) {
-    return left.patch < right.patch ? -1 : 1;
-  }
-  return 0;
 }
 
 /**

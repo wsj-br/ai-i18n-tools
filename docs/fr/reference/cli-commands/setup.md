@@ -21,6 +21,8 @@ Une installation Node.js lit le dist-tag `latest` depuis le registre npm. Une d�
 
 Un exécutable autonome lit la dernière version GitHub, télécharge l'archive gzip pour le système d'exploitation et l'architecture actuels, vérifie `SHA256SUMS.txt` et remplace le fichier en cours d'exécution. Les archives publiées sont Linux x64, Linux arm64, macOS arm64, macOS x64 et Windows x64.
 
+Les autres commandes affichent une notification d'une ligne sur stderr lorsqu'une version plus récente est disponible, en utilisant un résultat mis en cache pendant une journée. Consultez [Vérification des mises à jour](/fr/reference/environment-variables#update-check) pour la désactiver.
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ L'absence de chemins d'entrée entraîne un échec. L'absence de répertoires de
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**Synopsis :** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+Affiche un script de complétion statique pour `bash`, `zsh`, `fish`, `tcsh`, `ksh` ou `powershell`. `install` écrit le script dans le répertoire de complétion de l'utilisateur. `refresh` réécrit les fichiers de complétion déjà installés. `completion` est un alias. Voir [Shell completions](/fr/guide/shell-completions).
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

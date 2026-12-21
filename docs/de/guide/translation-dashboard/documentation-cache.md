@@ -8,6 +8,8 @@ Verwenden Sie diese Registerkarte, wenn Sie zwischengespeicherte Dokumentations�
 <a id="filters"></a>
 ## Filter
 
+Die Seite stapelt eine **Filters**-Karte über einer **Actions**-Karte. Filterfelder haben Beschriftungen. Drücken Sie **Apply**, **Enter** oder **Clear**. **Delete filtered** und **Delete all** befinden sich in **Actions**.
+
 | Filter | Zweck |
 | --- | --- |
 | **Dateipfad auswählen** / **Dateiname (teilweise)** | Auf eine Datei oder einen Pfad-Substring eingrenzen |
@@ -28,6 +30,8 @@ Klicken Sie nach dem Ändern der Filter auf **Anwenden**. **Löschen** setzt all
 Wenn der neue Text die Gebietsschema-Schriftsystemprüfung nicht besteht (zum Beispiel romanisiertes Hindi für `hi`), zeigt das Dashboard eine Warnung an und fordert Sie zur Bestätigung auf. Durch die Bestätigung wird der Text trotzdem gespeichert. Ein späterer `sync --check-cache` validiert diese Zeile weiterhin neu und kann sie neu übersetzen.
 
 Der Cache speichert das Modell `user-edited` für diese Zeile. Führen Sie `sync --force-update` oder `translate-docs --force-update` aus, damit die Markdown-Ausgaben auf der Festplatte mit dem Cache übereinstimmen.
+
+Wenn für dieses Dokument, das Gebietsschema und die Quelle eine aktive Korrektur in der **Glossarüberprüfung** vorliegt, verwendet der nächste Übersetzungslauf die genehmigte Formulierung. Eine Bearbeitung des Dokumentations-Caches überschreibt diese Korrektur nicht.
 
 Wenn sich der **Quelltext** in Ihrem Repository später ändert, ändert sich der Segment-Hash, und manuelle Bearbeitungen für den alten Text werden beim nächsten Übersetzungsdurchlauf überschrieben.
 

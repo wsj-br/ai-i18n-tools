@@ -10,6 +10,8 @@ Use these tabs when a UI label or plural form needs a manual fix after `translat
 
 Lists non-plural entries from `strings.json` — one row per string id and locale.
 
+When more than one catalog is available, a **Catalog** card appears above **Filters**. The **Filters** card holds the labeled fields, **Apply filters**, **Clear**, and **Delete filtered**. Press **Apply filters**, **Enter**, or **Clear**.
+
 <a id="filters"></a>
 ### Filters
 
@@ -45,7 +47,7 @@ The 🔗 control prints source file:line locations from the entry's `locations` 
 <a id="ui-plurals-tab"></a>
 ## UI plurals tab
 
-Lists plural-group entries (`"plural": true` in `strings.json`). Each row shows one locale's cardinal forms (`one`, `other`, and locale-specific forms).
+Lists plural-group entries (`"plural": true` in `strings.json`). Each row shows one locale's cardinal forms (`one`, `other`, and locale-specific forms). The same **Catalog** and **Filters** cards appear as on the UI strings tab.
 
 <a id="filters-1"></a>
 ### Filters

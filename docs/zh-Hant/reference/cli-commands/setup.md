@@ -21,6 +21,8 @@ Node.js 安裝會從 npm 登錄檔讀取 `latest` dist-tag。專案依賴項會�
 
 獨立可執行檔會讀取最新的 GitHub 發行版，下載適用於目前作業系統和架構的 gzip 壓縮檔，檢查 `SHA256SUMS.txt`，並替換正在執行的檔案。已發佈的壓縮檔包括 Linux x64、Linux arm64、macOS arm64、macOS x64 和 Windows x64。
 
+當有較新版本可用時，其他指令會在 stderr 顯示一行通知，並使用快取一天的結果。請參閱 [Update check](/zh-Hant/reference/environment-variables#update-check) 以將其關閉。
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ API 金鑰值永遠不會列印。已設定的變數會依字母順序排列為 
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**概要：** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+為 `bash`、`zsh`、`fish`、`tcsh`、`ksh` 或 `powershell` 輸出靜態補全指令碼。`install` 會將該指令碼寫入使用者補全目錄。`refresh` 會重新寫入已安裝的補全檔案。`completion` 為別名。請參閱 [Shell 補全](/zh-Hant/guide/shell-completions)。
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

@@ -12,7 +12,9 @@
 
 `-j`：最大并行语言数；`-b`：每个文件的最大并行批量 API 调用数。`--prompt-format`：批量传输格式（`xml` | `json-array` | `json-object`）。
 
-**另请参阅：** [缓存行为与 `translate-docs` 标志](/zh-Hans/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)、[批量提示格式](/zh-Hans/guide/documents/cli-options#batch-prompt-format)
+在运行结束时，如果仍有任何已锁定的标签警告或已保存的决策需要处理（包括所有文件均被跳过的情况），`translate-docs` 将会打印一份项目范围内的术语表审查摘要。当运行了多个 `docs[]` 代码块时，这些警告会出现在总摘要表格之后的最终 **Warnings** 部分中。
+
+**另请参阅：** [缓存行为和 `translate-docs` 标志](/zh-Hans/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)、[批处理提示格式](/zh-Hans/guide/documents/cli-options#batch-prompt-format)、[`glossary-review`](tools#glossary-review)
 
 ---
 

@@ -46,6 +46,10 @@ function guideSidebar(t: ThemeCatalog) {
         { text: t.sidebar.whatIs, link: "/guide/what-is-ai-i18n-tools" },
         { text: t.sidebar.installation, link: "/guide/installation" },
         {
+          text: t.sidebar.shellCompletions ?? "Shell completions",
+          link: "/guide/shell-completions",
+        },
+        {
           text: t.sidebar.codingAgentSkill ?? "Coding-agent skill",
           link: "/guide/coding-agent-skill",
         },
@@ -214,6 +218,10 @@ function guideSidebar(t: ThemeCatalog) {
               link: "/guide/translation-dashboard/ui-strings",
             },
             { text: t.sidebar.dashboardGlossary, link: "/guide/translation-dashboard/glossary" },
+            {
+              text: t.sidebar.dashboardGlossaryReview ?? "Glossary Review",
+              link: "/guide/translation-dashboard/glossary-review",
+            },
             { text: t.sidebar.dashboardFailures, link: "/guide/translation-dashboard/failures" },
             {
               text: t.sidebar.dashboardMarkdownIssues,
@@ -348,6 +356,8 @@ export default defineConfig({
     languageAlias: {
       env: "dotenv",
       gitignore: "ini",
+      tcsh: "bash",
+      ksh: "bash",
     },
   },
   vite: {

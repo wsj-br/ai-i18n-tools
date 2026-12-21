@@ -46,4 +46,27 @@ Ces deux variables remplacent `baseUrl` pour un fournisseur configuré. Tous les
 | `NO_COLOR`              | Lorsque `1`, désactiver les couleurs ANSI dans la sortie du journal.              |
 | `I18N_LOG_SESSION_MAX`  | Nombre maximal de lignes conservées par session de journal (par défaut `5000`).           |
 
+<a id="update-check"></a>
+### Vérification des mises à jour
+
+Une fois l'exécution d'une commande terminée dans un terminal, l'interface de ligne de commande (CLI) vérifie la dernière version publiée sur GitHub et affiche une notification sur stderr lorsqu'une version plus récente est disponible. Le tableau de bord de traduction affiche la même notification dans son en-tête. Le résultat est mis en cache pendant une journée dans `update-check.json` sous le répertoire de cache utilisateur (`$XDG_CACHE_HOME/ai-i18n-tools` ou `~/.cache/ai-i18n-tools` sur Linux, `~/Library/Caches/ai-i18n-tools` sur macOS, `%LOCALAPPDATA%\ai-i18n-tools\Cache` sur Windows). Une requête ayant échoué est également mise en cache et n'affiche rien. Définissez l'une de ces variables dans le shell pour désactiver la vérification :
+
+| Variable | Description |
+| --- | --- |
+| `AI_I18N_NO_UPDATE_CHECK` | Toute valeur autre qu'une valeur vide, `0` ou `false` désactive la vérification. |
+| `NO_UPDATE_NOTIFIER` | Identique à `AI_I18N_NO_UPDATE_CHECK`. |
+| `CI` | Identique à `AI_I18N_NO_UPDATE_CHECK`. La plupart des services d'intégration continue (CI) la définissent. |
+
+Ces variables ne sont pas lues à partir des fichiers `.env`.
+
+<a id="completion-refresh"></a>
+### Actualisation de la complétion
+
+Après une mise à niveau, ou lors de la première commande d'une nouvelle version, la CLI réécrit les fichiers de complétion de shell déjà installés. Voir [Complétions de shell](/fr/guide/shell-completions#refresh-after-an-upgrade). Définissez cette variable pour ignorer cette actualisation :
+
+| Variable | Description |
+| --- | --- |
+| `AI_I18N_NO_COMPLETION_REFRESH` | Toute valeur autre que vide, `0` ou `false` désactive l'actualisation. |
+| `CI` | Identique à `AI_I18N_NO_COMPLETION_REFRESH`. La plupart des services CI la définissent. |
+
 Lorsqu'aucune clé API de fournisseur n'est définie, la CLI et `doctor` lisent `.env` et `.env.local` depuis le répertoire qui contient `ai-i18n-tools.config.json`. Seules les variables des tableaux ci-dessus (plus un `providers.*.apiKeyEnv` personnalisé) sont copiées, et uniquement lorsque cette variable n'est pas définie. `.env.local` l'emporte lorsque les deux fichiers définissent le même nom. Un avertissement nomme le fichier et les variables qui ont été lues. `doctor` répète un avertissement par fichier dans la section Environnement et les compte chacun dans le résumé. Cet avertissement se termine avec le code 0, sauf si `--strict` est défini, auquel cas il se termine avec le code 1. Une erreur se termine avec le code 2. Si une clé API de fournisseur a déjà une valeur, aucun des deux fichiers n'est lu.

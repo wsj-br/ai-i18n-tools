@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-Configure o comando `ai-i18n-tools` puro (direnv, PATH, scripts `package.json` ou `npx`) — consulte [Instalação](https://wsj-br.github.io/ai-i18n-tools/pt-BR/guide/installation).
+Configure o comando `ai-i18n-tools` básico (direnv, PATH, scripts `package.json` ou `npx`) — consulte [Instalação](https://wsj-br.github.io/ai-i18n-tools/pt-BR/guide/installation). Preenchimento com Tab: [Preenchimentos de shell](https://wsj-br.github.io/ai-i18n-tools/pt-BR/guide/shell-completions).
 
 <a id="python-no-nodejs"></a>
 ### Python, sem Node.js

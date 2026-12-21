@@ -21,6 +21,8 @@ Una instalación de Node.js lee la etiqueta de distribución `latest` del regist
 
 Un ejecutable autónomo lee la última versión de GitHub, descarga el archivo gzip para el sistema operativo y la arquitectura actuales, verifica `SHA256SUMS.txt` y reemplaza el archivo en ejecución. Los archivos publicados son Linux x64, Linux arm64, macOS arm64, macOS x64 y Windows x64.
 
+Otros comandos imprimen un aviso de una línea en stderr cuando hay una versión más reciente disponible, utilizando un resultado almacenado en caché durante un día. Consulte [Update check](/es/reference/environment-variables#update-check) para desactivarlo.
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ Las rutas de entrada faltantes provocan un error. Los directorios de salida falt
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**Sinopsis:** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+Imprime un script de autocompletado estático para `bash`, `zsh`, `fish`, `tcsh`, `ksh` o `powershell`. `install` escribe el script en el directorio de autocompletado del usuario. `refresh` sobrescribe los archivos de autocompletado que ya están instalados. `completion` es un alias. Consulte [Shell completions](/es/guide/shell-completions).
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

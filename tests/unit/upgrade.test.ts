@@ -523,7 +523,14 @@ describe("runUpgrade", () => {
     );
     expect(code).toBe(0);
     expect(fs.readFileSync(manifest, "utf8")).toContain('"ai-i18n-tools": "^1.15.0"');
-    expect(calls).toEqual([{ cmd: "pnpm", args: ["install"], cwd: root }]);
+    expect(calls).toEqual([
+      { cmd: "pnpm", args: ["install"], cwd: root },
+      {
+        cmd: path.join(root, "node_modules", ".bin", "ai-i18n-tools"),
+        args: ["completions", "refresh"],
+        cwd: root,
+      },
+    ]);
   });
 
   it("restores package.json when the install fails", async () => {
@@ -588,6 +595,7 @@ describe("runUpgrade", () => {
     expect(fs.readFileSync(manifest, "utf8")).toBe(raw);
     expect(calls).toEqual([
       { cmd: "npm", args: ["install", "-g", "ai-i18n-tools@1.15.0"], cwd: project },
+      { cmd: "ai-i18n-tools", args: ["completions", "refresh"], cwd: project },
     ]);
   });
 
@@ -670,7 +678,10 @@ describe("runUpgrade", () => {
     );
     expect(code).toBe(0);
     expect(fs.readFileSync(execPath)).toEqual(unpacked);
-    expect(calls).toEqual([{ cmd: execPath, args: ["--version"] }]);
+    expect(calls).toEqual([
+      { cmd: execPath, args: ["--version"] },
+      { cmd: execPath, args: ["completions", "refresh"] },
+    ]);
   });
 
   it("reports an unsupported executable platform after showing the new version", async () => {

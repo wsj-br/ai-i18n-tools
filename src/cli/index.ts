@@ -18,6 +18,7 @@ process.on("warning", (w) => {
 import fs from "fs";
 import path from "path";
 import http from "http";
+import { fileURLToPath } from "node:url";
 import { exec, execFile } from "node:child_process";
 import chalk from "chalk";
 import {
@@ -104,6 +105,13 @@ import {
   augmentHtmlFilesFromPathFilter,
 } from "./doc-translate.js";
 import {
+  accumulateTranslateTotals,
+  emptyTranslateTotals,
+  printOverallTranslationRunSummary,
+  type TranslationPipelineSummary,
+  type TranslationSummaryOutcome,
+} from "./translate-summary.js";
+import {
   filterGeneratedHtmlOutputs,
   htmlOutputLocales,
   overlappingHtmlSources,
@@ -112,6 +120,18 @@ import { runTranslateSvg } from "./translate-svg.js";
 import { runTranslateUI } from "./translate-ui-strings.js";
 import { runProofreadUI } from "./proofread-ui.js";
 import { runCheckMarkdown } from "./check-markdown.js";
+import {
+  collectProjectGlossaryReviewSummary,
+  runGlossaryReviewAck,
+  runGlossaryReviewAttach,
+  runGlossaryReviewAudit,
+  runGlossaryReviewCheck,
+  runGlossaryReviewFix,
+  runGlossaryReviewPrune,
+  runGlossaryReviewReport,
+  runGlossaryReviewUndo,
+} from "./glossary-review.js";
+import type { GlossaryReviewRunItem } from "../glossary/glossary-review-service.js";
 import { runExportUIXliff } from "./export-ui-xliff.js";
 import {
   logGenerateUiLanguagesWarnings,
@@ -147,6 +167,7 @@ import { pluralTranslatedLocaleHasContent } from "../core/plural-forms.js";
 import { bundledMasterAvailable, isRunningInSea } from "../core/sea-assets.js";
 import { isPluralStringsEntry, type I18nConfig } from "../core/types.js";
 import { BUILD_TIMESTAMP_ISO, PACKAGE_VERSION } from "../build-info.generated.js";
+import { checkForUpdate, updateCheckDisabled, type UpdateInfo } from "../core/update-check.js";
 import { computeProjectStats, uiModelShareDenominator } from "../core/project-stats.js";
 import { parseSlugStyle, resolvePymdownOptions, runWriteHeadingIds } from "./write-heading-ids.js";
 import { runCheckModels } from "./check-models.js";
@@ -160,6 +181,12 @@ import { runListLanguages } from "./list-languages.js";
 import { runCleanTemp } from "./clean-temp.js";
 import { runPurgeLocale } from "./purge-locale.js";
 import { runUsage } from "./usage.js";
+import {
+  maybeRefreshCompletionsOnStartup,
+  runCompletionsInstall,
+  runCompletionsPrint,
+  runCompletionsRefresh,
+} from "./completions/index.js";
 
 function openBrowser(url: string): void {
   const onErr = (err: Error | null) => {
@@ -600,6 +627,76 @@ program.configureOutput({
   outputError(str, write) {
     write(withAvailableUiLanguagesOnMissingUiLang(str));
   },
+});
+
+/** `upgrade` and `doctor` report the release themselves; the dashboard shows it in its header. */
+const UPDATE_NOTICE_SKIPPED_COMMANDS = new Set([
+  "upgrade",
+  "doctor",
+  "dashboard",
+  "completions",
+  "completion",
+]);
+
+function topLevelCommandName(cmd: Command): string {
+  let current = cmd;
+  while (current.parent?.parent) {
+    current = current.parent;
+  }
+  return current.name();
+}
+/** How long a finished command waits for an uncached GitHub request before exiting without it. */
+const UPDATE_NOTICE_WAIT_MS = 1_500;
+
+let pendingUpdateCheck: {
+  promise: Promise<UpdateInfo | null>;
+  controller: AbortController;
+} | null = null;
+
+program.hook("preAction", (_root, actionCommand) => {
+  const commandName = topLevelCommandName(actionCommand);
+  maybeRefreshCompletionsOnStartup(program, commandName);
+  if (
+    pendingUpdateCheck ||
+    !PACKAGE_VERSION ||
+    UPDATE_NOTICE_SKIPPED_COMMANDS.has(commandName) ||
+    process.stderr.isTTY !== true ||
+    updateCheckDisabled()
+  ) {
+    return;
+  }
+  const controller = new AbortController();
+  pendingUpdateCheck = {
+    controller,
+    promise: checkForUpdate({ currentVersion: PACKAGE_VERSION, signal: controller.signal }),
+  };
+});
+
+program.hook("postAction", async () => {
+  const pending = pendingUpdateCheck;
+  if (!pending) {
+    return;
+  }
+  pendingUpdateCheck = null;
+  let timer: NodeJS.Timeout | undefined;
+  const update = await Promise.race([
+    pending.promise,
+    new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), UPDATE_NOTICE_WAIT_MS);
+    }),
+  ]);
+  clearTimeout(timer);
+  pending.controller.abort();
+  if (update) {
+    console.error(
+      chalk.yellow(
+        t('Update available: {{current}} → {{latest}}. Run "ai-i18n-tools upgrade" to update.', {
+          current: update.current,
+          latest: update.latest,
+        })
+      )
+    );
+  }
 });
 
 program
@@ -1845,6 +1942,8 @@ function buildTranslateOpts(
     emphasisPlaceholdersCli: Boolean(o.emphasisPlaceholders),
     noEmphasisPlaceholdersCli: dualNegativeCliOptionSet(cmd, "emphasisPlaceholders"),
     debugFailed: Boolean(g.debugFailed),
+    configPath: resolveConfigFileLocation(g.config, projectRoot),
+    deferGlossaryReviewSummary: true,
   };
   return { locales, uiLocales, translateOpts };
 }
@@ -1890,6 +1989,8 @@ function buildCleanupSyncTranslateOpts(
     batchConcurrency: undefined,
     promptFormat: "json-array",
     debugFailed: Boolean(g.debugFailed),
+    configPath: resolveConfigFileLocation(undefined, projectRoot),
+    deferGlossaryReviewSummary: true,
   };
   return { uiLocales, translateOpts };
 }
@@ -1921,10 +2022,18 @@ async function runSyncPipeline(args: {
     localeFilter,
   } = args;
   const interrupt = createRunInterruptScope();
+  const runSummaryWarnings: string[] = [];
   const sharedOpts: TranslateRunOptions = {
     ...translateOpts,
     abortSignal: interrupt.signal,
+    runSummaryWarnings,
   };
+  const wallStart = Date.now();
+  const pipelines: TranslationPipelineSummary[] = [];
+  const warningLines: string[] = [];
+  let outcome: TranslationSummaryOutcome = "success";
+  let docsRan = false;
+  const glossaryReviewRunItems: GlossaryReviewRunItem[] = [];
   try {
     if (config.features.translateUIStrings && configHasUiWork(config) && !noUi) {
       try {
@@ -1950,7 +2059,7 @@ async function runSyncPipeline(args: {
         throw e;
       }
       try {
-        await runTranslateUI(config, {
+        const uiSummary = await runTranslateUI(config, {
           cwd: projectRoot,
           locales: uiLocales,
           localeFilter,
@@ -1963,6 +2072,7 @@ async function runSyncPipeline(args: {
           abortSignal: interrupt.signal,
           debugFailed: sharedOpts.debugFailed,
         });
+        pipelines.push({ id: "ui", totals: uiSummary.totals });
       } catch (e) {
         if (isRunInterruptedError(e)) {
           throw e;
@@ -1981,7 +2091,8 @@ async function runSyncPipeline(args: {
           ...sharedOpts,
           locales: svgLocales,
         };
-        await runTranslateSvg(config, svgOpts);
+        const svgTotals = await runTranslateSvg(config, svgOpts);
+        pipelines.push({ id: "svg", totals: svgTotals });
       } catch (e) {
         if (isRunInterruptedError(e)) {
           throw e;
@@ -1995,6 +2106,7 @@ async function runSyncPipeline(args: {
       }
     }
     if (!noDocs && config.features.translateDocs) {
+      const docsTotals = emptyTranslateTotals();
       try {
         for (let bi = 0; bi < config.docs.length; bi++) {
           const block = config.docs[bi]!;
@@ -2061,9 +2173,10 @@ async function runSyncPipeline(args: {
           ) {
             continue;
           }
-          await runTranslate(
+          const blockOpts = { ...sharedOpts, documentationBlockIndex: bi };
+          const blockSum = await runTranslate(
             view,
-            { ...sharedOpts, documentationBlockIndex: bi },
+            blockOpts,
             {
               markdown: mdScoped,
               markdownForLinkRewrite: md,
@@ -2073,8 +2186,17 @@ async function runSyncPipeline(args: {
             },
             jsonRoot
           );
+          docsRan = true;
+          accumulateTranslateTotals(docsTotals, blockSum);
+          glossaryReviewRunItems.push(...(blockOpts.glossaryWarningCollector?.items ?? []));
+        }
+        if (docsRan) {
+          pipelines.push({ id: "docs", totals: docsTotals });
         }
       } catch (e) {
+        if (docsRan) {
+          pipelines.push({ id: "docs", totals: docsTotals });
+        }
         if (isRunInterruptedError(e)) {
           throw e;
         }
@@ -2086,7 +2208,8 @@ async function runSyncPipeline(args: {
     }
     if (!noJson && config.features.translateJson && configHasJsonWork(config)) {
       try {
-        await runTranslateJson(config, projectRoot, sharedOpts);
+        const jsonTotals = await runTranslateJson(config, projectRoot, sharedOpts);
+        pipelines.push({ id: "json", totals: jsonTotals });
       } catch (e) {
         if (isRunInterruptedError(e)) {
           throw e;
@@ -2099,8 +2222,38 @@ async function runSyncPipeline(args: {
         throw e;
       }
     }
+  } catch (e) {
+    outcome = isRunInterruptedError(e) ? "interrupted" : "failure";
+    throw e;
   } finally {
     interrupt.dispose();
+    if (!noDocs && config.features.translateDocs) {
+      warningLines.push(
+        ...collectProjectGlossaryReviewSummary({
+          cwd: projectRoot,
+          config,
+          configPath: sharedOpts.configPath ?? resolveConfigFileLocation(undefined, projectRoot),
+          dryRun: sharedOpts.dryRun,
+          runItems: glossaryReviewRunItems,
+        })
+      );
+    }
+    warningLines.push(...runSummaryWarnings);
+    printOverallTranslationRunSummary(
+      pipelines,
+      Date.now() - wallStart,
+      outcome,
+      {
+        success: t("✅ Sync complete!"),
+        interrupted: t(
+          "⚠️  Sync interrupted — partial overall summary (tokens and cost reflect API work completed before the interrupt)."
+        ),
+        failure: t(
+          "⚠️  Sync failed — partial overall summary (tokens and cost reflect API work completed before the error)."
+        ),
+      },
+      warningLines
+    );
   }
 }
 
@@ -2261,8 +2414,12 @@ program
       process.exit(1);
     }
 
-    let totalSkipped = 0;
-    let totalWritten = 0;
+    let docsBlocksRan = 0;
+    const docsTotals = emptyTranslateTotals();
+    const docsWallStart = Date.now();
+    const runSummaryWarnings: string[] = [];
+    translateOpts.runSummaryWarnings = runSummaryWarnings;
+    const glossaryReviewRunItems: GlossaryReviewRunItem[] = [];
     try {
       for (let bi = 0; bi < config.docs.length; bi++) {
         const block = config.docs[bi]!;
@@ -2345,9 +2502,10 @@ program
               `) ---\n`
           )
         );
+        const blockOpts = { ...translateOpts, documentationBlockIndex: bi };
         const sum = await runTranslate(
           view,
-          { ...translateOpts, documentationBlockIndex: bi },
+          blockOpts,
           {
             markdown: mdScoped,
             markdownForLinkRewrite: md,
@@ -2357,23 +2515,43 @@ program
           },
           jsonRoot
         );
-        totalSkipped += sum.filesSkipped;
-        totalWritten += sum.filesWritten;
+        glossaryReviewRunItems.push(...(blockOpts.glossaryWarningCollector?.items ?? []));
+        accumulateTranslateTotals(docsTotals, sum);
+        docsBlocksRan++;
       }
-      if (
-        totalSkipped > 0 &&
-        totalWritten === 0 &&
-        !translateOpts.dryRun &&
-        !translateOpts.force &&
-        !translateOpts.forceUpdate
-      ) {
-        console.log(
-          chalk.cyan(
-            t(
-              "💡 All files were skipped (cache matches output). Use --force-update to re-process files (using translation cache) or --force to re-translate files"
-            )
-          )
+      const warningLines = [
+        ...collectProjectGlossaryReviewSummary({
+          cwd: projectRoot,
+          config,
+          configPath: translateOpts.configPath ?? resolveConfigFileLocation(undefined, projectRoot),
+          dryRun: translateOpts.dryRun,
+          runItems: glossaryReviewRunItems,
+        }),
+        ...runSummaryWarnings,
+      ];
+      if (docsBlocksRan > 1) {
+        printOverallTranslationRunSummary(
+          [{ id: "docs", totals: docsTotals }],
+          Date.now() - docsWallStart,
+          "success",
+          {
+            success: t("✅ Translation complete!"),
+            interrupted: t(
+              "⚠️  Translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+            ),
+            failure: t(
+              "⚠️  Translation failed — partial summary (tokens and cost reflect API work completed before the error)."
+            ),
+          },
+          warningLines
         );
+      } else if (warningLines.length > 0) {
+        console.log("");
+        console.log(chalk.bold.yellow(t("⚠️  Warnings:")));
+        for (const line of warningLines) {
+          console.warn(chalk.yellow(line));
+        }
+        console.log("");
       }
     } catch (e) {
       if (exitIfRunInterrupted(e)) {
@@ -4215,6 +4393,11 @@ function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
       activeProvider,
       providerNames: Object.keys(config.providers),
     },
+    toolVersion: version,
+    checkForUpdate: async () =>
+      PACKAGE_VERSION && !updateCheckDisabled()
+        ? checkForUpdate({ currentVersion: PACKAGE_VERSION })
+        : null,
   });
 
   const staticDir = resolveDashboardAppStaticDir();
@@ -4412,6 +4595,260 @@ program
     console.log(t("Wrote {{path}}", { path: out }));
   });
 
+function glossaryReviewCliBase(cmd: Command): {
+  cwd: string;
+  config: ReturnType<typeof loadConfigOrExit>["config"];
+  configPath: string;
+} {
+  const { configFlag, cwd, providerOverride } = withConfig(cmd);
+  const { config, projectRoot } = loadConfigOrExit(configFlag, cwd, providerOverride);
+  return {
+    cwd: projectRoot,
+    config,
+    configPath: resolveConfigFileLocation(configFlag, cwd),
+  };
+}
+
+const glossaryReviewCmd = program
+  .command("glossary-review")
+  .description(t("Review, acknowledge, correct, and model-check locked UI-label warnings"));
+
+glossaryReviewCmd
+  .command("report")
+  .description(t("Write the current glossary-review report"))
+  .option("--json", t("Print JSON instead of Markdown"), false)
+  .option("-l, --locale <code>", t("Filter by locale"))
+  .option("-p, --path <path>", t("Filter by document path"))
+  .option("--status <status>", t("Filter by issue or decision status"))
+  .option("--snapshot", t("Also write a timestamped Markdown snapshot"), false)
+  .option("--dry-run", t("Print the report without writing files"), false)
+  .action(
+    (
+      opts: {
+        json?: boolean;
+        locale?: string;
+        path?: string;
+        status?: string;
+        snapshot?: boolean;
+        dryRun?: boolean;
+      },
+      cmd: Command
+    ) => {
+      const base = glossaryReviewCliBase(cmd);
+      process.exitCode = runGlossaryReviewReport({ ...base, ...opts });
+    }
+  );
+
+glossaryReviewCmd
+  .command("check")
+  .description(t("Ask a model to review open glossary-label warnings"))
+  .option("--json", t("Print JSON instead of Markdown"), false)
+  .option("-l, --locale <code>", t("Filter by locale"))
+  .option("-p, --path <path>", t("Filter by document path"))
+  .option("--dry-run", t("Count the open warnings without calling a model"), false)
+  .option("--no-apply-acks", t("Leave model-confirmed false positives open"))
+  .option("--apply-fixes", t("Save validated corrections suggested by the model"), false)
+  .option(
+    "--model <id>",
+    t("Review with this model only (default: configured translationModels fallback chain)")
+  )
+  .action(
+    async (
+      opts: {
+        json?: boolean;
+        locale?: string;
+        path?: string;
+        dryRun?: boolean;
+        applyAcks?: boolean;
+        applyFixes?: boolean;
+        model?: string;
+      },
+      cmd: Command
+    ) => {
+      const base = glossaryReviewCliBase(cmd);
+      process.exitCode = await runGlossaryReviewCheck({ ...base, ...opts });
+    }
+  );
+
+glossaryReviewCmd
+  .command("ack")
+  .description(t("Acknowledge one or more glossary-review issues"))
+  .argument("<ids...>", t("Issue ids"))
+  .option("--note <text>", t("Optional reason"))
+  .option("--revision <n>", t("Expected glossary-review.json revision"))
+  .option("--dry-run", t("Validate without writing"), false)
+  .action(
+    (ids: string[], opts: { note?: string; revision?: string; dryRun?: boolean }, cmd: Command) => {
+      const base = glossaryReviewCliBase(cmd);
+      process.exitCode = runGlossaryReviewAck({
+        ...base,
+        ids,
+        note: opts.note,
+        dryRun: opts.dryRun,
+        ...(opts.revision !== undefined ? { revision: Number(opts.revision) } : {}),
+      });
+    }
+  );
+
+glossaryReviewCmd
+  .command("fix")
+  .description(t("Save an approved translation for one glossary-review segment"))
+  .argument("<id>", t("Issue id"))
+  .requiredOption("--text <translation>", t("Approved translation"))
+  .option("--note <text>", t("Optional reason"))
+  .option("--revision <n>", t("Expected glossary-review.json revision"))
+  .option("--dry-run", t("Validate without writing"), false)
+  .action(
+    async (
+      id: string,
+      opts: { text: string; note?: string; revision?: string; dryRun?: boolean },
+      cmd: Command
+    ) => {
+      const base = glossaryReviewCliBase(cmd);
+      process.exitCode = await runGlossaryReviewFix({
+        ...base,
+        ids: [id],
+        text: opts.text,
+        note: opts.note,
+        dryRun: opts.dryRun,
+        ...(opts.revision !== undefined ? { revision: Number(opts.revision) } : {}),
+      });
+    }
+  );
+
+glossaryReviewCmd
+  .command("undo")
+  .description(t("Remove saved glossary-review decisions"))
+  .argument("<ids...>", t("Decision or issue ids"))
+  .option("--revision <n>", t("Expected glossary-review.json revision"))
+  .option("--dry-run", t("Validate without writing"), false)
+  .action((ids: string[], opts: { revision?: string; dryRun?: boolean }, cmd: Command) => {
+    const base = glossaryReviewCliBase(cmd);
+    process.exitCode = runGlossaryReviewUndo({
+      ...base,
+      ids,
+      dryRun: opts.dryRun,
+      ...(opts.revision !== undefined ? { revision: Number(opts.revision) } : {}),
+    });
+  });
+
+glossaryReviewCmd
+  .command("attach")
+  .description(t("Attach a saved decision to a reviewed source segment"))
+  .argument("<id>", t("Decision id"))
+  .requiredOption("-p, --path <path>", t("Current document path"))
+  .requiredOption("--source-hash <hash>", t("Current source hash"))
+  .option("-l, --locale <code>", t("Locale"))
+  .option("--revision <n>", t("Expected glossary-review.json revision"))
+  .option("--dry-run", t("Validate without writing"), false)
+  .action(
+    (
+      id: string,
+      opts: {
+        path: string;
+        sourceHash: string;
+        locale?: string;
+        revision?: string;
+        dryRun?: boolean;
+      },
+      cmd: Command
+    ) => {
+      const base = glossaryReviewCliBase(cmd);
+      process.exitCode = runGlossaryReviewAttach({
+        ...base,
+        ids: [id],
+        attachPath: opts.path,
+        sourceHash: opts.sourceHash,
+        locale: opts.locale,
+        dryRun: opts.dryRun,
+        ...(opts.revision !== undefined ? { revision: Number(opts.revision) } : {}),
+      });
+    }
+  );
+
+glossaryReviewCmd
+  .command("audit")
+  .description(t("Scan source files and saved glossary-review decisions"))
+  .option("--json", t("Print JSON"), false)
+  .action((opts: { json?: boolean }, cmd: Command) => {
+    const base = glossaryReviewCliBase(cmd);
+    process.exitCode = runGlossaryReviewAudit({ ...base, json: opts.json });
+  });
+
+glossaryReviewCmd
+  .command("prune")
+  .description(t("Preview unused glossary-review decisions"))
+  .option("--yes", t("Delete the previewed decisions"), false)
+  .option("--revision <n>", t("Expected glossary-review.json revision"))
+  .option("--dry-run", t("Preview only"), false)
+  .action((opts: { yes?: boolean; revision?: string; dryRun?: boolean }, cmd: Command) => {
+    const base = glossaryReviewCliBase(cmd);
+    process.exitCode = runGlossaryReviewPrune({
+      ...base,
+      yes: opts.yes,
+      dryRun: opts.dryRun,
+      ...(opts.revision !== undefined ? { revision: Number(opts.revision) } : {}),
+    });
+  });
+
+const completionsCmd = program
+  .command("completions")
+  .alias("completion")
+  .description(t("Print, install, or refresh static shell completion scripts"))
+  .argument("[shell]", t("bash | zsh | fish | tcsh | ksh | powershell"))
+  .action((shell: string | undefined) => {
+    if (!shell) {
+      console.error(
+        t("Pass a shell: bash, zsh, fish, tcsh, ksh, or powershell. Or use completions install.")
+      );
+      process.exitCode = 1;
+      return;
+    }
+    process.exitCode = runCompletionsPrint(program, shell);
+  });
+
+completionsCmd
+  .command("install")
+  .description(
+    t("Write completion scripts for the current shell into the user completion directory")
+  )
+  .argument("[shell]", t("bash | zsh | fish | tcsh | ksh | powershell"))
+  .action((shell: string | undefined) => {
+    process.exitCode = runCompletionsInstall(program, shell);
+  });
+
+completionsCmd
+  .command("refresh")
+  .description(t("Rewrite previously installed completion scripts for this version"))
+  .action(() => {
+    process.exitCode = runCompletionsRefresh(program);
+  });
+
 program.addHelpText("after", ROOT_CLI_HELP_AFTER);
 
-void program.parseAsync();
+function isDirectCliRun(): boolean {
+  if (isRunningInSea()) {
+    return true;
+  }
+  const entry = process.argv[1];
+  if (!entry) {
+    return false;
+  }
+  const resolved = path.resolve(entry);
+  const base = path.basename(resolved);
+  if (base === "ai-i18n-tools" || base === "ai-i18n-tools.mjs" || base === "ai-i18n-tools.exe") {
+    return true;
+  }
+  try {
+    return resolved === fileURLToPath(import.meta.url);
+  } catch (e) {
+    console.error(e instanceof Error ? e.message : String(e));
+    return false;
+  }
+}
+
+if (isDirectCliRun()) {
+  void program.parseAsync();
+}
+
+export { program };

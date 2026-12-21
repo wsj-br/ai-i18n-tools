@@ -22,7 +22,7 @@ Fonctionne avec [VitePress](https://vitepress.dev/), [Starlight](https://starlig
 
 | | |
 | --- | --- |
-| **Chaînes d'IU** | Extraire `t("…")` / `_()` de JS/TS/Astro et Python, `T("…")` de C# et XAML, ou `data-i18n*` dans un fichier HTML → JSON plat par locale, satellites `.resx` ou GNU gettext |
+| **Chaînes d'interface** | Extrayez `t("…")` / `_()` depuis JS/TS/Astro et Python, `T("…")` depuis C# et XAML, ou `data-i18n*` dans un seul fichier HTML → JSON plat par locale, satellites `.resx`, ou GNU gettext |
 | **Documents** | Traduisez les pages Markdown, MDX, `.astro` et HTML (un fichier par locale) |
 | **JSON** | Traduisez les bundles de locales imbriqués lorsque le contenu se trouve en dehors des appels `t()` |
 | **SVG** | Traduisez les étiquettes SVG illustrées via `translate-svg` |
@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-Configurez la commande `ai-i18n-tools` seule (direnv, PATH, scripts `package.json` ou `npx`) — consultez [Installation](https://wsj-br.github.io/ai-i18n-tools/fr/guide/installation).
+Configurez la commande `ai-i18n-tools` nue (direnv, PATH, scripts `package.json`, ou `npx`) — voir [Installation](https://wsj-br.github.io/ai-i18n-tools/fr/guide/installation). Complétion par tabulation : [Complétions de shell](https://wsj-br.github.io/ai-i18n-tools/fr/guide/shell-completions).
 
 <a id="python-no-nodejs"></a>
 ### Python, sans Node.js

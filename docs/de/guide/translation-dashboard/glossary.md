@@ -19,7 +19,7 @@ Die Registerkarte ist ausgeblendet, wenn `glossary.userGlossary` nicht konfiguri
 <a id="add-a-row"></a>
 ## Zeile hinzufügen
 
-Verwenden Sie das Formular oben auf der Registerkarte:
+Die Seite gruppiert **Add row** und **Filters**. Verwenden Sie die Karte **Add row**:
 
 1. Geben Sie **Original**, **Gebietsschema** (`*` oder einen Zielgebietsschema-Code) und **Übersetzung** ein.
 2. Fügen Sie optional **Kontext** (Nutzungshinweise) hinzu und aktivieren Sie **Erzwingen**.
@@ -38,18 +38,18 @@ Die CSV-Datei wird beim ersten Hinzufügen erstellt, falls sie noch nicht existi
 <a id="label-check-skips"></a>
 ## Ausnahmen bei der Labelprüfung
 
-Unterhalb der CSV-Tabelle bearbeitet **Ausnahmen bei der Labelprüfung** `glossary.labelCheckSkips` in der Projektkonfiguration. Jede Zeile deaktiviert die gesperrte UI-Label-Prüfung für einen englischen Begriff und eine oder mehrere Lokalisierungen. Optionale Dateimuster beschränken die Ausnahme auf übereinstimmende Dokumente. Der Begriff bleibt ein Prompt-Hinweis.
+Unterhalb der CSV-Tabelle bearbeitet die Karte **Label check skips** `glossary.labelCheckSkips` in der Projektkonfiguration. Jede Zeile deaktiviert die gesperrte UI-Label-Prüfung für einen englischen Begriff und eine oder mehrere Gebietsschemata. Optionale Datei-Globs beschränken das Überspringen auf übereinstimmende Dokumente. Der Begriff bleibt als Eingabehinweis erhalten.
 
-Fügen Sie eine Zeile über dieses Panel hinzu, oder verwenden Sie **Ausnahme hinzufügen** bei einer Fehlerzeile, deren Fehler `Glossary label missing` ist. Speichern schreibt die Konfiguration und hinterlässt daneben einen Zeitstempel-versehenen `.backup.json`. Der nächste `translate-docs`- oder `sync`-Lauf verwendet die Liste. Eine markierte Cache-Zeile wird mit `--recheck-glossary-warnings` erneut versucht.
+Fügen Sie über dieses Panel eine Zeile hinzu oder verwenden Sie **Add skip** in einer Failures-Zeile, deren Fehler `Glossary label missing` lautet. Durch das Speichern wird die Konfiguration geschrieben und ein mit einem Zeitstempel versehenes `.backup.json` daneben hinterlassen. Der nächste `translate-docs`- oder `sync`-Lauf verwendet diese Liste. Eine markierte Cache-Zeile wird mit `--recheck-glossary-warnings` erneut versucht. Bestätigungen und Korrekturen pro Segment gehören in den [Glossary Review](/de/guide/translation-dashboard/glossary-review).
 
 Halten Sie Kontextdateien als kompakte Markdown- oder Klartext-Kurzbeschreibungen außerhalb übersetzter `docs[]`-Bäume. Der Text wird bei jeder passenden Anfrage an das LLM gesendet; fügen Sie keine Geheimnisse oder personenbezogenen Daten hinzu. Wie diese Dateien und die CSV erstellt werden, wird im [Glossar](/de/guide/glossary) beschrieben.
 
 <a id="filters"></a>
 ## Filter
 
-Filtern Sie nach **Originaltext**, **Gebietsschema** (einschließlich `*`), **Übersetzungstext** oder **Kontext**-Teilzeichenfolge und klicken Sie dann auf **Anwenden**.
+Filtern Sie nach **original text**, **locale** (einschließlich `*`), **translation text** oder einem **Context**-Teilstring und drücken Sie dann **Apply filters**, **Enter** oder **Clear**.
 
 <a id="dashboard-edits-and-glossary-auto-add"></a>
 ## Dashboard-Bearbeitungen und Glossar-Auto-Hinzufügen
 
-Wenn Sie einen UI-String in der Registerkarte **UI-Strings** oder **UI-Plurale** korrigieren, kann der nächste `translate-ui`-Lauf diese Korrektur automatisch zum Glossar hinzufügen, wenn `glossary.autoAddUserEditedToGlossary` auf `true` gesetzt ist. Verwenden Sie die Registerkarte Glossar, um diese automatisch hinzugefügten Zeilen zu überprüfen, anzupassen oder zu entfernen.
+Wenn Sie eine UI-Zeichenkette im Tab **UI-Zeichenketten** oder **UI-Plurale** korrigieren, kann der nächste `translate-ui`-Lauf diese Korrektur automatisch an das Glossar anhängen, wenn `glossary.autoAddUserEditedToGlossary` auf `true` gesetzt ist. Verwenden Sie den Tab „Glossar“, um diese automatisch hinzugefügten Zeilen zu überprüfen, anzupassen oder zu entfernen.

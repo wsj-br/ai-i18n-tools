@@ -14,6 +14,8 @@ export type CreateFilteredLlmClientOptions = {
   ui?: boolean;
   /** Directory that contains `cacheDir`. Defaults to the process working directory. */
   projectRoot?: string;
+  /** When set, use this chain instead of locale and config resolution. */
+  models?: readonly string[];
 } & Omit<LlmClientOptions, "config" | "translationModels">;
 
 /**
@@ -25,8 +27,11 @@ export async function createFilteredLlmClient(
   locale: string,
   opts: CreateFilteredLlmClientOptions = {}
 ): Promise<LlmClient> {
-  const { ui, projectRoot, ...clientOpts } = opts;
-  const resolved = resolveTranslationModelsForLocale(config, locale, { ui });
+  const { ui, projectRoot, models, ...clientOpts } = opts;
+  const resolved =
+    models && models.length > 0
+      ? [...models]
+      : resolveTranslationModelsForLocale(config, locale, { ui });
   if (resolved.length === 0) {
     throw new Error(MODELS_ALL_UNKNOWN_AFTER_FILTER);
   }

@@ -16,6 +16,7 @@ Run `ai-i18n-tools <command> --help` for every flag on a command. Group pages be
 | [`init`](setup#init) | Write a starter config; `-t` selects a scaffold template. |
 | [`doctor`](setup#doctor) | Check that configuration, paths, providers, and the environment are ready to translate. |
 | [`help`](setup#help) | Display help for a subcommand. |
+| [`completions`](setup#completions) | Print, install, or refresh shell completion scripts. |
 
 <a id="models--languagesmodels"></a>
 ### [Models & languages](models)
@@ -86,6 +87,7 @@ Run `ai-i18n-tools <command> --help` for every flag on a command. Group pages be
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | Launch the Translation Dashboard web UI. |
 | [`glossary-generate`](tools#glossary-generate) | Write an empty `glossary-user.csv` template. |
+| [`glossary-review`](tools#glossary-review) | Review, acknowledge, correct, and optionally model-check locked UI-label warnings. |
 
 <a id="synopsis"></a>
 ## Synopsis

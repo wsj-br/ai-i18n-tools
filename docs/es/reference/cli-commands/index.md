@@ -16,6 +16,7 @@ Ejecute `ai-i18n-tools <command> --help` para cada indicador en un comando. Las 
 | [`init`](setup#init) | Escribe una configuración inicial; `-t` selecciona una plantilla de andamiaje. |
 | [`doctor`](setup#doctor) | Verifique que la configuración, las rutas, los proveedores y el entorno estén listos para traducir. |
 | [`help`](setup#help) | Mostrar ayuda para un subcomando. |
+| [`completions`](setup#completions) | Imprime, instala o actualiza los scripts de autocompletado de shell. |
 
 <a id="models--languagesmodels"></a>
 ### [Modelos y lenguajes](models)
@@ -86,6 +87,7 @@ Ejecute `ai-i18n-tools <command> --help` para cada indicador en un comando. Las 
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | Inicia la interfaz de usuario web del Panel de traducción. |
 | [`glossary-generate`](tools#glossary-generate) | Escribe una plantilla `glossary-user.csv` vacía. |
+| [`glossary-review`](tools#glossary-review) | Revisar, confirmar, corregir y, opcionalmente, realizar una comprobación de modelo de las advertencias de etiquetas de interfaz bloqueadas. |
 
 <a id="synopsis"></a>
 ## Sinopsis

@@ -19,7 +19,7 @@
 <a id="add-a-row"></a>
 ## 新增一列
 
-使用分頁頂部的表單：
+此頁面將 **新增列** 與 **篩選器** 分組。請使用 **新增列** 卡片：
 
 1. 輸入 **Original**、**locale**（`*` 或目標地區代碼）以及 **Translation**。
 2. 可選擇加入 **Context**（用法註記）並勾選 **Force**。
@@ -38,16 +38,16 @@
 <a id="label-check-skips"></a>
 ## 標籤檢查略過
 
-在 CSV 表格下方，**標籤檢查略過** 會編輯專案設定中的 `glossary.labelCheckSkips`。每一列都會關閉針對一個英文詞彙和一個或多個地區設定的鎖定 UI 標籤檢查。選用的檔案 glob 模式會將略過限制為符合的文件。該詞彙仍會作為提示。
+在 CSV 表格下方，**標籤檢查略過** 卡片可編輯專案設定中的 `glossary.labelCheckSkips`。每一列都會針對一個英文術語及一個或多個地區設定，關閉鎖定的 UI 標籤檢查。選用的檔案全域比對 (glob) 可將略過範圍限制為符合的檔案。該術語將保留為提示說明。
 
-從此面板新增一列，或在錯誤為 `Glossary label missing` 的「失敗」列上使用 **新增略過**。儲存會寫入設定並在其旁邊留下一個帶有時間戳記的 `.backup.json`。下一次 `translate-docs` 或 `sync` 執行會使用此清單。帶有標記的快取列會使用 `--recheck-glossary-warnings` 重新嘗試。
+從此面板新增一列，或在錯誤為 `Glossary label missing` 的「失敗」列上使用 **Add skip**。儲存動作會寫入設定，並在其旁邊留下一個帶有時間戳記的 `.backup.json`。下一次的 `translate-docs` 或 `sync` 執行會使用該清單。已標記的快取列會透過 `--recheck-glossary-warnings` 進行重試。關於分段確認與修正的內容，請參閱 [Glossary Review](/zh-Hant/guide/translation-dashboard/glossary-review)。
 
 請將上下文檔案保持為簡潔的 Markdown 或純文字簡述，並置於已翻譯的 `docs[]` 樹狀目錄之外。這些文字會在每次符合條件的請求時傳送給 LLM；請勿包含機密或個人資料。關於如何建立這些檔案與 CSV，請參閱[術語表](/zh-Hant/guide/glossary)。
 
 <a id="filters"></a>
 ## 篩選器
 
-依 **original text**、**locale**（包含 `*`）、**translation text** 或 **Context** 子字串進行篩選，然後點擊 **Apply**。
+依據 **原始文字**、**地區設定**（包含 `*`）、**翻譯文字** 或 **內容** 子字串進行篩選，然後按下 **套用篩選器**、**Enter** 或 **清除**。
 
 <a id="dashboard-edits-and-glossary-auto-add"></a>
 ## 儀表板編輯和詞彙表自動新增

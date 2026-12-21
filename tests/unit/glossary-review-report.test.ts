@@ -99,6 +99,7 @@ describe("renderGlossaryReviewPrompt", () => {
   it("renders only the instructions when there are no items", () => {
     const prompt = renderGlossaryReviewPrompt([]);
     expect(prompt).toContain("Items: 0");
+    expect(prompt).toContain("consider removing the backticks so the label can be translated");
     expect(prompt).not.toContain("## Item 1");
     expect(prompt.endsWith("\n")).toBe(true);
   });
@@ -238,5 +239,8 @@ describe("glossary review report", () => {
     expect(prompt).toContain("docs/transform.md");
     expect(prompt).toContain("Запитати цільову мову");
     expect(prompt).toContain("case-insensitive");
+    expect(prompt).toContain("paired translated heading");
+    expect(prompt).toContain("duration sample");
+    expect(prompt).toContain("GRÖSSE");
   });
 });

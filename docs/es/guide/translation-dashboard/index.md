@@ -37,6 +37,7 @@ El encabezado y el título de la pestaña del navegador muestran la carpeta del 
 | Corregir una etiqueta de la interfaz de usuario | **Cadenas de la interfaz de usuario** | [Cadenas y plurales de la interfaz de usuario](/es/guide/translation-dashboard/ui-strings) |
 | Corregir una forma plural (`one`, `other`, …) | **Plurales de la interfaz de usuario** | [Cadenas y plurales de la interfaz de usuario](/es/guide/translation-dashboard/ui-strings) |
 | Bloquear la terminología para la traducción de la interfaz de usuario | **Glosario** | [Glosario](/es/guide/translation-dashboard/glossary) |
+| Revisar advertencias de etiquetas de interfaz bloqueadas | **Revisión del glosario** | [Revisión del glosario](/es/guide/translation-dashboard/glossary-review) |
 | Ver la cobertura de la caché y el uso del modelo | **Estadísticas** | [Estadísticas](/es/guide/translation-dashboard/statistics) |
 | Ver tokens y coste de llamadas a la API | **Uso y costes** | [Uso y costes](/es/guide/translation-dashboard/usage) |
 | Seleccionar modelos de traducción | **Modelos** | [Modelos](/es/guide/translation-dashboard/models) |
@@ -49,6 +50,7 @@ El encabezado y el título de la pestaña del navegador muestran la carpeta del 
 | Fila de la caché de documentación | `sync --force-update` o `translate-docs --force-update` | — |
 | Cadena o plural de la interfaz de usuario | `sync` o `translate-ui` simple | `--force` (sobrescribe `user-edited` filas) |
 | Fila del glosario | siguiente `translate-ui` o `proofread-ui` | — |
+| Reconocimiento o corrección de la revisión del glosario | `sync` o `translate-docs` para actualizar los documentos tras una corrección | Edición de la fila de caché de la documentación mientras una corrección está activa |
 
 **Documentación (caché de SQLite)** — Las ediciones manuales se marcan con el modelo `user-edited` en la caché. Las ediciones que no superan la comprobación del sistema de escritura de la configuración regional (por ejemplo, hindi romanizado para `hi`) muestran una advertencia; al confirmar, el texto se guarda de todos modos. Volver a ejecutar `translate-docs` o `sync` en una fuente sin cambios reutiliza la traducción almacenada en caché (sin llamada a LLM). Ejecute `sync --force-update` o `translate-docs --force-update` para actualizar el markdown en disco desde la caché. Utilice `--check-cache` para volver a validar cada configuración regional sin sobrescribir todos los archivos (incluidas las ediciones con script incorrecto confirmadas). Utilice `--force` solo si desea omitir la caché y volver a traducir desde el LLM (sobrescribiendo las correcciones manuales).
 
@@ -57,6 +59,6 @@ El encabezado y el título de la pestaña del navegador muestran la carpeta del 
 <a id="tips"></a>
 ## Consejos
 
-- Los **botones de enlace de registro** (🔗 en las filas de la tabla) imprimen sugerencias de archivo:línea en la **terminal** donde se ejecuta `ai-i18n-tools dashboard`, lo que es útil para saltar del navegador a su editor. Si está utilizando un IDE derivado de VS Code (como Cursor, Antigravity, ...), puede hacer clic con `CTRL` en el enlace archivo:línea en la ventana de la Terminal para abrir el archivo en la línea indicada.
-- **Cerrar** (parte superior derecha de la barra de pestañas) cierra el servidor del panel de control de forma segura.
-- Si el servidor se detiene mientras la pestaña del navegador aún está abierta, aparece una superposición. Reinicie `ai-i18n-tools dashboard` para volver a conectar, o cierre la ventana si ha terminado con el panel de control.
+- Los **botones de enlace de registro** (🔗 en las filas de la tabla) imprimen sugerencias de archivo:línea en la **terminal** donde se está ejecutando `ai-i18n-tools dashboard`; esto es útil para saltar desde el navegador a su editor. Si utiliza un IDE derivado de VS Code (como Cursor, Antigravity, ...), puede hacer `CTRL`-clic en el enlace de archivo:línea en la ventana de la Terminal para abrir el archivo en la línea indicada.
+- **Cerrar** (en la parte superior derecha de la barra de pestañas) cierra el servidor del panel de control de forma correcta. Cuando hay una versión más reciente disponible, un aviso gris junto a él enlaza a la página de versiones de GitHub; ejecute `ai-i18n-tools upgrade` para instalarla. El pie de página muestra la versión instalada. Consulte [Comprobación de actualizaciones](/es/reference/environment-variables#update-check).
+- Si el servidor se detiene mientras la pestaña del navegador sigue abierta, aparecerá una superposición. Reinicie `ai-i18n-tools dashboard` para volver a conectar, o cierre la ventana si ha terminado con el panel de control.

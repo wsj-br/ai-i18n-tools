@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { printTranslationRunSummary } from "../../src/cli/translate-summary.js";
+import {
+  accumulateTranslateTotals,
+  emptyTranslateTotals,
+  printOverallTranslationRunSummary,
+  printTranslationRunSummary,
+} from "../../src/cli/translate-summary.js";
 import { formatSegmentCacheHitSuffix } from "../../src/cli/format.js";
 
 describe("formatSegmentCacheHitSuffix", () => {
@@ -51,6 +56,112 @@ describe("printTranslationRunSummary", () => {
     expect(text).toContain("1,500");
     expect(text).toContain("Total cost:");
     expect(text).toContain("0.120000");
+
+    vi.restoreAllMocks();
+  });
+});
+
+describe("accumulateTranslateTotals", () => {
+  it("adds skipped files and usage from every pipeline", () => {
+    const target = emptyTranslateTotals();
+    accumulateTranslateTotals(target, {
+      filesWritten: 1,
+      filesSkipped: 2,
+      filesProcessed: 1,
+      inputTokens: 10,
+      outputTokens: 5,
+      costUsd: 0.01,
+      segmentsCached: 3,
+      segmentsTranslated: 4,
+    });
+    accumulateTranslateTotals(target, {
+      filesWritten: 0,
+      filesSkipped: 6,
+      filesProcessed: 0,
+      inputTokens: 0,
+      outputTokens: 0,
+      costUsd: 0,
+      segmentsCached: 0,
+      segmentsTranslated: 0,
+    });
+    expect(target.filesWritten).toBe(1);
+    expect(target.filesSkipped).toBe(8);
+    expect(target.filesProcessed).toBe(1);
+    expect(target.inputTokens).toBe(10);
+    expect(target.segmentsTranslated).toBe(4);
+  });
+});
+
+describe("printOverallTranslationRunSummary", () => {
+  it("prints per-pipeline totals, combined cost, and warnings", () => {
+    const logs: string[] = [];
+    const warnings: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((msg: string) => {
+      logs.push(msg);
+    });
+    vi.spyOn(console, "warn").mockImplementation((msg: string) => {
+      warnings.push(String(msg));
+    });
+
+    printOverallTranslationRunSummary(
+      [
+        {
+          id: "ui",
+          totals: {
+            filesWritten: 2,
+            filesSkipped: 0,
+            filesProcessed: 2,
+            inputTokens: 100,
+            outputTokens: 50,
+            costUsd: 0.02,
+            segmentsCached: 10,
+            segmentsTranslated: 5,
+          },
+        },
+        {
+          id: "json",
+          totals: {
+            filesWritten: 0,
+            filesSkipped: 6,
+            filesProcessed: 0,
+            inputTokens: 0,
+            outputTokens: 0,
+            costUsd: 0,
+            segmentsCached: 0,
+            segmentsTranslated: 0,
+          },
+        },
+      ],
+      12_000,
+      "success",
+      { success: "Sync complete!", interrupted: "Interrupted" },
+      ["   36 open segments", "   Glossary review: /tmp/glossary-review-current.md"]
+    );
+
+    const text = logs.join("\n");
+    expect(text).toContain("Sync complete!");
+    expect(text).toContain("Overall summary:");
+    expect(text).toContain("Metric");
+    expect(text).toContain("UI");
+    expect(text).toContain("JSON");
+    expect(text).toContain("Total");
+    expect(text).toContain("Processed");
+    expect(text).toContain("Skipped");
+    expect(text).toContain("From cache");
+    expect(text).toContain(" | ");
+    expect(text).toContain("150");
+    expect(text).toContain("$0.020");
+    expect(text).toMatch(/Cost\s+\|/);
+    const costRow = text.split("\n").find((line) => line.includes("Cost"));
+    expect(costRow).toBeDefined();
+    expect(costRow).toContain("$0.020");
+    expect(costRow).toContain("$ -");
+    const processedRow = text.split("\n").find((line) => line.includes("Processed"));
+    expect(processedRow).toBeDefined();
+    expect(processedRow).toContain("-");
+    expect(text).toContain("Warnings:");
+    expect(warnings.join("\n")).toContain("36 open segments");
+    expect(warnings.join("\n")).toContain("glossary-review-current.md");
 
     vi.restoreAllMocks();
   });

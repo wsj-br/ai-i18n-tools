@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-기본 `ai-i18n-tools` 명령(direnv, PATH, `package.json` 스크립트 또는 `npx`)을 구성합니다. [설치](https://wsj-br.github.io/ai-i18n-tools/ko/guide/installation)를 참조하세요.
+기본 `ai-i18n-tools` 명령(direnv, PATH, `package.json` 스크립트 또는 `npx`)을 구성하세요. [설치](https://wsj-br.github.io/ai-i18n-tools/ko/guide/installation)를 참조하세요. 탭 자동 완성: [셸 자동 완성](https://wsj-br.github.io/ai-i18n-tools/ko/guide/shell-completions).
 
 <a id="python-no-nodejs"></a>
 ### Python, Node.js 불필요

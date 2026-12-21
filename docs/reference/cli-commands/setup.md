@@ -21,6 +21,8 @@ A Node.js install reads the `latest` dist-tag from the npm registry. A project d
 
 A standalone executable reads the latest GitHub release, downloads the gzip archive for the current operating system and architecture, checks `SHA256SUMS.txt`, and replaces the running file. The published archives are Linux x64, Linux arm64, macOS arm64, macOS x64, and Windows x64.
 
+Other commands print a one-line notice on stderr when a newer release is available, using a result cached for one day. See [Update check](/reference/environment-variables#update-check) to turn it off.
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ Missing input paths fail. Missing output directories are a note, because the fir
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**Synopsis:** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+Print a static completion script for `bash`, `zsh`, `fish`, `tcsh`, `ksh`, or `powershell`. `install` writes the script into the user completion directory. `refresh` rewrites completion files that are already installed. `completion` is an alias. See [Shell completions](/guide/shell-completions).
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

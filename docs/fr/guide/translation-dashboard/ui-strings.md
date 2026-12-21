@@ -10,6 +10,8 @@ Utilisez ces onglets lorsqu'une étiquette d'interface utilisateur ou une forme 
 
 Liste les entrées non plurielles de `strings.json` — une ligne par identifiant de chaîne et par locale.
 
+Lorsqu'il y a plus d'un catalogue disponible, une carte **Catalog** s'affiche au-dessus de **Filters**. La carte **Filters** contient les champs étiquetés, **Apply filters**, **Clear** et **Delete filtered**. Appuyez sur **Apply filters**, **Enter** ou **Clear**.
+
 <a id="filters"></a>
 ### Filtres
 
@@ -45,7 +47,7 @@ Le contrôle 🔗 imprime les emplacements fichier source:ligne du tableau `loca
 <a id="ui-plurals-tab"></a>
 ## Onglet Pluriels d'interface utilisateur
 
-Répertorie les entrées de groupe pluriel (`"plural": true` dans `strings.json`). Chaque ligne affiche les formes cardinales d'un paramètre régional (`one`, `other` et les formes spécifiques au paramètre régional).
+Répertorie les entrées de groupe pluriel (`"plural": true` dans `strings.json`). Chaque ligne affiche les formes cardinales d'une locale (`one`, `other` et les formes spécifiques à la locale). Les mêmes cartes **Catalog** et **Filters** apparaissent que sur l'onglet Chaînes d'interface.
 
 <a id="filters-1"></a>
 ### Filtres

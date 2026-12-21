@@ -12,7 +12,9 @@ Translate markdown, MDX, `.astro`, optional Docusaurus catalog JSON (`docusaurus
 
 `-j`: max parallel locales; `-b`: max parallel batch API calls per file. `--prompt-format`: batch wire format (`xml` | `json-array` | `json-object`).
 
-**See also:** [Cache behaviour and `translate-docs` flags](/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Batch prompt format](/guide/documents/cli-options#batch-prompt-format)
+At the end of the run, `translate-docs` prints a project-wide glossary-review summary when any locked-label warning or saved decision still needs attention, including when every file was skipped. Those warnings appear in a final **Warnings** section, after an overall summary table when more than one `docs[]` block ran.
+
+**See also:** [Cache behaviour and `translate-docs` flags](/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Batch prompt format](/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

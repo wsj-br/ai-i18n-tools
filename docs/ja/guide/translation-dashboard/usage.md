@@ -28,7 +28,7 @@ APIを呼び出すコマンドが完了した後、**UTC暦日での丸7日間**
 <a id="filters"></a>
 ## フィルター
 
-期間、プロバイダー、モデル、操作（`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`）、ロケール、および結果（採用 vs 破棄）でフィルターします。
+このページは **Filters** と **Maintenance** で構成されています。時間枠、プロバイダー、モデル、操作 (`translate-docs`、`translate-ui`、`translate-json`、`translate-svg`、`proofread-ui`、`bench-models`)、ロケール、および結果 (承認済み対破棄済み) でフィルタリングし、**Apply** または **Clear** を押してください。
 
 期間:
 
@@ -36,7 +36,7 @@ APIを呼び出すコマンドが完了した後、**UTC暦日での丸7日間**
 - `Last 2 months` / `Last 3 months` は現在の暦月の初日の 00:00 UTC から 1 / 2 か月前を開始とします。**Usage over time** は保持された日次行に加えて各月につき 1 行を表示します。
 - `All time` にはすべての月次合計と保持された日次行が含まれます。
 
-古い使用量を削除するには、**これより古いエントリを削除**（`> 1 month`、`> 2 months`、`> 3 months`、`> 6 months`、`> 1 year`、または`all data (clear)`）から期間を選択し、**データを削除**をクリックします。メニューの初期値は`-`であり、期間が選択されるまで**データを削除**は無効のままです。同じ期間を`ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`として利用できます。暦月のカットオフでは、当月（`1mo`）または当月とそれ以前の月が保持されます。
+古い使用状況データを削除するには **Maintenance** を使用します。**Delete entries older than** で期間を選択し (`> 1 month`、`> 2 months`、`> 3 months`、`> 6 months`、`> 1 year`、または `all data (clear)`)、**Delete data** を実行します。メニューは `-` から開始されるため、期間が選択されるまで **Delete data** は無効になっています。利用可能な期間は `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` と同じです。カレンダーのカットオフ設定では、現在の月 (`1mo`) または現在の月とそれ以前の月を保持します。
 
 <a id="command-line"></a>
 ## コマンドライン

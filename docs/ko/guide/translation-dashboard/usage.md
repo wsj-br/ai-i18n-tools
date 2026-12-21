@@ -28,7 +28,7 @@ API를 호출한 명령이 완료되면, **UTC 기준 만 7일**(오늘부터 7�
 <a id="filters"></a>
 ## 필터
 
-시간 범위, 제공자, 모델, 작업(`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), 로케일 및 결과(수락됨 vs 폐기됨)별로 필터링합니다.
+이 페이지는 **필터**와 **유지 관리**로 그룹화되어 있습니다. 시간 범위, 공급자, 모델, 작업(`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), 로캘, 결과(수락됨 대 폐기됨)별로 필터링한 다음 **적용** 또는 **지우기**를 누르십시오.
 
 시간 범위:
 
@@ -36,7 +36,7 @@ API를 호출한 명령이 완료되면, **UTC 기준 만 7일**(오늘부터 7�
 - `Last 2 months` / `Last 3 months`은 현재 달력월의 첫째 날에서 1 / 2개월을 뺀 UTC 00:00에 시작합니다. **시간 경과에 따른 사용량**은 보존된 일일 행과 월별로 하나의 행을 표시합니다.
 - `All time`에는 모든 월별 합계와 보존된 일일 행이 포함됩니다.
 
-오래된 사용량을 삭제하려면 **다음보다 오래된 항목 삭제**(`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` 또는 `all data (clear)`)에서 기간을 선택한 다음 **데이터 삭제**를 클릭합니다. 메뉴는 `-`에서 시작되며, 기간을 선택할 때까지 **데이터 삭제**가 비활성화됩니다. 동일한 기간을 `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`로도 사용할 수 있습니다. 캘린더 기준일은 현재 월(`1mo`) 또는 현재 월과 이전 월을 유지합니다.
+오래된 사용 기록을 삭제하려면 **유지 관리**를 사용하십시오. **다음보다 오래된 항목 삭제**(`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` 또는 `all data (clear)`)에서 기간을 선택한 후 **데이터 삭제**를 클릭하십시오. 메뉴는 `-`에서 시작하며, 기간을 선택하기 전까지는 **데이터 삭제**가 비활성화된 상태로 유지됩니다. `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`과 동일한 기간을 사용할 수 있습니다. 달력 기준일은 현재 월(`1mo`) 또는 현재 월과 이전 월들을 유지합니다.
 
 <a id="command-line"></a>
 ## 명령줄

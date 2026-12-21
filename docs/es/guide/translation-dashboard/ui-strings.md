@@ -1,7 +1,7 @@
 <a id="ui-strings--plurals"></a>
 # Cadenas e inflexiones de la interfaz de usuario
 
-Las pestañas **Cadenas de la interfaz de usuario** e **Inflexiones de la interfaz de usuario** editan filas en su catálogo `strings.json`. Los cambios del panel de control se escriben directamente en ese archivo, no en la caché de documentación de SQLite.
+Las pestañas **Cadenas de interfaz** y **Plurales de interfaz** editan filas en su catálogo `strings.json`. Los cambios en el panel de control se escriben directamente en ese archivo, no en la caché de documentación de SQLite.
 
 Utilice estas pestañas cuando una etiqueta de la interfaz de usuario o una forma plural necesite una corrección manual después de `translate-ui` o `sync`.
 
@@ -9,6 +9,8 @@ Utilice estas pestañas cuando una etiqueta de la interfaz de usuario o una form
 ## Pestaña Cadenas de la interfaz de usuario
 
 Enumera las entradas no plurales de `strings.json`: una fila por ID de cadena y configuración regional.
+
+Cuando hay más de un catálogo disponible, aparece una tarjeta de **Catalog** sobre **Filters**. La tarjeta **Filters** contiene los campos etiquetados, **Apply filters**, **Clear** y **Delete filtered**. Pulse **Apply filters**, **Enter** o **Clear**.
 
 <a id="filters"></a>
 ### Filtros
@@ -45,7 +47,7 @@ El control 🔗 imprime las ubicaciones de archivo:línea de origen de la matriz
 <a id="ui-plurals-tab"></a>
 ## Pestaña Inflexiones de la interfaz de usuario
 
-Enumera las entradas de grupo plural (`"plural": true` en `strings.json`). Cada fila muestra las formas cardinales de una configuración regional (`one`, `other` y formas específicas de la configuración regional).
+Enumera las entradas de grupos plurales (`"plural": true` en `strings.json`). Cada fila muestra las formas cardinales de una configuración regional (`one`, `other` y formas específicas de la configuración regional). Aparecen las mismas tarjetas de **Catalog** y **Filters** que en la pestaña de Cadenas de interfaz.
 
 <a id="filters-1"></a>
 ### Filtros

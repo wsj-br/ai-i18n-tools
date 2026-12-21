@@ -22,7 +22,7 @@
 
 | | |
 | --- | --- |
-| **यूआई स्ट्रिंग** | JS/TS/एस्ट्रो और पायथन से `t("…")` / `_()`, C# और XAML से `T("…")`, या एक HTML फ़ाइल में `data-i18n*` निकालें → फ्लैट प्रति-स्थानीय JSON, `.resx` सैटेलाइट, या GNU gettext |
+| **UI स्ट्रिंग्स** | JS/TS/Astro और Python से `t("…")` / `_()` निकालें, C# और XAML से `T("…")` निकालें, या एक HTML फ़ाइल में `data-i18n*` निकालें → फ्लैट प्रति-लोकेल JSON, `.resx` सैटेलाइट्स, या GNU gettext |
 | **दस्तावेज़** | Markdown, MDX, `.astro`, और HTML पेजों का अनुवाद करें (प्रति लोकेल एक फ़ाइल) |
 | **JSON** | नेस्टेड लोकेल बंडलों का अनुवाद करें जब कॉपी `t()` कॉल के बाहर रहती है |
 | **SVG** | `translate-svg` के माध्यम से सचित्र SVG लेबलों का अनुवाद करें |
@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-बेयर `ai-i18n-tools` कमांड कॉन्फ़िगर करें (direnv, PATH, `package.json` स्क्रिप्ट्स, या `npx`) — [इंस्टॉलेशन](https://wsj-br.github.io/ai-i18n-tools/hi/guide/installation) देखें।
+बेयर `ai-i18n-tools` कमांड (direnv, PATH, `package.json` स्क्रिप्ट्स, या `npx`) कॉन्फ़िगर करें — [Installation](https://wsj-br.github.io/ai-i18n-tools/hi/guide/installation) देखें। टैब पूर्णता: [Shell completions](https://wsj-br.github.io/ai-i18n-tools/hi/guide/shell-completions)।
 
 <a id="python-no-nodejs"></a>
 ### Python, कोई Node.js नहीं

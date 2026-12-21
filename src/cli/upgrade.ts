@@ -13,12 +13,11 @@ import readline from "node:readline/promises";
 import zlib from "node:zlib";
 import chalk from "chalk";
 import { z } from "zod";
-import { compareRelease } from "./doctor.js";
+import { compareRelease, GITHUB_RELEASES_LATEST } from "../core/update-check.js";
 import { t } from "../i18n/index.js";
 
 const PACKAGE_NAME = "ai-i18n-tools";
 const NPM_LATEST_URL = "https://registry.npmjs.org/ai-i18n-tools/latest";
-const GITHUB_RELEASES_LATEST = "https://api.github.com/repos/wsj-br/ai-i18n-tools/releases/latest";
 const GITHUB_DOWNLOAD_BASE = "https://github.com/wsj-br/ai-i18n-tools/releases/download";
 const FETCH_TIMEOUT_MS = 10_000;
 
@@ -1124,13 +1123,17 @@ export async function runUpgrade(options: RunUpgradeOptions): Promise<number> {
   }
 
   const spawnImpl = options.spawnImpl ?? defaultSpawn;
+  let code: number;
   switch (kind.kind) {
     case "project":
-      return upgradeProject(kind, remote.version, options, spawnImpl);
+      code = await upgradeProject(kind, remote.version, options, spawnImpl);
+      break;
     case "global":
-      return upgradeGlobal(kind, remote.version, options, spawnImpl);
+      code = await upgradeGlobal(kind, remote.version, options, spawnImpl);
+      break;
     case "sea":
-      return upgradeBinary(kind.execPath, remote, options, fetchImpl, spawnImpl);
+      code = await upgradeBinary(kind.execPath, remote, options, fetchImpl, spawnImpl);
+      break;
     case "source":
     case "ephemeral":
     case "ambiguous":
@@ -1139,5 +1142,45 @@ export async function runUpgrade(options: RunUpgradeOptions): Promise<number> {
       const unreachable: never = kind;
       return unreachable;
     }
+  }
+  if (code === 0) {
+    await refreshCompletionsAfterUpgrade(kind, options, spawnImpl);
+  }
+  return code;
+}
+
+async function refreshCompletionsAfterUpgrade(
+  kind: InstallKind,
+  options: RunUpgradeOptions,
+  spawnImpl: (cmd: string, args: string[], cwd: string) => Promise<number>
+): Promise<void> {
+  const refreshArgs = ["completions", "refresh"];
+  try {
+    if (kind.kind === "sea") {
+      await spawnImpl(kind.execPath, refreshArgs, path.dirname(kind.execPath));
+      return;
+    }
+    if (kind.kind === "project") {
+      const bin = path.join(
+        kind.installDir,
+        "node_modules",
+        ".bin",
+        options.platform === "win32" ? "ai-i18n-tools.cmd" : "ai-i18n-tools"
+      );
+      await spawnImpl(bin, refreshArgs, kind.installDir);
+      return;
+    }
+    if (kind.kind === "global") {
+      const cmd = commandForPlatform("ai-i18n-tools", options.platform);
+      await spawnImpl(cmd, refreshArgs, options.cwd);
+    }
+  } catch (e) {
+    console.error(
+      chalk.yellow(
+        t("Upgrade finished, but completion scripts could not be refreshed: {{message}}", {
+          message: e instanceof Error ? e.message : String(e),
+        })
+      )
+    );
   }
 }

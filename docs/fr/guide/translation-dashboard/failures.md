@@ -20,14 +20,14 @@ La mise en page dense avec des balises intégrées (**bold** mélangé avec `` `
 <a id="how-to-use-the-tab"></a>
 ## Comment utiliser l'onglet
 
-1. Ouvrez **Échecs** dans le tableau de bord.
-2. Lisez la **synthèse** — segments avec tout échec, plus des comptes pour les segments avec **1**, **2**, ou **3+** enregistrements d'échec.
-3. Filtrez par nom de **fichier partiel**, **locale**, **modèle**, **erreur de qualité** (valeurs provenant de votre cache), **fatale uniquement**, et **hachage source**, **texte source**, ou **message d'erreur** facultatif — puis cliquez **Appliquer**.
-4. Choisissez **Trier : # Échecs** (par défaut) ou **Trier : chemin de fichier + numéro de ligne**.
-5. Utilisez la pagination en haut ou en bas du tableau. **Cliquez sur une ligne** pour afficher le texte source complet. La colonne **Modèle** affiche le modèle d'échec et, lorsqu'il est disponible, le modèle d'une entrée de cache ultérieure réussie.
-6. Le contrôle de lien 🔗 enregistre les indications de fichier/ligne dans le **terminal** où `ai-i18n-tools dashboard` est en cours d'exécution.
-7. Une ligne dont l'erreur est `Glossary label missing` a **Ajouter un saut**. Cela écrit une entrée `glossary.labelCheckSkips` pour le terme, la locale et le fichier. Ouvrez la ligne développée pour lire la traduction rejetée lorsque l'exécution l'a stockée.
-8. Corrigez le **fichier source** dans votre projet, puis exécutez à nouveau `translate-docs` ou `sync`. Si la liste semble **obsolète** après une exécution réussie, exécutez `ai-i18n-tools sync --force-update` et rechargez le tableau de bord. Un avertissement d'étiquette de glossaire n'arrête pas l'exécution ; revérifiez ces segments mis en cache avec `--recheck-glossary-warnings`.
+1. Ouvrez **Failures** dans le tableau de bord.
+2. Lisez la bande **summary** : les segments comportant une erreur, ainsi que le nombre de segments avec **1**, **2** ou **3+** enregistrements d'erreur.
+3. Utilisez la carte **Filters** étiquetée : **filename** partiel, **locale**, **model**, **quality error** (les valeurs proviennent de votre cache), **fatal only**, tri, et éventuellement **source hash**, **source text** ou une sous-chaîne de **error message** — puis appuyez sur **Apply**, **Enter** ou **Clear**.
+4. Choisissez **Sort: # Failures** (par défaut) ou **Sort: filepath + line #**.
+5. Utilisez la pagination en haut ou en bas du tableau. **Cliquez sur une ligne** pour développer le texte source complet. La colonne **Model** affiche le modèle d'échec et, lorsqu'il est disponible, le modèle provenant d'une entrée de cache ultérieure réussie.
+6. Le contrôle de lien 🔗 consigne les indications de fichier/ligne dans le **terminal** où `ai-i18n-tools dashboard` est en cours d'exécution.
+7. Les avertissements de l'interface utilisateur verrouillés sont examinés dans **Glossary Review**. Une ligne d'échec dont l'erreur est `Glossary label missing` dispose toujours de **Add skip**, qui écrit une entrée `glossary.labelCheckSkips` plus large. Privilégiez une reconnaissance ou une correction lorsqu'un seul segment est erroné.
+8. Corrigez le **source file** dans votre projet, puis exécutez à nouveau `translate-docs` ou `sync`. Si la liste semble **out of date** après une exécution réussie, exécutez `ai-i18n-tools sync --force-update` et rechargez le tableau de bord. Un avertissement d'étiquette de glossaire n'arrête pas l'exécution ; revérifiez ces segments mis en cache avec `--recheck-glossary-warnings`.
 
 Pour le débogage basé sur des fichiers en parallèle de l'interface utilisateur, passez `--debug-failed` globalement sur `translate-docs`, `translate-ui`, `translate-json`, `translate-svg` ou `sync` pour écrire un fichier `FAILED-TRANSLATION` sous `cacheDir` pour chaque tentative de modèle rejetée (invite, sortie brute, erreur de validation), y compris les avertissements de repli de script — et pas seulement lorsque tous les modèles échouent. Voir [Comportement du cache et indicateurs `translate-docs`](/fr/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags).
 

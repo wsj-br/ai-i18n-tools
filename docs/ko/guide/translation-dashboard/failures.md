@@ -20,14 +20,14 @@
 <a id="how-to-use-the-tab"></a>
 ## 사용 방법
 
-1. 대시보드에서 **실패**를 엽니다.
-2. **요약** 스트립을 읽습니다 — 모든 실패를 가진 세그먼트, **1**, **2**, **3+** 실패 기록에 대한 카운트가 포함됩니다.
-3. 부분 **파일 이름**, **로케일**, **모델**, **품질 오류**(값은 캐시에서 가져옴), **치명적인 오류**, **소스 해시**, **소스 텍스트** 또는 **오류 메시지**의 하위 문자열로 필터링 — 그런 다음 **적용**을 클릭합니다.
-4. **정렬: # 실패**(기본값) 또는 **정렬: 파일 경로 + 줄 번호**를 선택합니다.
-5. 표의 위 또는 아래에서 페이지 매김을 사용합니다. 전체 원본 텍스트를 확장하려면 **행을 클릭**합니다. **모델** 열에는 실패 모델과, 사용 가능한 경우 나중에 성공한 캐시 항목의 모델이 표시됩니다.
-6. 🔗 링크 컨트롤은 `ai-i18n-tools dashboard`이(가) 실행 중인 **터미널**에 파일/줄 힌트를 기록합니다.
-7. 오류가 `Glossary label missing`인 행에는 **건너뛰기 추가**가 있습니다. 이는 용어, 로케일 및 파일에 대한 `glossary.labelCheckSkips` 항목을 작성합니다. 실행 시 저장된 거부된 번역을 읽으려면 확장된 행을 엽니다.
-8. 프로젝트에서 **원본 파일**을 수정한 다음 `translate-docs` 또는 `sync`를 다시 실행합니다. 성공적인 실행 후 목록이 **오래된** 것처럼 보이는 경우, `ai-i18n-tools sync --force-update`를 실행하고 대시보드를 다시 로드합니다. 용어집 레이블 경고는 실행을 중지하지 않습니다. `--recheck-glossary-warnings`을(를) 사용하여 캐시된 세그먼트를 다시 확인합니다.
+1. 대시보드에서 **Failures**를 엽니다.
+2. **summary** 스트립을 읽습니다. 여기에는 실패가 발생한 세그먼트와 **1**, **2** 또는 **3+** 개의 실패 기록이 있는 세그먼트의 개수가 표시됩니다.
+3. 레이블이 지정된 **Filters** 카드를 사용합니다. 부분 **filename**, **locale**, **model**, **quality error** (값은 캐시에서 가져옴), **fatal only**, 정렬, 그리고 선택 사항인 **source hash**, **source text** 또는 **error message** 하위 문자열을 입력한 다음 **Apply**, **Enter** 또는 **Clear**를 누릅니다.
+4. **Sort: # Failures** (기본값) 또는 **Sort: filepath + line #** 를 선택합니다.
+5. 테이블 상단이나 하단에서 페이지 매김을 사용하세요. **행을 클릭**하면 전체 원문이 확장됩니다. **Model** 열에는 실패 모델과, 사용 가능한 경우 이후 성공한 캐시 항목의 모델이 표시됩니다.
+6. 🔗 링크 컨트롤은 `ai-i18n-tools dashboard`이 실행 중인 **터미널**에 파일/행 힌트를 기록합니다.
+7. 잠긴 UI-label 경고는 **Glossary Review**에서 검토됩니다. 오류가 `Glossary label missing`인 실패 행에는 여전히 **Add skip**이 있으며, 이를 클릭하면 더 광범위한 `glossary.labelCheckSkips` 항목이 작성됩니다. 단일 세그먼트만 잘못된 경우에는 승인 또는 수정을 우선적으로 선택하세요.
+8. 프로젝트의 **source file**을 수정한 다음 `translate-docs` 또는 `sync`를 다시 실행하세요. 성공적으로 실행한 후에도 목록이 **out of date** 상태로 보이면 `ai-i18n-tools sync --force-update`를 실행하고 대시보드를 새로 고침하세요. glossary-label 경고는 실행을 중단시키지 않으며, `--recheck-glossary-warnings`을 사용하여 해당 캐시된 세그먼트를 다시 확인하세요.
 
 UI와 함께 파일 기반 디버깅을 수행하려면, `translate-docs`, `translate-ui`, `translate-json`, `translate-svg` 또는 `sync`에서 전역 `--debug-failed`을(를) 전달하여 버려진 각 모델 시도(프롬프트, 원시 출력, 유효성 검사 오류)마다 `cacheDir` 아래에 `FAILED-TRANSLATION` 파일을 작성하도록 합니다. 여기에는 스크립트 폴백 경고도 포함되며, 모든 모델이 실패할 때만 해당하는 것은 아닙니다. [캐시 동작 및 `translate-docs` 플래그](/ko/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)를 참조하세요.
 

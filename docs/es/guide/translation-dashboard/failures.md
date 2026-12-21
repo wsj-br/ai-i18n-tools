@@ -20,14 +20,14 @@ El marcado en línea denso (**negrita** mezclada con `` `code` ``, énfasis anid
 <a id="how-to-use-the-tab"></a>
 ## Cómo usar la pestaña
 
-1. Abra **Fallos** en el panel de control.
-2. Lea la tira de **resumen**: segmentos con cualquier fallo, más recuentos de segmentos con **1**, **2** o **3+** registros de fallos.
-3. Filtre por **nombre de archivo** parcial, **configuración regional**, **modelo**, **error de calidad** (los valores provienen de su caché), **solo fatal** y, opcionalmente, **hash de origen**, **texto de origen** o subcadena de **mensaje de error**, luego haga clic en **Aplicar**.
-4. Elija **Ordenar: # Fallos** (predeterminado) o **Ordenar: ruta de archivo + número de línea**.
-5. Utilice la paginación en la parte superior o inferior de la tabla. **Haga clic en una fila** para expandir el texto fuente completo. La columna **Modelo** muestra el modelo de fallo y, cuando esté disponible, el modelo de una entrada de caché posterior exitosa.
+1. Abra **Failures** en el panel de control.
+2. Lea la franja de **summary**: segmentos con cualquier error, además de los recuentos para segmentos con **1**, **2** o **3+** registros de error.
+3. Utilice la tarjeta de **Filters** etiquetada: **filename** parcial, **locale**, **model**, **quality error** (los valores provienen de su caché), **fatal only**, orden y, opcionalmente, **source hash**, **source text** o subcadena de **error message**; luego presione **Apply**, **Enter** o **Clear**.
+4. Elija **Sort: # Failures** (predeterminado) o **Sort: filepath + line #**.
+5. Utilice la paginación en la parte superior o inferior de la tabla. **Haga clic en una fila** para expandir el texto fuente completo. La columna **Model** muestra el modelo de fallo y, cuando está disponible, el modelo de una entrada de caché correcta posterior.
 6. El control de enlace 🔗 registra sugerencias de archivo/línea en la **terminal** donde se está ejecutando `ai-i18n-tools dashboard`.
-7. Una fila cuyo error es `Glossary label missing` tiene **Añadir omisión**. Esto escribe una entrada `glossary.labelCheckSkips` para el término, la configuración regional y el archivo. Abra la fila expandida para leer la traducción rechazada cuando la ejecución la almacenó.
-8. Corrija el **archivo fuente** en su proyecto, luego ejecute `translate-docs` o `sync` nuevamente. Si la lista parece **desactualizada** después de una ejecución exitosa, ejecute `ai-i18n-tools sync --force-update` y recargue el panel. Una advertencia de etiqueta de glosario no detiene la ejecución; vuelva a verificar esos segmentos en caché con `--recheck-glossary-warnings`.
+7. Las advertencias de etiquetas de interfaz bloqueadas se revisan en **Glossary Review**. Una fila de fallos cuyo error es `Glossary label missing` aún dispone de **Add skip**, que escribe una entrada `glossary.labelCheckSkips` más amplia. Prefiera una confirmación o corrección cuando solo un segmento sea incorrecto.
+8. Corrija el **source file** en su proyecto y, a continuación, vuelva a ejecutar `translate-docs` o `sync`. Si la lista parece **out of date** después de una ejecución correcta, ejecute `ai-i18n-tools sync --force-update` y recargue el panel. Una advertencia de etiqueta de glosario no detiene la ejecución; vuelva a comprobar esos segmentos almacenados en caché con `--recheck-glossary-warnings`.
 
 Para la depuración basada en archivos junto con la interfaz de usuario, pase el global `--debug-failed` en `translate-docs`, `translate-ui`, `translate-json`, `translate-svg` o `sync` para escribir un archivo `FAILED-TRANSLATION` en `cacheDir` para cada intento de modelo descartado (solicitud, salida sin procesar, error de validación), incluidas las advertencias de script-fallback, no solo cuando todos los modelos fallan. Consulte [Comportamiento de la caché y banderas `translate-docs`](/es/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags).
 

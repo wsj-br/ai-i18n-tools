@@ -19,7 +19,7 @@
 <a id="add-a-row"></a>
 ## 添加行
 
-使用选项卡顶部的表单：
+该页面将 **添加行** 和 **筛选器** 分组。使用 **添加行** 卡片：
 
 1. 输入**原文**、**区域设置**（`*` 或目标区域设置代码）和**翻译**。
 2. 可选地添加**上下文**（用法说明）并勾选**强制**。
@@ -38,18 +38,18 @@
 <a id="label-check-skips"></a>
 ## 标签检查跳过
 
-CSV 表格下方，**标签检查跳过**会编辑项目配置中的 `glossary.labelCheckSkips`。每一行都会针对一个英文术语和一个或多个语言区域禁用锁定的 UI 标签检查。可选的文件通配符将跳过限制为匹配的文档。该术语仍作为提示信息。
+在 CSV 表格下方，**标签检查跳过** 卡片可编辑项目配置中的 `glossary.labelCheckSkips`。每一行都会针对一个英语术语和一个或多个区域设置关闭锁定的界面标签检查。可选的文件全局匹配模式可将跳过范围限制为匹配的文档。该术语将保留为提示信息。
 
-从此面板添加一行，或在错误为 `Glossary label missing` 的失败行上使用 **添加跳过**。保存会写入配置，并在其旁边留下一个带时间戳的 `.backup.json`。下一次 `translate-docs` 或 `sync` 运行会使用此列表。标记的缓存行会使用 `--recheck-glossary-warnings` 重试。
+从该面板添加一行，或在错误为 `Glossary label missing` 的“失败”行上使用 **添加跳过**。保存操作会写入配置，并在其旁边留下一个带时间戳的 `.backup.json`。下一次 `translate-docs` 或 `sync` 运行将使用该列表。标记的缓存行会通过 `--recheck-glossary-warnings` 进行重试。分段确认和更正请参阅 [术语表审查](/zh-Hans/guide/translation-dashboard/glossary-review)。
 
 将上下文文件保留为简洁的 Markdown 或纯文本摘要，并置于已翻译的 `docs[]` 树之外。该文本会在每次匹配的请求中发送给 LLM；请勿包含机密信息或个人数据。有关如何构建这些文件和 CSV 的说明，请参见[术语表](/zh-Hans/guide/glossary)。
 
 <a id="filters"></a>
 ## 筛选器
 
-按**原文**、**区域设置**（包括 `*`）、**翻译文本**或**上下文**子字符串进行筛选，然后点击**应用**。
+按 **原始文本**、**区域设置**（包括 `*`）、**翻译文本** 或 **上下文** 子字符串进行筛选，然后按 **应用筛选器**、**Enter** 或 **清除**。
 
 <a id="dashboard-edits-and-glossary-auto-add"></a>
 ## 仪表板编辑和词汇表自动添加
 
-当您在**UI字符串**或**UI复数**选项卡中修复UI字符串时，如果`glossary.autoAddUserEditedToGlossary`为`true`，则下一次`translate-ui`运行可以自动将该更正附加到词汇表。使用词汇表选项卡查看、调整或删除这些自动添加的行。
+当您在 **界面字符串** 或 **UI 复数** 选项卡中修复界面字符串时，如果 `glossary.autoAddUserEditedToGlossary` 为 `true`，则下次运行 `translate-ui` 时可以将该修正自动添加到词汇表中。请使用“词汇表”选项卡来审查、调整或删除这些自动添加的行。

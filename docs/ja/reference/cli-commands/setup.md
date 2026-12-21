@@ -21,6 +21,8 @@ Node.jsのインストールは、npmレジストリから`latest`ディスト�
 
 スタンドアロン実行可能ファイルは、最新のGitHubリリースを読み取り、現在のオペレーティングシステムとアーキテクチャ用のgzipアーカイブをダウンロードし、`SHA256SUMS.txt`をチェックして、実行中のファイルを置き換えます。公開されているアーカイブは、Linux x64、Linux arm64、macOS arm64、macOS x64、およびWindows x64です。
 
+他のコマンドは、新しいリリースが利用可能になると、1日間キャッシュされた結果を使用して stderr に1行の通知を表示します。これを無効にするには [Update check](/ja/reference/environment-variables#update-check) を参照してください。
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ APIキーの値は決して出力されません。設定された変数は、`C
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**概要:** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+`bash`、`zsh`、`fish`、`tcsh`、`ksh`、または `powershell` 用の静的補完スクリプトを出力します。`install` はスクリプトをユーザー補完ディレクトリに書き込みます。`refresh` は既にインストールされている補完ファイルを上書きします。`completion` はエイリアスです。[シェル補完](/ja/guide/shell-completions) を参照してください。
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

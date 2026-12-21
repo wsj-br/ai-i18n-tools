@@ -12,7 +12,9 @@
 
 `-j`: 최대 병렬 로케일; `-b`: 파일당 최대 병렬 배치 API 호출. `--prompt-format`: 배치 와이어 형식(`xml` | `json-array` | `json-object`).
 
-**참고 항목:** [캐시 동작 및 `translate-docs` 플래그](/ko/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [배치 프롬프트 형식](/ko/guide/documents/cli-options#batch-prompt-format)
+실행이 종료되면, `translate-docs`은 잠긴 레이블 경고나 저장된 결정 사항 중 주의가 필요한 항목이 있을 때(모든 파일이 건너뛰어진 경우 포함) 프로젝트 전체의 용어집 검토 요약을 출력합니다. 이러한 경고는 둘 이상의 `docs[]` 블록이 실행된 경우 전체 요약 표 뒤에 있는 최종 **Warnings** 섹션에 나타납니다.
+
+**참고:** [캐시 동작 및 `translate-docs` 플래그](/ko/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [배치 프롬프트 형식](/ko/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

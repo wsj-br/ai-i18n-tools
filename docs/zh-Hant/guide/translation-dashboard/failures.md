@@ -20,14 +20,14 @@
 <a id="how-to-use-the-tab"></a>
 ## 如何使用此分頁
 
-1. 在儀表板中開啟「**失敗**」。
-2. 閱讀**摘要**條：包含任何失敗的區段，以及具有**1**、**2**或**3+** 失敗記錄的區段計數。
-3. 按部分**檔案名稱**、**地區設定**、**模型**、**品質錯誤**（值來自您的快取）、**僅嚴重**，以及可選的**來源雜湊**、**來源文字**或**錯誤訊息**子字串進行篩選，然後點擊「**套用**」。
-4. 選擇「**排序：# 失敗**」（預設）或「**排序：檔案路徑 + 行號**。
-5. 在表格頂部或底部使用分頁。**點擊某一行**以展開完整的原始文字。「**模型**」欄位會顯示失敗模型，以及（如果有的話）來自稍後成功快取條目的模型。
-6. 🔗 連結控制項會將檔案/行提示記錄到執行 `ai-i18n-tools dashboard` 的**終端機**。
-7. 錯誤為 `Glossary label missing` 的行具有「**新增跳過**」選項。這會為術語、語言環境和檔案寫入一個 `glossary.labelCheckSkips` 條目。開啟展開的行以讀取執行儲存的已拒絕翻譯。
-8. 修正專案中的**原始檔案**，然後再次執行 `translate-docs` 或 `sync`。如果成功執行後清單看起來**過時**，請執行 `ai-i18n-tools sync --force-update` 並重新載入儀表板。詞彙表標籤警告不會停止執行；請使用 `--recheck-glossary-warnings` 重新檢查那些快取的區段。
+1. 在儀表板中開啟 **Failures**。
+2. 閱讀 **summary** 條狀區 — 包含任何失敗的區段，以及具有 **1**、**2** 或 **3+** 筆失敗記錄的區段計數。
+3. 使用標示為 **Filters** 的卡片：部分 **filename**、**locale**、**model**、**quality error**（數值來自您的快取）、**fatal only**、排序，以及選用的 **source hash**、**source text** 或 **error message** 子字串 — 然後按下 **Apply**、**Enter** 或 **Clear**。
+4. 選擇 **Sort: # Failures**（預設）或 **Sort: filepath + line #**。
+5. 在表格頂部或底部使用分頁。**點擊列**以展開完整來源文字。**模型**欄位會顯示失敗模型，若有可用的資料，也會顯示來自後續成功快取項目的模型。
+6. 🔗 連結控制項會將檔案/行提示記錄到執行 `ai-i18n-tools dashboard` 的 **終端機**。
+7. 已鎖定的 UI-label 警告會在 **詞彙表審閱**上進行審閱。錯誤為 `Glossary label missing` 的失敗列仍具有 **新增略過** 功能，這會寫入更廣泛的 `glossary.labelCheckSkips` 項目。當只有一個區段錯誤時，建議優先使用確認或修正。
+8. 修復專案中的 **來源檔案**，然後再次執行 `translate-docs` 或 `sync`。如果成功執行後清單看起來 **已過期**，請執行 `ai-i18n-tools sync --force-update` 並重新載入儀表板。詞彙表標籤警告不會停止執行；請使用 `--recheck-glossary-warnings` 重新檢查這些已快取的區段。
 
 若要在 UI 旁進行基於檔案的除錯，請在 `translate-docs`、`translate-ui`、`translate-json`、`translate-svg` 或 `sync` 上傳遞全域 `--debug-failed`，以便在 `cacheDir` 下為每個被捨棄的模型嘗試（提示、原始輸出、驗證錯誤）寫入一個 `FAILED-TRANSLATION` 檔案，包括指令碼回退警告——而不僅僅是在每個模型都失敗時。請參閱[快取行為與 `translate-docs` 旗標](/zh-Hant/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)。
 

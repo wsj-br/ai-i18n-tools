@@ -16,6 +16,7 @@
 | [`init`](setup#init) | 编写初始配置；`-t` 选择脚手架模板。 |
 | [`doctor`](setup#doctor) | 检查配置、路径、提供程序和环境是否已准备好进行翻译。 |
 | [`help`](setup#help) | 显示子命令的帮助信息。 |
+| [`completions`](setup#completions) | 打印、安装或刷新 shell 补全脚本。 |
 
 <a id="models--languagesmodels"></a>
 ### [模型与语言](models)
@@ -86,6 +87,7 @@
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | 启动翻译仪表板 Web UI。 |
 | [`glossary-generate`](tools#glossary-generate) | 写入一个空的 `glossary-user.csv` 模板。 |
+| [`glossary-review`](tools#glossary-review) | 查看、确认、更正，并可选择对锁定的 UI 标签警告进行模型检查。 |
 
 <a id="synopsis"></a>
 ## 概要

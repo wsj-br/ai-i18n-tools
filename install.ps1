@@ -197,6 +197,7 @@
             Write-Host "ai-i18n-tools: open a new terminal so Path includes $installDir"
             Write-Host "ai-i18n-tools: this session can already run ai-i18n-tools"
         }
+        Write-Host "ai-i18n-tools: enable Tab completion with: ai-i18n-tools completions install powershell"
     } finally {
         if (Test-Path -LiteralPath $work) {
             Remove-Item -LiteralPath $work -Recurse -Force

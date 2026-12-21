@@ -12,7 +12,9 @@ markdown、MDX、`.astro`、オプションのDocusaurusカタログJSON（`docu
 
 `-j`: 最大並列ロケール数。`-b`: ファイルあたりの最大並列バッチAPI呼び出し数。`--prompt-format`: バッチワイヤーフォーマット（`xml` | `json-array` | `json-object`）。
 
-**関連項目:** [キャッシュの動作と`translate-docs`フラグ](/ja/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)、[バッチプロンプトフォーマット](/ja/guide/documents/cli-options#batch-prompt-format)
+実行の終了時に、`translate-docs`はロックされたラベルの警告や保存済みの決定事項で対応が必要なものがある場合（すべてのファイルがスキップされた場合を含む）、プロジェクト全体の用語集レビューの概要を出力します。これらの警告は、複数の`docs[]`ブロックが実行された場合の全体的な概要テーブルの後に、最終的な**Warnings**セクションとして表示されます。
+
+**参照:** [キャッシュの動作と`translate-docs`フラグ](/ja/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)、[バッチプロンプト形式](/ja/guide/documents/cli-options#batch-prompt-format)、[`glossary-review`](tools#glossary-review)
 
 ---
 

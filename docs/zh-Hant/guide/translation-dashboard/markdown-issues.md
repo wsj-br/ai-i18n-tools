@@ -1,7 +1,7 @@
 <a id="markdown-issues-static-checks"></a>
 # Markdown 問題（靜態檢查）
 
-**Markdown 問題**索引標籤列出了 `markdown_source_issues` SQLite 表格中的列。每一列都是一個**預翻譯**發現：例如，在 `translate-docs` 用於遮罩的相同 CommonMark 樣式規則下，從未配對為強調/刪除線的分隔符號執行，以反引號開啟但從未關閉的行內程式碼範圍，或當 `STRONG_OUTSIDE_LINK` / `**` / `__` 包裹 `[text](url)` 連結時（僅將粗體放在連結文字內）。
+**Markdown 問題** 頁籤會列出 `markdown_source_issues` SQLite 資料表中的資料列。每一列都是一項 **預先翻譯** 的發現結果：例如在 `translate-docs` 用於遮罩的相同 CommonMark 風格規則下，無法配對成強調或刪除線的分隔符號序列；以反引號開啟但未關閉的行內程式碼區塊；或是當 `**` / `__` 包裹 `[text](url)` 連結時出現的 `STRONG_OUTSIDE_LINK`（請將 `**` 放入 `[]` 中，格式為 `[**text**](url)`）。
 
 這與「**失敗**」**不同**，「失敗」記錄了每個地區設定的模型輸出和翻譯後驗證問題（`AST mismatch`、佔位符洩漏等）。
 
@@ -13,10 +13,10 @@
 <a id="how-to-use-the-tab"></a>
 ## 如何使用此分頁
 
-1. 閱讀**摘要**條 — 每個問題代碼的總問題行數和計數。
-2. 按檔案路徑（與快取鍵的部分匹配，包括 `doc-block:{index}:` 前綴）、**問題代碼**或**來源雜湊**進行篩選。
-3. 按**檔案路徑 + 行**（預設）或按**最新掃描時間**排序。
-4. 🔗 連結按鈕會將檔案/行提示記錄到執行 `ai-i18n-tools dashboard` 的終端機。
+1. 閱讀 **摘要** 條列 — 總問題列數以及每個問題代碼的計數。
+2. 使用標示為 **篩選器** 的卡片：檔案路徑（針對快取鍵進行部分比對，包含 `doc-block:{index}:` 前綴）、**問題代碼**、排序或 **來源雜湊**，然後按下 **套用**、**Enter** 或 **清除**。
+3. 依 **檔案路徑 + 行號**（預設）或 **最新掃描時間** 進行排序。
+4. 🔗 連結按鈕會將檔案/行號提示記錄到執行 `ai-i18n-tools dashboard` 的終端機中。
 
 修復原始檔案，然後重新執行翻譯。
 
@@ -37,6 +37,6 @@
 | --- | --- |
 | 未配對的強調 / 刪除線 | 在 CommonMark 規則下從未關閉的分隔符號執行 |
 | 未關閉的內嵌程式碼 | 反引號範圍已開啟但未關閉 |
-| `STRONG_OUTSIDE_LINK` | 粗體標記包裹了 markdown 連結 — 將粗體移至連結文字內部 |
+| `STRONG_OUTSIDE_LINK` | 粗體標記包裹了 Markdown 連結 — 請將 `**` 放入 `[]` 中，格式為 `[**text**](url)` |
 
 另請參閱[複雜的 Markdown 和失敗的品質檢查](/zh-Hant/guide/documents/#complex-markdown-and-failed-quality-checks)。

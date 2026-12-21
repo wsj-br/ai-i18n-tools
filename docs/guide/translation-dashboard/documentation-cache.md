@@ -8,6 +8,8 @@ Use this tab when you want to **review, override, or clean up** cached doc trans
 <a id="filters"></a>
 ## Filters
 
+The page stacks a **Filters** card above an **Actions** card. Filter fields have labels. Press **Apply**, **Enter**, or **Clear**. **Delete filtered** and **Delete all** sit in **Actions**.
+
 | Filter | Purpose |
 | --- | --- |
 | **Select filepath** / **Filename (partial)** | Narrow to one file or a path substring |
@@ -28,6 +30,8 @@ Click **Apply** after changing filters. **Clear** resets all filter fields.
 If the new text fails the locale writing-system check (for example romanised Hindi for `hi`), the dashboard warns and asks you to confirm. Confirming stores the text anyway. A later `sync --check-cache` still re-validates that row and can retranslate it.
 
 The cache stores model `user-edited` for that row. Run `sync --force-update` or `translate-docs --force-update` so on-disk markdown outputs match the cache.
+
+If **Glossary Review** has an active correction for that document, locale, and source, the next translation run uses the approved wording. A Documentation cache edit does not override that correction.
 
 If **source text** in your repo changes later, the segment hash changes and manual edits for the old text are superseded on the next translation run.
 

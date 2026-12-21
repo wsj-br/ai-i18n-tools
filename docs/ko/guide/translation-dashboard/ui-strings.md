@@ -10,6 +10,8 @@
 
 `strings.json`에서 복수형이 아닌 항목을 나열합니다. 문자열 ID 및 로케일당 한 행입니다.
 
+둘 이상의 카탈로그를 사용할 수 있는 경우, **Catalog** 카드가 **Filters** 위에 나타납니다. **Filters** 카드에는 레이블이 지정된 필드와 **Apply filters**, **Clear**, **Delete filtered**가 포함되어 있습니다. **Apply filters**, **Enter** 또는 **Clear**를 누르십시오.
+
 <a id="filters"></a>
 ### 필터
 
@@ -45,7 +47,7 @@
 <a id="ui-plurals-tab"></a>
 ## UI 복수형 탭
 
-복수형 그룹 항목(`"plural": true`의 `strings.json`)을 나열합니다. 각 행은 한 로케일의 기수 형식(`one`, `other` 및 로케일별 형식)을 보여줍니다.
+복수형 그룹 항목(`"plural": true`, `strings.json` 내)을 나열합니다. 각 행은 하나의 로캘에 대한 기수 형태(`one`, `other` 및 로캘별 형태)를 보여줍니다. UI 문자열 탭에서와 동일한 **Catalog** 및 **Filters** 카드가 나타납니다.
 
 <a id="filters-1"></a>
 ### 필터

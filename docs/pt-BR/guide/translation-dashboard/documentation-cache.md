@@ -8,6 +8,8 @@ Use esta guia quando quiser **revisar, substituir ou limpar** as traduções de 
 <a id="filters"></a>
 ## Filtros
 
+A página empilha um cartão de **Filters** acima de um cartão de **Actions**. Os campos de filtro possuem rótulos. Pressione **Apply**, **Enter** ou **Clear**. **Delete filtered** e **Delete all** estão localizados em **Actions**.
+
 | Filtro | Finalidade |
 | --- | --- |
 | **Selecionar caminho do arquivo** / **Nome do arquivo (parcial)** | Restringir a um arquivo ou uma subcadeia de caracteres de caminho |
@@ -28,6 +30,8 @@ Clique em **Aplicar** após alterar os filtros. **Limpar** redefine todos os cam
 Se o novo texto falhar na verificação do sistema de escrita da localidade (por exemplo, hindi romanizado para `hi`), o painel avisa e solicita que você confirme. A confirmação armazena o texto mesmo assim. Uma `sync --check-cache` posterior ainda revalida aquela linha e pode retraduzi-la.
 
 O cache armazena o `user-edited` do modelo para essa linha. Execute `sync --force-update` ou `translate-docs --force-update` para que as saídas de markdown em disco correspondam ao cache.
+
+Se a **Glossary Review** tiver uma correção ativa para aquele documento, localidade e origem, a próxima execução de tradução usará a redação aprovada. Uma edição de cache de documentação não substitui essa correção.
 
 Se o **texto de origem** em seu repositório for alterado posteriormente, o hash do segmento será alterado e as edições manuais para o texto antigo serão substituídas na próxima execução da tradução.
 

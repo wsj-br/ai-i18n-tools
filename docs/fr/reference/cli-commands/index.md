@@ -16,6 +16,7 @@ Exécutez `ai-i18n-tools <command> --help` pour chaque indicateur de commande. L
 | [`init`](setup#init) | Écrivez une configuration de démarrage ; `-t` sélectionne un modèle d'armature. |
 | [`doctor`](setup#doctor) | Vérifiez que la configuration, les chemins, les fournisseurs et l'environnement sont prêts à traduire. |
 | [`help`](setup#help) | Afficher l'aide pour une sous-commande. |
+| [`completions`](setup#completions) | Imprimer, installer ou actualiser les scripts de complétion du shell. |
 
 <a id="models--languagesmodels"></a>
 ### [Modèles et langues](models)
@@ -86,6 +87,7 @@ Exécutez `ai-i18n-tools <command> --help` pour chaque indicateur de commande. L
 |---|---|
 | [`dashboard`](tools#dashboard) (`dash`) | Lance l'interface utilisateur web du tableau de bord de traduction. |
 | [`glossary-generate`](tools#glossary-generate) | Écrit un modèle `glossary-user.csv` vide. |
+| [`glossary-review`](tools#glossary-review) | Examiner, accuser réception, corriger et, éventuellement, vérifier la conformité au modèle des avertissements d'interface utilisateur verrouillés. |
 
 <a id="synopsis"></a>
 ## Synopsis

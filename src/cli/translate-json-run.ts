@@ -35,7 +35,11 @@ import {
   type TranslateTotals,
 } from "./doc-translate.js";
 import { llmClientDebugFailedOpts } from "./translation-failure-log.js";
-import { mergeTranslateTotals, printTranslationRunSummary } from "./translate-summary.js";
+import {
+  emptyTranslateTotals,
+  mergeTranslateTotals,
+  printTranslationRunSummary,
+} from "./translate-summary.js";
 import {
   bindRunInterruptScope,
   interruptErrorFromSignal,
@@ -72,16 +76,6 @@ export function expandJsonBlockOutputPath(
 function timestamp(): string {
   const d = new Date();
   return `${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
-}
-
-function emptyTranslateTotals(): TranslateTotals {
-  return {
-    filesWritten: 0,
-    filesSkipped: 0,
-    inputTokens: 0,
-    outputTokens: 0,
-    costUsd: 0,
-  };
 }
 
 export async function translateNestedJsonFile(
@@ -303,7 +297,7 @@ export async function runTranslateJson(
   config: I18nConfig,
   projectRoot: string,
   opts: TranslateRunOptions
-): Promise<void> {
+): Promise<TranslateTotals> {
   if (!config.features.translateJson) {
     throw new Error(t("Enable features.translateJson in config"));
   }
@@ -314,7 +308,7 @@ export async function runTranslateJson(
   const targets = locales.filter((l) => normalizeLocale(l) !== src);
   if (targets.length === 0) {
     console.log(chalk.yellow(t("No target locales for translate-json.")));
-    return;
+    return emptyTranslateTotals();
   }
 
   const { opts: boundOpts, scope: interruptScope } = bindRunInterruptScope(opts);
@@ -385,6 +379,7 @@ export async function runTranslateJson(
         "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
       ),
     });
+    return sum;
   } catch (e) {
     if (isRunInterruptedError(e) || opts.abortSignal?.aborted) {
       printTranslationRunSummary(opts, sum, Date.now() - wallStart, "interrupted", {

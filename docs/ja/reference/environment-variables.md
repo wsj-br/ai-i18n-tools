@@ -46,4 +46,27 @@
 | `NO_COLOR`              | `1`の場合、ログ出力のANSIカラーを無効にします。              |
 | `I18N_LOG_SESSION_MAX`  | ログセッションごとに保持される最大行数（既定値`5000`）。           |
 
+<a id="update-check"></a>
+### 更新チェック
+
+ターミナルでコマンドが終了した後、CLIはGitHubの最新リリースを確認し、新しいバージョンが利用可能な場合はstderrに通知を表示します。Translation Dashboardのヘッダーにも同じ通知が表示されます。結果は`update-check.json`に1日間キャッシュされ、ユーザーキャッシュディレクトリ（Linuxでは`$XDG_CACHE_HOME/ai-i18n-tools`または`~/.cache/ai-i18n-tools`、macOSでは`~/Library/Caches/ai-i18n-tools`、Windowsでは`%LOCALAPPDATA%\ai-i18n-tools\Cache`）に保存されます。リクエストが失敗した場合もキャッシュされ、何も表示されません。チェックを無効にするには、シェルで以下のいずれかの変数を設定してください：
+
+| 変数 | 説明 |
+| --- | --- |
+| `AI_I18N_NO_UPDATE_CHECK` | 空、`0`、または`false`以外の値を設定すると、チェックが無効になります。 |
+| `NO_UPDATE_NOTIFIER` | `AI_I18N_NO_UPDATE_CHECK`と同じです。 |
+| `CI` | `AI_I18N_NO_UPDATE_CHECK`と同じです。ほとんどのCIサービスで設定されています。 |
+
+これらの変数は`.env`ファイルからは読み込まれません。
+
+<a id="completion-refresh"></a>
+### 補完機能の更新
+
+アップグレード後、または新しいバージョンの最初のコマンド実行時に、CLIはインストール済みのシェル補完ファイルを書き換えます。[シェル補完](/ja/guide/shell-completions#refresh-after-an-upgrade)を参照してください。この更新をスキップするには、この変数を設定します：
+
+| 変数 | 説明 |
+| --- | --- |
+| `AI_I18N_NO_COMPLETION_REFRESH` | 空、`0`、または `false` 以外の値を設定すると、更新が無効になります。 |
+| `CI` | `AI_I18N_NO_COMPLETION_REFRESH` と同じです。ほとんどのCIサービスで設定されています。 |
+
 プロバイダーAPIキーが設定されていない場合、CLIと`doctor`は、`ai-i18n-tools.config.json`を含むディレクトリから`.env`と`.env.local`を読み取ります。上記の表にある変数（およびカスタム`providers.*.apiKeyEnv`）のみがコピーされ、その変数が設定されていない場合に限ります。両方のファイルが同じ名前を設定している場合、`.env.local`が優先されます。読み取られたファイルと変数は警告に記載されます。`doctor`は、環境セクションでファイルごとに1つの警告を繰り返し、概要でそれぞれをカウントします。その警告は、`--strict`が設定されていない限り0で終了し、設定されている場合は1で終了します。エラーは2で終了します。いずれかのプロバイダーAPIキーにすでに値がある場合、どちらのファイルも読み取られません。

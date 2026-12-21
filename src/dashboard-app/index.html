@@ -54,11 +54,24 @@
           <button type="button" data-tab="ui" data-i18n>UI strings</button>
           <button type="button" data-tab="ui-plurals" data-i18n>UI plurals</button>
           <button type="button" data-tab="glossary" data-i18n>Glossary</button>
+          <button type="button" data-tab="glossary-review" id="tab-glossary-review">
+            <span data-i18n>Glossary Review</span>
+            <span id="glossary-review-badge" class="tab-count-badge" hidden></span>
+          </button>
           <button type="button" data-tab="failures" data-i18n>Failures</button>
           <button type="button" data-tab="md-issues" data-i18n>Markdown issues</button>
           <button type="button" data-tab="stats" data-i18n>Statistics</button>
           <button type="button" data-tab="usage" data-i18n>Usage &amp; costs</button>
           <button type="button" data-tab="models" data-i18n>Models</button>
+          <a
+            id="dashboard-update-notice"
+            class="tab-update-notice"
+            href="https://github.com/wsj-br/ai-i18n-tools/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n-ignore
+            hidden
+          ></a>
           <button
             type="button"
             id="dashboard-close"
@@ -77,31 +90,54 @@
           <p class="hint" data-i18n>
             Documentation cache - filter, edit, delete, log file links to the server console.
           </p>
+          <p class="hint">
+            <span data-i18n
+              >Approved glossary-review corrections override cache edits for that document. Review
+              them on</span
+            >
+            <button type="button" class="linkish" data-open-tab="glossary-review" data-i18n>
+              Glossary Review</button
+            >.
+          </p>
           <div class="container-inner">
-            <section class="filters seg-filters">
-              <div class="filter-row filter-row-seg-primary">
-                <select
-                  id="seg-filter-filepath-select"
-                  title="Choose filepath from list (sets filename filter)"
-                  data-i18n-title
-                >
-                  <option value="" data-i18n>-- Select filepath --</option>
-                </select>
-                <select id="seg-filter-locale" title="Filter by locale" data-i18n-title>
-                  <option value="" data-i18n>All locales</option>
-                </select>
-                <select id="seg-filter-model" title="Filter by model" data-i18n-title>
-                  <option value="" data-i18n>All models</option>
-                </select>
-                <input
-                  type="text"
-                  id="seg-filter-filename"
-                  placeholder="Filename (partial)"
-                  title="Filter by filepath"
-                  data-i18n-title
-                  data-i18n-placeholder
-                />
-                <div class="filter-row-seg-primary-actions">
+            <div class="dash-toolbar dash-toolbar-stack">
+              <section class="dash-group dash-group-grow" aria-labelledby="seg-heading-filters">
+                <h3 id="seg-heading-filters" data-i18n>Filters</h3>
+                <label class="dash-field dash-field-wide" for="seg-filter-filepath-select">
+                  <span data-i18n>Filepath</span>
+                  <select
+                    id="seg-filter-filepath-select"
+                    title="Choose filepath from list (sets filename filter)"
+                    data-i18n-title
+                  >
+                    <option value="" data-i18n>-- Select filepath --</option>
+                  </select>
+                </label>
+                <label class="dash-field" for="seg-filter-locale">
+                  <span data-i18n>Locale</span>
+                  <select id="seg-filter-locale" title="Filter by locale" data-i18n-title>
+                    <option value="" data-i18n>All locales</option>
+                  </select>
+                </label>
+                <label class="dash-field dash-field-wide" for="seg-filter-model">
+                  <span data-i18n>Model</span>
+                  <select id="seg-filter-model" title="Filter by model" data-i18n-title>
+                    <option value="" data-i18n>All models</option>
+                  </select>
+                </label>
+                <label class="dash-field" for="seg-filter-filename">
+                  <span data-i18n>Filename</span>
+                  <input
+                    type="text"
+                    id="seg-filter-filename"
+                    placeholder="Filename (partial)"
+                    title="Filter by filepath"
+                    data-i18n-title
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field" for="seg-filter-last-hit">
+                  <span data-i18n>Last hit</span>
                   <select
                     id="seg-filter-last-hit"
                     title="Filter by last cache hit (stale = never hit this run)"
@@ -111,59 +147,72 @@
                     <option value="stale" data-i18n>Stale</option>
                     <option value="active" data-i18n>Active</option>
                   </select>
-                  <button type="button" id="seg-btn-clear" class="seg-btn-clear" data-i18n>
-                    Clear
-                  </button>
-                  <button type="button" id="seg-btn-apply" data-i18n>Apply</button>
-                </div>
-              </div>
-              <div class="filter-row filter-row-seg-secondary">
-                <input
-                  type="text"
-                  id="seg-filter-source-hash"
-                  placeholder="Source hash"
-                  title="Filter by source_hash"
-                  data-i18n-title
-                  data-i18n-placeholder
-                />
-                <input
-                  type="text"
-                  id="seg-filter-source-text"
-                  placeholder="Source text search"
-                  title="Filter by source_text"
-                  data-i18n-title
-                  data-i18n-placeholder
-                />
-                <input
-                  type="text"
-                  id="seg-filter-translated-text"
-                  placeholder="Translated text search"
-                  title="Filter by translated_text"
-                  data-i18n-title
-                  data-i18n-placeholder
-                />
+                </label>
+                <label class="dash-field" for="seg-filter-source-hash">
+                  <span data-i18n>Source hash</span>
+                  <input
+                    type="text"
+                    id="seg-filter-source-hash"
+                    placeholder="Source hash"
+                    title="Filter by source_hash"
+                    data-i18n-title
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field dash-field-search" for="seg-filter-source-text">
+                  <span data-i18n>Source text</span>
+                  <input
+                    type="text"
+                    id="seg-filter-source-text"
+                    placeholder="Source text search"
+                    title="Filter by source_text"
+                    data-i18n-title
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field dash-field-search" for="seg-filter-translated-text">
+                  <span data-i18n>Translated text</span>
+                  <input
+                    type="text"
+                    id="seg-filter-translated-text"
+                    placeholder="Translated text search"
+                    title="Filter by translated_text"
+                    data-i18n-title
+                    data-i18n-placeholder
+                  />
+                </label>
+                <button type="button" id="seg-btn-clear" class="dash-btn-secondary" data-i18n>
+                  Clear
+                </button>
+                <button type="button" id="seg-btn-apply" data-i18n>Apply</button>
+              </section>
+              <section class="dash-group" aria-labelledby="seg-heading-actions">
+                <h3 id="seg-heading-actions" data-i18n>Actions</h3>
                 <button
                   type="button"
                   id="seg-btn-delete-filtered"
-                  class="seg-btn-delete-filtered"
+                  class="dash-btn-danger"
                   data-i18n
                 >
                   Delete filtered
                 </button>
-              </div>
-            </section>
-
-            <section class="delete-by-filepath">
-              <label for="seg-select-filepath" data-i18n
-                >Delete all translations for filepath:</label
-              >
-              <select id="seg-select-filepath">
-                <option value="" data-i18n>-- Select filepath --</option>
-              </select>
-              <button type="button" id="seg-btn-delete-filepath" disabled data-i18n>
-                Delete all
-              </button>
-            </section>
+                <label class="dash-field dash-field-wide" for="seg-select-filepath">
+                  <span data-i18n>Delete all translations for filepath:</span>
+                  <select id="seg-select-filepath">
+                    <option value="" data-i18n>-- Select filepath --</option>
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  id="seg-btn-delete-filepath"
+                  class="dash-btn-danger"
+                  disabled
+                  data-i18n
+                >
+                  Delete all
+                </button>
+              </section>
+            </div>
 
             <section class="pagination-top">
               <span id="seg-pagination-info"></span>
@@ -222,58 +271,88 @@
             — <span data-i18n>If you see old entries, run</span>
             <code class="code-inline">ai-i18n-tools sync --force-update</code>
             <span data-i18n>and reopen the dashboard.</span>
+            <span data-i18n>Locked UI-label warnings are reviewed on</span>
+            <button type="button" class="linkish" data-open-tab="glossary-review" data-i18n>
+              Glossary Review</button
+            >.
           </p>
           <div id="fail-summary" class="status"></div>
-          <div class="filters">
-            <div class="filter-row filter-row-ui-primary">
-              <input
-                type="text"
-                id="fail-filter-filename"
-                placeholder="Filename (partial)"
-                data-i18n-placeholder
-              />
-              <select id="fail-filter-locale">
-                <option value="" data-i18n>All locales</option>
-              </select>
-              <select id="fail-filter-model">
-                <option value="" data-i18n>All models</option>
-              </select>
-              <select id="fail-filter-quality">
-                <option value="" data-i18n>All quality errors</option>
-              </select>
-              <select id="fail-filter-fatal">
-                <option value="" data-i18n>All entries</option>
-                <option value="true" data-i18n>Fatal only</option>
-              </select>
-              <select id="fail-sort">
-                <option value="failures_desc" data-i18n>Sort: # Failures</option>
-                <option value="filepath_line_asc" data-i18n>Sort: filepath+line #</option>
-              </select>
-              <button type="button" id="fail-btn-clear" class="seg-btn-clear" data-i18n>
+          <div class="dash-toolbar">
+            <section class="dash-group dash-group-grow" aria-labelledby="fail-heading-filters">
+              <h3 id="fail-heading-filters" data-i18n>Filters</h3>
+              <label class="dash-field" for="fail-filter-filename">
+                <span data-i18n>Filename</span>
+                <input
+                  type="text"
+                  id="fail-filter-filename"
+                  placeholder="Filename (partial)"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field" for="fail-filter-locale">
+                <span data-i18n>Locale</span>
+                <select id="fail-filter-locale">
+                  <option value="" data-i18n>All locales</option>
+                </select>
+              </label>
+              <label class="dash-field dash-field-wide" for="fail-filter-model">
+                <span data-i18n>Model</span>
+                <select id="fail-filter-model">
+                  <option value="" data-i18n>All models</option>
+                </select>
+              </label>
+              <label class="dash-field" for="fail-filter-quality">
+                <span data-i18n>Quality error</span>
+                <select id="fail-filter-quality">
+                  <option value="" data-i18n>All quality errors</option>
+                </select>
+              </label>
+              <label class="dash-field" for="fail-filter-fatal">
+                <span data-i18n>Fatal</span>
+                <select id="fail-filter-fatal">
+                  <option value="" data-i18n>All entries</option>
+                  <option value="true" data-i18n>Fatal only</option>
+                </select>
+              </label>
+              <label class="dash-field" for="fail-sort">
+                <span data-i18n>Sort</span>
+                <select id="fail-sort">
+                  <option value="failures_desc" data-i18n>Sort: # Failures</option>
+                  <option value="filepath_line_asc" data-i18n>Sort: filepath+line #</option>
+                </select>
+              </label>
+              <label class="dash-field" for="fail-filter-source-hash">
+                <span data-i18n>Source hash</span>
+                <input
+                  type="text"
+                  id="fail-filter-source-hash"
+                  placeholder="Source hash"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-search" for="fail-filter-source-text">
+                <span data-i18n>Source text</span>
+                <input
+                  type="text"
+                  id="fail-filter-source-text"
+                  placeholder="Source text search"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-search" for="fail-filter-error-message">
+                <span data-i18n>Error message</span>
+                <input
+                  type="text"
+                  id="fail-filter-error-message"
+                  placeholder="Error message search"
+                  data-i18n-placeholder
+                />
+              </label>
+              <button type="button" id="fail-btn-clear" class="dash-btn-secondary" data-i18n>
                 Clear
               </button>
               <button type="button" id="fail-btn-apply" data-i18n>Apply</button>
-            </div>
-            <div class="filter-row filter-row-seg-secondary">
-              <input
-                type="text"
-                id="fail-filter-source-hash"
-                placeholder="Source hash"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="fail-filter-source-text"
-                placeholder="Source text search"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="fail-filter-error-message"
-                placeholder="Error message search"
-                data-i18n-placeholder
-              />
-            </div>
+            </section>
           </div>
           <section class="pagination-top">
             <span id="fail-pagination-info"></span>
@@ -326,34 +405,45 @@
             <strong data-i18n>Failures</strong> <span data-i18n>(model / validation errors).</span>
           </p>
           <div id="mdiss-summary" class="status"></div>
-          <div class="filters">
-            <div class="filter-row filter-row-ui-primary">
-              <input
-                type="text"
-                id="mdiss-filter-filename"
-                placeholder="Filename / filepath (partial)"
-                data-i18n-placeholder
-              />
-              <select id="mdiss-filter-issue-code">
-                <option value="" data-i18n>All issue codes</option>
-              </select>
-              <select id="mdiss-sort">
-                <option value="filepath_line_asc" data-i18n>Sort: filepath + line</option>
-                <option value="scanned_desc" data-i18n>Sort: scanned (newest)</option>
-              </select>
-              <button type="button" id="mdiss-btn-clear" class="seg-btn-clear" data-i18n>
+          <div class="dash-toolbar">
+            <section class="dash-group dash-group-grow" aria-labelledby="mdiss-heading-filters">
+              <h3 id="mdiss-heading-filters" data-i18n>Filters</h3>
+              <label class="dash-field dash-field-wide" for="mdiss-filter-filename">
+                <span data-i18n>Filepath</span>
+                <input
+                  type="text"
+                  id="mdiss-filter-filename"
+                  placeholder="Filename / filepath (partial)"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field" for="mdiss-filter-issue-code">
+                <span data-i18n>Issue code</span>
+                <select id="mdiss-filter-issue-code">
+                  <option value="" data-i18n>All issue codes</option>
+                </select>
+              </label>
+              <label class="dash-field" for="mdiss-sort">
+                <span data-i18n>Sort</span>
+                <select id="mdiss-sort">
+                  <option value="filepath_line_asc" data-i18n>Sort: filepath + line</option>
+                  <option value="scanned_desc" data-i18n>Sort: scanned (newest)</option>
+                </select>
+              </label>
+              <label class="dash-field" for="mdiss-filter-source-hash">
+                <span data-i18n>Source hash</span>
+                <input
+                  type="text"
+                  id="mdiss-filter-source-hash"
+                  placeholder="Source hash"
+                  data-i18n-placeholder
+                />
+              </label>
+              <button type="button" id="mdiss-btn-clear" class="dash-btn-secondary" data-i18n>
                 Clear
               </button>
               <button type="button" id="mdiss-btn-apply" data-i18n>Apply</button>
-            </div>
-            <div class="filter-row filter-row-seg-secondary">
-              <input
-                type="text"
-                id="mdiss-filter-source-hash"
-                placeholder="Source hash"
-                data-i18n-placeholder
-              />
-            </div>
+            </section>
           </div>
           <section class="pagination-top">
             <span id="mdiss-pagination-info"></span>
@@ -390,63 +480,92 @@
         </section>
 
         <section id="panel-ui" class="panel">
-          <p class="hint hidden-ui" id="ui-catalog-wrap">
-            <label>
-              <span data-i18n>Catalog</span>
-              <select id="ui-catalog"></select>
-            </label>
-          </p>
           <p class="hint" id="ui-meta"></p>
           <div id="ui-status" class="status"></div>
-          <div class="filters">
-            <div class="filter-row filter-row-ui-primary">
-              <input type="text" id="ui-filter-id" placeholder="Id / hash" data-i18n-placeholder />
-              <input
-                type="text"
-                id="ui-filter-filename"
-                placeholder="Filename (partial)"
-                title="Filter by filepath"
-                data-i18n-title
-                data-i18n-placeholder
-              />
-              <select
-                id="ui-filter-filepath-select"
-                title="Choose filepath from list (filters by location file)"
-                data-i18n-title
-              >
-                <option value="" data-i18n>-- Select filepath --</option>
-              </select>
-              <input
-                type="text"
-                id="ui-filter-source"
-                placeholder="Source contains"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="ui-filter-translated"
-                placeholder="Translated contains"
-                data-i18n-placeholder
-              />
-              <select
-                id="ui-edit-locale"
-                title="Locale for translated column, filter, and edit"
-                data-i18n-title
-              ></select>
-              <select id="ui-filter-model" title="Filter by model" data-i18n-title>
-                <option value="" data-i18n>All models</option>
-              </select>
+          <div class="dash-toolbar dash-toolbar-stack">
+            <section
+              class="dash-group hidden-ui"
+              id="ui-catalog-wrap"
+              aria-labelledby="ui-heading-catalog"
+            >
+              <h3 id="ui-heading-catalog" data-i18n>Catalog</h3>
+              <label class="dash-field dash-field-wide" for="ui-catalog">
+                <span data-i18n>Catalog</span>
+                <select id="ui-catalog"></select>
+              </label>
+            </section>
+            <section class="dash-group dash-group-grow" aria-labelledby="ui-heading-filters">
+              <h3 id="ui-heading-filters" data-i18n>Filters</h3>
+              <label class="dash-field" for="ui-filter-id">
+                <span data-i18n>Id</span>
+                <input type="text" id="ui-filter-id" placeholder="Id / hash" data-i18n-placeholder />
+              </label>
+              <label class="dash-field" for="ui-filter-filename">
+                <span data-i18n>Filename</span>
+                <input
+                  type="text"
+                  id="ui-filter-filename"
+                  placeholder="Filename (partial)"
+                  title="Filter by filepath"
+                  data-i18n-title
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-wide" for="ui-filter-filepath-select">
+                <span data-i18n>Filepath</span>
+                <select
+                  id="ui-filter-filepath-select"
+                  title="Choose filepath from list (filters by location file)"
+                  data-i18n-title
+                >
+                  <option value="" data-i18n>-- Select filepath --</option>
+                </select>
+              </label>
+              <label class="dash-field dash-field-search" for="ui-filter-source">
+                <span data-i18n>Source</span>
+                <input
+                  type="text"
+                  id="ui-filter-source"
+                  placeholder="Source contains"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-search" for="ui-filter-translated">
+                <span data-i18n>Translated</span>
+                <input
+                  type="text"
+                  id="ui-filter-translated"
+                  placeholder="Translated contains"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field" for="ui-edit-locale">
+                <span data-i18n>Locale</span>
+                <select
+                  id="ui-edit-locale"
+                  title="Locale for translated column, filter, and edit"
+                  data-i18n-title
+                ></select>
+              </label>
+              <label class="dash-field dash-field-wide" for="ui-filter-model">
+                <span data-i18n>Model</span>
+                <select id="ui-filter-model" title="Filter by model" data-i18n-title>
+                  <option value="" data-i18n>All models</option>
+                </select>
+              </label>
+              <button type="button" id="ui-btn-clear" class="dash-btn-secondary" data-i18n>
+                Clear
+              </button>
+              <button type="button" id="ui-btn-apply" data-i18n>Apply filters</button>
               <button
                 type="button"
                 id="ui-btn-delete-filtered"
-                class="seg-btn-delete-filtered"
+                class="dash-btn-danger"
                 data-i18n
               >
                 Delete filtered
               </button>
-              <button type="button" id="ui-btn-clear" class="seg-btn-clear" data-i18n>Clear</button>
-              <button type="button" id="ui-btn-apply" data-i18n>Apply filters</button>
-            </div>
+            </section>
           </div>
           <section class="pagination-top hidden-ui" id="ui-pagination-wrap-top">
             <span id="ui-pagination-info"></span>
@@ -483,68 +602,100 @@
         </section>
 
         <section id="panel-ui-plurals" class="panel">
-          <p class="hint hidden-ui" id="up-catalog-wrap">
-            <label>
-              <span data-i18n>Catalog</span>
-              <select id="up-catalog"></select>
-            </label>
-          </p>
           <p class="hint" id="up-meta"></p>
           <div id="up-status" class="status"></div>
-          <div class="filters">
-            <div class="filter-row filter-row-ui-primary">
-              <input type="text" id="up-filter-id" placeholder="Id / hash" data-i18n-placeholder />
-              <input
-                type="text"
-                id="up-filter-filename"
-                placeholder="Filename (partial)"
-                title="Filter by filepath"
-                data-i18n-title
-                data-i18n-placeholder
-              />
-              <select
-                id="up-filter-filepath-select"
-                title="Choose filepath from list (filters by location file)"
-                data-i18n-title
-              >
-                <option value="" data-i18n>-- Select filepath --</option>
-              </select>
-              <input
-                type="text"
-                id="up-filter-source"
-                placeholder="Source contains"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="up-filter-translated"
-                placeholder="Form text contains"
-                data-i18n-placeholder
-              />
-              <select id="up-filter-status" title="Plural completeness" data-i18n-title>
-                <option value="" data-i18n>All status</option>
-                <option value="complete" data-i18n>Complete</option>
-                <option value="incomplete" data-i18n>Incomplete</option>
-              </select>
-              <select
-                id="up-edit-locale"
-                title="Locale for forms column, filter, and edit"
-                data-i18n-title
-              ></select>
-              <select id="up-filter-model" title="Filter by model" data-i18n-title>
-                <option value="" data-i18n>All models</option>
-              </select>
+          <div class="dash-toolbar dash-toolbar-stack">
+            <section
+              class="dash-group hidden-ui"
+              id="up-catalog-wrap"
+              aria-labelledby="up-heading-catalog"
+            >
+              <h3 id="up-heading-catalog" data-i18n>Catalog</h3>
+              <label class="dash-field dash-field-wide" for="up-catalog">
+                <span data-i18n>Catalog</span>
+                <select id="up-catalog"></select>
+              </label>
+            </section>
+            <section class="dash-group dash-group-grow" aria-labelledby="up-heading-filters">
+              <h3 id="up-heading-filters" data-i18n>Filters</h3>
+              <label class="dash-field" for="up-filter-id">
+                <span data-i18n>Id</span>
+                <input type="text" id="up-filter-id" placeholder="Id / hash" data-i18n-placeholder />
+              </label>
+              <label class="dash-field" for="up-filter-filename">
+                <span data-i18n>Filename</span>
+                <input
+                  type="text"
+                  id="up-filter-filename"
+                  placeholder="Filename (partial)"
+                  title="Filter by filepath"
+                  data-i18n-title
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-wide" for="up-filter-filepath-select">
+                <span data-i18n>Filepath</span>
+                <select
+                  id="up-filter-filepath-select"
+                  title="Choose filepath from list (filters by location file)"
+                  data-i18n-title
+                >
+                  <option value="" data-i18n>-- Select filepath --</option>
+                </select>
+              </label>
+              <label class="dash-field dash-field-search" for="up-filter-source">
+                <span data-i18n>Source</span>
+                <input
+                  type="text"
+                  id="up-filter-source"
+                  placeholder="Source contains"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-search" for="up-filter-translated">
+                <span data-i18n>Forms</span>
+                <input
+                  type="text"
+                  id="up-filter-translated"
+                  placeholder="Form text contains"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field" for="up-filter-status">
+                <span data-i18n>Status</span>
+                <select id="up-filter-status" title="Plural completeness" data-i18n-title>
+                  <option value="" data-i18n>All status</option>
+                  <option value="complete" data-i18n>Complete</option>
+                  <option value="incomplete" data-i18n>Incomplete</option>
+                </select>
+              </label>
+              <label class="dash-field" for="up-edit-locale">
+                <span data-i18n>Locale</span>
+                <select
+                  id="up-edit-locale"
+                  title="Locale for forms column, filter, and edit"
+                  data-i18n-title
+                ></select>
+              </label>
+              <label class="dash-field dash-field-wide" for="up-filter-model">
+                <span data-i18n>Model</span>
+                <select id="up-filter-model" title="Filter by model" data-i18n-title>
+                  <option value="" data-i18n>All models</option>
+                </select>
+              </label>
+              <button type="button" id="up-btn-clear" class="dash-btn-secondary" data-i18n>
+                Clear
+              </button>
+              <button type="button" id="up-btn-apply" data-i18n>Apply filters</button>
               <button
                 type="button"
                 id="up-btn-delete-filtered"
-                class="seg-btn-delete-filtered"
+                class="dash-btn-danger"
                 data-i18n
               >
                 Delete filtered
               </button>
-              <button type="button" id="up-btn-clear" class="seg-btn-clear" data-i18n>Clear</button>
-              <button type="button" id="up-btn-apply" data-i18n>Apply filters</button>
-            </div>
+            </section>
           </div>
           <section class="pagination-top hidden-ui" id="up-pagination-wrap-top">
             <span id="up-pagination-info"></span>
@@ -586,61 +737,88 @@
             <div id="gl-status" class="status"></div>
           </div>
           <div id="gl-editing-wrap">
-            <div class="row-add" id="gl-add-row">
-              <input
-                type="text"
-                id="gl-new-original"
-                placeholder="Original language string"
-                data-i18n-placeholder
-              />
-              <select id="gl-new-locale"></select>
-              <input
-                type="text"
-                id="gl-new-translation"
-                placeholder="Translation"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="gl-new-context"
-                placeholder="Context (optional)"
-                data-i18n-placeholder
-              />
-              <label class="gl-force-label"
-                ><input type="checkbox" id="gl-new-force" /> <span data-i18n>Force</span></label
-              >
-              <button type="button" id="gl-btn-add" data-i18n>Add row</button>
-            </div>
-            <div class="filters">
-              <div class="filter-row">
-                <input
-                  type="text"
-                  id="gl-filter-original"
-                  placeholder="Filter original"
-                  data-i18n-placeholder
-                />
-                <select
-                  id="gl-filter-locale"
-                  title="Locale; * = all locales"
-                  data-i18n-title
-                ></select>
-                <input
-                  type="text"
-                  id="gl-filter-translation"
-                  placeholder="Filter translation"
-                  data-i18n-placeholder
-                />
-                <input
-                  type="text"
-                  id="gl-filter-context"
-                  placeholder="Filter context"
-                  data-i18n-placeholder
-                />
-                <button type="button" id="gl-btn-clear" class="seg-btn-clear" data-i18n>
+            <div class="dash-toolbar">
+              <section class="dash-group dash-group-grow" id="gl-add-row" aria-labelledby="gl-heading-add">
+                <h3 id="gl-heading-add" data-i18n>Add row</h3>
+                <label class="dash-field dash-field-search" for="gl-new-original">
+                  <span data-i18n>Original</span>
+                  <input
+                    type="text"
+                    id="gl-new-original"
+                    placeholder="Original language string"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field" for="gl-new-locale">
+                  <span data-i18n>Locale</span>
+                  <select id="gl-new-locale"></select>
+                </label>
+                <label class="dash-field dash-field-search" for="gl-new-translation">
+                  <span data-i18n>Translation</span>
+                  <input
+                    type="text"
+                    id="gl-new-translation"
+                    placeholder="Translation"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field dash-field-search" for="gl-new-context">
+                  <span data-i18n>Context</span>
+                  <input
+                    type="text"
+                    id="gl-new-context"
+                    placeholder="Context (optional)"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field dash-field-check" for="gl-new-force">
+                  <span data-i18n>Force</span>
+                  <input type="checkbox" id="gl-new-force" />
+                </label>
+                <button type="button" id="gl-btn-add" data-i18n>Add row</button>
+              </section>
+              <section class="dash-group dash-group-grow" aria-labelledby="gl-heading-filters">
+                <h3 id="gl-heading-filters" data-i18n>Filters</h3>
+                <label class="dash-field" for="gl-filter-original">
+                  <span data-i18n>Original</span>
+                  <input
+                    type="text"
+                    id="gl-filter-original"
+                    placeholder="Filter original"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field" for="gl-filter-locale">
+                  <span data-i18n>Locale</span>
+                  <select
+                    id="gl-filter-locale"
+                    title="Locale; * = all locales"
+                    data-i18n-title
+                  ></select>
+                </label>
+                <label class="dash-field" for="gl-filter-translation">
+                  <span data-i18n>Translation</span>
+                  <input
+                    type="text"
+                    id="gl-filter-translation"
+                    placeholder="Filter translation"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="dash-field" for="gl-filter-context">
+                  <span data-i18n>Context</span>
+                  <input
+                    type="text"
+                    id="gl-filter-context"
+                    placeholder="Filter context"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <button type="button" id="gl-btn-clear" class="dash-btn-secondary" data-i18n>
                   Clear
                 </button>
                 <button type="button" id="gl-btn-apply" data-i18n>Apply filters</button>
-              </div>
+              </section>
             </div>
             <section class="pagination-top hidden-ui" id="gl-pagination-wrap-top">
               <span id="gl-pagination-info"></span>
@@ -674,33 +852,45 @@
               </div>
             </section>
           </div>
-          <section id="gl-skips" class="gl-skips">
+          <section id="gl-skips" class="gl-skips dash-group dash-group-block">
             <h3 data-i18n>Label check skips</h3>
             <p class="hint" data-i18n>
               Skip the locked UI-label check for a term and locale. Saved in the project config
               under glossary.labelCheckSkips. The next translate-docs run uses the new list.
             </p>
             <div id="gl-skips-status" class="status"></div>
-            <div class="row-add" id="gl-skip-add-row">
-              <input type="text" id="gl-skip-term" placeholder="Term" data-i18n-placeholder />
-              <input
-                type="text"
-                id="gl-skip-locales"
-                placeholder="Locales (comma, or *)"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="gl-skip-files"
-                placeholder="Files (optional globs)"
-                data-i18n-placeholder
-              />
-              <input
-                type="text"
-                id="gl-skip-note"
-                placeholder="Note (optional)"
-                data-i18n-placeholder
-              />
+            <div class="dash-inline-fields" id="gl-skip-add-row">
+              <label class="dash-field" for="gl-skip-term">
+                <span data-i18n>Term</span>
+                <input type="text" id="gl-skip-term" placeholder="Term" data-i18n-placeholder />
+              </label>
+              <label class="dash-field" for="gl-skip-locales">
+                <span data-i18n>Locales</span>
+                <input
+                  type="text"
+                  id="gl-skip-locales"
+                  placeholder="Locales (comma, or *)"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-wide" for="gl-skip-files">
+                <span data-i18n>Files</span>
+                <input
+                  type="text"
+                  id="gl-skip-files"
+                  placeholder="Files (optional globs)"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="dash-field dash-field-wide" for="gl-skip-note">
+                <span data-i18n>Note</span>
+                <input
+                  type="text"
+                  id="gl-skip-note"
+                  placeholder="Note (optional)"
+                  data-i18n-placeholder
+                />
+              </label>
               <button type="button" id="gl-skip-add" data-i18n>Add skip</button>
             </div>
             <section class="table-wrapper">
@@ -720,6 +910,166 @@
           </section>
         </section>
 
+        <section id="panel-glossary-review" class="panel">
+          <div id="gr-loading" class="models-loading" role="status"></div>
+          <div id="gr-body">
+          <p class="hint gr-hint">
+            <span data-i18n>
+              Review locked UI-label warnings.               Acknowledge a false positive, or edit a validated
+              correction for one document segment. These actions do not create glossary.labelCheckSkips
+              rules. If you cannot read every target language, ask a model to classify the open
+              warnings.
+            </span>
+            <button
+              type="button"
+              id="gr-btn-help"
+              class="gr-help"
+              aria-label="Glossary Review help"
+              title="Glossary Review help"
+              data-i18n-aria-label
+              data-i18n-title
+            >
+              ?
+            </button>
+          </p>
+          <div id="gr-status" class="status" role="status" aria-live="polite"></div>
+          <div class="gr-toolbar">
+            <section class="gr-group" aria-labelledby="gr-heading-view">
+              <h3 id="gr-heading-view" data-i18n>View</h3>
+              <div id="gr-view" class="gr-views" role="group" aria-labelledby="gr-heading-view">
+                <button type="button" class="gr-view-btn active" data-gr-view="open" aria-pressed="true">
+                  <span data-i18n>Open</span>
+                  <span id="gr-count-open" class="gr-view-count" data-i18n-ignore>0</span>
+                </button>
+                <button type="button" class="gr-view-btn" data-gr-view="acknowledged" aria-pressed="false">
+                  <span data-i18n>Acknowledged</span>
+                  <span id="gr-count-acknowledged" class="gr-view-count" data-i18n-ignore>0</span>
+                </button>
+                <button type="button" class="gr-view-btn" data-gr-view="corrections" aria-pressed="false">
+                  <span data-i18n>Corrections</span>
+                  <span id="gr-count-corrections" class="gr-view-count" data-i18n-ignore>0</span>
+                </button>
+                <button type="button" class="gr-view-btn" data-gr-view="needs-review" aria-pressed="false">
+                  <span data-i18n>Needs review</span>
+                  <span id="gr-count-needs-review" class="gr-view-count" data-i18n-ignore>0</span>
+                </button>
+              </div>
+            </section>
+            <section class="gr-group" aria-labelledby="gr-heading-filters">
+              <h3 id="gr-heading-filters" data-i18n>Filters</h3>
+              <label class="gr-filter-field" for="gr-filter-locale">
+                <span data-i18n>Locale</span>
+                <input
+                  type="text"
+                  id="gr-filter-locale"
+                  name="gr-filter-locale"
+                  placeholder="de…"
+                  autocomplete="off"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="gr-filter-field" for="gr-filter-path">
+                <span data-i18n>File</span>
+                <input
+                  type="text"
+                  id="gr-filter-path"
+                  name="gr-filter-path"
+                  placeholder="docs/guide…"
+                  autocomplete="off"
+                  data-i18n-placeholder
+                />
+              </label>
+              <label class="gr-filter-field" for="gr-filter-term">
+                <span data-i18n>Term</span>
+                <input
+                  type="text"
+                  id="gr-filter-term"
+                  name="gr-filter-term"
+                  placeholder="Save…"
+                  autocomplete="off"
+                  spellcheck="false"
+                  data-i18n-placeholder
+                />
+              </label>
+              <button type="button" id="gr-btn-apply" data-i18n>Apply</button>
+              <button type="button" id="gr-btn-clear" class="gr-btn-secondary" data-i18n>Clear</button>
+            </section>
+            <section class="gr-group" id="gr-model-row" aria-labelledby="gr-heading-model">
+              <h3 id="gr-heading-model" data-i18n>Model review</h3>
+              <label class="gr-filter-field gr-model-field" for="gr-model">
+                <span data-i18n>Model</span>
+                <select
+                  id="gr-model"
+                  name="gr-model"
+                  title="Model used when asking a model to review. Each option shows blended cost and index."
+                  data-i18n-title
+                ></select>
+              </label>
+              <button type="button" id="gr-btn-check" data-i18n>Ask a model to review</button>
+              <p id="gr-model-summary" class="gr-model-summary" hidden></p>
+              <button type="button" id="gr-btn-ack-false" data-i18n hidden>
+                Acknowledge model false positives
+              </button>
+              <button type="button" id="gr-btn-apply-fixes" data-i18n hidden>
+                Apply suggested corrections
+              </button>
+            </section>
+            <section class="gr-group" id="gr-bulk" aria-labelledby="gr-heading-actions">
+              <h3 id="gr-heading-actions" data-i18n>List actions</h3>
+              <button type="button" id="gr-btn-select-all" class="gr-btn-secondary" data-i18n>
+                Select all
+              </button>
+              <button type="button" id="gr-btn-select-false" class="gr-btn-secondary" data-i18n hidden>
+                Select false positives
+              </button>
+              <button type="button" id="gr-btn-ack-selected" data-i18n>Acknowledge selected</button>
+              <button
+                type="button"
+                id="gr-btn-undo-selected"
+                class="gr-btn-danger"
+                title="Remove the selected saved decisions."
+                data-i18n
+                data-i18n-title
+              >
+                Undo selected
+              </button>
+            </section>
+          </div>
+          <div id="gr-empty" class="gr-empty" hidden></div>
+          <div id="gr-list"></div>
+          <section class="gr-group gr-maintenance" aria-labelledby="gr-heading-maintenance">
+            <h3 id="gr-heading-maintenance" data-i18n>Maintenance</h3>
+            <button
+              type="button"
+              id="gr-btn-audit"
+              class="gr-btn-secondary"
+              title="Scan current sources and saved glossary-review decisions."
+              data-i18n
+              data-i18n-title
+            >
+              Audit
+            </button>
+            <button
+              type="button"
+              id="gr-btn-prune"
+              class="gr-btn-danger"
+              title="List unused decisions. Deletes them only after confirmation and a complete scan."
+              data-i18n
+              data-i18n-title
+            >
+              Preview cleanup
+            </button>
+            <div
+              id="gr-audit-result"
+              class="gr-audit-result"
+              role="status"
+              aria-live="polite"
+              hidden
+            ></div>
+          </section>
+          </div>
+        </section>
+
         <section id="panel-stats" class="panel">
           <p class="hint" id="stats-hint" data-i18n>Cache and translation statistics.</p>
           <div id="stats-status" class="status"></div>
@@ -734,63 +1084,85 @@
               pricing rate, otherwise the models.dev list price.</span
             >
           </p>
-          <div class="filters">
-            <div class="filter-row filter-row-ui-primary">
-              <select id="usage-filter-since">
-                <option value="" data-i18n>All time</option>
-                <option value="30m" data-i18n>Last 30 minutes</option>
-                <option value="1h" data-i18n>Last hour</option>
-                <option value="6h" data-i18n>Last 6 hours</option>
-                <option value="12h" data-i18n>Last 12 hours</option>
-                <option value="24h" data-i18n>Last 24 hours</option>
-                <option value="7d" data-i18n>Last 7 days</option>
-                <option value="30d" data-i18n>Last 30 days</option>
-                <option value="2mo" data-i18n>Last 2 months</option>
-                <option value="3mo" data-i18n>Last 3 months</option>
-              </select>
-              <select id="usage-filter-provider">
-                <option value="" data-i18n>All providers</option>
-              </select>
-              <select id="usage-filter-model">
-                <option value="" data-i18n>All models</option>
-              </select>
-              <select id="usage-filter-operation">
-                <option value="" data-i18n>All operations</option>
-              </select>
-              <select id="usage-filter-locale">
-                <option value="" data-i18n>All locales</option>
-              </select>
-              <select id="usage-filter-outcome">
-                <option value="" data-i18n>All outcomes</option>
-                <option value="accepted" data-i18n>Accepted</option>
-                <option value="discarded" data-i18n>Discarded</option>
-              </select>
-              <button type="button" id="usage-btn-clear" class="seg-btn-clear" data-i18n>
+          <div class="dash-toolbar">
+            <section class="dash-group dash-group-grow" aria-labelledby="usage-heading-filters">
+              <h3 id="usage-heading-filters" data-i18n>Filters</h3>
+              <label class="dash-field" for="usage-filter-since">
+                <span data-i18n>Time window</span>
+                <select id="usage-filter-since">
+                  <option value="" data-i18n>All time</option>
+                  <option value="30m" data-i18n>Last 30 minutes</option>
+                  <option value="1h" data-i18n>Last hour</option>
+                  <option value="6h" data-i18n>Last 6 hours</option>
+                  <option value="12h" data-i18n>Last 12 hours</option>
+                  <option value="24h" data-i18n>Last 24 hours</option>
+                  <option value="7d" data-i18n>Last 7 days</option>
+                  <option value="30d" data-i18n>Last 30 days</option>
+                  <option value="2mo" data-i18n>Last 2 months</option>
+                  <option value="3mo" data-i18n>Last 3 months</option>
+                </select>
+              </label>
+              <label class="dash-field" for="usage-filter-provider">
+                <span data-i18n>Provider</span>
+                <select id="usage-filter-provider">
+                  <option value="" data-i18n>All providers</option>
+                </select>
+              </label>
+              <label class="dash-field dash-field-wide" for="usage-filter-model">
+                <span data-i18n>Model</span>
+                <select id="usage-filter-model">
+                  <option value="" data-i18n>All models</option>
+                </select>
+              </label>
+              <label class="dash-field" for="usage-filter-operation">
+                <span data-i18n>Operation</span>
+                <select id="usage-filter-operation">
+                  <option value="" data-i18n>All operations</option>
+                </select>
+              </label>
+              <label class="dash-field" for="usage-filter-locale">
+                <span data-i18n>Locale</span>
+                <select id="usage-filter-locale">
+                  <option value="" data-i18n>All locales</option>
+                </select>
+              </label>
+              <label class="dash-field" for="usage-filter-outcome">
+                <span data-i18n>Outcome</span>
+                <select id="usage-filter-outcome">
+                  <option value="" data-i18n>All outcomes</option>
+                  <option value="accepted" data-i18n>Accepted</option>
+                  <option value="discarded" data-i18n>Discarded</option>
+                </select>
+              </label>
+              <button type="button" id="usage-btn-clear" class="dash-btn-secondary" data-i18n>
                 Clear
               </button>
               <button type="button" id="usage-btn-apply" data-i18n>Apply</button>
-            </div>
-            <div class="filter-row filter-row-seg-secondary">
-              <label for="usage-delete-older-than" data-i18n>Delete entries older than:</label>
-              <select id="usage-delete-older-than">
-                <option value="" selected data-i18n-ignore>-</option>
-                <option value="1mo" data-i18n>> 1 month</option>
-                <option value="2mo" data-i18n>> 2 months</option>
-                <option value="3mo" data-i18n>> 3 months</option>
-                <option value="6mo" data-i18n>> 6 months</option>
-                <option value="1y" data-i18n>> 1 year</option>
-                <option value="all" data-i18n>all data (clear)</option>
-              </select>
+            </section>
+            <section class="dash-group" aria-labelledby="usage-heading-maintenance">
+              <h3 id="usage-heading-maintenance" data-i18n>Maintenance</h3>
+              <label class="dash-field" for="usage-delete-older-than">
+                <span data-i18n>Delete entries older than:</span>
+                <select id="usage-delete-older-than">
+                  <option value="" selected data-i18n-ignore>-</option>
+                  <option value="1mo" data-i18n>> 1 month</option>
+                  <option value="2mo" data-i18n>> 2 months</option>
+                  <option value="3mo" data-i18n>> 3 months</option>
+                  <option value="6mo" data-i18n>> 6 months</option>
+                  <option value="1y" data-i18n>> 1 year</option>
+                  <option value="all" data-i18n>all data (clear)</option>
+                </select>
+              </label>
               <button
                 type="button"
                 id="usage-btn-delete-data"
-                class="seg-btn-clear"
+                class="dash-btn-danger"
                 disabled
                 data-i18n
               >
                 Delete data
               </button>
-            </div>
+            </section>
           </div>
           <div id="usage-status" class="status"></div>
           <div id="usage-content"></div>
@@ -814,46 +1186,59 @@
           <div id="models-toolbar" class="models-toolbar">
             <section class="models-card" aria-labelledby="models-card-ranking">
               <h3 id="models-card-ranking" data-i18n>Ranking</h3>
-              <span id="models-provider-wrap">
+              <label class="dash-field" id="models-provider-wrap" for="models-provider">
+                <span data-i18n>Provider</span>
                 <select id="models-provider" title="Provider" data-i18n-title></select>
-              </span>
-              <select id="models-priority" title="Priority" data-i18n-title>
-                <option value="quality" data-i18n>Quality</option>
-                <option value="price" data-i18n>Price</option>
-              </select>
+              </label>
+              <label class="dash-field" for="models-priority">
+                <span data-i18n>Priority</span>
+                <select id="models-priority" title="Priority" data-i18n-title>
+                  <option value="quality" data-i18n>Quality</option>
+                  <option value="price" data-i18n>Price</option>
+                </select>
+              </label>
             </section>
             <section class="models-card" aria-labelledby="models-card-filters">
               <h3 id="models-card-filters" data-i18n>Filters</h3>
-              <input
-                id="models-max-price"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Max blended price"
-                title="Max blended price (USD per 1M tokens, 3 input : 1 output). Leave empty to skip."
-                data-i18n-placeholder
-                data-i18n-title
-              />
-              <input
-                id="models-max-output"
-                type="number"
-                min="0"
-                step="any"
-                placeholder="Max output price"
-                title="Max output price (USD per 1M tokens). Leave empty to skip."
-                data-i18n-placeholder
-                data-i18n-title
-              />
-              <input
-                id="models-min-delta"
-                type="number"
-                min="0"
-                step="0.1"
-                placeholder="Min index delta"
-                title="Min index delta. Keep a later model only when its index is at least this far below the previous kept model. Leave empty to skip."
-                data-i18n-placeholder
-                data-i18n-title
-              />
+              <label class="dash-field" for="models-max-price">
+                <span data-i18n>Max blended price</span>
+                <input
+                  id="models-max-price"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Max blended price"
+                  title="Max blended price (USD per 1M tokens, 3 input : 1 output). Leave empty to skip."
+                  data-i18n-placeholder
+                  data-i18n-title
+                />
+              </label>
+              <label class="dash-field" for="models-max-output">
+                <span data-i18n>Max output price</span>
+                <input
+                  id="models-max-output"
+                  type="number"
+                  min="0"
+                  step="any"
+                  placeholder="Max output price"
+                  title="Max output price (USD per 1M tokens). Leave empty to skip."
+                  data-i18n-placeholder
+                  data-i18n-title
+                />
+              </label>
+              <label class="dash-field" for="models-min-delta">
+                <span data-i18n>Min index delta</span>
+                <input
+                  id="models-min-delta"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="Min index delta"
+                  title="Min index delta. Keep a later model only when its index is at least this far below the previous kept model. Leave empty to skip."
+                  data-i18n-placeholder
+                  data-i18n-title
+                />
+              </label>
               <button type="button" id="models-btn-reload" data-i18n>Update</button>
             </section>
             <section
@@ -1052,6 +1437,7 @@
           >
             MIT License </a
           >.
+          <span id="footer-version" class="footer-version" hidden></span>
         </p>
       </footer>
     </div>
@@ -1114,6 +1500,230 @@
             Cancel
           </button>
           <button type="button" id="ui-btn-modal-save" class="btn-save" data-i18n>Save</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="gr-help-overlay"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gr-help-title"
+    >
+      <div class="modal modal-wide gr-help-modal">
+        <h2 id="gr-help-title" data-i18n>How to use Glossary Review</h2>
+        <div class="gr-help-body">
+          <p data-i18n>
+            This page lists locked UI-label warnings for the whole project, including files the last
+            translation run skipped. Use it to silence a false positive or to save approved wording
+            for one document segment.
+          </p>
+
+          <h3 data-i18n>Views</h3>
+          <div class="table-wrapper gr-help-table-wrap">
+            <table class="gr-help-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n>View</th>
+                  <th scope="col" data-i18n>What it shows</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Open</span></td>
+                  <td data-i18n>Labels that still fail the current check.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Acknowledged</span></td>
+                  <td data-i18n>
+                    False positives silenced for the exact document, locale, source, translation, and
+                    expected term.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Corrections</span></td>
+                  <td data-i18n>Approved segment wording.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Needs review</span></td>
+                  <td data-i18n>
+                    Decisions whose source, translation, or glossary terms changed, or whose document
+                    output is still stale.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p data-i18n>
+            Choose a view to switch the list immediately. Filter further by locale, file, or term,
+            then press Apply or Enter. Each open item shows the source and current translation side
+            by side.
+          </p>
+
+          <h3 data-i18n>Actions</h3>
+          <div class="table-wrapper gr-help-table-wrap">
+            <table class="gr-help-table">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n>Action</th>
+                  <th scope="col" data-i18n>What it does</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Acknowledge</span></td>
+                  <td data-i18n>
+                    Silences one missing label. A second missing label in the same segment stays
+                    open.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Edit a correction</span></td>
+                  <td data-i18n>
+                    Opens a modal for the approved wording and stores it after structure,
+                    placeholder, script, forced-term, and remaining-label checks.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Accept model suggestion</span></td>
+                  <td data-i18n>
+                    Saves the suggested wording from the model review as the approved translation
+                    after the same validation checks.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Open in Documentation</span></td>
+                  <td data-i18n>
+                    Switches to that tab with the source hash and locale already filtered.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Retranslate</span></td>
+                  <td data-i18n>
+                    Asks the selected model to translate that segment again and writes the result to
+                    the cache. The current document file stays until the next translate-docs or sync.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Delete translation</span></td>
+                  <td data-i18n>
+                    Deletes the cached translation for that source hash and locale. The next
+                    translate-docs or sync can ask the model again. The current document file stays
+                    until that run.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Ask a model to review</span></td>
+                  <td data-i18n>
+                    Sends the open warnings to the selected model. The default is the first model in
+                    the configuration. Each option shows the model name, blended cost, and index. The
+                    check can incur cost. Each card then shows a false-positive, true-positive, or
+                    unsure verdict, and a suggested correction when the model can propose one.
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="gr-help-name" data-i18n>Acknowledge model false positives</span>
+                  </td>
+                  <td data-i18n>
+                    Stays hidden until you accept the model verdicts, then silences the rows marked
+                    as false positives.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Apply suggested corrections</span></td>
+                  <td data-i18n>
+                    Stays hidden until you accept the model verdicts, then saves suggested wording
+                    that passes validation.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Select all</span></td>
+                  <td data-i18n>Checks every visible row.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Select false positives</span></td>
+                  <td data-i18n>
+                    Appears after a model run and checks rows the model marked as false positives.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Acknowledge selected</span></td>
+                  <td data-i18n>Silences the checked open warnings.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Undo</span></td>
+                  <td data-i18n>Removes a saved decision.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Undo selected</span></td>
+                  <td data-i18n>Removes the checked saved decisions.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Edit correction</span></td>
+                  <td data-i18n>Opens the correction modal for a saved approved wording.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Attach to current source</span></td>
+                  <td data-i18n>Required after a source edit or move.</td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Audit</span></td>
+                  <td data-i18n>
+                    Scans the current sources and saved decisions, then shows the result under
+                    Maintenance.
+                  </td>
+                </tr>
+                <tr>
+                  <td><span class="gr-help-name" data-i18n>Preview cleanup</span></td>
+                  <td data-i18n>
+                    Lists unused decisions and deletes them only after confirmation and a complete
+                    scan.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 data-i18n>Notes</h3>
+          <ul class="gr-help-notes">
+            <li data-i18n>Leave uncertain cases open.</li>
+            <li data-i18n>
+              These actions write glossary-review.json beside the project config. They do not create
+              glossary.labelCheckSkips rules.
+            </li>
+            <li data-i18n>
+              After a correction, run translate-docs or sync to refresh the document. A saved
+              decision is not the same as a regenerated file.
+            </li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="gr-btn-help-close" class="btn-save" data-i18n>Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="gr-fix-overlay"
+      class="modal-overlay hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="gr-fix-title"
+    >
+      <div class="modal modal-wide">
+        <h2 id="gr-fix-title" data-i18n>Edit a correction</h2>
+        <label class="gr-fix-label" for="gr-fix-source" data-i18n>Source</label>
+        <textarea id="gr-fix-source" rows="5" readonly></textarea>
+        <label class="gr-fix-label" for="gr-fix-textarea" data-i18n>Approved translation</label>
+        <textarea id="gr-fix-textarea" rows="8"></textarea>
+        <p id="gr-fix-error" class="status" role="status" aria-live="polite"></p>
+        <div class="modal-actions">
+          <button type="button" id="gr-btn-fix-cancel" class="btn-cancel" data-i18n>Cancel</button>
+          <button type="button" id="gr-btn-fix-save" class="btn-save" data-i18n>
+            Save correction
+          </button>
         </div>
       </div>
     </div>

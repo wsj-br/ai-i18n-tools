@@ -45,30 +45,39 @@
   "glossary": {
     "userGlossary": "glossary-user.csv"
   },
-  "ui": {
-    "description": "CLI and dashboard",
-    "sourceRoots": [
-      "src/api",
-      "src/cli",
-      "src/server",
-      "src/dashboard-app"
-    ],
-    "stringsJson": "src/i18n/strings.json",
-    "flatOutputDir": "src/i18n/locales",
-    "languagesManifestPath": "src/i18n/locales/ui-languages.json",
-    "uiGlossary": false,
-    "uiExtractor": {
-      "extensions": [
-        ".ts",
-        ".js",
-        ".html"
+  "ui": [
+    {
+      "description": "CLI and dashboard",
+      "sourceRoots": [
+        "src/api",
+        "src/cli",
+        "src/server",
+        "src/dashboard-app"
       ],
-      "funcNames": [
-        "t"
-      ],
-      "includePackageDescription": false
+      "stringsJson": "src/i18n/strings.json",
+      "flatOutputDir": "src/i18n/locales",
+      "languagesManifestPath": "src/i18n/locales/ui-languages.json",
+      "uiGlossary": false,
+      "uiExtractor": {
+        "extensions": [
+          ".ts",
+          ".js",
+          ".html"
+        ],
+        "funcNames": [
+          "t"
+        ],
+        "includePackageDescription": false
+      }
+    },
+    {
+      "description": "Temporary glossary-review deletion test",
+      "sourceRoots": [],
+      "stringsJson": ".translation-cache/fake-glossary-review-ui.json",
+      "flatOutputDir": ".translation-cache/fake-glossary-review-locales",
+      "uiGlossary": true
     }
-  },
+  ],
   "docs": [
     {
       "description": "README.md (flat, GitHub-facing translations)",

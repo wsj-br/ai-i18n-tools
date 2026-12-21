@@ -37,6 +37,7 @@ ai-i18n-tools dashboard
 | 修正 UI 標籤 | **UI 字串** | [UI 字串與複數](/zh-Hant/guide/translation-dashboard/ui-strings) |
 | 修正複數形式 (`one`、`other`、…) | **UI 複數** | [UI 字串與複數](/zh-Hant/guide/translation-dashboard/ui-strings) |
 | 鎖定 UI 翻譯的術語 | **詞彙表** | [詞彙表](/zh-Hant/guide/translation-dashboard/glossary) |
+| 檢閱鎖定的 UI-label 警告 | **詞彙表檢閱** | [詞彙表檢閱](/zh-Hant/guide/translation-dashboard/glossary-review) |
 | 查看快取覆蓋率和模型使用情況 | **統計資料** | [統計資料](/zh-Hant/guide/translation-dashboard/statistics) |
 | 查看 API 呼叫權杖與費用 | **用量與費用** | [用量與費用](/zh-Hant/guide/translation-dashboard/usage) |
 | 選擇翻譯模型 | **模型** | [模型](/zh-Hant/guide/translation-dashboard/models) |
@@ -49,6 +50,7 @@ ai-i18n-tools dashboard
 | 文件快取列 | `sync --force-update` 或 `translate-docs --force-update` | — |
 | UI 字串或複數 | 純 `sync` 或 `translate-ui` | `--force` (覆寫 `user-edited` 列) |
 | 詞彙表列 | 下一個 `translate-ui` 或 `proofread-ui` | — |
+| 詞彙表檢閱確認或修正 | `sync` 或 `translate-docs` 以在修正後重新整理文件 | 在修正生效時編輯文件快取列 |
 
 **文件（SQLite 快取）** — 手動編輯會在快取中標記為模型 `user-edited`。未通過地區書寫系統檢查的編輯（例如 `hi` 的羅馬化印地語）會顯示警告；確認後仍會儲存該文字。對未變更的來源重新執行 `translate-docs` 或 `sync` 將會重複使用快取的翻譯（不會呼叫 LLM）。執行 `sync --force-update` 或 `translate-docs --force-update` 可從快取重新整理磁碟上的 Markdown。使用 `--check-cache` 可在不重寫每個檔案的情況下重新驗證每個地區（包含已確認的錯誤指令碼編輯）。僅在您想要繞過快取並從 LLM 重新翻譯（覆寫手動修正）時才使用 `--force`。
 
@@ -57,6 +59,6 @@ ai-i18n-tools dashboard
 <a id="tips"></a>
 ## 提示
 
-- **日誌連結按鈕** (表格列中的 🔗) 會將檔案:行提示列印到執行 `ai-i18n-tools dashboard` 的**終端機** — 這對於從瀏覽器跳轉到編輯器非常有用。如果您使用 VS Code 衍生 IDE (例如 Cursor、Antigravity 等)，您可以 `CTRL`-點擊終端機視窗中的檔案:行連結，以在指定行開啟檔案。
-- **關閉** (分頁列的右上角) 會正常關閉儀表板伺服器。
-- 如果伺服器在瀏覽器分頁仍開啟時停止，則會出現一個疊加層。重新啟動 `ai-i18n-tools dashboard` 以重新連線，或者如果您已完成儀表板操作，請關閉視窗。
+- **記錄連結按鈕**（表格列中的 🔗）會將 file:line 提示列印至執行 `ai-i18n-tools dashboard` 的 **終端機** — 這對於從瀏覽器跳轉至編輯器非常有用。如果您使用的是衍生自 VS Code 的 IDE（例如 Cursor、Antigravity 等），您可以 `CTRL` 點擊終端機視窗中的 file:line 連結，以在指定行開啟檔案。
+- **關閉**（位於分頁列右上角）可正常關閉儀表板伺服器。當有較新版本可用時，旁邊的灰色通知會連結至 GitHub 發行頁面；執行 `ai-i18n-tools upgrade` 即可安裝。頁尾會顯示已安裝的版本。請參閱 [更新檢查](/zh-Hant/reference/environment-variables#update-check)。
+- 如果伺服器在瀏覽器分頁仍開啟時停止，會出現覆蓋層。重新啟動 `ai-i18n-tools dashboard` 以重新連線，或者如果您已完成儀表板的操作，請關閉視窗。

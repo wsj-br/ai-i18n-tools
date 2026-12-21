@@ -28,7 +28,7 @@ New calls store that amount on the `api_calls` row. Older rows that were stored 
 <a id="filters"></a>
 ## Filters
 
-Filter by time window, provider, model, operation (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), locale, and outcome (accepted vs discarded).
+The page groups **Filters** and **Maintenance**. Filter by time window, provider, model, operation (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), locale, and outcome (accepted vs discarded), then press **Apply** or **Clear**.
 
 Time windows:
 
@@ -36,7 +36,7 @@ Time windows:
 - `Last 2 months` / `Last 3 months` start at 00:00 UTC on the first day of the current calendar month minus 1 / 2 months. **Usage over time** shows the retained daily rows plus one row per month.
 - `All time` includes every monthly total and the retained daily rows.
 
-To drop old usage, choose a window under **Delete entries older than** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year`, or `all data (clear)`) and then **Delete data**. The menu starts at `-`, which leaves **Delete data** disabled until a window is chosen. The same windows are available as `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Calendar cutoffs keep the current month (`1mo`) or the current month plus the preceding months.
+To drop old usage, use **Maintenance**: choose a window under **Delete entries older than** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year`, or `all data (clear)`) and then **Delete data**. The menu starts at `-`, which leaves **Delete data** disabled until a window is chosen. The same windows are available as `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Calendar cutoffs keep the current month (`1mo`) or the current month plus the preceding months.
 
 <a id="command-line"></a>
 ## Command line

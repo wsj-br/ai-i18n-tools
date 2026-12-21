@@ -218,6 +218,58 @@
       });
   }
 
+  let toolVersion = "";
+  let availableUpdate = null;
+
+  /** Footer version and the header notice for a newer release. Re-applied once the UI bundle loads. */
+  function applyVersionInfo() {
+    const versionEl = document.getElementById("footer-version");
+    if (versionEl) {
+      versionEl.textContent = toolVersion ? "v" + toolVersion : "";
+      versionEl.hidden = !toolVersion;
+    }
+    const notice = document.getElementById("dashboard-update-notice");
+    if (!notice) return;
+    if (!availableUpdate) {
+      notice.hidden = true;
+      return;
+    }
+    notice.textContent = t("Update available: {{latest}} (installed {{current}})", {
+      latest: availableUpdate.latest,
+      current: availableUpdate.current,
+    });
+    notice.title = t('Run "ai-i18n-tools upgrade" to update');
+    if (availableUpdate.url) notice.href = availableUpdate.url;
+    notice.hidden = false;
+  }
+
+  function loadVersionInfo() {
+    nativeFetch("/api/version", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.version === "string") toolVersion = data.version.trim();
+      })
+      .catch(() => {
+        /* leave the footer without a version when the endpoint is unavailable */
+      })
+      .finally(applyVersionInfo);
+    nativeFetch("/api/update", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.latest === "string" && data.latest) {
+          availableUpdate = {
+            latest: data.latest,
+            current: typeof data.current === "string" ? data.current : "",
+            url: typeof data.releasesUrl === "string" ? data.releasesUrl : "",
+          };
+        }
+      })
+      .catch(() => {
+        /* the update check is best-effort */
+      })
+      .finally(applyVersionInfo);
+  }
+
   /** Fetch the resolved UI locale + flat bundle from the server, then apply it to the document. */
   function loadUiI18n() {
     return nativeFetch("/api/ui-i18n", { cache: "no-store" })
@@ -238,6 +290,7 @@
         document.documentElement.setAttribute("dir", I18N.dir);
         applyStaticI18n();
         applyProjectPath();
+        applyVersionInfo();
         bindModelsHeaderTooltips();
       });
   }
@@ -496,7 +549,7 @@
         <td><code>${escapeHtml(row.source_hash)}</code></td>
         <td class="source-text" title="${escapeHtml(row.source_text || "")}">${escapeHtml(truncate(row.source_text, 200))}</td>
         <td>${escapeHtml(row.locale)}</td>
-        <td class="translated-text" title="${escapeHtml(placeholderIssueTitle(row.placeholderIssue ? [row.placeholderIssue] : []) || row.translated_text || "")}">${row.placeholderIssue ? '<span class="placeholder-issue" title="' + escapeHtml(row.placeholderIssue) + '">\u26A0</span> ' : ""}${escapeHtml(truncate(row.translated_text, 200))}</td>
+        <td class="translated-text" title="${escapeHtml(placeholderIssueTitle(row.placeholderIssue ? [row.placeholderIssue] : []) || row.translated_text || "")}">${row.placeholderIssue ? '<span class="placeholder-issue" title="' + escapeHtml(row.placeholderIssue) + '">\u26A0</span> ' : ""}${row.glossaryReviewCorrection ? '<span class="placeholder-issue" title="' + escapeHtml(t("Approved glossary-review correction overrides this cache row")) + '">\u26A0</span> ' : ""}${escapeHtml(truncate(row.translated_text, 200))}</td>
         <td>${escapeHtml(row.model || "")}</td>
         <td>${escapeHtml(row.created_at || "")}</td>
         <td class="last-hit-at ${row.last_hit_at ? "" : "stale"}" title="${escapeHtml(row.last_hit_at || "null")}">${escapeHtml(row.last_hit_at || "\u2014")}</td>
@@ -4092,10 +4145,990 @@
     });
   }
 
+  function openDashboardTab(tab) {
+    const btn = document.querySelector(`.tabs button[data-tab="${tab}"]`);
+    if (!btn) return;
+    document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`panel-${tab}`).classList.add("active");
+    if (tab === "glossary-review") void grOpen();
+  }
+
+  async function refreshGlossaryReviewBadge() {
+    const badge = document.getElementById("glossary-review-badge");
+    if (!badge) return;
+    try {
+      const res = await fetch("/api/glossary-review");
+      if (!res.ok) {
+        badge.hidden = true;
+        return;
+      }
+      const data = await res.json();
+      const count = data.counts?.openSegments || 0;
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+    } catch {
+      badge.hidden = true;
+    }
+  }
+
+  function grSelectedIds() {
+    return [...document.querySelectorAll("#gr-list input[data-gr-id]:checked")].map((el) =>
+      el.getAttribute("data-gr-id")
+    );
+  }
+
+  let grLlmById = {};
+  let grView = "open";
+  let grHelpReturnFocus = null;
+  let grFixDraft = null;
+  let grFixReturnFocus = null;
+  const grModelsState = {
+    loading: false,
+    loaded: false,
+    defaultModel: "",
+    rows: [],
+    pending: null,
+  };
+
+  function grSetLoading(loading, message) {
+    const panel = document.getElementById("panel-glossary-review");
+    const body = document.getElementById("gr-body");
+    const loadingEl = document.getElementById("gr-loading");
+    if (loadingEl) loadingEl.textContent = loading ? message || "" : "";
+    if (body) body.toggleAttribute("inert", loading);
+    if (panel) panel.setAttribute("aria-busy", String(loading));
+  }
+
+  function grFormatCost(value) {
+    return typeof value === "number" && Number.isFinite(value) ? "$" + value.toFixed(2) : "—";
+  }
+
+  function grFormatIndex(value) {
+    return typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) : "—";
+  }
+
+  function grModelLabel(row) {
+    return row.id + " (" + grFormatCost(row.blendedPerMTokens) + "/" + grFormatIndex(row.index) + ")";
+  }
+
+  function grModelRows() {
+    const rows = grModelsState.rows.slice();
+    const ids = new Set(rows.map((row) => row.id));
+    if (grModelsState.defaultModel && !ids.has(grModelsState.defaultModel)) {
+      rows.unshift({
+        id: grModelsState.defaultModel,
+        blendedPerMTokens: null,
+        index: null,
+      });
+    }
+    return rows;
+  }
+
+  function grFillOneModelSelect(select, preferred) {
+    if (!select) return;
+    const previous = select.value;
+    const rows = grModelRows();
+    select.innerHTML = rows
+      .map((row) => {
+        return (
+          '<option value="' +
+          escapeHtml(row.id) +
+          '">' +
+          escapeHtml(grModelLabel(row)) +
+          "</option>"
+        );
+      })
+      .join("");
+    const next =
+      (previous && rows.some((row) => row.id === previous) && previous) ||
+      (preferred && rows.some((row) => row.id === preferred) && preferred) ||
+      grModelsState.defaultModel ||
+      (rows[0] && rows[0].id) ||
+      "";
+    if (next) select.value = next;
+  }
+
+  function grFillModelSelect() {
+    grFillOneModelSelect(document.getElementById("gr-model"));
+    const toolbar = document.getElementById("gr-model")?.value || grModelsState.defaultModel;
+    document.querySelectorAll("#gr-list select.gr-entry-model").forEach((select) => {
+      grFillOneModelSelect(select, toolbar);
+    });
+  }
+
+  function grCreateEntryModelSelect() {
+    const select = document.createElement("select");
+    select.className = "gr-entry-model";
+    select.title = t("Model used when retranslating this segment.");
+    select.setAttribute("aria-label", t("Retranslate model"));
+    const toolbar = document.getElementById("gr-model")?.value || grModelsState.defaultModel;
+    grFillOneModelSelect(select, toolbar);
+    return select;
+  }
+
+  function grHeaderModel(model) {
+    return model ? " · " + model : "";
+  }
+
+  async function grEnsureModels() {
+    if (grModelsState.loaded) return;
+    if (grModelsState.pending) return grModelsState.pending;
+    grModelsState.loading = true;
+    grModelsState.pending = (async () => {
+      try {
+        const [reviewRes, modelsRes] = await Promise.all([
+          fetch("/api/glossary-review"),
+          fetch("/api/model-suggestions?priority=quality"),
+        ]);
+        const reviewData = await reviewRes.json().catch(() => ({}));
+        if (reviewRes.ok && typeof reviewData.defaultModel === "string") {
+          grModelsState.defaultModel = reviewData.defaultModel;
+        }
+        const modelsData = await modelsRes.json().catch(() => ({}));
+        if (modelsRes.ok && Array.isArray(modelsData.models)) {
+          grModelsState.rows = modelsData.models;
+          if (
+            !grModelsState.defaultModel &&
+            Array.isArray(modelsData.translationModels) &&
+            typeof modelsData.translationModels[0] === "string"
+          ) {
+            grModelsState.defaultModel = modelsData.translationModels[0];
+          }
+        } else if (Array.isArray(reviewData.translationModels)) {
+          grModelsState.rows = reviewData.translationModels.map((id) => ({
+            id,
+            blendedPerMTokens: null,
+            index: null,
+          }));
+        }
+        grFillModelSelect();
+        grModelsState.loaded = true;
+      } catch (err) {
+        const status = document.getElementById("gr-status");
+        if (status) status.textContent = err instanceof Error ? err.message : String(err);
+      } finally {
+        grModelsState.loading = false;
+        grModelsState.pending = null;
+      }
+    })();
+    return grModelsState.pending;
+  }
+
+  async function grOpen() {
+    grSetLoading(true, t("Loading glossary review…"));
+    try {
+      await grEnsureModels();
+      await loadGlossaryReview();
+    } finally {
+      grSetLoading(false);
+    }
+  }
+
+  function grFiltersActive() {
+    const locale = document.getElementById("gr-filter-locale")?.value.trim() || "";
+    const filePath = document.getElementById("gr-filter-path")?.value.trim() || "";
+    const term = document.getElementById("gr-filter-term")?.value.trim() || "";
+    return Boolean(locale || filePath || term);
+  }
+
+  function grEmptyMessage(view, filtered) {
+    if (filtered) return t("No matching glossary-review items.");
+    if (view === "acknowledged") return t("No acknowledged glossary-label warnings.");
+    if (view === "corrections") return t("No saved glossary-review corrections.");
+    if (view === "needs-review") return t("No glossary-review decisions need review.");
+    return t("No open glossary-label issues.");
+  }
+
+  function grSetCount(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(typeof value === "number" ? value : 0);
+  }
+
+  function grSetView(view) {
+    grView = view;
+    document.querySelectorAll("#gr-view [data-gr-view]").forEach((btn) => {
+      const active = btn.getAttribute("data-gr-view") === view;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+  }
+
+  function grUpdateLlmButtons() {
+    const reviews = Object.values(grLlmById);
+    const hasFalse = reviews.some((review) => review.verdict === "FALSE_POSITIVE");
+    const hasFixes = reviews.some(
+      (review) => review.verdict === "TRUE_POSITIVE" && review.suggestedText
+    );
+    const ackBtn = document.getElementById("gr-btn-ack-false");
+    const fixBtn = document.getElementById("gr-btn-apply-fixes");
+    const selectFalse = document.getElementById("gr-btn-select-false");
+    if (ackBtn) ackBtn.hidden = grView !== "open" || !hasFalse;
+    if (fixBtn) fixBtn.hidden = grView !== "open" || !hasFixes;
+    if (selectFalse) selectFalse.hidden = grView !== "open" || !hasFalse;
+  }
+
+  function grUpdateChrome(counts, visibleCount) {
+    grSetCount("gr-count-open", counts?.openIssues);
+    grSetCount("gr-count-acknowledged", counts?.acknowledgedIssues);
+    grSetCount("gr-count-corrections", counts?.corrections);
+    grSetCount("gr-count-needs-review", counts?.needsReview);
+
+    const modelRow = document.getElementById("gr-model-row");
+    const bulk = document.getElementById("gr-bulk");
+    const empty = document.getElementById("gr-empty");
+    const checkBtn = document.getElementById("gr-btn-check");
+    const ackSelected = document.getElementById("gr-btn-ack-selected");
+    const undoSelected = document.getElementById("gr-btn-undo-selected");
+    const openView = grView === "open";
+    if (modelRow) modelRow.hidden = !openView;
+    if (ackSelected) ackSelected.hidden = !openView;
+    if (undoSelected) undoSelected.hidden = openView;
+    if (checkBtn) checkBtn.disabled = visibleCount === 0;
+    if (bulk) bulk.hidden = visibleCount === 0;
+    if (empty) {
+      empty.hidden = visibleCount > 0;
+      empty.textContent = visibleCount > 0 ? "" : grEmptyMessage(grView, grFiltersActive());
+    }
+    grUpdateLlmButtons();
+  }
+
+  function grVerdictLabel(verdict) {
+    if (verdict === "FALSE_POSITIVE") return t("False positive");
+    if (verdict === "TRUE_POSITIVE") return t("True positive");
+    return t("Unsure");
+  }
+
+  function grAuditKindLabel(kind) {
+    if (kind === "changed-terms") return t("Glossary terms changed");
+    if (kind === "unmatched-source") return t("Source changed or missing");
+    if (kind === "unavailable-input") return t("Source or glossary unavailable");
+    if (kind === "pending-output") return t("Correction not yet in the translated document");
+    if (kind === "unused") return t("Unused decision");
+    return kind;
+  }
+
+  function grRenderAuditResult(data) {
+    const status = document.getElementById("gr-status");
+    const result = document.getElementById("gr-audit-result");
+    const findings = Array.isArray(data.findings) ? data.findings : [];
+    const summary = data.complete
+      ? findings.length === 0
+        ? t("Audit completed. No issues found in saved decisions.")
+        : findings.length === 1
+          ? t("Audit completed. 1 finding.")
+          : t("Audit completed. {{count}} findings.", { count: findings.length })
+      : t("Audit is incomplete.");
+    if (status) status.textContent = summary;
+    if (!result) return;
+    result.hidden = false;
+    result.className =
+      data.complete && findings.length === 0 ? "gr-audit-result ok" : "gr-audit-result warn";
+    result.replaceChildren();
+    const heading = document.createElement("div");
+    heading.textContent = summary;
+    result.appendChild(heading);
+    if (findings.length === 0) return;
+    const list = document.createElement("ul");
+    for (const finding of findings) {
+      const item = document.createElement("li");
+      const parts = [grAuditKindLabel(finding.kind)];
+      if (finding.relPath) parts.push(finding.relPath);
+      if (finding.locale) parts.push(finding.locale);
+      if (finding.detail) parts.push(finding.detail);
+      item.textContent = parts.join(" · ");
+      list.appendChild(item);
+    }
+    result.appendChild(list);
+  }
+
+  async function grPost(path, body) {
+    const res = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    return data;
+  }
+
+  async function loadGlossaryReview() {
+    const status = document.getElementById("gr-status");
+    const list = document.getElementById("gr-list");
+    const view = grView;
+    const locale = document.getElementById("gr-filter-locale").value.trim();
+    const filePath = document.getElementById("gr-filter-path").value.trim();
+    const term = document.getElementById("gr-filter-term").value.trim().toLowerCase();
+    const params = new URLSearchParams();
+    if (locale) params.set("locale", locale);
+    if (filePath) params.set("path", filePath);
+    if (view === "acknowledged" || view === "corrections" || view === "needs-review") {
+      params.set("status", view);
+    } else {
+      params.set("status", "open");
+    }
+    try {
+      const res = await fetch(`/api/glossary-review?${params}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      const issues = (data.issues || []).filter((issue) => {
+        if (view === "open" && issue.status !== "open") return false;
+        if (view === "acknowledged" && issue.status !== "acknowledged") return false;
+        if (term && !(issue.term || "").toLowerCase().includes(term)) return false;
+        return view === "open" || view === "acknowledged";
+      });
+      const decisions = (data.decisions || []).filter((decision) => {
+        if (term && !(decision.term || "").toLowerCase().includes(term)) return false;
+        if (view === "corrections") return decision.kind === "fix";
+        if (view === "needs-review") {
+          return (
+            decision.status === "needs-review" ||
+            decision.status === "suspended" ||
+            decision.status === "unmatched" ||
+            decision.status === "pending-output"
+          );
+        }
+        return false;
+      });
+      status.textContent = t("{{open}} open segments · {{review}} decisions need review", {
+        open: data.counts.openSegments,
+        review: data.counts.needsReview,
+      });
+      list.innerHTML = "";
+      for (const issue of issues) {
+        const review = grLlmById[issue.id];
+        const card = document.createElement("div");
+        card.className = "gr-card";
+        card.innerHTML = `
+          <label><input type="checkbox" data-gr-id="${escapeHtml(issue.id)}" data-gr-verdict="${escapeHtml(review?.verdict || "")}" /> <code>${escapeHtml(issue.id)}</code></label>
+          <div class="gr-card-header">${escapeHtml(issue.locale)} · ${escapeHtml(issue.relPath)} · ${escapeHtml(issue.term)} → ${escapeHtml(issue.expectedTranslation)}${escapeHtml(grHeaderModel(issue.chosenModel))}</div>
+          <div class="gr-compare">
+            <div><strong>${escapeHtml(t("Source"))}</strong><pre>${escapeHtml(issue.sourceText)}</pre></div>
+            <div><strong>${escapeHtml(t("Current translation"))}</strong><pre>${escapeHtml(issue.chosenText)}</pre></div>
+          </div>
+          <div class="gr-verdict-slot"></div>
+          <div class="gr-actions"></div>
+        `;
+        if (review) {
+          const slot = card.querySelector(".gr-verdict-slot");
+          const box = document.createElement("div");
+          box.className = "gr-verdict";
+          box.innerHTML = `<strong>${escapeHtml(grVerdictLabel(review.verdict))}</strong> <span class="gr-verdict-reason">${escapeHtml(review.reason || "")}</span>`;
+          if (review.suggestedText) {
+            const suggested = document.createElement("pre");
+            suggested.textContent = review.suggestedText;
+            box.appendChild(suggested);
+          }
+          slot.appendChild(box);
+        }
+        const actions = card.querySelector(".gr-actions");
+        if (issue.status === "open") {
+          const ack = document.createElement("button");
+          ack.type = "button";
+          ack.textContent = t("Acknowledge");
+          ack.addEventListener("click", async () => {
+            await grPost("/api/glossary-review/ack", {
+              id: issue.id,
+              revision: data.storeRevision,
+            });
+            delete grLlmById[issue.id];
+            await loadGlossaryReview();
+            await refreshGlossaryReviewBadge();
+          });
+          const fix = document.createElement("button");
+          fix.type = "button";
+          fix.className = "gr-btn-secondary";
+          fix.textContent = t("Edit a correction");
+          fix.addEventListener("click", () => {
+            grOpenFixModal(
+              {
+                id: issue.id,
+                issueId: issue.id,
+                revision: data.storeRevision,
+                text: review?.suggestedText || issue.chosenText,
+                sourceText: issue.sourceText,
+                title: t("Edit a correction"),
+              },
+              fix
+            );
+          });
+          actions.append(ack, fix);
+          if (review?.suggestedText) {
+            const accept = document.createElement("button");
+            accept.type = "button";
+            accept.textContent = t("Accept model suggestion");
+            accept.addEventListener("click", async () => {
+              try {
+                await grPost("/api/glossary-review/fix", {
+                  id: issue.id,
+                  text: review.suggestedText,
+                  revision: data.storeRevision,
+                  ...(review.reason ? { note: `Model review: ${review.reason}` } : {}),
+                });
+                delete grLlmById[issue.id];
+                await loadGlossaryReview();
+                await refreshGlossaryReviewBadge();
+              } catch (err) {
+                const status = document.getElementById("gr-status");
+                if (status) status.textContent = err instanceof Error ? err.message : String(err);
+              }
+            });
+            actions.append(accept);
+          }
+          const modelSelect = grCreateEntryModelSelect();
+          const retranslate = document.createElement("button");
+          retranslate.type = "button";
+          retranslate.className = "gr-btn-secondary";
+          retranslate.textContent = t("Retranslate");
+          retranslate.addEventListener("click", () => {
+            void grRetranslateIssue(issue, modelSelect);
+          });
+          actions.append(
+            grOpenDocsButton(issue.sourceHash, issue.locale),
+            modelSelect,
+            retranslate,
+            grDeleteTranslationButton(issue.sourceHash, issue.locale)
+          );
+        }
+        list.appendChild(card);
+      }
+      for (const decision of decisions) {
+        const card = document.createElement("div");
+        card.className = "gr-card";
+        card.innerHTML = `
+          <label><input type="checkbox" data-gr-id="${escapeHtml(decision.id)}" /> <code>${escapeHtml(decision.id)}</code></label>
+          <div class="gr-card-header">${escapeHtml(decision.kind)} · ${escapeHtml(decision.status)} · ${escapeHtml(decision.locale)} · ${escapeHtml(decision.relPath)}${escapeHtml(grHeaderModel(decision.chosenModel))}</div>
+          <div>${escapeHtml(decision.reason || "")}</div>
+          <div class="gr-compare">
+            <div><strong>${escapeHtml(t("Saved wording"))}</strong><pre>${escapeHtml(decision.approvedText || decision.currentText || "")}</pre></div>
+            <div><strong>${escapeHtml(t("Source"))}</strong><pre>${escapeHtml(decision.sourceText)}</pre></div>
+          </div>
+          <div class="gr-actions"></div>
+        `;
+        const actions = card.querySelector(".gr-actions");
+        const undo = document.createElement("button");
+        undo.type = "button";
+        undo.className = "gr-btn-danger";
+        undo.textContent = t("Undo");
+        undo.addEventListener("click", async () => {
+          if (!confirm(t("Undo this glossary-review decision?"))) return;
+          await grPost("/api/glossary-review/undo", {
+            id: decision.id,
+            revision: data.storeRevision,
+          });
+          await loadGlossaryReview();
+          await refreshGlossaryReviewBadge();
+        });
+        actions.append(undo);
+        if (decision.kind === "fix") {
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "gr-btn-secondary";
+          edit.textContent = t("Edit correction");
+          edit.addEventListener("click", () => {
+            grOpenFixModal(
+              {
+                id: decision.id,
+                revision: data.storeRevision,
+                text: decision.approvedText || "",
+                sourceText: decision.sourceText,
+                title: t("Edit correction"),
+              },
+              edit
+            );
+          });
+          actions.append(edit);
+        }
+        actions.append(grOpenDocsButton(decision.sourceHash, decision.locale));
+        if (decision.status === "unmatched") {
+          const attach = document.createElement("button");
+          attach.type = "button";
+          attach.className = "gr-btn-secondary";
+          attach.textContent = t("Attach to current source");
+          attach.addEventListener("click", async () => {
+            const nextPath = prompt(t("Current document path"), decision.relPath);
+            const nextHash = prompt(t("Current source hash"), decision.sourceHash);
+            if (!nextPath || !nextHash) return;
+            if (!confirm(t("Attach this decision to the reviewed source segment?"))) return;
+            await grPost("/api/glossary-review/attach", {
+              id: decision.id,
+              path: nextPath,
+              sourceHash: nextHash,
+              locale: decision.locale,
+              revision: data.storeRevision,
+            });
+            await loadGlossaryReview();
+          });
+          actions.append(attach);
+        }
+        actions.append(grDeleteTranslationButton(decision.sourceHash, decision.locale));
+        list.appendChild(card);
+      }
+      grUpdateChrome(data.counts, issues.length + decisions.length);
+      await refreshGlossaryReviewBadge();
+    } catch (err) {
+      status.textContent = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  async function grOpenDocumentation(sourceHash, locale) {
+    const filename = document.getElementById("seg-filter-filename");
+    const filepathSelect = document.getElementById("seg-filter-filepath-select");
+    const localeSelect = document.getElementById("seg-filter-locale");
+    const modelSelect = document.getElementById("seg-filter-model");
+    const hashInput = document.getElementById("seg-filter-source-hash");
+    const sourceText = document.getElementById("seg-filter-source-text");
+    const translatedText = document.getElementById("seg-filter-translated-text");
+    const lastHit = document.getElementById("seg-filter-last-hit");
+    if (filename) filename.value = "";
+    if (filepathSelect) filepathSelect.value = "";
+    if (modelSelect) modelSelect.value = "";
+    if (sourceText) sourceText.value = "";
+    if (translatedText) translatedText.value = "";
+    if (lastHit) lastHit.value = "";
+    if (localeSelect && localeSelect.options.length <= 1) {
+      await segLoadLocales();
+    }
+    if (localeSelect && locale) {
+      if (!Array.from(localeSelect.options).some((option) => option.value === locale)) {
+        const option = document.createElement("option");
+        option.value = locale;
+        option.textContent = locale;
+        localeSelect.appendChild(option);
+      }
+      localeSelect.value = locale;
+    }
+    if (hashInput) hashInput.value = sourceHash || "";
+    openDashboardTab("segments");
+    segApplyFilters();
+  }
+
+  function grOpenDocsButton(sourceHash, locale) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "gr-btn-secondary";
+    button.textContent = t("Open in Documentation");
+    button.title = t("Open the Documentation tab filtered to this source hash and locale.");
+    button.addEventListener("click", () => {
+      void grOpenDocumentation(sourceHash, locale);
+    });
+    return button;
+  }
+
+  function grDeleteTranslationButton(sourceHash, locale) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "gr-btn-danger gr-btn-delete";
+    button.textContent = t("Delete translation");
+    button.title = t(
+      "Delete the cached translation so the next translate-docs or sync can ask the model again."
+    );
+    button.addEventListener("click", () => {
+      void grDeleteCachedTranslation(sourceHash, locale);
+    });
+    return button;
+  }
+
+  async function grDeleteCachedTranslation(sourceHash, locale) {
+    if (!sourceHash || !locale) return;
+    if (
+      !confirm(
+        t(
+          "Delete this cached translation? The next translate-docs or sync can ask the model again. The current document file stays until that run."
+        )
+      )
+    ) {
+      return;
+    }
+    try {
+      const res = await fetch(
+        `/api/translations/${encodeURIComponent(sourceHash)}/${encodeURIComponent(locale)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error(await res.text());
+      await loadGlossaryReview();
+      await refreshGlossaryReviewBadge();
+      const status = document.getElementById("gr-status");
+      if (status) {
+        status.textContent = t(
+          "Cached translation deleted. Run translate-docs or sync to ask the model again."
+        );
+      }
+    } catch (err) {
+      alert(
+        t("Error deleting: {{message}}", {
+          message: err instanceof Error ? err.message : String(err),
+        })
+      );
+    }
+  }
+
+  function grCloseFixModal() {
+    document.getElementById("gr-fix-overlay")?.classList.add("hidden");
+    grFixDraft = null;
+    const error = document.getElementById("gr-fix-error");
+    if (error) error.textContent = "";
+    if (grFixReturnFocus && typeof grFixReturnFocus.focus === "function") {
+      grFixReturnFocus.focus();
+    }
+    grFixReturnFocus = null;
+  }
+
+  function grOpenFixModal(draft, trigger) {
+    grFixDraft = draft;
+    grFixReturnFocus = trigger || null;
+    const title = document.getElementById("gr-fix-title");
+    const source = document.getElementById("gr-fix-source");
+    const textarea = document.getElementById("gr-fix-textarea");
+    const error = document.getElementById("gr-fix-error");
+    if (title) title.textContent = draft.title;
+    if (source) source.value = draft.sourceText || "";
+    if (textarea) textarea.value = draft.text || "";
+    if (error) error.textContent = "";
+    document.getElementById("gr-fix-overlay")?.classList.remove("hidden");
+    textarea?.focus();
+  }
+
+  async function grRetranslateIssue(issue, modelSelect) {
+    const model = modelSelect?.value.trim() || "";
+    if (!model) {
+      const status = document.getElementById("gr-status");
+      if (status) status.textContent = t("Select a model to retranslate this segment.");
+      return;
+    }
+    if (
+      !confirm(
+        t("Retranslate this segment with {{model}}? This can incur cost.", {
+          model,
+        })
+      )
+    ) {
+      return;
+    }
+    const status = document.getElementById("gr-status");
+    try {
+      grSetLoading(true, t("Calling the model, please wait for the response…"));
+      if (status) {
+        status.textContent = t("Retranslating this segment with {{model}}…", { model });
+      }
+      const result = await grPost("/api/glossary-review/retranslate", {
+        id: issue.id,
+        model,
+      });
+      delete grLlmById[issue.id];
+      await loadGlossaryReview();
+      await refreshGlossaryReviewBadge();
+      if (status) {
+        status.textContent = result.glossaryWarning
+          ? t(
+              "Retranslated with {{model}}. The locked-label warning is still open. Run translate-docs or sync to refresh the document.",
+              { model: result.model || model }
+            )
+          : t(
+              "Retranslated with {{model}}. Run translate-docs or sync to refresh the document.",
+              { model: result.model || model }
+            );
+      }
+    } catch (err) {
+      if (status) status.textContent = err instanceof Error ? err.message : String(err);
+    } finally {
+      grSetLoading(false);
+    }
+  }
+
+  async function grSaveFixModal() {
+    if (!grFixDraft) return;
+    const textarea = document.getElementById("gr-fix-textarea");
+    const error = document.getElementById("gr-fix-error");
+    const saveBtn = document.getElementById("gr-btn-fix-save");
+    const text = textarea ? textarea.value.trim() : "";
+    if (!text) {
+      if (error) error.textContent = t("Enter the approved translation.");
+      textarea?.focus();
+      return;
+    }
+    try {
+      if (saveBtn) saveBtn.disabled = true;
+      await grPost("/api/glossary-review/fix", {
+        id: grFixDraft.id,
+        text,
+        revision: grFixDraft.revision,
+      });
+      if (grFixDraft.issueId) delete grLlmById[grFixDraft.issueId];
+      grCloseFixModal();
+      await loadGlossaryReview();
+    } catch (err) {
+      if (error) error.textContent = err instanceof Error ? err.message : String(err);
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  }
+
+  function grCloseHelp() {
+    document.getElementById("gr-help-overlay")?.classList.add("hidden");
+    if (grHelpReturnFocus && typeof grHelpReturnFocus.focus === "function") {
+      grHelpReturnFocus.focus();
+    }
+    grHelpReturnFocus = null;
+  }
+
+  function grInit() {
+    document.getElementById("gr-btn-apply")?.addEventListener("click", () => loadGlossaryReview());
+    document.getElementById("gr-btn-clear")?.addEventListener("click", () => {
+      const locale = document.getElementById("gr-filter-locale");
+      const filePath = document.getElementById("gr-filter-path");
+      const term = document.getElementById("gr-filter-term");
+      if (locale) locale.value = "";
+      if (filePath) filePath.value = "";
+      if (term) term.value = "";
+      void loadGlossaryReview();
+    });
+    ["gr-filter-locale", "gr-filter-path", "gr-filter-term"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") void loadGlossaryReview();
+      });
+    });
+    document.getElementById("gr-view")?.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-gr-view]");
+      if (!button) return;
+      const view = button.getAttribute("data-gr-view");
+      if (!view || view === grView) return;
+      grSetView(view);
+      void loadGlossaryReview();
+    });
+    document.getElementById("gr-btn-help")?.addEventListener("click", () => {
+      grHelpReturnFocus = document.getElementById("gr-btn-help");
+      document.getElementById("gr-help-overlay")?.classList.remove("hidden");
+      document.getElementById("gr-btn-help-close")?.focus();
+    });
+    document.getElementById("gr-btn-help-close")?.addEventListener("click", () => {
+      grCloseHelp();
+    });
+    document.getElementById("gr-help-overlay")?.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("gr-help-overlay")) {
+        grCloseHelp();
+      }
+    });
+    document.getElementById("gr-btn-fix-cancel")?.addEventListener("click", () => {
+      grCloseFixModal();
+    });
+    document.getElementById("gr-btn-fix-save")?.addEventListener("click", () => {
+      void grSaveFixModal();
+    });
+    document.getElementById("gr-fix-overlay")?.addEventListener("click", (e) => {
+      if (e.target === document.getElementById("gr-fix-overlay")) {
+        grCloseFixModal();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const fixOverlay = document.getElementById("gr-fix-overlay");
+      if (fixOverlay && !fixOverlay.classList.contains("hidden")) {
+        event.preventDefault();
+        grCloseFixModal();
+        return;
+      }
+      const overlay = document.getElementById("gr-help-overlay");
+      if (overlay && !overlay.classList.contains("hidden")) {
+        event.preventDefault();
+        grCloseHelp();
+      }
+    });
+    document.getElementById("gr-btn-select-all")?.addEventListener("click", () => {
+      document.querySelectorAll("#gr-list input[data-gr-id]").forEach((el) => {
+        el.checked = true;
+      });
+    });
+    document.getElementById("gr-btn-select-false")?.addEventListener("click", () => {
+      document.querySelectorAll("#gr-list input[data-gr-id]").forEach((el) => {
+        const id = el.getAttribute("data-gr-id");
+        el.checked = Boolean(id && grLlmById[id] && grLlmById[id].verdict === "FALSE_POSITIVE");
+      });
+    });
+    document.getElementById("gr-btn-check")?.addEventListener("click", async () => {
+      const status = document.getElementById("gr-status");
+      const button = document.getElementById("gr-btn-check");
+      const model = document.getElementById("gr-model")?.value.trim() || "";
+      if (
+        !confirm(
+          t("Ask {{model}} to review the open glossary-label warnings? This can incur cost.", {
+            model: model || t("the configured model"),
+          })
+        )
+      ) {
+        return;
+      }
+      try {
+        if (button) button.disabled = true;
+        grSetLoading(true, t("Calling the model, please wait for the response…"));
+        status.textContent = t("Asking a model to review the open glossary-label warnings…");
+        const locale = document.getElementById("gr-filter-locale").value.trim();
+        const filePath = document.getElementById("gr-filter-path").value.trim();
+        const data = await grPost("/api/glossary-review/check", {
+          ...(locale ? { locale } : {}),
+          ...(filePath ? { path: filePath } : {}),
+          ...(model ? { model } : {}),
+        });
+        grLlmById = {};
+        for (const review of data.reviews || []) {
+          grLlmById[review.id] = review;
+        }
+        const counts = {
+          falsePositive: (data.reviews || []).filter((review) => review.verdict === "FALSE_POSITIVE")
+            .length,
+          truePositive: (data.reviews || []).filter((review) => review.verdict === "TRUE_POSITIVE")
+            .length,
+          unsure: (data.reviews || []).filter((review) => review.verdict === "UNSURE").length,
+        };
+        await loadGlossaryReview();
+        const summary = t(
+          "Model review: {{falsePositive}} false positives, {{truePositive}} true positives, {{unsure}} unsure. No decisions were saved.",
+          counts
+        );
+        status.textContent = summary;
+        const modelSummary = document.getElementById("gr-model-summary");
+        if (modelSummary) {
+          modelSummary.hidden = false;
+          modelSummary.textContent = summary;
+        }
+      } catch (err) {
+        status.textContent = err instanceof Error ? err.message : String(err);
+      } finally {
+        if (button) {
+          button.disabled = document.querySelectorAll("#gr-list .gr-card").length === 0;
+        }
+        grSetLoading(false);
+      }
+    });
+    document.getElementById("gr-btn-ack-false")?.addEventListener("click", async () => {
+      const ids = Object.values(grLlmById)
+        .filter((review) => review.verdict === "FALSE_POSITIVE")
+        .map((review) => review.id);
+      if (ids.length === 0) return;
+      if (
+        !confirm(
+          t("Acknowledge {{count}} warnings the model marked as false positives?", {
+            count: ids.length,
+          })
+        )
+      ) {
+        return;
+      }
+      await grPost("/api/glossary-review/ack", { ids });
+      for (const id of ids) delete grLlmById[id];
+      await loadGlossaryReview();
+    });
+    document.getElementById("gr-btn-apply-fixes")?.addEventListener("click", async () => {
+      const reviews = Object.values(grLlmById).filter(
+        (review) => review.verdict === "TRUE_POSITIVE" && review.suggestedText
+      );
+      if (reviews.length === 0) return;
+      if (
+        !confirm(
+          t("Save {{count}} suggested corrections after validation?", { count: reviews.length })
+        )
+      ) {
+        return;
+      }
+      const status = document.getElementById("gr-status");
+      const errors = [];
+      for (const review of reviews) {
+        try {
+          await grPost("/api/glossary-review/fix", {
+            id: review.id,
+            text: review.suggestedText,
+            note: review.reason ? `Model review: ${review.reason}` : undefined,
+          });
+          delete grLlmById[review.id];
+        } catch (err) {
+          errors.push(err instanceof Error ? err.message : String(err));
+        }
+      }
+      await loadGlossaryReview();
+      if (errors.length > 0) {
+        status.textContent = errors.join(" ");
+      }
+    });
+    document.getElementById("gr-btn-audit")?.addEventListener("click", async () => {
+      const status = document.getElementById("gr-status");
+      const result = document.getElementById("gr-audit-result");
+      const button = document.getElementById("gr-btn-audit");
+      const scanning = t("Scanning current sources…");
+      if (button) button.disabled = true;
+      if (status) status.textContent = scanning;
+      if (result) {
+        result.hidden = false;
+        result.className = "gr-audit-result";
+        result.textContent = scanning;
+      }
+      try {
+        const res = await fetch("/api/glossary-review/audit");
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        grRenderAuditResult(data);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (status) status.textContent = message;
+        if (result) {
+          result.hidden = false;
+          result.className = "gr-audit-result warn";
+          result.textContent = message;
+        }
+      } finally {
+        if (button) button.disabled = false;
+      }
+    });
+    document.getElementById("gr-btn-prune")?.addEventListener("click", async () => {
+      const status = document.getElementById("gr-status");
+      try {
+        const preview = await grPost("/api/glossary-review/prune", {});
+        if (!preview.complete) {
+          status.textContent = preview.reason || t("Incomplete audit cannot prune decisions");
+          return;
+        }
+        if (!preview.ids || preview.ids.length === 0) {
+          status.textContent = t("No unused glossary-review decisions.");
+          return;
+        }
+        if (
+          !confirm(
+            t("Delete {{count}} unused glossary-review decisions?", { count: preview.ids.length })
+          )
+        ) {
+          return;
+        }
+        await grPost("/api/glossary-review/prune", { confirm: true });
+        await loadGlossaryReview();
+      } catch (err) {
+        status.textContent = err instanceof Error ? err.message : String(err);
+      }
+    });
+    document.getElementById("gr-btn-ack-selected")?.addEventListener("click", async () => {
+      const ids = grSelectedIds();
+      if (ids.length === 0) return;
+      if (!confirm(t("Acknowledge {{count}} selected issues?", { count: ids.length }))) return;
+      await grPost("/api/glossary-review/ack", { ids });
+      await loadGlossaryReview();
+    });
+    document.getElementById("gr-btn-undo-selected")?.addEventListener("click", async () => {
+      const ids = grSelectedIds();
+      if (ids.length === 0) return;
+      if (!confirm(t("Undo {{count}} selected decisions?", { count: ids.length }))) return;
+      await grPost("/api/glossary-review/undo", { ids });
+      await loadGlossaryReview();
+    });
+    document.querySelectorAll("[data-open-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => openDashboardTab(btn.getAttribute("data-open-tab")));
+    });
+  }
+
   // ---------- Tabs ----------
   document.querySelectorAll(".tabs button").forEach((btn) => {
     btn.addEventListener("click", () => {
       const tab = btn.getAttribute("data-tab");
+      if (!tab) return;
       document.querySelectorAll(".tabs button").forEach((b) => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
       btn.classList.add("active");
@@ -4111,6 +5144,7 @@
       }
       if (tab === "ui-plurals") loadUiPlurals();
       if (tab === "glossary") loadGlossary();
+      if (tab === "glossary-review") void grOpen();
       if (tab === "stats") loadStats();
       if (tab === "usage") loadUsage();
       if (tab === "models" && !modelsState.loading) void modelsLoad();
@@ -4123,8 +5157,11 @@
   uiInitListeners();
   upInitListeners();
   glInitListeners();
+  grInit();
   usageInit();
   modelsInit();
   loadUiI18n();
   loadProjectPath();
+  loadVersionInfo();
+  refreshGlossaryReviewBadge();
 })();

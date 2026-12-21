@@ -549,6 +549,90 @@ export class TranslationCache {
       .run(sourceHash, locale);
   }
 
+  /**
+   * Every cached row flagged with a glossary-label warning.
+   * Does not update `last_hit_at`.
+   */
+  listGlossaryWarningRows(): Array<{
+    sourceHash: string;
+    locale: string;
+    sourceText: string;
+    translatedText: string;
+    model: string | null;
+    filepath: string | null;
+    startLine: number | null;
+  }> {
+    const rows = this.db
+      .prepare(
+        `SELECT source_hash, locale, source_text, translated_text, model, filepath, start_line
+         FROM translations
+         WHERE glossary_warning = 1
+         ORDER BY filepath, locale, source_hash`
+      )
+      .all() as Array<{
+      source_hash: string;
+      locale: string;
+      source_text: string;
+      translated_text: string;
+      model: string | null;
+      filepath: string | null;
+      start_line: number | null;
+    }>;
+    return rows.map((row) => ({
+      sourceHash: row.source_hash,
+      locale: row.locale,
+      sourceText: row.source_text,
+      translatedText: row.translated_text,
+      model: row.model,
+      filepath: row.filepath,
+      startLine: row.start_line,
+    }));
+  }
+
+  /**
+   * One cached row for glossary review, including unflagged rows.
+   * Does not update `last_hit_at`.
+   */
+  getGlossaryReviewRow(
+    sourceHash: string,
+    locale: string
+  ): {
+    sourceText: string;
+    translatedText: string;
+    model: string | null;
+    filepath: string | null;
+    startLine: number | null;
+    glossaryWarning: boolean;
+  } | null {
+    const row = this.db
+      .prepare(
+        `SELECT source_text, translated_text, model, filepath, start_line, glossary_warning
+         FROM translations
+         WHERE source_hash = ? AND locale = ?`
+      )
+      .get(sourceHash, locale) as
+      | {
+          source_text: string;
+          translated_text: string;
+          model: string | null;
+          filepath: string | null;
+          start_line: number | null;
+          glossary_warning: number | null;
+        }
+      | undefined;
+    if (!row) {
+      return null;
+    }
+    return {
+      sourceText: row.source_text,
+      translatedText: row.translated_text,
+      model: row.model,
+      filepath: row.filepath,
+      startLine: row.start_line,
+      glossaryWarning: row.glossary_warning === 1,
+    };
+  }
+
   getFileHash(filepath: string, locale: string): string | null {
     const stmt = this.db.prepare(`
       SELECT source_hash FROM file_tracking

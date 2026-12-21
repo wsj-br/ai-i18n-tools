@@ -1,7 +1,7 @@
 <a id="ui-strings--plurals"></a>
 # UI-Strings & Pluralformen
 
-Die Tabs **UI-Strings** und **UI-Pluralformen** bearbeiten Zeilen in Ihrem `strings.json`-Katalog. Änderungen im Dashboard werden direkt in diese Datei geschrieben – nicht in den SQLite-Dokumentations-Cache.
+Die Registerkarten **UI-Zeichenketten** und **UI-Plurale** bearbeiten Zeilen in Ihrem `strings.json`-Katalog. Änderungen im Dashboard werden direkt in diese Datei geschrieben – nicht in den SQLite-Dokumentations-Cache.
 
 Verwenden Sie diese Tabs, wenn eine UI-Beschriftung oder Pluralform nach `translate-ui` oder `sync` manuell korrigiert werden muss.
 
@@ -9,6 +9,8 @@ Verwenden Sie diese Tabs, wenn eine UI-Beschriftung oder Pluralform nach `transl
 ## UI-Strings-Tab
 
 Listet nicht-plurale Einträge aus `strings.json` auf – eine Zeile pro String-ID und Gebietsschema.
+
+Wenn mehr als ein Katalog verfügbar ist, erscheint eine **Catalog**-Karte über **Filters**. Die **Filters**-Karte enthält die beschrifteten Felder **Apply filters**, **Clear** und **Delete filtered**. Drücken Sie **Apply filters**, **Enter** oder **Clear**.
 
 <a id="filters"></a>
 ### Filter
@@ -45,7 +47,7 @@ Das 🔗-Steuerelement gibt Quellendatei:Zeilenpositionen aus dem `locations`-Ar
 <a id="ui-plurals-tab"></a>
 ## UI-Pluralformen-Tab
 
-Listet Einträge von Pluralgruppen (`"plural": true` in `strings.json`). Jede Zeile zeigt die Kardinalformen eines Gebietsschemas (`one`, `other` und gebietsschemaspezifische Formen).
+Listet Einträge für Pluralgruppen auf (`"plural": true` in `strings.json`). Jede Zeile zeigt die Kardinalformen eines Gebietsschemas (`one`, `other` und gebietsschemaspezifische Formen). Dieselben **Catalog**- und **Filters**-Karten erscheinen wie auf der Registerkarte UI-Zeichenketten.
 
 <a id="filters-1"></a>
 ### Filter

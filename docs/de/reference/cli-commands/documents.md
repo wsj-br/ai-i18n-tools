@@ -12,7 +12,9 @@
 
 `-j`: maximale parallele Lokalisierungen; `-b`: maximale parallele Batch-API-Aufrufe pro Datei. `--prompt-format`: Batch-Wire-Format (`xml` | `json-array` | `json-object`).
 
-**Siehe auch:** [Cache-Verhalten und `translate-docs`-Flags](/de/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Batch-Prompt-Format](/de/guide/documents/cli-options#batch-prompt-format)
+Am Ende des Durchlaufs gibt `translate-docs` eine projektweite Zusammenfassung der Glossarüberprüfung aus, wenn eine Warnung zu gesperrten Bezeichnungen oder eine gespeicherte Entscheidung noch Aufmerksamkeit erfordert, auch wenn jede Datei übersprungen wurde. Diese Warnungen erscheinen in einem abschließenden **Warnings**-Abschnitt nach einer allgemeinen Zusammenfassungstabelle, wenn mehr als ein `docs[]`-Block ausgeführt wurde.
+
+**Siehe auch:** [Cache-Verhalten und `translate-docs`-Flags](/de/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [Batch-Prompt-Format](/de/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

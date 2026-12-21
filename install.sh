@@ -247,6 +247,16 @@ main() {
       printf 'ai-i18n-tools: or run: %s\n' "$path_line"
       ;;
   esac
+
+  shell_name=$(basename "${SHELL:-}")
+  case "$shell_name" in
+    bash|zsh|fish|tcsh|ksh)
+      printf 'ai-i18n-tools: enable Tab completion with: ai-i18n-tools completions install %s\n' "$shell_name"
+      ;;
+    *)
+      printf 'ai-i18n-tools: enable Tab completion with: ai-i18n-tools completions install\n'
+      ;;
+  esac
 }
 
 main "$@"

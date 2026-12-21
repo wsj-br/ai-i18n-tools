@@ -53,6 +53,7 @@ import {
   Glossary,
   glossaryCacheMissErrors,
   unknownLabelCheckSkipLocales,
+  type LockedUiLabelIssue,
 } from "../glossary/glossary.js";
 import {
   GlossaryWarningCollector,
@@ -60,6 +61,16 @@ import {
   renderGlossaryReviewPrompt,
   type GlossaryReviewItem,
 } from "../glossary/glossary-review-report.js";
+import {
+  filterAcknowledgedLabelIssues,
+  findActiveCorrection,
+  glossaryReviewOutputNeedsRefresh,
+} from "../glossary/glossary-review-service.js";
+import {
+  glossaryReviewStorePath,
+  readGlossaryReviewStore,
+  type GlossaryReviewStoreFile,
+} from "../glossary/glossary-review-store.js";
 import {
   computeGuidanceFingerprint,
   loadTranslationContextFromConfig,
@@ -234,6 +245,14 @@ export interface TranslateRunOptions {
   recheckGlossaryWarnings?: boolean;
   /** Filled by `runTranslate` so markdown retries can record soft glossary-label accepts. */
   glossaryWarningCollector?: GlossaryWarningCollector;
+  /** Project config path; used to load `glossary-review.json`. */
+  configPath?: string;
+  /** Loaded review decisions for this run. */
+  glossaryReviewStore?: GlossaryReviewStoreFile;
+  /** When true, the caller prints the project-wide glossary review summary. */
+  deferGlossaryReviewSummary?: boolean;
+  /** When set, run-level warnings are also copied here for the overall summary. */
+  runSummaryWarnings?: string[];
   noCache: boolean;
   verbose: boolean;
   pathFilter?: string;
@@ -594,13 +613,16 @@ const DOC_HTML_EXTENSIONS = [".html", ".htm"] as const;
  * True if `relPosix` (project-relative, forward slashes) is under one of the block's
  * `contentPaths` (file or directory roots).
  */
+/** Docs blocks after load; `contentPaths` may look optional under non-strict test compilation. */
+type DocsContentPathBlock = { contentPaths?: string[] };
+
 export function isProjectRelUnderBlockContentPath(
   projectRoot: string,
   relPosix: string,
-  block: { contentPaths: string[] }
+  block: DocsContentPathBlock
 ): boolean {
   const r = relPosix.replace(/\\/g, "/");
-  for (const cp of block.contentPaths) {
+  for (const cp of block.contentPaths ?? []) {
     const rootRel = path
       .relative(projectRoot, path.resolve(projectRoot, cp))
       .split(path.sep)
@@ -618,7 +640,7 @@ export function isProjectRelUnderBlockContentPath(
 export function isProjectRelUnderAnyDocumentationContentPath(
   projectRoot: string,
   relPosix: string,
-  docs: Array<{ contentPaths: string[] }>
+  docs: DocsContentPathBlock[]
 ): boolean {
   for (const block of docs) {
     if (isProjectRelUnderBlockContentPath(projectRoot, relPosix, block)) {
@@ -703,7 +725,7 @@ export function augmentMarkdownFilesFromPathFilter(
   projectRoot: string,
   pathFilter: string | undefined,
   documentationBlockIndex: number,
-  docs: Array<{ contentPaths: string[] }>,
+  docs: DocsContentPathBlock[],
   markdownDiscovered: string[]
 ): AugmentMarkdownFromPathFilterResult {
   const warnings: string[] = [];
@@ -769,7 +791,7 @@ export function augmentAstroFilesFromPathFilter(
   projectRoot: string,
   pathFilter: string | undefined,
   documentationBlockIndex: number,
-  docs: Array<{ contentPaths: string[] }>,
+  docs: DocsContentPathBlock[],
   astroDiscovered: string[]
 ): AugmentAstroFromPathFilterResult {
   const warnings: string[] = [];
@@ -870,7 +892,7 @@ export function augmentHtmlFilesFromPathFilter(
   projectRoot: string,
   pathFilter: string | undefined,
   documentationBlockIndex: number,
-  docs: Array<{ contentPaths: string[] }>,
+  docs: DocsContentPathBlock[],
   htmlDiscovered: string[]
 ): AugmentHtmlFromPathFilterResult {
   const warnings: string[] = [];
@@ -1169,6 +1191,11 @@ export async function translateSegmentsBatched(
     emphasisPlaceholders: boolean;
     expressionProtection?: ExpressionProtectionOptions;
     onGlossaryWarning?: (item: GlossaryReviewItem) => void;
+    filterLabelIssues?: (
+      issues: LockedUiLabelIssue[],
+      sourceText: string,
+      chosenText: string
+    ) => LockedUiLabelIssue[];
   },
   abortSignal?: AbortSignal
 ): Promise<{
@@ -1430,6 +1457,9 @@ export async function translateSegmentsBatched(
             ord
           ),
         priorIdenticalQualityErrors: args.priorQualityErrors,
+        ...(qualityRetryOpts?.filterLabelIssues
+          ? { filterLabelIssues: qualityRetryOpts.filterLabelIssues }
+          : {}),
       });
       localIn += result.inTok;
       localOut += result.outTok;
@@ -1491,9 +1521,12 @@ export async function translateSegmentsBatched(
         const origSeg = segmentOriginalContent(s, originalContentByHash);
         const preRestoreErrors = collectPreRestorePlaceholderErrors(st, raw, s.hash);
         const v = await validateTranslatedSegment(contentType, origSeg, restored);
-        const labelIssues = markdownQuality
+        const rawLabelIssues = markdownQuality
           ? glossary.missingLockedUiLabels(origSeg.content, restored, locale, docLog?.relativePath)
           : [];
+        const labelIssues = qualityRetryOpts?.filterLabelIssues
+          ? qualityRetryOpts.filterLabelIssues(rawLabelIssues, origSeg.content, restored)
+          : rawLabelIssues;
         const labelErrors = labelIssues.map((issue) => issue.message);
         const allErrors = [...preRestoreErrors, ...v.errors, ...labelErrors];
         const labelOnly = preRestoreErrors.length === 0 && v.ok && labelIssues.length > 0;
@@ -1785,6 +1818,60 @@ function promptContextHashFor(
   return computeGuidanceFingerprint(glossary, locale, opts.translationContextFingerprint ?? "");
 }
 
+function reviewStoreMtimeMs(opts: TranslateRunOptions): number | null {
+  if (!opts.configPath) {
+    return null;
+  }
+  const storePath = glossaryReviewStorePath(opts.configPath);
+  if (!fs.existsSync(storePath)) {
+    return null;
+  }
+  try {
+    return fs.statSync(storePath).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
+function glossaryReviewFileSkipAllowed(
+  opts: TranslateRunOptions,
+  glossary: Glossary,
+  locale: string,
+  relPath: string,
+  content: string,
+  outPath: string,
+  kind: "markdown" | "astro"
+): boolean {
+  const storeMtime = reviewStoreMtimeMs(opts);
+  if (storeMtime !== null && fs.existsSync(outPath)) {
+    try {
+      if (storeMtime > fs.statSync(outPath).mtimeMs) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+  if (!opts.glossaryReviewStore) {
+    return true;
+  }
+  return !glossaryReviewOutputNeedsRefresh(opts.glossaryReviewStore, glossary, {
+    locale,
+    relPath,
+    fileContent: content,
+    outputPath: outPath,
+    kind,
+  });
+}
+
+function filterReviewLabels(
+  opts: TranslateRunOptions,
+  issues: LockedUiLabelIssue[],
+  args: { locale: string; relPath: string; sourceText: string; chosenText: string }
+): LockedUiLabelIssue[] {
+  return filterAcknowledgedLabelIssues(issues, opts.glossaryReviewStore, args);
+}
+
 /** Unchanged-file skip is allowed when every forced term in the source is already in the output. */
 function forcedGlossaryOutputIsCurrent(
   glossary: Glossary,
@@ -1871,7 +1958,8 @@ export async function translateMarkdownFile(
     canSkipUnchangedTranslatedFile(locale, opts.checkCache) &&
     fileTrackingMatches &&
     translatedOutputIsCurrent(outPath, sourceFileMtime) &&
-    forcedGlossaryOutputIsCurrent(glossary, locale, content, outPath)
+    forcedGlossaryOutputIsCurrent(glossary, locale, content, outPath) &&
+    glossaryReviewFileSkipAllowed(opts, glossary, locale, relPath, content, outPath, "markdown")
   ) {
     if (opts.verbose) {
       console.log(
@@ -1950,6 +2038,19 @@ export async function translateMarkdownFile(
 
   // Process segments: use batch cache results and validate
   for (const { s, docIdx } of translatableSegments) {
+    const correction = findActiveCorrection(opts.glossaryReviewStore, glossary, {
+      locale,
+      relPath,
+      sourceText: s.content,
+    });
+    if (correction) {
+      translations.set(s.hash, {
+        text: correction.approvedText,
+        modelUsed: "glossary-review",
+      });
+      segmentsCached++;
+      continue;
+    }
     const cached = batchCacheHits?.get(s.hash);
     if (cached) {
       const quality = await validateDocTranslatePair(s, cached.text);
@@ -1962,7 +2063,14 @@ export async function translateMarkdownFile(
         cached.text,
         cached.model,
         checkLockedLabels,
-        relPath
+        relPath,
+        (issues) =>
+          filterReviewLabels(opts, issues, {
+            locale,
+            relPath,
+            sourceText: s.content,
+            chosenText: cached.text,
+          })
       );
       if (
         cached.glossaryWarning &&
@@ -2070,6 +2178,8 @@ export async function translateMarkdownFile(
       emphasisPlaceholders: emphasisOn,
       expressionProtection: documentationExpressionProtection(config.doc),
       onGlossaryWarning: (item) => opts.glossaryWarningCollector?.add(item),
+      filterLabelIssues: (issues, sourceText, chosenText) =>
+        filterReviewLabels(opts, issues, { locale, relPath, sourceText, chosenText }),
     },
     opts.abortSignal
   );
@@ -2291,7 +2401,8 @@ export async function translateAstroFile(
     canSkipUnchangedTranslatedFile(locale, opts.checkCache) &&
     fileTrackingMatches &&
     translatedOutputIsCurrent(outPath, sourceFileMtime) &&
-    forcedGlossaryOutputIsCurrent(glossary, locale, content, outPath)
+    forcedGlossaryOutputIsCurrent(glossary, locale, content, outPath) &&
+    glossaryReviewFileSkipAllowed(opts, glossary, locale, relPath, content, outPath, "astro")
   ) {
     if (opts.verbose) {
       console.log(
@@ -2370,6 +2481,19 @@ export async function translateAstroFile(
   }
 
   for (const { s, docIdx } of translatableSegments) {
+    const correction = findActiveCorrection(opts.glossaryReviewStore, glossary, {
+      locale,
+      relPath,
+      sourceText: s.content,
+    });
+    if (correction) {
+      translations.set(s.hash, {
+        text: correction.approvedText,
+        modelUsed: "glossary-review",
+      });
+      segmentsCached++;
+      continue;
+    }
     const cached = batchCacheHits?.get(s.hash);
     if (cached) {
       const quality = await validateDocTranslatePair(s, cached.text);
@@ -2382,7 +2506,14 @@ export async function translateAstroFile(
         cached.text,
         cached.model,
         checkLockedLabels,
-        relPath
+        relPath,
+        (issues) =>
+          filterReviewLabels(opts, issues, {
+            locale,
+            relPath,
+            sourceText: s.content,
+            chosenText: cached.text,
+          })
       );
       if (
         cached.glossaryWarning &&
@@ -2874,6 +3005,8 @@ export async function translateHtmlFile(
       emphasisPlaceholders: false,
       expressionProtection,
       onGlossaryWarning: (item) => opts.glossaryWarningCollector?.add(item),
+      filterLabelIssues: (issues, sourceText, chosenText) =>
+        filterReviewLabels(opts, issues, { locale, relPath, sourceText, chosenText }),
     },
     opts.abortSignal
   );
@@ -3643,6 +3776,11 @@ function writeGlossaryReviewFile(opts: TranslateRunOptions, cacheDir: string): v
   }
 }
 
+function warnRun(opts: TranslateRunOptions, message: string): void {
+  console.warn(chalk.yellow(message));
+  opts.runSummaryWarnings?.push(message);
+}
+
 function printTranslateDocsRunSummary(
   opts: TranslateRunOptions,
   sum: TranslateTotals,
@@ -3665,10 +3803,12 @@ function printTranslateDocsRunSummary(
       ),
     },
     {
-      extraLines: glossaryWarningSummaryLines(opts.glossaryWarningCollector?.items ?? []),
+      extraLines: opts.deferGlossaryReviewSummary
+        ? []
+        : glossaryWarningSummaryLines(opts.glossaryWarningCollector?.items ?? []),
     }
   );
-  if (cacheDir) {
+  if (cacheDir && !opts.deferGlossaryReviewSummary) {
     writeGlossaryReviewFile(opts, cacheDir);
   }
 }
@@ -3739,33 +3879,43 @@ export async function runTranslate(
     labelCheckSkips: config.glossary?.labelCheckSkips,
   });
   opts.glossaryWarningCollector = new GlossaryWarningCollector();
+  if (opts.configPath) {
+    try {
+      opts.glossaryReviewStore = readGlossaryReviewStore(glossaryReviewStorePath(opts.configPath));
+    } catch (err) {
+      warnRun(
+        opts,
+        t("⚠️  Could not read glossary-review.json: {{error}}", {
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+    }
+  }
   const unknownSkipLocales = unknownLabelCheckSkipLocales(config.glossary?.labelCheckSkips, [
     ...config.targetLocales,
     ...(config.doc.targetLocales ?? []),
   ]);
   if (unknownSkipLocales.length > 0) {
-    console.warn(
-      chalk.yellow(
-        t("⚠️  glossary.labelCheckSkips lists {{count}} unknown locales: {{locales}}", {
-          plurals: true,
-          count: unknownSkipLocales.length,
-          locales: unknownSkipLocales.join(", "),
-        })
-      )
+    warnRun(
+      opts,
+      t("⚠️  glossary.labelCheckSkips lists {{count}} unknown locales: {{locales}}", {
+        plurals: true,
+        count: unknownSkipLocales.length,
+        locales: unknownSkipLocales.join(", "),
+      })
     );
   }
   const translationContext = loadTranslationContextFromConfig(config, opts.cwd);
   if (translationContext.truncated) {
-    console.warn(
-      chalk.yellow(
-        t(
-          "⚠️  Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
-          {
-            plurals: true,
-            max: config.glossary?.contextMaxChars ?? 12_000,
-            count: translationContext.loadedPaths.length,
-          }
-        )
+    warnRun(
+      opts,
+      t(
+        "⚠️  Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
+        {
+          plurals: true,
+          max: config.glossary?.contextMaxChars ?? 12_000,
+          count: translationContext.loadedPaths.length,
+        }
       )
     );
   }

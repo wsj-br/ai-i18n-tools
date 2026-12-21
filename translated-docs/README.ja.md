@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-単体の`ai-i18n-tools`コマンド（direnv、PATH、`package.json`スクリプト、または`npx`）を設定します。[インストール](https://wsj-br.github.io/ai-i18n-tools/ja/guide/installation)を参照してください。
+ベアの `ai-i18n-tools` コマンド（direnv、PATH、`package.json` スクリプト、または `npx`）を設定します。詳細は [Installation](https://wsj-br.github.io/ai-i18n-tools/ja/guide/installation) を参照してください。タブ補完については [Shell completions](https://wsj-br.github.io/ai-i18n-tools/ja/guide/shell-completions) を確認してください。
 
 <a id="python-no-nodejs"></a>
 ### Python、Node.js不要

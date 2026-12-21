@@ -16,6 +16,7 @@
 | [`init`](setup#init) | 寫入入門設定；`-t` 選擇骨架範本。 |
 | [`doctor`](setup#doctor) | 確認配置、路徑、提供者和環境已準備好進行翻譯。 |
 | [`help`](setup#help) | 顯示子命令的說明。 |
+| [`completions`](setup#completions) | 列印、安裝或重新整理 shell 自動補全指令碼。 |
 
 <a id="models--languagesmodels"></a>
 ### [模型與語言](models)
@@ -86,6 +87,7 @@
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | 啟動翻譯儀表板網頁介面。 |
 | [`glossary-generate`](tools#glossary-generate) | 寫入空白的 `glossary-user.csv` 範本。 |
+| [`glossary-review`](tools#glossary-review) | 審閱、確認、修正，並可選擇對鎖定的 UI 標籤警告進行模型檢查。 |
 
 <a id="synopsis"></a>
 ## 概要

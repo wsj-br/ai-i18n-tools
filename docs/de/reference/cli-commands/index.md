@@ -16,6 +16,7 @@ Führen Sie `ai-i18n-tools <command> --help` für jede Flagge in einem Befehl au
 | [`init`](setup#init) | Erstellt eine Starter-Konfiguration; `-t` wählt eine Scaffold-Vorlage aus. |
 | [`doctor`](setup#doctor) | Stellen Sie sicher, dass Konfiguration, Pfade, Provider und die Umgebung zur Übersetzung bereit sind. |
 | [`help`](setup#help) | Hilfe für einen Unterbefehl anzeigen. |
+| [`completions`](setup#completions) | Shell-Vervollständigungsskripte ausgeben, installieren oder aktualisieren. |
 
 <a id="models--languagesmodels"></a>
 ### [Modelle & Sprachen](models)
@@ -86,6 +87,7 @@ Führen Sie `ai-i18n-tools <command> --help` für jede Flagge in einem Befehl au
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | Startet die Weboberfläche des Übersetzungs-Dashboards. |
 | [`glossary-generate`](tools#glossary-generate) | Schreibt eine leere `glossary-user.csv`-Vorlage. |
+| [`glossary-review`](tools#glossary-review) | Überprüfen, bestätigen, korrigieren und optional modellprüfen Sie gesperrte Warnmeldungen zu UI-Labels. |
 
 <a id="synopsis"></a>
 ## Synopsis

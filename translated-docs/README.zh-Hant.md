@@ -66,7 +66,7 @@ export OPENROUTER_API_KEY=sk-or-v1-your-key-here
 # or, for OpenAI: export OPENAI_API_KEY=sk-your-key-here
 ```
 
-設定原生 `ai-i18n-tools` 指令（direnv、PATH、`package.json` 指令碼或 `npx`）— 請參閱[安裝](https://wsj-br.github.io/ai-i18n-tools/zh-Hant/guide/installation)。
+設定裸 `ai-i18n-tools` 指令 (direnv、PATH、`package.json` 指令碼或 `npx`) — 請參閱 [安裝](https://wsj-br.github.io/ai-i18n-tools/zh-Hant/guide/installation)。Tab 鍵自動補全：[Shell 自動補全](https://wsj-br.github.io/ai-i18n-tools/zh-Hant/guide/shell-completions)。
 
 <a id="python-no-nodejs"></a>
 ### Python，無需 Node.js

@@ -16,6 +16,7 @@
 | [`init`](setup#init) | 시작 구성을 작성합니다; `-t`은 스캐폴드 템플릿을 선택합니다. |
 | [`doctor`](setup#doctor) | 구성, 경로, 공급자 및 환경이 번역할 준비가 되었는지 확인합니다. |
 | [`help`](setup#help) | 하위 명령에 대한 도움말을 표시합니다. |
+| [`completions`](setup#completions) | 셸 완성 스크립트를 출력, 설치 또는 새로 고칩니다. |
 
 <a id="models--languagesmodels"></a>
 ### [모델 및 언어](models)
@@ -86,6 +87,7 @@
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | 번역 대시보드 웹 UI를 실행합니다. |
 | [`glossary-generate`](tools#glossary-generate) | 빈 `glossary-user.csv` 템플릿을 작성합니다. |
+| [`glossary-review`](tools#glossary-review) | 잠긴 UI-label 경고를 검토, 승인, 수정하고 선택적으로 모델 검사를 수행합니다. |
 
 <a id="synopsis"></a>
 ## 요약

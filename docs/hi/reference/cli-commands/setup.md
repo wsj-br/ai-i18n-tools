@@ -21,6 +21,8 @@
 
 एक स्टैंडअलोन निष्पादन योग्य नवीनतम GitHub रिलीज़ पढ़ता है, वर्तमान ऑपरेटिंग सिस्टम और आर्किटेक्चर के लिए gzip संग्रह डाउनलोड करता है, `SHA256SUMS.txt` की जाँच करता है, और चल रही फ़ाइल को बदल देता है। प्रकाशित संग्रह Linux x64, Linux arm64, macOS arm64, macOS x64, और Windows x64 हैं।
 
+अन्य कमांड एक नया रिलीज़ उपलब्ध होने पर stderr पर एक लाइन की सूचना प्रिंट करते हैं, जिसके लिए एक दिन के लिए कैश किए गए परिणाम का उपयोग किया जाता है। इसे बंद करने के लिए [Update check](/hi/reference/environment-variables#update-check) देखें।
+
 ```bash
 ai-i18n-tools upgrade
 ai-i18n-tools upgrade --yes
@@ -101,6 +103,21 @@ API कुंजी मान कभी प्रिंट नहीं कि�
 ai-i18n-tools doctor
 ai-i18n-tools doctor --local
 ai-i18n-tools doctor --fix-gitignore
+```
+
+---
+
+<a id="completions"></a>
+### `completions`
+
+**संक्षेप:** `ai-i18n-tools completions <shell>` · `ai-i18n-tools completions install [shell]` · `ai-i18n-tools completions refresh`
+
+`bash`, `zsh`, `fish`, `tcsh`, `ksh`, या `powershell` के लिए एक स्टेटिक कंप्लीशन स्क्रिप्ट प्रिंट करें। `install` स्क्रिप्ट को उपयोगकर्ता कंप्लीशन डायरेक्टरी में लिखता है। `refresh` पहले से इंस्टॉल की गई कंप्लीशन फाइलों को फिर से लिखता है। `completion` एक उपनाम (alias) है। [शेल कंप्लीशन](/hi/guide/shell-completions) देखें।
+
+```bash
+ai-i18n-tools completions bash
+ai-i18n-tools completions install
+ai-i18n-tools completions refresh
 ```
 
 ---

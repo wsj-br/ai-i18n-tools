@@ -115,6 +115,12 @@ export type TranslateOneSegmentQualityRetryParams = {
    */
   priorIdenticalQualityErrors?: readonly string[];
   abortSignal?: AbortSignal;
+  /** Drop acknowledged locked-label misses before retry selection. */
+  filterLabelIssues?: (
+    issues: LockedUiLabelIssue[],
+    sourceText: string,
+    chosenText: string
+  ) => LockedUiLabelIssue[];
 };
 
 export type GlossarySoftAccept = {
@@ -274,10 +280,13 @@ async function translateProtectedContent(
         : validatePlaceholderTranslatePair(origSeg, restored, {
             htmlTags: contentType === "html",
           });
-    const labelIssues =
+    const rawLabelIssues =
       contentType === "markdown"
         ? glossary.missingLockedUiLabels(originalContent, restored, locale, docLog?.relativePath)
         : [];
+    const labelIssues = params.filterLabelIssues
+      ? params.filterLabelIssues(rawLabelIssues, originalContent, restored)
+      : rawLabelIssues;
     const labelErrors = labelIssues.map((issue) => issue.message);
     const hardErrors = [...preRestoreErrors, ...v.errors];
     const allErrors = [...hardErrors, ...labelErrors];

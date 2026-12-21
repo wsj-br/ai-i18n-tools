@@ -28,7 +28,7 @@ Neue Aufrufe speichern diesen Betrag in der `api_calls`-Zeile. Ältere Zeilen, d
 <a id="filters"></a>
 ## Filter
 
-Filtern Sie nach Zeitfenster, Anbieter, Modell, Operation (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), Gebietsschema und Ergebnis (akzeptiert vs. verworfen).
+Die Seite gruppiert **Filter** und **Wartung**. Filtern Sie nach Zeitfenster, Anbieter, Modell, Vorgang (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), Gebietsschema und Ergebnis (akzeptiert vs. verworfen) und drücken Sie dann auf **Anwenden** oder **Zurücksetzen**.
 
 Zeitfenster:
 
@@ -36,7 +36,7 @@ Zeitfenster:
 - `Last 2 months` / `Last 3 months` beginnen um 00:00 UTC am ersten Tag des aktuellen Kalendermonats minus 1 / 2 Monate. **Nutzung im Zeitverlauf** zeigt die beibehaltenen täglichen Zeilen plus eine Zeile pro Monat.
 - `All time` enthält alle monatlichen Summen und die beibehaltenen täglichen Zeilen.
 
-Um alte Nutzungsdaten zu löschen, wählen Sie unter **Einträge löschen, die älter sind als** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` oder `all data (clear)`) ein Zeitfenster aus und klicken Sie anschließend auf **Daten löschen**. Das Menü startet mit `-`, wodurch **Daten löschen** deaktiviert bleibt, bis ein Zeitfenster gewählt ist. Dieselben Zeitfenster sind als `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` verfügbar. Kalender-Stichtage behalten den aktuellen Monat (`1mo`) oder den aktuellen Monat zuzüglich der vorangegangenen Monate bei.
+Um alte Nutzungsdaten zu verwerfen, verwenden Sie **Wartung**: Wählen Sie unter **Einträge löschen, die älter sind als** ein Zeitfenster aus (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` oder `all data (clear)`) und klicken Sie dann auf **Daten löschen**. Das Menü beginnt bei `-`, wodurch **Daten löschen** deaktiviert bleibt, bis ein Zeitfenster ausgewählt wurde. Dieselben Zeitfenster sind als `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` verfügbar. Kalender-Stichtage behalten den aktuellen Monat (`1mo`) oder den aktuellen Monat zuzüglich der vorangegangenen Monate bei.
 
 <a id="command-line"></a>
 ## Befehlszeile

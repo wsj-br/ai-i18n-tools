@@ -12,7 +12,9 @@
 
 `-j`：最大並行語言環境；`-b`：每個檔案的最大並行批次 API 呼叫。`--prompt-format`：批次傳輸格式 (`xml` | `json-array` | `json-object`)。
 
-**另請參閱：** [快取行為與 `translate-docs` 旗標](/zh-Hant/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [批次提示格式](/zh-Hant/guide/documents/cli-options#batch-prompt-format)
+在執行結束時，若仍有任何鎖定標籤警告或已儲存的決策需要處理，`translate-docs` 會列印一份專案範圍的術語審閱摘要，即使所有檔案皆已略過亦然。當執行超過一個 `docs[]` 區塊時，這些警告會出現在整體摘要表格之後的最終 **Warnings** 區段中。
+
+**參閱：** [快取行為與 `translate-docs` 旗標](/zh-Hant/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags)、[批次提示格式](/zh-Hant/guide/documents/cli-options#batch-prompt-format)、[`glossary-review`](tools#glossary-review)
 
 ---
 

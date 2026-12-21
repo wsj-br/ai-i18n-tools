@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TranslationCache } from "../../src/core/cache.js";
+import { loadI18nConfigFromFile } from "../../src/core/config.js";
 import {
   createTranslationDashboardApp,
   resolveDashboardAppStaticDir,
@@ -63,6 +64,59 @@ describe("createTranslationDashboardApp", () => {
       const res = await fetch(`${base}/api/project`);
       expect(res.ok).toBe(true);
       expect(await res.json()).toEqual({ cwd: path.resolve("/tmp/example-project") });
+    });
+  });
+
+  it("GET /api/version returns the installed tool version", async () => {
+    cache = new TranslationCache(":memory:");
+    const app = createTranslationDashboardApp(cache, {
+      cwd: "/tmp",
+      sourceLocale: "en",
+      targetLocales: ["de"],
+      toolVersion: "1.15.3",
+    });
+    await withHttpServer(app, async (base) => {
+      const res = await fetch(`${base}/api/version`);
+      expect(res.ok).toBe(true);
+      expect(await res.json()).toEqual({ version: "1.15.3" });
+    });
+  });
+
+  it("GET /api/update reports a newer release from the update check", async () => {
+    cache = new TranslationCache(":memory:");
+    const checkForUpdate = vi.fn(async () => ({ current: "1.15.3", latest: "1.16.0" }));
+    const app = createTranslationDashboardApp(cache, {
+      cwd: "/tmp",
+      sourceLocale: "en",
+      targetLocales: ["de"],
+      toolVersion: "1.15.3",
+      checkForUpdate,
+    });
+    await withHttpServer(app, async (base) => {
+      const res = await fetch(`${base}/api/update`);
+      expect(res.ok).toBe(true);
+      expect(await res.json()).toEqual({
+        current: "1.15.3",
+        latest: "1.16.0",
+        releasesUrl: "https://github.com/wsj-br/ai-i18n-tools/releases",
+      });
+      expect(checkForUpdate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("GET /api/update returns a null latest version when no check is configured", async () => {
+    cache = new TranslationCache(":memory:");
+    const app = createTranslationDashboardApp(cache, {
+      cwd: "/tmp",
+      sourceLocale: "en",
+      targetLocales: ["de"],
+      toolVersion: "1.15.3",
+    });
+    await withHttpServer(app, async (base) => {
+      const res = await fetch(`${base}/api/update`);
+      const body = (await res.json()) as { current: string; latest: string | null };
+      expect(body.current).toBe("1.15.3");
+      expect(body.latest).toBeNull();
     });
   });
 
@@ -395,6 +449,56 @@ describe("createTranslationDashboardApp", () => {
       expect(data.total).toBeGreaterThanOrEqual(1);
       expect(Array.isArray(data.rows)).toBe(true);
     });
+  });
+
+  it("GET /api/translations does not log glossary loads for each row", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "dash-glossary-quiet-"));
+    const configPath = path.join(dir, "ai-i18n-tools.config.json");
+    fs.writeFileSync(
+      configPath,
+      `${JSON.stringify({
+        sourceLocale: "en",
+        targetLocales: ["de"],
+        glossary: { userGlossary: "glossary-user.csv" },
+      })}\n`
+    );
+    fs.writeFileSync(
+      path.join(dir, "glossary-user.csv"),
+      `"Original language string","locale","Translation","Force"
+"Save changes","de","Änderungen speichern","true"
+"Target language","de","Zielsprache","true"
+`
+    );
+    expect(loadI18nConfigFromFile(configPath, dir).glossary?.userGlossary).toBe(
+      "glossary-user.csv"
+    );
+    cache = new TranslationCache(":memory:");
+    cache.setSegment("h1", "de", "Save changes", "Speichern", "m", "a.md", 1);
+    cache.setSegment("h2", "de", "Target language", "Sprache", "m", "b.md", 1);
+    cache.setSegment("h3", "de", "Other", "Andere", "m", "c.md", 1);
+    const app = createTranslationDashboardApp(cache, {
+      cwd: dir,
+      sourceLocale: "en",
+      targetLocales: ["de"],
+      configPath,
+    });
+    const lines: string[] = [];
+    const original = console.log;
+    console.log = (...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    };
+    try {
+      await withHttpServer(app, async (base) => {
+        const res = await fetch(`${base}/api/translations?page=1&pageSize=10`);
+        expect(res.ok).toBe(true);
+        const data = (await res.json()) as { rows: unknown[] };
+        expect(data.rows).toHaveLength(3);
+      });
+    } finally {
+      console.log = original;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+    expect(lines.filter((line) => line.includes("user glossary overrides"))).toEqual([]);
   });
 
   it("GET /api/ui-strings returns 404 when strings.json missing", async () => {

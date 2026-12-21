@@ -8,6 +8,8 @@ Utilice esta pestaña cuando desee **revisar, anular o limpiar** las traduccione
 <a id="filters"></a>
 ## Filtros
 
+La página apila una tarjeta de **Filters** sobre una tarjeta de **Actions**. Los campos de filtro tienen etiquetas. Presione **Apply**, **Enter** o **Clear**. **Delete filtered** y **Delete all** se encuentran en **Actions**.
+
 | Filtro | Propósito |
 | --- | --- |
 | **Seleccionar ruta de archivo** / **Nombre de archivo (parcial)** | Restringir a un archivo o una subcadena de ruta |
@@ -28,6 +30,8 @@ Haga clic en **Aplicar** después de cambiar los filtros. **Borrar** restablece 
 Si el texto nuevo no supera la comprobación del sistema de escritura de la configuración regional (por ejemplo, hindi romanizado para `hi`), el panel de control advierte y te pide que confirmes. Al confirmar, el texto se guarda de todos modos. Una `sync --check-cache` posterior vuelve a validar esa fila y puede volver a traducirla.
 
 La caché almacena el `user-edited` del modelo para esa fila. Ejecute `sync --force-update` o `translate-docs --force-update` para que las salidas de markdown en disco coincidan con la caché.
+
+Si **Glossary Review** tiene una corrección activa para ese documento, configuración regional y fuente, la siguiente ejecución de traducción utilizará la redacción aprobada. Una edición de la caché de documentación no anula dicha corrección.
 
 Si el **texto de origen** en su repositorio cambia más tarde, el hash del segmento cambia y las ediciones manuales para el texto antiguo se anulan en la siguiente ejecución de traducción.
 

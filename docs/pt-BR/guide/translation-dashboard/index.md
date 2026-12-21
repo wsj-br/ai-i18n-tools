@@ -37,6 +37,7 @@ O cabeçalho e o título da aba do navegador exibem a pasta do projeto após o n
 | Corrigir um rótulo da UI | **Strings da UI** | [Strings e plurais da UI](/pt-BR/guide/translation-dashboard/ui-strings) |
 | Corrigir uma forma plural (`one`, `other`, …) | **Plurais da UI** | [Strings e plurais da UI](/pt-BR/guide/translation-dashboard/ui-strings) |
 | Bloquear terminologia para tradução da UI | **Glossário** | [Glossário](/pt-BR/guide/translation-dashboard/glossary) |
+| Revisar avisos de UI-label bloqueados | **Revisão de Glossário** | [Revisão de Glossário](/pt-BR/guide/translation-dashboard/glossary-review) |
 | Ver cobertura de cache e uso do modelo | **Estatísticas** | [Estatísticas](/pt-BR/guide/translation-dashboard/statistics) |
 | Ver tokens e custo de chamadas de API | **Uso e custos** | [Uso e custos](/pt-BR/guide/translation-dashboard/usage) |
 | Escolha modelos de tradução | **Modelos** | [Modelos](/pt-BR/guide/translation-dashboard/models) |
@@ -49,6 +50,7 @@ O cabeçalho e o título da aba do navegador exibem a pasta do projeto após o n
 | Linha do cache de documentação | `sync --force-update` ou `translate-docs --force-update` | — |
 | String ou plural da UI | `sync` ou `translate-ui` simples | `--force` (sobrescreve `user-edited` linhas) |
 | Linha do glossário | próximo `translate-ui` ou `proofread-ui` | — |
+| Confirmação ou correção da Revisão de Glossário | `sync` ou `translate-docs` para atualizar documentos após uma correção | Editar a linha de cache da Documentação enquanto uma correção está ativa |
 
 **Documentação (cache SQLite)** — Edições manuais são marcadas com o modelo `user-edited` no cache. Edições que falham na verificação do sistema de escrita do idioma (por exemplo, hindi romanizado para `hi`) exibem um aviso; confirmar salva o texto de qualquer maneira. Executar novamente `translate-docs` ou `sync` em uma fonte inalterada reutiliza a tradução em cache (sem chamada de LLM). Execute `sync --force-update` ou `translate-docs --force-update` para atualizar o markdown em disco a partir do cache. Use `--check-cache` para revalidar cada idioma sem reescrever todos os arquivos (incluindo edições confirmadas com script incorreto). Use `--force` apenas se desejar ignorar o cache e traduzir novamente a partir do LLM (sobrescrevendo correções manuais).
 
@@ -57,6 +59,6 @@ O cabeçalho e o título da aba do navegador exibem a pasta do projeto após o n
 <a id="tips"></a>
 ## Dicas
 
-- **Botões de link de log** (🔗 nas linhas da tabela) imprimem dicas de arquivo:linha no **terminal** onde `ai-i18n-tools dashboard` está sendo executado — útil para pular do navegador para o seu editor. Se você estiver usando um IDE derivado do VS Code (como Cursor, Antigravity, ...), você pode clicar com o `CTRL` no link arquivo:linha na janela do Terminal para abrir o arquivo na linha indicada.
-- **Fechar** (canto superior direito da barra de abas) desliga o servidor do painel de forma graciosa.
-- Se o servidor parar enquanto a aba do navegador ainda estiver aberta, uma sobreposição aparecerá. Reinicie `ai-i18n-tools dashboard` para reconectar, ou feche a janela se você terminou com o painel.
+- **Botões de link de log** (🔗 nas linhas da tabela) imprimem dicas de arquivo:linha no **terminal** onde `ai-i18n-tools dashboard` está sendo executado — útil para saltar do navegador para o seu editor. Se você estiver usando uma IDE derivada do VS Code (como Cursor, Antigravity, ...), você pode usar `CTRL` + clique no link de arquivo:linha na janela do Terminal para abrir o arquivo na linha indicada.
+- **Fechar** (canto superior direito da barra de abas) encerra o servidor do painel de forma segura. Quando uma versão mais recente estiver disponível, um aviso cinza ao lado dele fornece um link para a página de lançamentos do GitHub; execute `ai-i18n-tools upgrade` para instalá-la. O rodapé mostra a versão instalada. Veja [Verificação de atualização](/pt-BR/reference/environment-variables#update-check).
+- Se o servidor parar enquanto a aba do navegador ainda estiver aberta, uma sobreposição aparecerá. Reinicie `ai-i18n-tools dashboard` para reconectar, ou feche a janela se tiver terminado com o painel.

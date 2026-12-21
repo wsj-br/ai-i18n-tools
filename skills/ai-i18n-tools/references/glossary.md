@@ -20,10 +20,16 @@ keys is added as its own term when the prefix is a capitalized label and the
 catalog translations for a locale share a short starting phrase. Sentence stems
 are not added. Markdown translation requires a two-to-five-word UI label
 (catalog key or that seeded prefix) to keep its translation when the source
-cites it in bold, inline code, a heading, or a line that is only that label.
-Title case inside a sentence is a hint, so the translation can inflect.
+cites it in bold, inline code, a heading that is the label, or a line that is
+only that label. A longer heading that contains the term warns only when the
+English phrase is still in the translated heading. A duration sample such as
+`1 day` that is the whole inline-code table cell stays a hint. Title case
+inside a sentence is a hint, so the translation can inflect.
 A single-content-word label such as `Sign in` stays a hint. The check ignores
-capitalization. Ordinary prose may inflect the same words.
+capitalization. German targets also accept the uppercase catalog spelling.
+Inline code is restored verbatim, so a real label left in English inside
+backticks may need a source markup change. Ordinary prose may inflect the same
+words.
 Single-word hints may still be inflected. A user-CSV hint that is not also a UI
 label stays a hint.
 
@@ -92,6 +98,8 @@ Merge into an already-configured project:
 - Spot-check that forced terms appear verbatim and that `*` rows reached every
   target locale.
 - Keep the CSV in version control; it is source, not generated output.
+- After `translate-docs` or `sync`, review locked UI-label warnings with `ai-i18n-tools glossary-review report` or the dashboard **Glossary Review** tab. If the user cannot read every target language, run `glossary-review check` or **Ask a model to review**. Pass `--model <id>` to review with one model, matching the dashboard model menu. `glossary-review check` acknowledges model-confirmed false positives automatically. `--no-apply-acks` leaves those false positives open. `--apply-fixes` saves a suggested correction only after validation. True positives and unsure cases stay open for a decision. The dashboard check still treats verdicts as advice until the user acknowledges them. `glossary-review ack` silences one false positive. `glossary-review fix` saves approved wording for one segment. Neither command writes `glossary.labelCheckSkips`. Leave uncertain cases open. `--recheck-glossary-warnings` can retry translation and incur cost.
+- Commit `glossary-review.json` beside the project config when acknowledgements and corrections should be shared.
 
 ## Published guides
 

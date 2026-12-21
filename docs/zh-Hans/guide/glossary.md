@@ -34,9 +34,15 @@
 
 **上下文**是源语言使用指南（该术语的含义或如何使用它）。它不是翻译。更改 **上下文** 备注或任何 `glossary.contextFiles` 内容，会在下次运行时刷新受影响区域设置的缓存翻译 — 您不需要 `--force`。仅更改非 **强制** 行上的首选 **翻译** 会保留现有缓存，直到您传递 `--force` 或 `--force-update`。**强制** 行（新建、编辑或清除）仅在源包含该术语的段中缓存未命中，并且仅当存储的文本尚未包含强制翻译时。对于此窄范围刷新，请将该行上的 **上下文** 留空；上下文备注仍然会刷新整个区域设置。您在仪表板中编辑的行将保持为 `user-edited`。
 
-Markdown 翻译会检查一个两到五个词的 UI 标签，当源文本将其引用为整个粗体或行内代码片段、标题或仅包含该标签的行时。包含该术语的较长粗体短语是一个提示，因此 `**Ask for target language**` 不需要 `Target language` 的目录形式。单个词的提示仍可能发生词形变化。不是 UI 标签的用户 CSV 提示仍是提示。检查会忽略大小写，并查找作为子字符串的目录措辞，因此词形变化的形式仍可能遗漏。它会尝试下一个模型，直到相同的质量错误发生三次或模型列表用尽，并且它不会因标签遗漏而拆分段落。如果这些尝试仅遗漏了该检查，则运行会保留遗漏最少的尝试，写入文档，并缓存带有词汇表标签警告的段落。摘要会列出这些警告，并且 `cacheDir` 会收到 `glossary-review-*.md`，这是一个您可以粘贴到 AI 的提示，用于将每个遗漏标记为误报或实际遗漏。当唯一的问题是该警告时，退出代码仍为 0。
+Markdown 翻译检查会核对两到五个字的 UI 标签，前提是源文本将其作为完整的粗体或行内代码跨度、标题或单独一行。包含该术语的较长粗体短语仅作为提示，因此 `**Ask for target language**` 不需要 `Target language` 的目录形式。包含该术语的较长标题仅在译文中仍保留英文短语时才会发出警告；对该标题的意译仅作为提示。诸如 `1 day` 这样作为完整行内代码表格单元格的持续时间示例将保持为提示。单字提示仍可进行词形变化。非 UI 标签的用户 CSV 提示将保持为提示。该检查会忽略大小写并查找作为子字符串的目录用语，因此变体形式可能会导致漏检。德语目标语言也接受大写的目录拼写（`Größe` 作为 `GRÖSSE`）。行内代码会原样恢复，因此留在反引号内的真实 UI 标签通常需要更改源标记，而不是再次重试模型。系统会尝试下一个模型，直到发生三次相同的质量错误或模型列表用尽，且不会因标签漏检而拆分段落。如果这些尝试仅漏检该检查，运行将保留错误最少的尝试，写入文档，并缓存带有术语表标签警告的段落。当唯一的问题是该警告时，退出代码保持为 0。
 
-可以在项目配置中使用 `glossary.labelCheckSkips` 跳过误报（仪表板的“术语表”选项卡可编辑同一列表）。每个条目指定英语 `term`、要跳过的 `locales`（`*` 表示所有区域设置）以及可选的 `files` glob 模式。该术语仍会作为提示建议。`--recheck-glossary-warnings` 会重新翻译已标记的片段，并在检查通过后清除标记。`--force` 会在处理其他每个片段时重新翻译它们。缓存的 Markdown 会在文件处理时重新检查（`--force-update`）；文件跟踪跳过的文件将保持原样，直到该文件中缺少 **Force** 术语，或者直到 `--recheck-glossary-warnings` 打开包含已标记片段的文件。无论何处引用该标签，都需要提供与源文不同的目录翻译，包括已翻译的产品名称。仅当该术语未出现在标题 ID、文件名、URL、代码块示例或普通单词中时，才使用翻译与源文相同的 **Force** 行来保留源文拼写。否则，请使用非强制行并添加 **Context** 注释；该注释不能保证最终用词。
+在 `translate-docs` 或 `sync` 结束且启用文档功能时，即使跳过了所有文件，CLI 也会打印一条项目范围的术语表审查警告，例如 `114 open segments (1 new this run) · 3 decisions need review`。在 `sync` 上，该警告是每个流水线完成后整体摘要的一部分。开放的片段和缺失的标签会分别计数。当前报告位于 `cacheDir` 下的 `glossary-review-current.md`。带时间戳的 `glossary-review-*.md` 快照可按需获取。请使用 `glossary-review report`（代理使用 `--json`）或仪表板的 **Glossary Review** 选项卡查看积压工作。如果您无法阅读所有目标语言，请运行 `glossary-review check` 或在该选项卡上使用 **Ask a model to review**。配置的模型会将每个开放的警告分类为误报、漏报或不确定，并将 `glossary-review-llm.md` 写入 `cacheDir` 下，同时打印一份摘要表格。传递 `--model <id>` 以使用一个模型进行审查，这与仪表板模型菜单中的选择相同。打开该 Markdown 报告以查看源文本、翻译和原因。`glossary-review check` 会自动确认模型判定为误报的内容，因此您只需处理漏报和不确定的情况。`--no-apply-acks` 会保留误报状态。`--apply-fixes` 仅在通过常规验证时才会保存建议的更正。不确定的情况将保持开放状态。仪表板的 **Ask a model to review** 操作仍会将判定结果作为建议显示，直到您确认它们为止。此检查会调用模型，可能会产生费用。
+
+确认操作会针对特定的文档、区域设置、源语言、选定的译文和预期术语消除一个误报。更正操作会存储一个段落的已批准用语，并在缓存或模型选择之前应用，包括 `--force` 和全新检出。这两种操作都不会创建 `glossary.labelCheckSkips` 规则。通过的检查会自动解决。不确定的情况请保持打开状态。
+
+`glossary.labelCheckSkips` 仍然是一个术语、区域设置和可选的文件通配符豁免。每个条目命名英文 `term`、要跳过的 `locales`（`*` 表示每个区域设置）以及可选的 `files` 通配符。该术语仍然是一个提示建议。`--recheck-glossary-warnings` 会再次翻译标记的段落，并在检查通过后清除标记。`--force` 会将其与所有其他段落一起重新翻译，然后重新应用任何已保存的更正。缓存的 Markdown 在文件处理时会重新检查（`--force-update`）；文件跟踪跳过的文件将保持原样，直到该文件中的 **Force** 术语在输出中缺失、保存的审查决定需要刷新输出，或者 `--recheck-glossary-warnings` 打开了一个包含已标记段落的文件。无论该标签在何处被引用，包括翻译后的产品名称，都要求使用与源文本不同的目录翻译。仅当该术语未出现在标题 ID、文件名、URL、代码块示例或作为普通单词出现时，才通过翻译等于源文本的 **Force** 行保留源拼写。否则，请使用非强制行和 **Context** 注释；注释不能保证用语。
+
+保存的决定存储在项目配置旁边的 `glossary-review.json` 中。当团队需要共享确认和更正时，请提交该文件。源文件的编辑、删除或移动会停止旧决定的应用；仅在审查当前段落后才附加它。更改相关的术语表术语会暂停匹配的更正，保留旧用语以供审查，并在下一次翻译时使用新术语。`glossary-review audit` 会扫描当前源文件。`glossary-review prune` 会预览未使用的决定，并仅在完整扫描后使用 `--yes` 删除它们。
 
 <a id="force"></a>
 ### 强制
@@ -112,7 +118,7 @@ Original language string,locale,Translation,Force,Context
 }
 ```
 
-字段参考：[配置中的 `glossary`](/zh-Hans/reference/configuration#glossary)。命令参考：[`glossary-generate`](/zh-Hans/reference/cli-commands/tools#glossary-generate)。
+字段参考：[`glossary` in Configuration](/zh-Hans/reference/configuration#glossary)。命令参考：[`glossary-generate`](/zh-Hans/reference/cli-commands/tools#glossary-generate) 和 [`glossary-review`](/zh-Hans/reference/cli-commands/tools#glossary-review)。
 
 <a id="project-context-files"></a>
 ## 项目上下文文件

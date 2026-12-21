@@ -35,11 +35,40 @@ import {
 import { writeAtomicUtf8 } from "../cli/helpers.js";
 import { replaceProviderTranslationModels } from "../core/apply-translation-models.js";
 import { readLabelCheckSkips, writeLabelCheckSkips } from "../core/glossary-label-skips.js";
+import { loadI18nConfigFromFile } from "../core/config.js";
+import {
+  acknowledgeGlossaryReviewIssue,
+  attachGlossaryReviewDecision,
+  auditGlossaryReview,
+  buildGlossaryReviewSnapshot,
+  correctGlossaryReviewSegment,
+  findActiveCorrection,
+  loadProjectGlossary,
+  previewGlossaryReviewPrune,
+  pruneGlossaryReviewDecisions,
+  undoGlossaryReviewDecision,
+} from "../glossary/glossary-review-service.js";
+import {
+  glossaryReviewStorePath,
+  readGlossaryReviewStore,
+} from "../glossary/glossary-review-store.js";
+import {
+  GLOSSARY_REVIEW_LLM_FILENAME,
+  renderGlossaryReviewLlmReport,
+  reviewGlossaryIssuesWithLlm,
+  type GlossaryReviewChat,
+} from "../glossary/glossary-review-llm.js";
+import { createDefaultGlossaryReviewChat } from "../cli/glossary-review.js";
+import {
+  retranslateGlossaryReviewSegment,
+  type GlossaryReviewTranslateSegment,
+} from "../glossary/glossary-review-retranslate.js";
 import { benchmarkCachePath, ensureModelsDevPricing } from "../core/model-benchmarks.js";
-import { translationModelsForProvider } from "../core/llm-providers.js";
+import { resolveActiveProvider, translationModelsForProvider } from "../core/llm-providers.js";
 import { suggestProviderModels } from "../core/suggest-provider-models.js";
 import { configuredModelRows, selectSuggestRows } from "../cli/suggest-models.js";
 import { isRunningInSea, readSeaAsset } from "../core/sea-assets.js";
+import { GITHUB_RELEASES_PAGE, type UpdateInfo } from "../core/update-check.js";
 import { docBlockFileTrackingKeyToRelPath } from "../core/doc-file-tracking.js";
 
 function csvEscapeCell(s: string): string {
@@ -275,6 +304,14 @@ export interface TranslationDashboardOptions {
   };
   /** Project config file. Used to read and write `glossary.labelCheckSkips`. */
   configPath?: string;
+  /** Installed ai-i18n-tools version, served by `GET /api/version` for the footer. */
+  toolVersion?: string;
+  /** Newer release or `null`, served by `GET /api/update` for the header notice. Must not reject. */
+  checkForUpdate?: () => Promise<UpdateInfo | null>;
+  /** Test hook: replace the configured model used by glossary-review check. */
+  glossaryReviewChat?: GlossaryReviewChat;
+  /** Test hook: replace the model call used by glossary-review retranslate. */
+  glossaryReviewTranslateSegment?: GlossaryReviewTranslateSegment;
 }
 
 function parseUsageFiltersFromQuery(query: Record<string, unknown>): ApiCallFilters {
@@ -339,7 +376,32 @@ export function createTranslationDashboardApp(
         offset,
       });
 
-      res.json({ rows, total, page, pageSize });
+      const review = loadReviewAnnotationContext();
+      const annotated = rows.map((row) => {
+        if (!review || !row.filepath || !row.source_text) {
+          return row;
+        }
+        try {
+          const correction = findActiveCorrection(review.store, review.glossary, {
+            locale: row.locale,
+            relPath: String(row.filepath),
+            sourceText: String(row.source_text),
+          });
+          return correction
+            ? {
+                ...row,
+                glossaryReviewCorrection: {
+                  id: correction.id,
+                  approvedText: correction.approvedText,
+                },
+              }
+            : row;
+        } catch {
+          return row;
+        }
+      });
+
+      res.json({ rows: annotated, total, page, pageSize });
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: String(err) });
@@ -369,6 +431,28 @@ export function createTranslationDashboardApp(
             confirmRequired: true,
           });
           return;
+        }
+      }
+      const review = loadReviewAnnotationContext();
+      const sourceTextForReview = cache.getTranslationSourceText(hash, loc);
+      const reviewRow = cache.getGlossaryReviewRow(hash, loc);
+      if (review && sourceTextForReview && reviewRow?.filepath) {
+        try {
+          const correction = findActiveCorrection(review.store, review.glossary, {
+            locale: loc,
+            relPath: reviewRow.filepath,
+            sourceText: sourceTextForReview,
+          });
+          if (correction) {
+            res.status(409).json({
+              error:
+                "An approved glossary-review correction applies to this segment. Edit or undo it on the Glossary Review tab.",
+              glossaryReviewCorrectionId: correction.id,
+            });
+            return;
+          }
+        } catch {
+          // Keep ordinary cache edits available when the review store cannot be read.
         }
       }
       cache.updateTranslation(hash, loc, text);
@@ -1416,6 +1500,310 @@ export function createTranslationDashboardApp(
     }
   });
 
+  function loadReviewAnnotationContext():
+    | {
+        store: ReturnType<typeof readGlossaryReviewStore>;
+        glossary: ReturnType<typeof loadProjectGlossary>;
+      }
+    | undefined {
+    const reviewConfig = dashboardReviewConfig();
+    const reviewConfigPath = opts.configPath ?? opts.suggestion?.configPath;
+    if (!reviewConfig || !reviewConfigPath) {
+      return undefined;
+    }
+    try {
+      return {
+        store: readGlossaryReviewStore(glossaryReviewStorePath(reviewConfigPath)),
+        glossary: loadProjectGlossary(reviewConfig, opts.cwd, opts.targetLocales),
+      };
+    } catch {
+      return undefined;
+    }
+  }
+
+  function dashboardReviewConfig(): I18nConfig | null {
+    if (opts.suggestion?.config) {
+      return opts.suggestion.config;
+    }
+    const configPath = opts.configPath ?? opts.suggestion?.configPath;
+    if (!configPath) {
+      return null;
+    }
+    try {
+      return loadI18nConfigFromFile(configPath, opts.cwd);
+    } catch {
+      return null;
+    }
+  }
+
+  function requireGlossaryReview(
+    res: express.Response
+  ): { cwd: string; config: I18nConfig; configPath: string; cache: TranslationCache } | undefined {
+    const config = dashboardReviewConfig();
+    const configPath = opts.configPath ?? opts.suggestion?.configPath;
+    if (!config || !configPath) {
+      res.status(503).json({ error: "Config is not available for glossary review." });
+      return undefined;
+    }
+    return { cwd: opts.cwd, config, configPath, cache };
+  }
+
+  app.get("/api/glossary-review", (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    try {
+      const snapshot = buildGlossaryReviewSnapshot(ctx, {
+        ...(typeof req.query.locale === "string" ? { locale: req.query.locale } : {}),
+        ...(typeof req.query.path === "string" ? { path: req.query.path } : {}),
+        ...(typeof req.query.status === "string" ? { status: req.query.status } : {}),
+      });
+      let translationModels: string[] = [];
+      try {
+        const provider = opts.suggestion?.activeProvider ?? resolveActiveProvider(ctx.config);
+        translationModels = liveTranslationModels(ctx.configPath, ctx.config, provider);
+      } catch {
+        translationModels = [];
+      }
+      res.json({
+        ...snapshot,
+        translationModels,
+        defaultModel: translationModels[0] ?? null,
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/ack", (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    const ids = Array.isArray(req.body?.ids)
+      ? req.body.ids.filter((id: unknown): id is string => typeof id === "string")
+      : typeof req.body?.id === "string"
+        ? [req.body.id]
+        : [];
+    if (ids.length === 0) {
+      res.status(400).json({ error: "id is required" });
+      return;
+    }
+    try {
+      const snapshot = buildGlossaryReviewSnapshot(ctx);
+      for (const id of ids) {
+        if (!snapshot.issues.some((issue) => issue.id === id)) {
+          res.status(409).json({ error: `Unknown or stale issue id: ${id}` });
+          return;
+        }
+      }
+      let revision =
+        typeof req.body?.revision === "number" ? req.body.revision : snapshot.storeRevision;
+      const decisions = [];
+      for (const id of ids) {
+        const result = acknowledgeGlossaryReviewIssue(ctx, {
+          issueId: id,
+          ...(typeof req.body?.note === "string" ? { note: req.body.note } : {}),
+          expectedRevision: revision,
+          dryRun: req.body?.dryRun === true,
+        });
+        revision = result.store.revision;
+        decisions.push(result.decision);
+      }
+      res.json({ ok: true, decisions, revision });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/fix", async (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    if (typeof req.body?.id !== "string" || typeof req.body?.text !== "string") {
+      res.status(400).json({ error: "id and text are required" });
+      return;
+    }
+    try {
+      const result = await correctGlossaryReviewSegment(ctx, {
+        issueId: req.body.id,
+        approvedText: req.body.text,
+        ...(typeof req.body?.note === "string" ? { note: req.body.note } : {}),
+        ...(typeof req.body?.revision === "number" ? { expectedRevision: req.body.revision } : {}),
+        dryRun: req.body?.dryRun === true,
+      });
+      res.json({ ok: true, decision: result.decision, revision: result.store.revision });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/undo", (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    const ids = Array.isArray(req.body?.ids)
+      ? req.body.ids.filter((id: unknown): id is string => typeof id === "string")
+      : typeof req.body?.id === "string"
+        ? [req.body.id]
+        : [];
+    if (ids.length === 0) {
+      res.status(400).json({ error: "id is required" });
+      return;
+    }
+    try {
+      let revision = typeof req.body?.revision === "number" ? req.body.revision : undefined;
+      for (const id of ids) {
+        const result = undoGlossaryReviewDecision(ctx, {
+          id,
+          ...(revision !== undefined ? { expectedRevision: revision } : {}),
+          dryRun: req.body?.dryRun === true,
+        });
+        revision = result.store.revision;
+      }
+      res.json({ ok: true, revision });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/attach", (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    if (
+      typeof req.body?.id !== "string" ||
+      typeof req.body?.path !== "string" ||
+      typeof req.body?.sourceHash !== "string"
+    ) {
+      res.status(400).json({ error: "id, path, and sourceHash are required" });
+      return;
+    }
+    try {
+      const result = attachGlossaryReviewDecision(ctx, {
+        id: req.body.id,
+        relPath: req.body.path,
+        sourceHash: req.body.sourceHash,
+        ...(typeof req.body?.locale === "string" ? { locale: req.body.locale } : {}),
+        ...(typeof req.body?.revision === "number" ? { expectedRevision: req.body.revision } : {}),
+        dryRun: req.body?.dryRun === true,
+      });
+      res.json({ ok: true, decision: result.decision, revision: result.store.revision });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get("/api/glossary-review/audit", (_req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    try {
+      res.json(auditGlossaryReview(ctx));
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/check", async (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    try {
+      const snapshot = buildGlossaryReviewSnapshot(ctx, {
+        ...(typeof req.body?.locale === "string" && req.body.locale.trim()
+          ? { locale: req.body.locale.trim() }
+          : {}),
+        ...(typeof req.body?.path === "string" && req.body.path.trim()
+          ? { path: req.body.path.trim() }
+          : {}),
+        status: "open",
+      });
+      const open = snapshot.issues.filter((issue) => issue.status === "open" && issue.term);
+      if (open.length === 0) {
+        res.json({ ok: true, reviews: [], batches: 0, models: [], issues: [] });
+        return;
+      }
+      if (req.body?.dryRun === true) {
+        res.json({ ok: true, dryRun: true, count: open.length, issues: open });
+        return;
+      }
+      const model =
+        typeof req.body?.model === "string" && req.body.model.trim() ? req.body.model.trim() : "";
+      const chat =
+        opts.glossaryReviewChat ??
+        (await createDefaultGlossaryReviewChat({
+          cwd: ctx.cwd,
+          config: ctx.config,
+          cache: ctx.cache,
+          ...(model ? { model } : {}),
+        }));
+      const result = await reviewGlossaryIssuesWithLlm(open, chat);
+      const markdown = renderGlossaryReviewLlmReport(open, result);
+      const reportPath = path.join(ctx.cwd, ctx.config.cacheDir, GLOSSARY_REVIEW_LLM_FILENAME);
+      writeAtomicUtf8(reportPath, markdown);
+      res.json({
+        ok: true,
+        ...result,
+        issues: open,
+        reportPath,
+        storeRevision: snapshot.storeRevision,
+      });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/retranslate", async (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    if (typeof req.body?.id !== "string" || typeof req.body?.model !== "string") {
+      res.status(400).json({ error: "id and model are required" });
+      return;
+    }
+    try {
+      const result = await retranslateGlossaryReviewSegment(ctx, {
+        issueId: req.body.id,
+        model: req.body.model,
+        ...(opts.glossaryReviewTranslateSegment
+          ? { translate: opts.glossaryReviewTranslateSegment }
+          : {}),
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/glossary-review/prune", (req, res) => {
+    const ctx = requireGlossaryReview(res);
+    if (!ctx) {
+      return;
+    }
+    try {
+      const preview = previewGlossaryReviewPrune(ctx);
+      if (req.body?.confirm !== true) {
+        res.json({ preview: true, ...preview });
+        return;
+      }
+      const result = pruneGlossaryReviewDecisions(ctx, {
+        confirm: true,
+        ...(typeof req.body?.revision === "number" ? { expectedRevision: req.body.revision } : {}),
+      });
+      res.json({ ok: true, ids: result.ids, revision: result.store.revision });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
   });
@@ -1423,6 +1811,19 @@ export function createTranslationDashboardApp(
   /** Absolute project folder the dashboard was started from (config directory / project root). */
   app.get("/api/project", (_req, res) => {
     res.json({ cwd: path.resolve(opts.cwd) });
+  });
+
+  app.get("/api/version", (_req, res) => {
+    res.json({ version: opts.toolVersion ?? "" });
+  });
+
+  app.get("/api/update", async (_req, res) => {
+    const update = opts.checkForUpdate ? await opts.checkForUpdate() : null;
+    res.json({
+      current: update?.current ?? opts.toolVersion ?? "",
+      latest: update?.latest ?? null,
+      releasesUrl: GITHUB_RELEASES_PAGE,
+    });
   });
 
   /** Self-localization payload for the dashboard's own UI (locale, layout direction, flat bundle). */

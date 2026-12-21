@@ -16,6 +16,7 @@
 | [`init`](setup#init) | एक स्टार्टर कॉन्फ़िग लिखें; `-t` एक स्कैफ़ोल्ड टेम्पलेट का चयन करता है। |
 | [`doctor`](setup#doctor) | जाँचें कि कॉन्फ़िगरेशन, पाथ, प्रोवाइडर और परिवेश अनुवाद के लिए तैयार हैं। |
 | [`help`](setup#help) | किसी उप-कमांड के लिए सहायता प्रदर्शित करें। |
+| [`completions`](setup#completions) | शेल कंप्लीशन स्क्रिप्ट को प्रिंट, इंस्टॉल या रिफ्रेश करें। |
 
 <a id="models--languagesmodels"></a>
 ### [मॉडल और भाषाएँ](models)
@@ -86,6 +87,7 @@
 |---------|---------|
 | [`dashboard`](tools#dashboard) (`dash`) | अनुवाद डैशबोर्ड वेब UI लॉन्च करें। |
 | [`glossary-generate`](tools#glossary-generate) | एक खाली `glossary-user.csv` टेम्पलेट लिखें। |
+| [`glossary-review`](tools#glossary-review) | लॉक की गई UI-label चेतावनियों की समीक्षा करें, उन्हें स्वीकार करें, सही करें और वैकल्पिक रूप से मॉडल-चेक करें। |
 
 <a id="synopsis"></a>
 ## सारांश

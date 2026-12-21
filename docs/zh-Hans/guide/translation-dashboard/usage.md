@@ -28,7 +28,7 @@
 <a id="filters"></a>
 ## 筛选器
 
-按时间窗口、提供商、模型、操作 (`translate-docs`、`translate-ui`、`translate-json`、`translate-svg`、`proofread-ui`、`bench-models`)、区域设置和结果（接受与丢弃）进行筛选。
+该页面将 **筛选器** 和 **维护** 分组。按时间窗口、提供商、模型、操作 (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`)、区域设置和结果（已接受与已丢弃）进行筛选，然后按 **应用** 或 **清除**。
 
 时间窗口：
 
@@ -36,7 +36,7 @@
 - `Last 2 months` / `Last 3 months` 从当前日历月减去 1 / 2 个月的第一天的 UTC 00:00 开始。**随时间变化的用量**显示保留的每日行以及每月的一行。
 - `All time` 包括所有每月总计和保留的每日行。
 
-要清除旧用量数据，请在“**删除早于以下时间的条目**”下选择一个时间范围（`> 1 month`、`> 2 months`、`> 3 months`、`> 6 months`、`> 1 year` 或 `all data (clear)`），然后执行“**删除数据**”。该菜单默认值为 `-`，在选择时间范围前，“**删除数据**”处于禁用状态。相同的时间范围也可通过 `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` 获取。日历截止时间会保留当月（`1mo`）或当月及之前月份的数据。
+若要删除旧的使用记录，请使用 **维护**：在 **删除早于以下时间的条目** 下选择一个窗口 (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` 或 `all data (clear)`)，然后点击 **删除数据**。菜单从 `-` 开始，在选择窗口之前，**删除数据** 保持禁用状态。相同的窗口也可作为 `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]` 使用。日历截止日期会保留当前月份 (`1mo`) 或当前月份及之前的月份。
 
 <a id="command-line"></a>
 ## 命令行

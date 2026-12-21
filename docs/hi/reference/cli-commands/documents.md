@@ -12,7 +12,9 @@
 
 `-j`: अधिकतम समानांतर स्थानीय; `-b`: प्रति फ़ाइल अधिकतम समानांतर बैच एपीआई कॉल। `--prompt-format`: बैच वायर फ़ॉर्मेट (`xml` | `json-array` | `json-object`)।
 
-**यह भी देखें:** [कैश व्यवहार और `translate-docs` फ़्लैग](/hi/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [बैच प्रॉम्प्ट फ़ॉर्मेट](/hi/guide/documents/cli-options#batch-prompt-format)
+रन के अंत में, `translate-docs` एक प्रोजेक्ट-व्यापी शब्दावली-समीक्षा सारांश प्रिंट करता है जब किसी भी लॉक-लेबल चेतावनी या सहेजे गए निर्णय पर अभी भी ध्यान देने की आवश्यकता होती है, जिसमें वह स्थिति भी शामिल है जब प्रत्येक फ़ाइल को छोड़ दिया गया था। वे चेतावनियाँ एक अंतिम **Warnings** अनुभाग में दिखाई देती हैं, जो एक से अधिक `docs[]` ब्लॉक चलने पर एक समग्र सारांश तालिका के बाद आता है।
+
+**यह भी देखें:** [कैश व्यवहार और `translate-docs` फ़्लैग](/hi/guide/documents/cli-options#cache-behaviour-and-translate-docs-flags), [बैच प्रॉम्प्ट प्रारूप](/hi/guide/documents/cli-options#batch-prompt-format), [`glossary-review`](tools#glossary-review)
 
 ---
 

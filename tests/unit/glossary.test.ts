@@ -457,6 +457,33 @@ describe("Glossary", () => {
     }
   });
 
+  it("quiet skips the glossary load console lines", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-quiet-"));
+    const user = path.join(dir, "user.csv");
+    fs.writeFileSync(
+      user,
+      `"Original language string","locale","Translation","Force"
+"Save changes","de","Änderungen speichern","true"
+`,
+      "utf8"
+    );
+    const lines: string[] = [];
+    const original = console.log;
+    console.log = (...args: unknown[]) => {
+      lines.push(args.map(String).join(" "));
+    };
+    try {
+      new Glossary(undefined, user, ["de"]);
+      expect(lines.some((line) => line.includes("user glossary overrides"))).toBe(true);
+      lines.length = 0;
+      new Glossary(undefined, user, ["de"], { quiet: true });
+      expect(lines.some((line) => line.includes("user glossary overrides"))).toBe(false);
+    } finally {
+      console.log = original;
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("does not lock a multi-word hint that exists only in the user CSV", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-user-label-"));
     const user = path.join(dir, "user.csv");
@@ -580,7 +607,11 @@ describe("Glossary", () => {
           "pl"
         )
       ).toEqual([]);
-      expect(labelMessages(g, heading, "## Panel nie ma informacji", "pl")).toEqual([
+      expect(labelMessages(g, heading, "## Panel nie ma informacji", "pl")).toEqual([]);
+      expect(
+        labelMessages(g, heading, "## Dashboard shows no data for other users (web)", "pl")
+      ).toEqual(['Glossary label missing: "No data" should include "Brak danych"']);
+      expect(labelMessages(g, "## No data", "## Panel nie ma informacji", "pl")).toEqual([
         'Glossary label missing: "No data" should include "Brak danych"',
       ]);
       expect(labelMessages(g, "or **Detect Language**.", "或**偵測語言**。", "zh-Hant")).toEqual(
@@ -589,6 +620,300 @@ describe("Glossary", () => {
       expect(labelMessages(g, "or **Detect Language**.", "或**其他**。", "zh-Hant")).toEqual([
         'Glossary label missing: "Detect Language" should include "偵測語言"',
       ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("allows a paraphrased heading that no longer contains the English label", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-heading-"));
+    const p = path.join(dir, "strings.json");
+    fs.writeFileSync(
+      p,
+      JSON.stringify({
+        a: {
+          source: "Delete Backup Job",
+          translated: { fr: "Supprimer la tâche de sauvegarde" },
+        },
+        b: {
+          source: "Must Change Password",
+          translated: { fr: "Changement de mot de passe requis" },
+        },
+        c: {
+          source: "Collect Backup Logs",
+          translated: { hi: "बैकअप लॉग एकत्र करें" },
+        },
+      }),
+      "utf8"
+    );
+    try {
+      const g = new Glossary(p, undefined, ["fr", "hi"]);
+      const deleteHeading = "## Delete Backup Job Data {/* #delete-backup-job-data */}";
+      expect(
+        labelMessages(
+          g,
+          deleteHeading,
+          "## Supprimer les données de la tâche de sauvegarde {/* #delete-backup-job-data */}",
+          "fr"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          deleteHeading,
+          "## Delete Backup Job Data {/* #delete-backup-job-data */}",
+          "fr"
+        )
+      ).toEqual([
+        'Glossary label missing: "Delete Backup Job" should include "Supprimer la tâche de sauvegarde"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "## Delete Backup Job {/* #delete-backup-job */}",
+          "## Tâche de sauvegarde {/* #delete-backup-job */}",
+          "fr"
+        )
+      ).toEqual([
+        'Glossary label missing: "Delete Backup Job" should include "Supprimer la tâche de sauvegarde"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "### Check Admin Must Change Password - `/api/auth/admin-must-change-password` {/* #check-admin-must-change-password---apiauthadmin-must-change-password */}",
+          "### Vérifier si l'Administration doit effectuer un Changement de mot de passe - `/api/auth/admin-must-change-password` {/* #check-admin-must-change-password---apiauthadmin-must-change-password */}",
+          "fr"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          "## Steps to Collect Backup Logs {/* #steps-to-collect-backup-logs */}",
+          "## बैकअप लॉग एकत्र करने के चरण {/* #steps-to-collect-backup-logs */}",
+          "hi"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          "## Delete Backup Job Data\n\n## Other heading",
+          "## Delete Backup Job Data",
+          "fr"
+        )
+      ).toEqual([
+        'Glossary label missing: "Delete Backup Job" should include "Supprimer la tâche de sauvegarde"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "## Intro\n\n## Delete Backup Job Data",
+          "## Intro traduite\n\n## Delete Backup Job Data",
+          "fr"
+        )
+      ).toEqual([
+        'Glossary label missing: "Delete Backup Job" should include "Supprimer la tâche de sauvegarde"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "## Delete Backup Job Data\n\nThe button is **Delete Backup Job**.",
+          "## Supprimer les données de la tâche de sauvegarde\n\nThe button is **Delete Backup Job**.",
+          "fr"
+        )
+      ).toEqual([
+        'Glossary label missing: "Delete Backup Job" should include "Supprimer la tâche de sauvegarde"',
+      ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("does not lock a duration sample that is the whole inline-code table cell", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-duration-"));
+    const p = path.join(dir, "strings.json");
+    fs.writeFileSync(
+      p,
+      JSON.stringify({
+        a: { source: "1 day", translated: { es: "1 día" } },
+        b: { source: "1 hour", translated: { es: "1 hora" } },
+        c: { source: "Expected Interval", translated: { es: "Intervalo esperado" } },
+        d: { source: "Last Backup", translated: { es: "Última copia" } },
+      }),
+      "utf8"
+    );
+    try {
+      const g = new Glossary(p, undefined, ["es"]);
+      const dayRow =
+        "|    2     | **Expected Interval**      | The configured backup frequency.                  | `1 day`            |";
+      const hourRow =
+        "|    4     | **Tolerance**              | The configured grace period (extra time allowed). | `1 hour`           |";
+      expect(
+        labelMessages(
+          g,
+          dayRow,
+          "|    2     | **Intervalo esperado**      | La frecuencia de copia de seguridad configurada.                  | `1 day`            |",
+          "es"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          hourRow,
+          "|    4     | **Tolerancia**              | El periodo de gracia configurado (hora adicional permitida). | `1 hour`           |",
+          "es"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          "Set the interval to `1 day`.",
+          "Establezca el intervalo en `1 day`.",
+          "es"
+        )
+      ).toEqual(['Glossary label missing: "1 day" should include "1 día"']);
+      expect(labelMessages(g, "Use **1 day**.", "Use **1 day**.", "es")).toEqual([
+        'Glossary label missing: "1 day" should include "1 día"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "|    3     | **Calculated Next Backup** | `Last Backup` + `Expected Interval`               | `2024-01-02 08:00` |",
+          "|    3     | **Copia de seguridad siguiente calculada** | `Last Backup` + `Expected Interval`               | `2024-01-02 08:00` |",
+          "es"
+        )
+      ).toEqual([
+        'Glossary label missing: "Expected Interval" should include "Intervalo esperado"',
+        'Glossary label missing: "Last Backup" should include "Última copia"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "|    2     | **Expected Interval**      | See [`1 day`](interval.md) | `1 day` |",
+          "|    2     | **Intervalo esperado**      | Ver [`1 day`](interval.md) | `1 day` |",
+          "es"
+        )
+      ).toEqual(['Glossary label missing: "1 day" should include "1 día"']);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps lowercase inline-code field names and mixed-case code labels under review", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-code-case-"));
+    const p = path.join(dir, "strings.json");
+    fs.writeFileSync(
+      p,
+      JSON.stringify({
+        a: { source: "Server Name", translated: { fr: "Nom du serveur" } },
+        b: { source: "Backup Monitoring", translated: { de: "Backup-Überwachung" } },
+        c: { source: "Next run", translated: { de: "Nächster Lauf" } },
+        d: {
+          source: "Set up new server",
+          translated: { hi: "नया सर्वर सेट अप करें" },
+        },
+        e: {
+          source: "Collect backup logs now",
+          translated: { hi: "बैकअप लॉग अभी एकत्र करें" },
+        },
+      }),
+      "utf8"
+    );
+    try {
+      const g = new Glossary(p, undefined, ["fr", "de", "hi"]);
+      expect(
+        labelMessages(
+          g,
+          "- The list of servers will show the `server name` or `server alias (server name)`.",
+          "- La liste des serveurs affichera `server name` ou `server alias (server name)`.",
+          "fr"
+        )
+      ).toEqual(['Glossary label missing: "Server Name" should include "Nom du serveur"']);
+      expect(
+        labelMessages(
+          g,
+          "- **New `Backup monitoring` configuration tab** with Duplicati server-compatible interval settings",
+          "- **Neuer `Backup monitoring` Konfigurationstab** mit intervallbezogenen Einstellungen",
+          "de"
+        )
+      ).toEqual([
+        'Glossary label missing: "Backup Monitoring" should include "Backup-Überwachung"',
+      ]);
+      expect(
+        labelMessages(
+          g,
+          "- **Fixed**: `Next Run` date not being recalculated after collecting backup logs",
+          "- **Behoben**: `Next Run` Datum wird nach dem Sammeln der Backup-Protokolle nicht neu berechnet",
+          "de"
+        )
+      ).toEqual(['Glossary label missing: "Next run" should include "Nächster Lauf"']);
+      expect(
+        labelMessages(
+          g,
+          "click **Set up new server** ... leave **Collect backup logs now** on",
+          "**Set up new server** पर क्लिक करें ... **Collect backup logs now** को चालू रखें",
+          "hi"
+        )
+      ).toEqual([
+        'Glossary label missing: "Collect backup logs now" should include "बैकअप लॉग अभी एकत्र करें"',
+        'Glossary label missing: "Set up new server" should include "नया सर्वर सेट अप करें"',
+      ]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("accepts German uppercase ß as SS without folding Maße and Masse", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-eszett-"));
+    const p = path.join(dir, "strings.json");
+    fs.writeFileSync(
+      p,
+      JSON.stringify({
+        a: { source: "Last Backup Size", translated: { de: "Größe des letzten Backups" } },
+        b: { source: "Measure Mode", translated: { de: "Maße Modus" } },
+      }),
+      "utf8"
+    );
+    try {
+      const g = new Glossary(p, undefined, ["de", "fr"]);
+      const source =
+        "- **LAST BACKUP SIZE**: Size of the source files from the last backup log received.";
+      expect(
+        labelMessages(
+          g,
+          source,
+          "- **GRÖSSE DES LETZTEN BACKUPS**: Größe der Quelldateien aus dem zuletzt empfangenen Backup-Protokoll.",
+          "de"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(
+          g,
+          source,
+          "- **GRÖẞE DES LETZTEN BACKUPS**: Größe der Quelldateien aus dem zuletzt empfangenen Backup-Protokoll.",
+          "de"
+        )
+      ).toEqual([]);
+      expect(
+        labelMessages(g, source, "- **LAST BACKUP SIZE**: Größe der Quelldateien.", "de")
+      ).toEqual([
+        'Glossary label missing: "Last Backup Size" should include "Größe des letzten Backups"',
+      ]);
+      expect(labelMessages(g, "**Measure Mode**", "**Masse Modus**", "de")).toEqual([
+        'Glossary label missing: "Measure Mode" should include "Maße Modus"',
+      ]);
+      expect(labelMessages(g, "**Measure Mode**", "**masse modus**", "de")).toEqual([
+        'Glossary label missing: "Measure Mode" should include "Maße Modus"',
+      ]);
+      expect(
+        glossaryCacheMissErrors(
+          g,
+          "de",
+          source,
+          "- **GRÖSSE DES LETZTEN BACKUPS**: Größe der Quelldateien.",
+          null,
+          true
+        )
+      ).toEqual([]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

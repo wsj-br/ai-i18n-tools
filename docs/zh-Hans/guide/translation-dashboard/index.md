@@ -37,6 +37,7 @@ ai-i18n-tools dashboard
 | 修复 UI 标签 | **UI 字符串** | [UI 字符串和复数](/zh-Hans/guide/translation-dashboard/ui-strings) |
 | 修复复数形式 (`one`、`other`、…) | **UI 复数** | [UI 字符串和复数](/zh-Hans/guide/translation-dashboard/ui-strings) |
 | 锁定 UI 翻译的术语 | **词汇表** | [词汇表](/zh-Hans/guide/translation-dashboard/glossary) |
+| 查看已锁定的 UI 标签警告 | **术语表审查** | [术语表审查](/zh-Hans/guide/translation-dashboard/glossary-review) |
 | 查看缓存覆盖率和模型使用情况 | **统计** | [统计](/zh-Hans/guide/translation-dashboard/statistics) |
 | 查看 API 调用令牌和费用 | **用量与费用** | [用量与费用](/zh-Hans/guide/translation-dashboard/usage) |
 | 选择翻译模型 | **模型** | [模型](/zh-Hans/guide/translation-dashboard/models) |
@@ -49,6 +50,7 @@ ai-i18n-tools dashboard
 | 文档缓存行 | `sync --force-update` 或 `translate-docs --force-update` | — |
 | UI 字符串或复数 | 纯 `sync` 或 `translate-ui` | `--force`（覆盖 `user-edited` 行） |
 | 词汇表行 | 下一个 `translate-ui` 或 `proofread-ui` | — |
+| 术语表审查确认或更正 | `sync` 或 `translate-docs` 以在更正后刷新文档 | 在更正生效时编辑文档缓存行 |
 
 **文档（SQLite 缓存）** — 手动编辑的内容在缓存中标记为模型 `user-edited`。未通过区域设置书写系统检查的编辑（例如 `hi` 的罗马化印地语）会显示警告；确认后仍会保存文本。对未更改的源文件重新运行 `translate-docs` 或 `sync` 将重用缓存的翻译（不调用 LLM）。运行 `sync --force-update` 或 `translate-docs --force-update` 可从缓存刷新磁盘上的 Markdown 文件。使用 `--check-cache` 可重新验证每个区域设置，而无需重写每个文件（包括已确认的错误脚本编辑）。仅在希望绕过缓存并从 LLM 重新翻译（覆盖手动修复）时使用 `--force`。
 
@@ -57,6 +59,6 @@ ai-i18n-tools dashboard
 <a id="tips"></a>
 ## 提示
 
-- **日志链接按钮**（表格行中的 🔗）会将文件:行提示打印到运行 `ai-i18n-tools dashboard` 的**终端**中 — 这对于从浏览器跳转到编辑器非常有用。如果您正在使用基于 VS Code 的 IDE（如 Cursor、Antigravity 等），您可以 `CTRL`-点击终端窗口中的文件:行链接，以在指定行打开文件。
-- **关闭**（选项卡栏的右上角）会正常关闭仪表板服务器。
-- 如果服务器在浏览器选项卡仍打开时停止，则会出现一个覆盖层。重新启动 `ai-i18n-tools dashboard` 以重新连接，或者如果您已完成仪表板操作，则关闭窗口。
+- **日志链接按钮**（表格行中的 🔗）会将文件:行号提示打印到 **终端**，即 `ai-i18n-tools dashboard` 运行的位置 —— 这有助于从浏览器跳转到编辑器。如果您使用的是派生自 VS Code 的 IDE（如 Cursor、Antigravity 等），您可以 `CTRL` 点击终端窗口中的文件:行号链接，以在指定行打开文件。
+- **关闭**（标签栏右上角）可正常关闭仪表板服务器。当有新版本可用时，其旁边的灰色通知会链接到 GitHub 发布页面；运行 `ai-i18n-tools upgrade` 进行安装。页脚显示已安装的版本。请参阅 [更新检查](/zh-Hans/reference/environment-variables#update-check)。
+- 如果服务器在浏览器标签页仍打开时停止，则会出现一个覆盖层。重新启动 `ai-i18n-tools dashboard` 以重新连接，或者如果您已完成仪表板的操作，请关闭窗口。

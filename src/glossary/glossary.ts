@@ -2,6 +2,7 @@ import fs from "fs";
 import { minimatch } from "minimatch";
 import type { GlossaryLabelCheckSkip, GlossaryTerm, GlossaryTermHint } from "../core/types.js";
 import { USER_EDITED_MODEL } from "../core/user-edited-model.js";
+import { parseExplicitHeadingId } from "../markdown/write-heading-ids-core.js";
 import { parseGlossaryCsv } from "./parse-glossary-csv.js";
 import { sanitizePromptSupplementaryText } from "./translation-context.js";
 
@@ -15,6 +16,8 @@ export interface LockedUiLabelIssue {
 
 export interface GlossaryLoadOptions {
   labelCheckSkips?: readonly GlossaryLabelCheckSkip[];
+  /** Skip the "Loaded N ..." console lines. */
+  quiet?: boolean;
 }
 
 /** Locales named in `labelCheckSkips` that are not configured targets (`*` is always known). */
@@ -288,6 +291,161 @@ function includesFold(haystack: string, needle: string): boolean {
   return haystack.toLowerCase().includes(needle.trim().toLowerCase());
 }
 
+function isGermanLocale(locale: string): boolean {
+  const key = locale.trim().toLowerCase();
+  return key === "de" || key.startsWith("de-");
+}
+
+/**
+ * Catalog wording is present, ignoring capitalization. German targets also accept
+ * the uppercase catalog form (`Größe` → `GRÖSSE`, and `ẞ`). Ordinary `ss` is not
+ * treated as `ß`, so `Maße` and `Masse` stay distinct.
+ */
+function includesLockedTranslation(haystack: string, translation: string, locale: string): boolean {
+  if (includesFold(haystack, translation)) {
+    return true;
+  }
+  if (!isGermanLocale(locale)) {
+    return false;
+  }
+  const trimmed = translation.trim();
+  if (!/[ßẞ]/u.test(trimmed)) {
+    return false;
+  }
+  // Match the uppercase catalog spelling in the translated text. Do not fold
+  // ordinary `ss` into `ß`, so lowercase `Maße` and `Masse` stay distinct.
+  const upperSs = trimmed.replace(/ẞ/g, "ß").replace(/ß/g, "SS").toUpperCase();
+  if (haystack.includes(upperSs)) {
+    return true;
+  }
+  return haystack.includes(trimmed.replace(/ß/g, "ẞ").toUpperCase());
+}
+
+const DURATION_SAMPLE_RE = /^\d+\s+(?:second|minute|hour|day|week|month|year)s?$/i;
+
+type AtxHeading = {
+  lineStart: number;
+  lineEnd: number;
+  title: string;
+};
+
+/** Visible ATX title: hashes, closing hashes, and classic/MDX ids removed. */
+function visibleAtxHeadingTitle(line: string): string | undefined {
+  const match = /^(?:\s{0,3})#{1,6}[ \t]+(.*)$/.exec(line);
+  const raw = match?.[1];
+  if (raw === undefined) {
+    return undefined;
+  }
+  const withoutClosing = raw.replace(/[ \t]+#+[ \t]*$/, "");
+  return parseExplicitHeadingId(withoutClosing).text;
+}
+
+function collectAtxHeadings(text: string): AtxHeading[] {
+  const headings: AtxHeading[] = [];
+  let lineStart = 0;
+  while (lineStart <= text.length) {
+    const newline = text.indexOf("\n", lineStart);
+    const lineEnd = newline === -1 ? text.length : newline;
+    const title = visibleAtxHeadingTitle(text.slice(lineStart, lineEnd));
+    if (title !== undefined) {
+      headings.push({ lineStart, lineEnd, title });
+    }
+    if (newline === -1) {
+      break;
+    }
+    lineStart = newline + 1;
+  }
+  return headings;
+}
+
+function headingIndexAt(headings: readonly AtxHeading[], index: number): number {
+  return headings.findIndex((heading) => index >= heading.lineStart && index < heading.lineEnd);
+}
+
+function headingTitleEqualsLabel(title: string, english: string): boolean {
+  const core = title
+    .trim()
+    .replace(/[\p{P}]+$/u, "")
+    .trim();
+  return core.toLowerCase() === english.trim().toLowerCase();
+}
+
+function containsTermFold(haystack: string, english: string): boolean {
+  const haystackLower = haystack.toLowerCase();
+  const needle = english.trim().toLowerCase();
+  if (!needle) {
+    return false;
+  }
+  const caseStable = haystackLower.length === haystack.length;
+  const searchHaystack = caseStable ? haystackLower : haystack;
+  const searchNeedle = caseStable ? needle : english.trim();
+  let index = 0;
+  while ((index = searchHaystack.indexOf(searchNeedle, index)) !== -1) {
+    if (isGlossaryWordBoundary(searchHaystack, index, searchNeedle.length)) {
+      return true;
+    }
+    index++;
+  }
+  return false;
+}
+
+function codeSpanWithTicks(source: string, span: LabelSpan): string {
+  let start = span.start;
+  while (start > 0 && source[start - 1] === "`") {
+    start--;
+  }
+  let end = span.end;
+  while (end < source.length && source[end] === "`") {
+    end++;
+  }
+  return source.slice(start, end);
+}
+
+function pipeTableCellAt(line: string, indexInLine: number): string | undefined {
+  if (!line.includes("|") || indexInLine < 0 || indexInLine > line.length) {
+    return undefined;
+  }
+  let start = 0;
+  for (let i = 0; i <= line.length; i++) {
+    if (i === line.length || line[i] === "|") {
+      if (indexInLine >= start && indexInLine < i) {
+        return line.slice(start, i);
+      }
+      start = i + 1;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * A duration sample such as `1 day` that is the whole inline-code table cell.
+ * Column headers are often missing after table splitting, so the cell shape is
+ * the signal. Bold, prose, formula, and linked citations stay locked.
+ */
+function isDurationSampleTableCell(
+  source: string,
+  index: number,
+  english: string,
+  spans: readonly LabelSpan[]
+): boolean {
+  if (!DURATION_SAMPLE_RE.test(english.trim())) {
+    return false;
+  }
+  if (!spanIsExactLabel(spans, source, index, english)) {
+    return false;
+  }
+  const end = index + english.length;
+  const span = spans.find((item) => index >= item.start && end <= item.end);
+  if (!span) {
+    return false;
+  }
+  const lineStart = source.lastIndexOf("\n", span.start - 1) + 1;
+  const newline = source.indexOf("\n", span.start);
+  const lineEnd = newline === -1 ? source.length : newline;
+  const cell = pipeTableCellAt(source.slice(lineStart, lineEnd), span.start - lineStart);
+  return cell !== undefined && cell.trim() === codeSpanWithTicks(source, span);
+}
+
 /** Content words, ignoring closed function words such as "in" and "to". */
 function contentWordCount(english: string): number {
   let count = 0;
@@ -403,13 +561,12 @@ function isAtxHeadingSpan(source: string, index: number, length: number): boolea
 }
 
 /**
- * The match cites a UI label: a heading, a bold or inline-code span whose text is that
- * label, or a line that is only the label. A longer bold phrase that contains the term
- * is prose. Title case inside a sentence is prose. Hindi and similar languages inflect it
- * (`Cursor account` → `कर्सर खाते`), so that occurrence stays a hint.
+ * Strict citation: the whole heading is the label, a bold or inline-code span whose
+ * text is that label, or a line that is only the label. A longer heading that merely
+ * contains the term is handled separately. A longer bold phrase is prose.
  * `index` is into `source` only when `source.toLowerCase()` has the same length.
  */
-function isLabelCitation(
+function isStrictLabelCitation(
   source: string,
   index: number,
   english: string,
@@ -419,12 +576,37 @@ function isLabelCitation(
   if (span.toLowerCase() !== english.toLowerCase()) {
     return false;
   }
-  return (
-    isAtxHeadingSpan(source, index, english.length) ||
+  if (
     spanIsExactLabel(spans.bold, source, index, english) ||
     spanIsExactLabel(spans.code, source, index, english) ||
     isStandaloneLabel(source, index, english.length)
-  );
+  ) {
+    return true;
+  }
+  if (!isAtxHeadingSpan(source, index, english.length)) {
+    return false;
+  }
+  const lineStart = source.lastIndexOf("\n", index - 1) + 1;
+  const newline = source.indexOf("\n", index);
+  const lineEnd = newline === -1 ? source.length : newline;
+  const title = visibleAtxHeadingTitle(source.slice(lineStart, lineEnd));
+  return title !== undefined && headingTitleEqualsLabel(title, english);
+}
+
+function isPartialHeadingMention(
+  source: string,
+  index: number,
+  english: string,
+  spans: { bold: LabelSpan[]; code: LabelSpan[] }
+): boolean {
+  const span = source.slice(index, index + english.length);
+  if (span.toLowerCase() !== english.toLowerCase()) {
+    return false;
+  }
+  if (!isAtxHeadingSpan(source, index, english.length)) {
+    return false;
+  }
+  return !isStrictLabelCitation(source, index, english, spans);
 }
 
 function isLockedUiLabel(term: GlossaryTerm, translation: string): boolean {
@@ -455,6 +637,7 @@ export class Glossary {
   /** Terms whose key was first added when merging the user glossary CSV. */
   private readonly _userGlossaryTermCount: number;
   private readonly labelCheckSkips: readonly GlossaryLabelCheckSkip[];
+  private readonly quiet: boolean;
 
   constructor(
     glossaryUiPath: string | string[] | undefined,
@@ -463,6 +646,7 @@ export class Glossary {
     options?: GlossaryLoadOptions
   ) {
     this.labelCheckSkips = options?.labelCheckSkips ?? [];
+    this.quiet = options?.quiet === true;
     const uiPaths = (Array.isArray(glossaryUiPath) ? glossaryUiPath : [glossaryUiPath]).filter(
       (item): item is string => typeof item === "string" && item.trim().length > 0
     );
@@ -573,7 +757,9 @@ export class Glossary {
       });
       count++;
     }
-    console.log(`✓ Loaded ${count} glossary terms from strings.json (UI)`);
+    if (!this.quiet) {
+      console.log(`✓ Loaded ${count} glossary terms from strings.json (UI)`);
+    }
   }
 
   private loadUiCsv(filepath: string): void {
@@ -604,7 +790,9 @@ export class Glossary {
       }
       this.terms.set(english.toLowerCase(), term);
     }
-    console.log(`✓ Loaded ${this.terms.size} glossary terms from UI CSV`);
+    if (!this.quiet) {
+      console.log(`✓ Loaded ${this.terms.size} glossary terms from UI CSV`);
+    }
   }
 
   /**
@@ -694,7 +882,7 @@ export class Glossary {
       userOverrideRowCount++;
     }
 
-    if (userOverrideRowCount > 0) {
+    if (userOverrideRowCount > 0 && !this.quiet) {
       console.log(`✓ Loaded ${userOverrideRowCount} user glossary overrides`);
     }
   }
@@ -872,12 +1060,15 @@ export class Glossary {
 
   /**
    * Cited UI labels (catalog or seeded prefix, 2–5 words) whose translation is
-   * absent from `translated`, ignoring capitalization. A citation is a heading, a
-   * bold or inline-code span whose text is that label, or a line that is only that
-   * label. A longer bold phrase that contains the term is prose. Title case inside a
-   * sentence is prose and may inflect. A single-content-word label such as "Sign in"
-   * is not locked. Single-word hints and user-CSV-only rows are not locked.
-   * `relPath` selects file-scoped `labelCheckSkips`.
+   * absent from `translated`, ignoring capitalization. A strict citation is a
+   * heading that is the label, a bold or inline-code span whose text is that
+   * label, or a line that is only that label. A longer heading that contains the
+   * term warns only when the English phrase is still in the paired translated
+   * heading. A duration sample that is the whole inline-code table cell stays a
+   * hint. A longer bold phrase that contains the term is prose. Title case inside
+   * a sentence is prose and may inflect. A single-content-word label such as
+   * "Sign in" is not locked. Single-word hints and user-CSV-only rows are not
+   * locked. `relPath` selects file-scoped `labelCheckSkips`.
    */
   missingLockedUiLabels(
     source: string,
@@ -889,6 +1080,9 @@ export class Glossary {
     const textLower = source.toLowerCase();
     const caseStable = textLower.length === source.length;
     const spans = caseStable ? scanMarkdownLabelSpans(source) : { bold: [], code: [] };
+    const sourceHeadings = collectAtxHeadings(source);
+    const translatedHeadings = collectAtxHeadings(translated);
+    const headingsAligned = sourceHeadings.length === translatedHeadings.length;
     const sortedTerms = Array.from(this.terms.entries()).sort((a, b) => b[0].length - a[0].length);
     const matchedPositions = new Set<number>();
 
@@ -906,7 +1100,8 @@ export class Glossary {
       if (this.labelCheckSkipped(term.english, locale, relPath)) {
         continue;
       }
-      let cited = false;
+      let strictCited = false;
+      const partialHeadingIndexes: number[] = [];
       let index = 0;
       const haystack = caseStable ? textLower : source;
       const needle = caseStable ? termLower : term.english;
@@ -921,16 +1116,42 @@ export class Glossary {
           continue;
         }
         positions.forEach((pos) => matchedPositions.add(pos));
-        if (
-          caseStable
-            ? isLabelCitation(source, index, term.english, spans)
-            : source.slice(index, index + term.english.length) === term.english
-        ) {
-          cited = true;
+        if (caseStable && isDurationSampleTableCell(source, index, term.english, spans.code)) {
+          index += needle.length;
+          continue;
+        }
+        if (caseStable) {
+          if (isStrictLabelCitation(source, index, term.english, spans)) {
+            strictCited = true;
+          } else if (isPartialHeadingMention(source, index, term.english, spans)) {
+            partialHeadingIndexes.push(index);
+          }
+        } else if (source.slice(index, index + term.english.length) === term.english) {
+          strictCited = true;
         }
         index += needle.length;
       }
-      if (cited && !includesFold(translated, translation)) {
+      const catalogMissing = !includesLockedTranslation(translated, translation, locale);
+      let missing = strictCited && catalogMissing;
+      if (!missing && partialHeadingIndexes.length > 0) {
+        if (!headingsAligned) {
+          missing = catalogMissing;
+        } else {
+          missing = partialHeadingIndexes.some((matchIndex) => {
+            const headingOrder = headingIndexAt(sourceHeadings, matchIndex);
+            const translatedHeading =
+              headingOrder === -1 ? undefined : translatedHeadings[headingOrder];
+            if (!translatedHeading) {
+              return catalogMissing;
+            }
+            return (
+              containsTermFold(translatedHeading.title, term.english) &&
+              !includesLockedTranslation(translatedHeading.title, translation, locale)
+            );
+          });
+        }
+      }
+      if (missing) {
         errors.push({
           term: term.english,
           translation,
@@ -1011,18 +1232,17 @@ export function glossaryCacheMissErrors(
   cachedText: string,
   model: string | null,
   checkLockedLabels: boolean,
-  relPath?: string
+  relPath?: string,
+  filterLabelIssues?: (issues: LockedUiLabelIssue[]) => LockedUiLabelIssue[]
 ): string[] {
   if (model === USER_EDITED_MODEL) {
     return [];
   }
   const errors = glossary.missingForcedTranslations(source, cachedText, locale);
   if (checkLockedLabels) {
-    errors.push(
-      ...glossary
-        .missingLockedUiLabels(source, cachedText, locale, relPath)
-        .map((issue) => issue.message)
-    );
+    const issues = glossary.missingLockedUiLabels(source, cachedText, locale, relPath);
+    const kept = filterLabelIssues ? filterLabelIssues(issues) : issues;
+    errors.push(...kept.map((issue) => issue.message));
   }
   return errors;
 }

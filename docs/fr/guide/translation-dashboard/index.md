@@ -37,6 +37,7 @@ L'en-tête et le titre de l'onglet du navigateur affichent le dossier du projet 
 | Corriger une étiquette d'interface utilisateur | **Chaînes d'interface utilisateur** | [Chaînes et pluriels d'interface utilisateur](/fr/guide/translation-dashboard/ui-strings) |
 | Corriger une forme plurielle (`one`, `other`, …) | **Pluriels d'interface utilisateur** | [Chaînes et pluriels d'interface utilisateur](/fr/guide/translation-dashboard/ui-strings) |
 | Verrouiller la terminologie pour la traduction de l'interface utilisateur | **Glossaire** | [Glossaire](/fr/guide/translation-dashboard/glossary) |
+| Examiner les avertissements de l'interface utilisateur verrouillée | **Révision du glossaire** | [Révision du glossaire](/fr/guide/translation-dashboard/glossary-review) |
 | Voir la couverture du cache et l'utilisation du modèle | **Statistiques** | [Statistiques](/fr/guide/translation-dashboard/statistics) |
 | Voir les jetons et le coût des appels d'API | **Utilisation et coûts** | [Utilisation et coûts](/fr/guide/translation-dashboard/usage) |
 | Choisir les modèles de traduction | **Modèles** | [Modèles](/fr/guide/translation-dashboard/models) |
@@ -49,6 +50,7 @@ L'en-tête et le titre de l'onglet du navigateur affichent le dossier du projet 
 | Ligne du cache de documentation | `sync --force-update` ou `translate-docs --force-update` | — |
 | Chaîne ou pluriel d'interface utilisateur | `sync` ou `translate-ui` simple | `--force` (écrase les lignes `user-edited`) |
 | Ligne du glossaire | prochain `translate-ui` ou `proofread-ui` | — |
+| Accusé de réception ou correction de la révision du glossaire | `sync` ou `translate-docs` pour actualiser les documents après une correction | Modification de la ligne de cache de la documentation pendant qu'une correction est active |
 
 **Documentation (cache SQLite)** — Les modifications manuelles sont marquées avec le modèle `user-edited` dans le cache. Les modifications qui échouent à la vérification du système d'écriture de la locale (par exemple, le hindi romanisé pour `hi`) affichent un avertissement ; la confirmation enregistre tout de même le texte. L'exécution de `translate-docs` ou `sync` sur une source inchangée réutilise la traduction mise en cache (aucun appel LLM). Exécutez `sync --force-update` ou `translate-docs --force-update` pour actualiser le markdown sur disque à partir du cache. Utilisez `--check-cache` pour revalider chaque locale sans réécrire chaque fichier (y compris les modifications confirmées avec un script incorrect). Utilisez `--force` uniquement si vous souhaitez contourner le cache et retraduire depuis le LLM (en écrasant les corrections manuelles).
 
@@ -57,6 +59,6 @@ L'en-tête et le titre de l'onglet du navigateur affichent le dossier du projet 
 <a id="tips"></a>
 ## Conseils
 
-- Les **boutons de lien de journal** (🔗 dans les lignes de tableau) affichent des indications fichier:ligne dans le **terminal** où `ai-i18n-tools dashboard` est en cours d'exécution — utile pour passer du navigateur à votre éditeur. Si vous utilisez un IDE dérivé de VS Code (comme Cursor, Antigravity, ...), vous pouvez cliquer sur le lien fichier:ligne dans la fenêtre du Terminal avec `CTRL` pour ouvrir le fichier à la ligne indiquée.
-- Le bouton **Fermer** (en haut à droite de la barre d'onglets) arrête le serveur du tableau de bord de manière élégante.
+- Les **boutons de lien de journal** (🔗 dans les lignes du tableau) affichent des indications fichier:ligne dans le **terminal** où `ai-i18n-tools dashboard` est en cours d'exécution — utile pour passer du navigateur à votre éditeur. Si vous utilisez un IDE dérivé de VS Code (comme Cursor, Antigravity, ...), vous pouvez effectuer un `CTRL`-clic sur le lien fichier:ligne dans la fenêtre du Terminal pour ouvrir le fichier à la ligne indiquée.
+- **Fermer** (en haut à droite de la barre d'onglets) arrête le serveur du tableau de bord proprement. Lorsqu'une version plus récente est disponible, une notification grise à côté indique un lien vers la page des versions GitHub ; exécutez `ai-i18n-tools upgrade` pour l'installer. Le pied de page affiche la version installée. Voir [Vérification de mise à jour](/fr/reference/environment-variables#update-check).
 - Si le serveur s'arrête alors que l'onglet du navigateur est toujours ouvert, une superposition apparaît. Redémarrez `ai-i18n-tools dashboard` pour vous reconnecter, ou fermez la fenêtre si vous avez terminé avec le tableau de bord.

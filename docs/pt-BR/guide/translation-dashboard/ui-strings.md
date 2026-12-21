@@ -1,14 +1,16 @@
 <a id="ui-strings--plurals"></a>
 # Strings e plurais da UI
 
-As abas **UI strings** e **UI plurals** editam linhas no seu catálogo `strings.json`. As alterações no Dashboard são gravadas diretamente nesse arquivo — não no cache de documentação do SQLite.
+As abas **Strings de UI** e **Plurais de UI** editam linhas no seu catálogo `strings.json`. As alterações no painel são gravadas diretamente nesse arquivo — não no cache de documentação do SQLite.
 
 Use essas abas quando um rótulo de UI ou forma plural precisar de uma correção manual após `translate-ui` ou `sync`.
 
 <a id="ui-strings-tab"></a>
-## Aba UI strings
+## Aba Strings de UI
 
 Lista entradas não plurais de `strings.json` — uma linha por ID de string e localidade.
+
+Quando mais de um catálogo estiver disponível, um cartão **Catalog** aparece acima de **Filters**. O cartão **Filters** contém os campos rotulados, **Apply filters**, **Clear** e **Delete filtered**. Pressione **Apply filters**, **Enter** ou **Clear**.
 
 <a id="filters"></a>
 ### Filtros
@@ -45,7 +47,7 @@ O controle 🔗 imprime as localizações de arquivo:linha de origem do array `l
 <a id="ui-plurals-tab"></a>
 ## Aba UI plurals
 
-Lista entradas de grupo plural (`"plural": true` em `strings.json`). Cada linha mostra as formas cardinais de um local (`one`, `other` e formas específicas do local).
+Lista entradas de grupo plural (`"plural": true` em `strings.json`). Cada linha mostra as formas cardinais de uma localidade (`one`, `other` e formas específicas da localidade). Os mesmos cartões **Catalog** e **Filters** aparecem como na guia Strings de UI.
 
 <a id="filters-1"></a>
 ### Filtros

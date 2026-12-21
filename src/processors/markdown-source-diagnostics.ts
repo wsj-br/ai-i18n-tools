@@ -206,7 +206,7 @@ function collectStrongOutsideLinkIssues(text: string): MarkdownSourceIssue[] {
               issues.push({
                 code: MARKDOWN_SOURCE_ISSUE_CODES.STRONG_OUTSIDE_LINK,
                 message:
-                  "Do not wrap a markdown link with ** or __ outside the brackets. Use a plain [text](url) link, or put bold inside the link text only.",
+                  "Do not wrap a markdown link with ** or __ outside the brackets. Use a plain [text](url) link, or put the ** inside the []: [**text**](url).",
                 line1: line1FromOffset(text, i),
               });
               i = right.endExclusive;

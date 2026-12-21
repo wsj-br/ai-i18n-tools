@@ -28,7 +28,7 @@ Las llamadas nuevas almacenan esa cantidad en la fila `api_calls`. Las filas má
 <a id="filters"></a>
 ## Filtros
 
-Filtre por ventana de tiempo, proveedor, modelo, operación (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), configuración regional y resultado (aceptado vs. descartado).
+La página agrupa **Filters** y **Maintenance**. Filtre por intervalo de tiempo, proveedor, modelo, operación (`translate-docs`, `translate-ui`, `translate-json`, `translate-svg`, `proofread-ui`, `bench-models`), configuración regional y resultado (aceptado frente a descartado), y luego presione **Apply** o **Clear**.
 
 Ventanas de tiempo:
 
@@ -36,7 +36,7 @@ Ventanas de tiempo:
 - `Last 2 months` / `Last 3 months` comienzan a las 00:00 UTC del primer día del mes natural actual menos 1 / 2 meses. **Uso a lo largo del tiempo** muestra las filas diarias retenidas más una fila por mes.
 - `All time` incluye cada total mensual y las filas diarias retenidas.
 
-Para eliminar el uso antiguo, elija un período en **Eliminar entradas anteriores a** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` o `all data (clear)`) y luego **Eliminar datos**. El menú comienza en `-`, lo que deja **Eliminar datos** deshabilitado hasta que se elige un período. Los mismos períodos están disponibles como `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Los límites de calendario conservan el mes actual (`1mo`) o el mes actual más los meses anteriores.
+Para eliminar el uso antiguo, utilice **Maintenance**: elija un intervalo en **Delete entries older than** (`> 1 month`, `> 2 months`, `> 3 months`, `> 6 months`, `> 1 year` o `all data (clear)`) y luego **Delete data**. El menú comienza en `-`, lo que deja **Delete data** deshabilitado hasta que se elija un intervalo. Los mismos intervalos están disponibles como `ai-i18n-tools usage --clear [--older-than 1mo|2mo|3mo|6mo|1y|all]`. Los límites del calendario mantienen el mes actual (`1mo`) o el mes actual más los meses anteriores.
 
 <a id="command-line"></a>
 ## Línea de comandos

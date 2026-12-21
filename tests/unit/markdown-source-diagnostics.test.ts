@@ -63,6 +63,9 @@ describe("collectMarkdownSourceIssues", () => {
       segmentStartLine: 1,
     });
     expect(bad.some((i) => i.code === MARKDOWN_SOURCE_ISSUE_CODES.STRONG_OUTSIDE_LINK)).toBe(true);
+    expect(
+      bad.find((i) => i.code === MARKDOWN_SOURCE_ISSUE_CODES.STRONG_OUTSIDE_LINK)?.message
+    ).toContain("[**text**](url)");
 
     const ok = collectMarkdownSourceIssues("See [**home**](https://example.com).", {
       segmentStartLine: 1,
