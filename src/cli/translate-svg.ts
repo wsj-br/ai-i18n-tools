@@ -39,11 +39,18 @@ import {
   printModelsTryInOrder,
   printTranslationModelSummary,
   localeModelRowsForRun,
+  printDetail,
+  printHeading,
+  printRunHeader,
 } from "./format.js";
 import { printTranslationRunSummary, recordTranslateTotals } from "./translate-summary.js";
 import { safeResolveActiveProvider, localeModelsMapForProvider } from "../core/llm-providers.js";
 import { t } from "../i18n/index.js";
-import { getProgressSession, ttyProgressActive } from "./progress-display.js";
+import {
+  getProgressSession,
+  phaseResultFromTotals,
+  ttyProgressActive,
+} from "./progress-display.js";
 
 function filterIgnored(files: string[], cwd: string): string[] {
   const ig = loadTranslateIgnore(".translate-ignore", cwd);
@@ -63,7 +70,9 @@ export async function runTranslateSvg(
   assertSvgCommandConfig(config);
   const svg = config.svg!;
   const roots = svg.sourcePath;
-  const files = filterIgnored(collectFilesByExtension(roots, [".svg"], opts.cwd), opts.cwd);
+  const files = filterIgnored(collectFilesByExtension(roots, [".svg"], opts.cwd), opts.cwd).filter(
+    (rel) => matchesPathFilter(rel, opts.pathFilter)
+  );
 
   const cache: TranslationCache | null = opts.noCache
     ? null
@@ -97,9 +106,9 @@ function printTranslateSvgSummary(
     console.log("");
   }
   printTranslationRunSummary(opts, sum, wallElapsedMs, outcome, {
-    success: t("✅ SVG translation complete!"),
+    success: t("SVG translation complete"),
     interrupted: t(
-      "⚠️  SVG translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+      "SVG translation interrupted; partial summary (tokens and cost reflect API work completed before the interrupt)."
     ),
   });
 }
@@ -136,15 +145,16 @@ async function runTranslateSvgBody(
   );
   const displayProvider = safeResolveActiveProvider(config);
 
-  console.log(
-    chalk.gray(
-      "\n\n___SVG Translation_______________________________________________________________________________________\n\n"
-    ) +
-      chalk.bold(
-        `\n${t("🌐 Translating {{count}} SVG files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`
-      )
-  );
+  if (!getProgressSession()) {
+    printHeading(
+      `${t("Translating {{count}} SVG files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}`
+    );
+  }
   if (!opts.suppressRunHeader) {
+    printRunHeader({
+      command: t("translate-svg"),
+      dryRun: Boolean(opts.dryRun),
+    });
     printTranslationModelSummary({
       resolvedModels: displayModels,
       provider: displayProvider,
@@ -153,16 +163,11 @@ async function runTranslateSvgBody(
           ? localeModelRowsForRun(localeModelsMapForProvider(config, displayProvider), locales)
           : undefined,
     });
-    console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+    printDetail(t("Glossary terms:"), `${glossary.size}`);
   }
-  console.log(
-    chalk.cyan(`${t("SVG output:")} `) + chalk.magenta(`${path.resolve(opts.cwd, svg.outputDir)}`)
-  );
+  printDetail(t("SVG output:"), path.resolve(opts.cwd, svg.outputDir));
   if (!opts.suppressRunHeader && opts.logPath) {
-    console.log(chalk.cyan(`${t("Output log:")} `) + chalk.magenta(opts.logPath));
-  }
-  if (!opts.suppressRunHeader && opts.dryRun) {
-    console.log(chalk.yellow(`\n${t("⚠️  Dry run mode - no changes will be made")}`));
+    printDetail(t("Output log:"), opts.logPath);
   }
   console.log("");
 
@@ -173,17 +178,15 @@ async function runTranslateSvgBody(
   );
 
   if (!opts.suppressRunHeader) {
-    console.log(chalk.cyan(`${t("Locale concurrency:")} `) + chalk.magenta(`${localeConcurrency}`));
-    console.log(
-      chalk.cyan(`${t("Parallel API calls per file:")} `) +
-        chalk.magenta(`${batchConcurrencyEffective}`)
-    );
+    printDetail(t("Locale concurrency:"), `${localeConcurrency}`);
+    printDetail(t("Parallel API calls per file:"), `${batchConcurrencyEffective}`);
     console.log("");
   }
 
-  getProgressSession()?.beginPhase(t("SVG translation"), {
+  getProgressSession()?.beginPhase(t("SVG"), {
+    id: "svg",
     total: totalFileCount * locales.length,
-    unit: t("files"),
+    unit: t("targets"),
   });
 
   const wallStart = Date.now();
@@ -266,7 +269,7 @@ async function runTranslateSvgBody(
       const under = relPathUnderSvgSource(rel, roots);
       if (!under) {
         console.warn(
-          chalk.yellow(t("⚠️  Skip (not under svg.sourcePath): {{path}}", { path: rel }))
+          chalk.yellow(t("Warning: Skip (not under svg.sourcePath): {{path}}", { path: rel }))
         );
         continue;
       }
@@ -328,10 +331,9 @@ async function runTranslateSvgBody(
     );
 
     getProgressSession()?.endPhase(
-      t("{{count}} files, {{time}}", {
-        plurals: true,
-        count: liveSum.filesProcessed ?? 0,
-        time: formatElapsedMmSs(Date.now() - wallStart),
+      phaseResultFromTotals(liveSum, {
+        dryRun: Boolean(opts.dryRun),
+        total: totalFileCount * locales.length,
       })
     );
     printTranslateSvgSummary(
@@ -345,7 +347,7 @@ async function runTranslateSvgBody(
     return liveSum;
   } catch (e) {
     if (isRunInterruptedError(e) || runOpts.abortSignal?.aborted) {
-      getProgressSession()?.endPhase(t("interrupted"));
+      getProgressSession()?.interruptPhase();
       printTranslateSvgSummary(
         opts,
         liveSum,

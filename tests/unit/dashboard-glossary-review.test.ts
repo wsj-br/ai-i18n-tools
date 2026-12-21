@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const html = readFileSync("src/dashboard-app/index.html", "utf8");
 const script = readFileSync("src/dashboard-app/app.js", "utf8");
-const pageLoadingMessage = "Loading glossary review…";
 const reviewLoadingMessage = "Calling the model, please wait for the response…";
 
 const reviewPayload = {
@@ -92,41 +91,40 @@ function boot(handlers: {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval"] });
   document.documentElement.lang = "en-GB";
   document.body.innerHTML = new DOMParser().parseFromString(html, "text/html").body.innerHTML;
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string, init?: RequestInit) => {
-      const path = url.split("?")[0];
-      switch (path) {
-        case "/api/ui-i18n":
-          return Response.json({ locale: "en-GB", bundle: {} });
-        case "/api/model-suggestions":
-          return handlers.suggestions ? handlers.suggestions() : Response.json(suggestions);
-        case "/api/glossary-review":
-          return handlers.review ? handlers.review(url) : Response.json(reviewPayload);
-        case "/api/glossary-review/check":
-          return handlers.check
-            ? handlers.check(init?.body ? JSON.parse(String(init.body)) : {})
-            : Response.json({ reviews: [] });
-        case "/api/glossary-review/fix":
-          return handlers.fix
-            ? handlers.fix(init?.body ? JSON.parse(String(init.body)) : {})
-            : Response.json({ ok: true });
-        case "/api/glossary-review/retranslate":
-          return handlers.retranslate
-            ? handlers.retranslate(init?.body ? JSON.parse(String(init.body)) : {})
-            : Response.json({ ok: true, text: "Speichern", model: "google/gemma-4-31b-it" });
-        case "/api/glossary-review/audit":
-          return handlers.audit
-            ? handlers.audit()
-            : Response.json({ complete: true, findings: [], missingFiles: [] });
-        case "/api/locales":
-          return Response.json({ sourceLocale: "en-GB", locales: ["de", "fr"] });
-        default:
-          return Response.json({ rows: [], total: 0, filepaths: [], locales: [], models: [] });
-      }
-    })
-  );
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+    const path = url.split("?")[0];
+    switch (path) {
+      case "/api/ui-i18n":
+        return Response.json({ locale: "en-GB", bundle: {} });
+      case "/api/model-suggestions":
+        return handlers.suggestions ? handlers.suggestions() : Response.json(suggestions);
+      case "/api/glossary-review":
+        return handlers.review ? handlers.review(url) : Response.json(reviewPayload);
+      case "/api/glossary-review/check":
+        return handlers.check
+          ? handlers.check(init?.body ? JSON.parse(String(init.body)) : {})
+          : Response.json({ reviews: [] });
+      case "/api/glossary-review/fix":
+        return handlers.fix
+          ? handlers.fix(init?.body ? JSON.parse(String(init.body)) : {})
+          : Response.json({ ok: true });
+      case "/api/glossary-review/retranslate":
+        return handlers.retranslate
+          ? handlers.retranslate(init?.body ? JSON.parse(String(init.body)) : {})
+          : Response.json({ ok: true, text: "Speichern", model: "google/gemma-4-31b-it" });
+      case "/api/glossary-review/audit":
+        return handlers.audit
+          ? handlers.audit()
+          : Response.json({ complete: true, findings: [], missingFiles: [] });
+      case "/api/locales":
+        return Response.json({ sourceLocale: "en-GB", locales: ["de", "fr"] });
+      default:
+        return Response.json({ rows: [], total: 0, filepaths: [], locales: [], models: [] });
+    }
+  });
+  vi.stubGlobal("fetch", fetchMock);
   window.eval(script);
+  return fetchMock;
 }
 
 function element(id: string) {
@@ -144,22 +142,30 @@ describe("dashboard Glossary Review page", () => {
     vi.restoreAllMocks();
   });
 
-  it("locks the page while model suggestions load and defaults to the first configured model", async () => {
+  it("opens the review before model suggestions finish, then fills ranked models", async () => {
     const request = deferred<Response>();
-    boot({ suggestions: () => request.promise });
+    const fetchMock = boot({ suggestions: () => request.promise });
     openTab("glossary-review");
-    expect(element("gr-loading").textContent).toBe(pageLoadingMessage);
-    expect(element("gr-body").hasAttribute("inert")).toBe(true);
-    expect(element("panel-glossary-review").getAttribute("aria-busy")).toBe("true");
-
-    request.resolve(Response.json(suggestions));
-    await vi.waitFor(() => expect(element("gr-model").querySelectorAll("option").length).toBe(2));
+    await vi.waitFor(() => expect(element("gr-list").textContent).toContain("issue-a"));
+    expect(fetchMock.mock.calls.map((call) => String(call[0]))).toContain(
+      "/api/model-suggestions?priority=quality&list=cache"
+    );
     expect(element("gr-loading").textContent).toBe("");
     expect(element("gr-body").hasAttribute("inert")).toBe(false);
+    expect(element("panel-glossary-review").getAttribute("aria-busy")).toBe("false");
     expect((element("gr-model") as HTMLSelectElement).value).toBe(
       "google/gemini-3.1-flash-lite-preview"
     );
-    expect(element("gr-model").textContent).toContain("google/gemma-4-31b-it ($0.25/95.4)");
+    expect(element("gr-model").textContent).not.toContain("$0.25/95.4");
+
+    request.resolve(Response.json(suggestions));
+    await vi.waitFor(() =>
+      expect(element("gr-model").textContent).toContain("google/gemma-4-31b-it ($0.25/95.4)")
+    );
+    expect(element("gr-loading").textContent).toBe("");
+    expect((element("gr-model") as HTMLSelectElement).value).toBe(
+      "google/gemini-3.1-flash-lite-preview"
+    );
   });
 
   it("applies the view filter immediately and opens the help modal", async () => {

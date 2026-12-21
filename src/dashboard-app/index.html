@@ -915,10 +915,13 @@
           <div id="gr-body">
           <p class="hint gr-hint">
             <span data-i18n>
-              Review locked UI-label warnings.               Acknowledge a false positive, or edit a validated
-              correction for one document segment. These actions do not create glossary.labelCheckSkips
-              rules. If you cannot read every target language, ask a model to classify the open
-              warnings.
+              During translate-docs or sync, a cited UI label of two to five words must appear in the
+              translation as the glossary's catalog wording. A cited label is a whole bold or
+              inline-code span, a heading that is the label, or a line that is only that label. Open
+              warnings are segments that still miss that wording after every configured model.
+              Acknowledge a false positive, or edit a validated correction for one document segment.
+              These actions do not create glossary.labelCheckSkips rules. If you cannot read every
+              target language, ask a model to classify the open warnings.
             </span>
             <button
               type="button"
@@ -1514,6 +1517,19 @@
       <div class="modal modal-wide gr-help-modal">
         <h2 id="gr-help-title" data-i18n>How to use Glossary Review</h2>
         <div class="gr-help-body">
+          <h3 data-i18n>What is checked</h3>
+          <p data-i18n>
+            During translate-docs or sync, a cited UI label of two to five words must appear in the
+            translation as the glossary's catalog wording. A cited label is a whole bold or
+            inline-code span, a heading that is the label, or a line that is only that label. The
+            match is case-insensitive and looks for the catalog phrase as a substring. German also
+            accepts the uppercase catalog spelling.
+          </p>
+          <p data-i18n>
+            If every configured model still misses that wording, the segment is written and cached
+            anyway, with a glossary-label warning. The exit code stays 0. Those open warnings are
+            the backlog this page reviews.
+          </p>
           <p data-i18n>
             This page lists locked UI-label warnings for the whole project, including files the last
             translation run skipped. Use it to silence a false positive or to save approved wording

@@ -251,7 +251,7 @@ export async function runBenchModels(
         const durationMs = Date.now() - start;
         console.log(
           chalk.gray(
-            t("✔ {{model}} ({{time}})", { model: modelId, time: formatDurationMs(durationMs) })
+            t("{{model}} ({{time}})", { model: modelId, time: formatDurationMs(durationMs) })
           )
         );
         return {

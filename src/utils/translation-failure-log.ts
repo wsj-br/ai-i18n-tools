@@ -80,7 +80,7 @@ export interface TranslationDetailLogOpts {
 
 /**
  * Filename: `{iso}-FAILED-TRANSLATION_{document}_{ms}.log` (or DEBUG-) under `cacheDirAbs`.
- * Returns absolute path; callers print `📝 Failure log: …`.
+ * Returns absolute path; callers print `Failure log: …`.
  */
 export function writeTranslationDetailLog(
   opts: TranslationDetailLogOpts,
@@ -137,7 +137,7 @@ export function writeTranslationDetailLog(
   } catch (e) {
     console.warn(
       chalk.yellow(
-        t("  ⚠️  Could not write translation {{mode}} log: {{error}}", {
+        t("  Warning: Could not write translation {{mode}} log: {{error}}", {
           mode,
           error: String(e),
         })
@@ -159,5 +159,5 @@ export function warnTranslationFailureLogPath(logPath: string | undefined): void
   if (!logPath) {
     return;
   }
-  console.warn(chalk.gray(t("  📝 Failure log: {{path}}", { path: logPath })));
+  console.warn(chalk.gray(t("  Failure log: {{path}}", { path: logPath })));
 }

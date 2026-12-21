@@ -231,7 +231,7 @@ export async function runCheckModels(
     console.log(
       chalk.yellow(
         t("\n  Run {{command}} to see the available models.", {
-          command: chalk.cyan(listModelsCommand),
+          command: listModelsCommand,
         })
       )
     );
@@ -282,7 +282,7 @@ export async function runCheckModels(
     }
     const showPricing = ok.some(({ entry }) => catalogUsdPerMillionDisplay(entry) !== undefined);
     console.log(
-      chalk.green.bold(
+      chalk.bold(
         showPricing
           ? t("Valid (in models list) — pricing USD per 1M tokens")
           : t("Valid (in models list)")
@@ -310,8 +310,7 @@ export async function runCheckModels(
 
   if (isOpenRouter) {
     console.log(
-      chalk.gray(t("Source: OpenRouter models directory @ ")) +
-        chalk.cyan("https://openrouter.ai/models\n")
+      chalk.gray(t("Source: OpenRouter models directory @ ")) + "https://openrouter.ai/models\n"
     );
   } else {
     console.log(chalk.gray(t("Source: {{catalogUrl}}\n", { catalogUrl })));

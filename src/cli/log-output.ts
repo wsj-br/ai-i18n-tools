@@ -5,7 +5,8 @@
 
 import fs from "fs";
 import path from "path";
-import { ttyProgressActive } from "./progress-display.js";
+import { stripAnsi } from "../utils/logger.js";
+import { isProgressRedrawWrite, setLogTeeActive } from "./progress-display.js";
 
 function isoTimestamp(): string {
   return new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
@@ -36,33 +37,26 @@ export function setupLogOutput(options?: {
 
   const originalStdoutWrite = process.stdout.write.bind(process.stdout);
   const originalStderrWrite = process.stderr.write.bind(process.stderr);
+  setLogTeeActive(true);
 
-  function isProgressLine(chunk: unknown): boolean {
-    if (typeof chunk === "string") {
-      return chunk.startsWith("\r") || chunk.includes("\u001B[");
-    }
-    if (Buffer.isBuffer(chunk)) {
-      return chunk[0] === 0x0d || chunk.includes(0x1b);
-    }
-    return false;
+  function chunkText(chunk: unknown, encoding?: BufferEncoding): string {
+    return typeof chunk === "string" ? chunk : (chunk as Buffer).toString(encoding ?? "utf8");
   }
 
   function tee(
     original: NodeJS.WritableStream["write"],
     chunk: unknown,
     encodingOrCallback?: BufferEncoding | ((err?: Error) => void),
-    callback?: (err?: Error) => void,
-    skipTtyStdout = false
+    callback?: (err?: Error) => void
   ): boolean {
     const enc = typeof encodingOrCallback === "string" ? encodingOrCallback : undefined;
     const cb = typeof encodingOrCallback === "function" ? encodingOrCallback : callback;
     try {
-      if (!skipTtyStdout && !isProgressLine(chunk)) {
-        const s = typeof chunk === "string" ? chunk : (chunk as Buffer).toString(enc ?? "utf8");
-        fs.appendFileSync(logPath, s, "utf8");
+      if (!isProgressRedrawWrite()) {
+        fs.appendFileSync(logPath, stripAnsi(chunkText(chunk, enc)), "utf8");
       }
-    } catch {
-      // ignore log write errors
+    } catch (error) {
+      originalStderrWrite(`${error instanceof Error ? error.message : String(error)}\n`);
     }
     if (cb) {
       return (original as (c: unknown, e?: BufferEncoding, cb?: (err?: Error) => void) => boolean)(
@@ -79,7 +73,7 @@ export function setupLogOutput(options?: {
     encodingOrCallback?: BufferEncoding | ((err?: Error) => void),
     callback?: (err?: Error) => void
   ): boolean {
-    return tee(originalStdoutWrite, chunk, encodingOrCallback, callback, ttyProgressActive());
+    return tee(originalStdoutWrite, chunk, encodingOrCallback, callback);
   };
 
   process.stderr.write = function (
@@ -93,6 +87,7 @@ export function setupLogOutput(options?: {
   const cleanup = (): void => {
     process.stdout.write = originalStdoutWrite;
     process.stderr.write = originalStderrWrite;
+    setLogTeeActive(false);
   };
 
   // Restore stdout/stderr on any process exit. Do not call process.exit() from signal

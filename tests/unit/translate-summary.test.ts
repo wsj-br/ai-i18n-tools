@@ -110,12 +110,8 @@ describe("accumulateTranslateTotals", () => {
 describe("printOverallTranslationRunSummary", () => {
   it("prints per-pipeline totals, combined cost, and warnings", () => {
     const logs: string[] = [];
-    const warnings: string[] = [];
     vi.spyOn(console, "log").mockImplementation((msg: string) => {
       logs.push(msg);
-    });
-    vi.spyOn(console, "warn").mockImplementation((msg: string) => {
-      warnings.push(String(msg));
     });
 
     printOverallTranslationRunSummary(
@@ -156,14 +152,25 @@ describe("printOverallTranslationRunSummary", () => {
     const text = logs.join("\n");
     expect(text).toContain("Sync complete!");
     expect(text).toContain("Overall summary:");
+    const completeIdx = logs.findIndex((line) => line.includes("Sync complete!"));
+    expect(logs[completeIdx - 1]).toBe("");
+    const summaryIdx = logs.findIndex((line) => line.includes("Overall summary:"));
+    expect(logs[summaryIdx - 1]).toBe("");
     const elapsedIdx = logs.findIndex((line) => line.includes("Total elapsed time"));
     const metricIdx = logs.findIndex((line) => line.includes("Metric"));
     const costIdx = logs.findIndex((line) => line.includes("Cost"));
-    expect(elapsedIdx).toBeGreaterThanOrEqual(0);
-    expect(metricIdx).toBe(elapsedIdx + 2);
-    expect(logs[elapsedIdx + 1]).toBe("");
+    expect(elapsedIdx).toBeGreaterThan(costIdx);
+    expect(metricIdx).toBe(summaryIdx + 2);
+    expect(logs[summaryIdx + 1]).toBe("");
     expect(costIdx).toBeGreaterThan(metricIdx);
     expect(logs[costIdx + 1]).toBe("");
+    expect(elapsedIdx).toBe(costIdx + 2);
+    expect(logs[elapsedIdx - 1]).toBe("");
+    expect(logs[elapsedIdx + 1]).toBe("");
+    const warningsIdx = logs.findIndex((line) => line.includes("Warnings:"));
+    expect(warningsIdx).toBeGreaterThan(elapsedIdx);
+    expect(logs[warningsIdx - 1]).toBe("");
+    expect(logs[logs.length - 1]).toBe("");
     expect(logs[metricIdx]?.startsWith("  ")).toBe(true);
     expect(logs[costIdx]?.startsWith("  Cost")).toBe(true);
     expect(text).toContain("Metric");
@@ -185,8 +192,8 @@ describe("printOverallTranslationRunSummary", () => {
     expect(processedRow).toBeDefined();
     expect(processedRow).toContain("-");
     expect(text).toContain("Warnings:");
-    expect(warnings.join("\n")).toContain("36 open segments");
-    expect(warnings.join("\n")).toContain("glossary-review-current.md");
+    expect(text).toContain("36 open segments");
+    expect(text).toContain("glossary-review-current.md");
 
     vi.restoreAllMocks();
   });

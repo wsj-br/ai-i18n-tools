@@ -83,7 +83,7 @@ const JSON_EXTENSIONS = [".json"] as const;
 const DEFAULT_UI_EXTENSIONS = [".js", ".jsx", ".ts", ".tsx"];
 /** Whole doctor line, including the `  ✓  ` prefix, stays within a normal terminal width. */
 const REPORT_LINE_WIDTH = 80;
-const PASSING_CHECK_PREFIX = "  ✓  ";
+const PASSING_CHECK_PREFIX = "  ok  ";
 
 export type DoctorStatus = "pass" | "warn" | "fail";
 
@@ -1630,7 +1630,7 @@ function printReport(checks: DoctorCheck[], summary: string): void {
         check.inlineItems,
         REPORT_LINE_WIDTH
       );
-      console.log(`  ${chalk.green("✓")}  ${first ?? ""}`);
+      console.log(`  ${t("ok")}  ${first ?? ""}`);
       const indent = " ".repeat(displayWidth(PASSING_CHECK_PREFIX));
       for (const line of rest) {
         console.log(`${indent}${line}`);
@@ -1640,12 +1640,12 @@ function printReport(checks: DoctorCheck[], summary: string): void {
     }
     const mark =
       check.status === "fail"
-        ? chalk.red("✗")
+        ? t("fail")
         : check.status === "warn"
-          ? chalk.yellow("⚠")
+          ? t("warn")
           : check.note
-            ? chalk.gray("·")
-            : chalk.green("✓");
+            ? t("note")
+            : t("ok");
     const text =
       check.status === "fail"
         ? chalk.red(check.message)

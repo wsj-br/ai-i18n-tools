@@ -598,14 +598,14 @@ export class LlmClient {
     const detail = error instanceof Error ? error.message : String(error);
     const seg = segmentsLabel ? `: ${segmentsLabel}` : "";
     const line = nextModel
-      ? t("  ⚠️  {{loc}}{{seg}}: {{failedModel}} failed ({{detail}}). Trying {{nextModel}}…", {
+      ? t("  Warning: {{loc}}{{seg}}: {{failedModel}} failed ({{detail}}). Trying {{nextModel}}…", {
           loc,
           seg,
           failedModel,
           detail,
           nextModel,
         })
-      : t("  ⚠️  {{loc}}{{seg}}: {{failedModel}} failed ({{detail}})", {
+      : t("  Warning: {{loc}}{{seg}}: {{failedModel}} failed ({{detail}})", {
           loc,
           seg,
           failedModel,
@@ -621,7 +621,8 @@ export class LlmClient {
       },
       () => {
         console.warn(chalk.yellow(line));
-      }
+      },
+      line
     );
   }
 
@@ -643,6 +644,10 @@ export class LlmClient {
     const detail = error instanceof Error ? error.message : String(error);
     const seg = segmentsLabel ? `: ${segmentsLabel}` : "";
     const ordinal = ` (${nextModelOrdinal.index1Based}/${nextModelOrdinal.total})`;
+    const line = t(
+      "  Warning: {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
+      { loc, seg, failedModel, detail, nextModel, ordinal }
+    );
     reportFileRetry(
       {
         locale: localeCode,
@@ -652,15 +657,9 @@ export class LlmClient {
         detail,
       },
       () => {
-        console.warn(
-          chalk.yellow(
-            t(
-              "  ⚠️  {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
-              { loc, seg, failedModel, detail, nextModel, ordinal }
-            )
-          )
-        );
-      }
+        console.warn(chalk.yellow(line));
+      },
+      line
     );
   }
 
@@ -1085,6 +1084,7 @@ export class LlmClient {
       startModelIndex?: number;
       contentType?: DocumentPromptContentType;
       docLogContext?: { locale: string; relativePath: string };
+      labelMissHints?: ReadonlyArray<{ term: string; translation: string }>;
     }
   ): Promise<TranslationResult> {
     const contentType = options?.contentType ?? "markdown";
@@ -1096,6 +1096,9 @@ export class LlmClient {
         glossaryHints,
         targetLocale,
         translationContext: this.translationContext || undefined,
+        ...(options?.labelMissHints && options.labelMissHints.length > 0
+          ? { labelMissHints: options.labelMissHints }
+          : {}),
       },
       contentType
     );

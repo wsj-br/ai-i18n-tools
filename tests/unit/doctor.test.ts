@@ -985,12 +985,12 @@ describe("runDoctor", () => {
     const end = rest.findIndex((line) => line.includes("Summary"));
     const envLines = rest.slice(0, end);
     expect(envLines).toEqual([
-      "  ✓  Configured variables: ALIBABA_API_KEY, ANTHROPIC_API_KEY, APIKEYFAN_API_KEY",
-      "     CEREBRAS_API_KEY, CHEAPERINFERENCE_API_KEY, DEEPSEEK_API_KEY",
-      "     GOOGLE_API_KEY, GROQ_API_KEY",
-      `     I18N_TARGET_LOCALES=${longLocales}`,
-      "     MISTRAL_API_KEY, NVIDIA_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY",
-      "     XAI_API_KEY",
+      "  ok  Configured variables: ALIBABA_API_KEY, ANTHROPIC_API_KEY",
+      "      APIKEYFAN_API_KEY, CEREBRAS_API_KEY, CHEAPERINFERENCE_API_KEY",
+      "      DEEPSEEK_API_KEY, GOOGLE_API_KEY, GROQ_API_KEY",
+      `      I18N_TARGET_LOCALES=${longLocales}`,
+      "      MISTRAL_API_KEY, NVIDIA_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY",
+      "      XAI_API_KEY",
     ]);
     for (const line of envLines) {
       if (line.includes("I18N_TARGET_LOCALES=")) {
@@ -1074,16 +1074,16 @@ describe("runDoctor", () => {
     expect(envFileWarnings).toHaveLength(2);
     const printed = log.mock.calls.map((call) => call.join(" "));
     const plain = printed.map((line) => stripAnsi(line));
-    expect(plain).toContain("  ⚠  Environment variables were not set, reading them from .env");
+    expect(plain).toContain("  warn  Environment variables were not set, reading them from .env");
     expect(plain).toContain(
-      "  ⚠  Environment variables were not set, reading them from .env.local"
+      "  warn  Environment variables were not set, reading them from .env.local"
     );
     const envLine = chalk.yellow("Environment variables were not set, reading them from .env");
     const localLine = chalk.yellow(
       "Environment variables were not set, reading them from .env.local"
     );
-    expect(printed).toContain(`  ${chalk.yellow("⚠")}  ${envLine}`);
-    expect(printed).toContain(`  ${chalk.yellow("⚠")}  ${localLine}`);
+    expect(printed).toContain(`  warn  ${envLine}`);
+    expect(printed).toContain(`  warn  ${localLine}`);
     expect(plain.some((line) => line.includes("Summary:") && line.includes("2 warnings"))).toBe(
       true
     );
@@ -1119,7 +1119,7 @@ describe("runDoctor", () => {
     const printed = log.mock.calls.map((call) => call.join(" "));
     const plain = printed.map((line) => stripAnsi(line));
     expect(printed).toContain(
-      `  ${chalk.yellow("⚠")}  ${chalk.yellow("Environment variables were not set, reading them from .env")}`
+      `  warn  ${chalk.yellow("Environment variables were not set, reading them from .env")}`
     );
     expect(plain.some((line) => line.includes("Summary:") && line.includes("1 warnings"))).toBe(
       true

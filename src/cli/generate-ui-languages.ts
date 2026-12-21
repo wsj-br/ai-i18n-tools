@@ -62,6 +62,6 @@ export function runGenerateUiLanguages(
 
 export function logGenerateUiLanguagesWarnings(warnings: string[]): void {
   for (const w of warnings) {
-    console.warn(chalk.yellow(`⚠️  ${timestamp()} - ${w}`));
+    console.warn(chalk.yellow(`Warning: ${timestamp()} - ${w}`));
   }
 }

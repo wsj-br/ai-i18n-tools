@@ -14,7 +14,7 @@ Clears the entire `markdown_source_issues` table, then runs `sync --force-update
 - prunes orphaned `translation_failures` rows;
 - drops cache rows for locales absent from config (`sourceLocale`, root `targetLocales`, and any per-block `docs[]` / `json[]` `targetLocales`).
 
-Cache-only for retired locales — generated documents, flat UI files, and `strings.json` entries are left alone (use [`purge-locale`](#purge-locale) to remove those). Logs prune counts after sync (stale segments, orphaned `file_tracking`, orphaned translations, orphaned failures, unconfigured locales) plus the upfront markdown-issues clear count.
+Cache-only for retired locales — generated documents, flat UI files, and `strings.json` entries are left alone (use [`purge-locale`](#purge-locale) to remove those). `cleanup` reports cache preparation and pruning as their own phases, then prints its own result after pruning, including when sync succeeded but pruning failed. The prune counts cover stale segments, orphaned `file_tracking`, orphaned translations, orphaned failures, unconfigured locales, and the upfront markdown-issues clear count.
 
 **Key options:** `--dry-run`, `--backup`
 

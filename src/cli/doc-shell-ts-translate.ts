@@ -129,7 +129,7 @@ export async function translateTsObjectLiteralFile(
       opts.verbose,
       opts.verbose
         ? chalk.gray(
-            t("⏭️  {{ts}} - {{locale}}  {{path}} ({{label}}, unchanged)", {
+            t("{{ts}} - {{locale}}  {{path}} ({{label}}, unchanged)", {
               ts: timestamp(),
               locale,
               path: relPathFromCwd,
@@ -152,7 +152,7 @@ export async function translateTsObjectLiteralFile(
     if (opts.verbose) {
       console.log(
         chalk.yellow(
-          t("⚠️  {{locale}} {{path}} ({{label}}): no translatable literals, skipping", {
+          t("Warning: {{locale}} {{path}} ({{label}}): no translatable literals, skipping", {
             locale,
             path: relPathFromCwd,
             label: contentTypeLabel,
@@ -173,7 +173,7 @@ export async function translateTsObjectLiteralFile(
       translatable: translatable.length,
     },
     chalk.yellow(
-      t("📄 {{locale}} {{path}} ({{label}}): {{count}} segments ({{translatable}} translatable)", {
+      t("{{locale}} {{path}} ({{label}}): {{count}} segments ({{translatable}} translatable)", {
         plurals: true,
         locale,
         path: relPathFromCwd,

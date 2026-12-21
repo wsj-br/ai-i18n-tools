@@ -326,7 +326,7 @@ function warnIfRequestedUiLocaleUnavailable(
   warnedUnavailableUiLocales.add(explicit);
   console.warn(
     chalk.yellow(
-      `\n ⚠️  UI language "${explicit}" is not available; using the default (${resolved.locale}).\n`
+      `\nWarning: UI language "${explicit}" is not available; using the default (${resolved.locale}).\n`
     )
   );
 }

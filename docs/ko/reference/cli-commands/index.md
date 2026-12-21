@@ -3,6 +3,8 @@
 
 명령의 모든 플래그에 대해 `ai-i18n-tools <command> --help`를 실행하세요. 아래 그룹 페이지에서는 컨텍스트, 주요 옵션 및 주제 가이드 링크를 제공합니다.
 
+사용자 대상 CLI 출력은 명령, 범위, 드라이-런 모드에 대한 실행 헤더 하나로 시작합니다. 각 단계는 상태, 활동, 의미 있는 수치 및 경과 시간을 보고합니다(예: `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 또는 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`). 성공 시에는 절제된 녹색을, 경고 및 중단 시에는 노란색을, 오류 시에는 빨간색을 사용하며, 색상 없이도 의미가 전달되도록 문구가 작성됩니다. 번역 실행은 TTY에서 간결한 라이브 영역을 유지하고 CI, 파이프, `--progress=plain` 및 `--write-logs`을 위한 전체 일반 텍스트 기록을 유지합니다. `--json`와 같은 기계 판독형 페이로드, 버전 출력 및 완성 스크립트는 변경되지 않습니다.
+
 <a id="command-overview"></a>
 ## 명령어 개요
 
@@ -141,8 +143,8 @@ ai-i18n-tools glossary-generate
 | `-v` / `--verbose`           | 모든 명령어 | 자세한 로그 기록.                                                                          |
 | `-P` / `--provider <name>`   | 모든 명령 | 이 실행의 활성 LLM 제공자이며, 구성 `provider` 키를 재정의합니다. `providers` 아래에 구성해야 합니다. |
 | `-L` / `--ui-lang <code>` | 모든 명령어 | 도구 자체 UI(CLI 도움말, 로그/요약, 대시보드)용 언어; 최우선 순위 소스. 이 옵션 도움말은 제공되는 코드를 나열합니다. `<code>`를 생략하면 해당 목록을 출력하고 종료합니다. [도구 UI 언어](/ko/guide/tool-ui-language)를 참조하세요. |
-| `-w` / `--write-logs [path]` | 선택된 명령어 | 콘솔 출력을 `.log` 파일로 티(tee)합니다(기본 경로: 루트 `cacheDir` 하위). `translate-docs`, `translate-json`, `translate-svg`, `translate-ui`, `sync-ui`, `sync` 및 `cleanup`에 대해서만 연결됩니다. TTY 환경에서 로그는 실시간 재그리기 프레임이 아닌 전체 일반 텍스트 기록을 저장합니다. |
-| `--progress <mode>` | 번역 명령어 | 진행률 표시: `auto`, `tty` 또는 `plain`(기본값: `auto`). `auto`는 stdout이 터미널이고 `CI`이 설정되지 않은 경우 축소형 TTY 디스플레이를 사용하며, 그렇지 않으면 줄 단위 로그를 유지합니다. `tty`은 stdout이 TTY가 아닐 때 `plain`로 대체됩니다. `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync` 및 `cleanup`에 적용됩니다. |
+| `-w` / `--write-logs [path]` | 선택된 명령어 | 콘솔 출력을 `.log` 파일로 복사(기본 경로: 루트 `cacheDir` 하위). `translate-docs`, `translate-json`, `translate-svg`, `translate-ui`, `sync-ui`, `sync`, `cleanup`에만 연결됩니다. TTY에서 로그는 실시간 재그리기 프레임이 아닌 전체 일반 텍스트 기록을 저장합니다. 캡처된 줄은 ANSI 스타일 없이 저장됩니다.                |
+| `--progress <mode>`          | 번역 명령 | 진행률 표시: `auto`, `tty` 또는 `plain`(기본값: `auto`). `auto`는 stdout이 터미널이고 `CI`이 설정되지 않은 경우 축소형 TTY 디스플레이를 사용하며, 그렇지 않으면 줄 단위 로그를 유지합니다. `tty`은 stdout이 TTY가 아닐 때 `plain`로 대체됩니다. `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync` 및 `cleanup`에 적용됩니다. TTY에서 각 단계는 제자리에서 업데이트되며 하나의 지속적인 결과 라인을 남깁니다. 일반 출력은 시작과 종료를 별도의 이벤트로 표시할 수 있으며, 재시도 이유, 경로 및 타이밍을 포함하여 TTY 실행과 동일한 기록 세부 정보를 유지합니다. |
 | `--debug-failed`             | 번역 명령어 | 모든 모델이 실패하는 경우뿐만 아니라 폴백을 포함하여 폐기된 각 번역 검사(잘못된 스크립트, 파싱 또는 품질)에 대해 루트 `cacheDir` 아래에 `FAILED-TRANSLATION` 로그를 작성합니다. 제공자 API / 빈 본문 오류는 콘솔에 출력되며(모델 및 오류 메시지당 한 번) 해당 파일은 작성하지 않습니다. `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync`, `cleanup`에 적용됩니다. |
 
 <a id="per-command-help"></a>

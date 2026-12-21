@@ -175,9 +175,7 @@ export async function translateFumadocsMetaFiles(
         rel,
         opts.verbose,
         opts.verbose
-          ? chalk.gray(
-              t("⏭️  {{locale}} {{path}} (fumadocs-meta, unchanged)", { locale, path: rel })
-            )
+          ? chalk.gray(t("{{locale}} {{path}} (fumadocs-meta, unchanged)", { locale, path: rel }))
           : undefined
       );
       totals.filesSkipped += 1;
@@ -191,7 +189,7 @@ export async function translateFumadocsMetaFiles(
     reportFileStart(
       { locale, path: rel, total: translatable.length, translatable: translatable.length },
       chalk.yellow(
-        t("📄 {{locale}} {{path}} (fumadocs-meta): {{count}} segments", {
+        t("{{locale}} {{path}} (fumadocs-meta): {{count}} segments", {
           plurals: true,
           locale,
           path: rel,

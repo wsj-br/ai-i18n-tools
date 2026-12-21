@@ -14,7 +14,7 @@ Limpa a tabela `markdown_source_issues` inteira, então executa `sync --force-up
 - poda linhas `translation_failures` órfãs;
 - descarta linhas de cache para localidades ausentes da configuração (`sourceLocale`, raiz `targetLocales` e qualquer `docs[]` / `json[]` `targetLocales` por bloco).
 
-Somente cache para localidades desativadas — documentos gerados, arquivos de UI planos e entradas `strings.json` são deixados intactos (use [`purge-locale`](#purge-locale) para remover esses). Registra contagens de poda após a sincronização (segmentos obsoletos, `file_tracking` órfãos, traduções órfãs, falhas órfãs, localidades não configuradas) mais a contagem de limpeza inicial de problemas de markdown.
+Somente cache para localidades desativadas — documentos gerados, arquivos de interface simples e entradas `strings.json` são deixados como estão (use [`purge-locale`](#purge-locale) para removê-los). O `cleanup` relata a preparação e a limpeza do cache como suas próprias fases e, em seguida, imprime seu próprio resultado após a limpeza, inclusive quando a sincronização foi bem-sucedida, mas a limpeza falhou. As contagens de limpeza abrangem segmentos obsoletos, `file_tracking` órfãs, traduções órfãs, falhas órfãs, localidades não configuradas e a contagem inicial de limpeza de problemas de markdown.
 
 **Opções principais:** `--dry-run`, `--backup`
 

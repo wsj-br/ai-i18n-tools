@@ -14,7 +14,7 @@
 - 修剪孤立的 `translation_failures` 列；
 - 刪除配置中不存在的地區設定的快取列（`sourceLocale`、根 `targetLocales`，以及任何每個區塊的 `docs[]` / `json[]` `targetLocales`）。
 
-僅針對已停用的地區設定進行快取 — 已產生的文件、平面 UI 檔案和 `strings.json` 條目會保留不動（使用 [`purge-locale`](#purge-locale) 來移除這些）。在同步後記錄修剪計數（過時區段、孤立的 `file_tracking`、孤立翻譯、孤立失敗、未配置的地區設定），加上預先的 Markdown 問題清除計數。
+僅針對已停用地區設定的快取 — 已產生的文件、平面 UI 檔案以及 `strings.json` 項目將保持不變（請使用 [`purge-locale`](#purge-locale) 來移除這些項目）。`cleanup` 會將快取準備與清理視為各自獨立的階段，並在清理後列印其結果，包含同步成功但清理失敗的情況。清理計數涵蓋了過時的區段、孤立的 `file_tracking`、孤立的翻譯、孤立的失敗項目、未設定的地區設定，以及預先清理的 Markdown 問題計數。
 
 **關鍵選項：** `--dry-run`、`--backup`
 

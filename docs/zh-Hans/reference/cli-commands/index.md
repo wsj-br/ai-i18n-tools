@@ -3,6 +3,8 @@
 
 对命令上的每个标志运行 `ai-i18n-tools <command> --help`。下方的分组页面提供了上下文、关键选项以及指向主题指南的链接。
 
+面向用户的 CLI 输出以一行运行标题开头，包含命令、作用域和试运行模式。随后每个阶段都会报告状态、活动、有意义的计数和经过的时间，例如 `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 或 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`。成功使用内敛的绿色，警告和中断使用黄色，错误使用红色；即使没有颜色，措辞也传达了相同的含义。翻译运行在 TTY 上保持一个紧凑的实时区域，并为 CI、管道、`--progress=plain` 和 `--write-logs` 提供完整的纯文本记录。机器可读的有效载荷（如 `--json`）、版本输出和补全脚本保持不变。
+
 <a id="command-overview"></a>
 ## 命令概览
 
@@ -141,8 +143,8 @@ ai-i18n-tools glossary-generate
 | `-v` / `--verbose`           | 所有命令 | 详细日志记录。                                                                          |
 | `-P` / `--provider <name>`   | 每个命令 | 此运行的活动 LLM 提供程序；覆盖配置 `provider` 键。必须在 `providers` 下进行配置。 |
 | `-L` / `--ui-lang <code>` | 每个命令 | 工具自身 UI 的语言（CLI 帮助、日志/摘要、仪表板）；最高优先级的来源。该选项的帮助信息会列出随附的代码。省略 `<code>` 会打印该列表并退出。请参阅[工具 UI 语言](/zh-Hans/guide/tool-ui-language)。 |
-| `-w` / `--write-logs [path]` | 已选命令 | 将控制台输出通过管道传输至 `.log` 文件（默认路径：根目录 `cacheDir` 下）。仅适用于 `translate-docs`、`translate-json`、`translate-svg`、`translate-ui`、`sync-ui`、`sync` 和 `cleanup`。在 TTY 上，日志仍会记录完整的纯文本记录，而非实时重绘帧。 |
-| `--progress <mode>` | 翻译命令 | 进度显示：`auto`、`tty` 或 `plain`（默认：`auto`）。当 stdout 为终端且未设置 `CI` 时，`auto` 使用折叠式 TTY 显示；否则保持逐行日志记录。当 stdout 不是 TTY 时，`tty` 会回退至 `plain`。适用于 `translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync` 和 `cleanup`。 |
+| `-w` / `--write-logs [path]` | 已选命令 | 将控制台输出通过管道传输到 `.log` 文件（默认路径：根目录 `cacheDir` 下）。仅适用于 `translate-docs`、`translate-json`、`translate-svg`、`translate-ui`、`sync-ui`、`sync` 和 `cleanup`。在 TTY 上，日志仍会记录完整的纯文本记录，而不是实时重绘帧。捕获的行在存储时不会包含 ANSI 样式。                |
+| `--progress <mode>`          | 翻译命令 | 进度显示：`auto`、`tty` 或 `plain`（默认：`auto`）。当 stdout 为终端且未设置 `CI` 时，`auto` 使用折叠式 TTY 显示；否则保持逐行日志。当 stdout 不是 TTY 时，`tty` 会回退到 `plain`。适用于 `translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync` 和 `cleanup`。在 TTY 上，每个阶段都会原地更新并留下一行持久的结果。纯文本输出可以将开始和结束显示为单独的事件，并保留与 TTY 运行相同的记录详情，包括重试原因、路径和时间。
 | `--debug-failed`             | 翻译命令 | 在根目录 `cacheDir` 下为每次被丢弃的翻译检查（脚本错误、解析错误或质量问题）写入 `FAILED-TRANSLATION` 日志，包括回退情况——而不仅仅是在所有模型都失败时。提供商 API / 空正文错误会在控制台打印（每个模型和每条错误消息各一次），并且不会写入这些文件。适用于 `translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync` 和 `cleanup`。 |
 
 <a id="per-command-help"></a>

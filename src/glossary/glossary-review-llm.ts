@@ -74,7 +74,7 @@ export function glossaryReviewLlmSystemPrompt(): string {
     "Use TRUE_POSITIVE when the catalog wording really is missing and should be restored, including when backticks in the source blocked translation.",
     "Use UNSURE when you cannot tell. Do not invent a skip for a true positive.",
     "For every TRUE_POSITIVE item, you must add a correction suggestion: set suggestedText to the full corrected translated segment. Replace the missing catalog label and keep the rest of the segment intact, including markup, placeholders, and line breaks.",
-    "Example: if the current translation is \"Use **Save changes**.\" and the catalog label is \"Speichern\", suggestedText is \"Use **Speichern**.\"",
+    'Example: if the current translation is "Use **Save changes**." and the catalog label is "Speichern", suggestedText is "Use **Speichern**."',
     "For UNSURE, include suggestedText when you can propose a likely translation-only correction.",
     "Omit suggestedText for FALSE_POSITIVE, and omit it when the source backticks must be removed first because a translation-only edit cannot survive the next run.",
     "Review every item in the batch. Copy each id exactly.",

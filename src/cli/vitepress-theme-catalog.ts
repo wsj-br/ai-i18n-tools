@@ -132,7 +132,7 @@ export function bootstrapVitepressThemeCatalog(
   if (!shouldWrite) {
     if (opts.verbose) {
       console.log(
-        chalk.gray(t("⏭️  VitePress theme catalog unchanged: {{path}}", { path: catalogRel }))
+        chalk.gray(t("VitePress theme catalog unchanged: {{path}}", { path: catalogRel }))
       );
     }
     if (catalogExists) {
@@ -237,7 +237,7 @@ export async function translateVitepressThemeCatalog(
       opts.verbose,
       opts.verbose
         ? chalk.gray(
-            t("⏭️  {{locale}} {{path}} (vitepress-theme, unchanged)", {
+            t("{{locale}} {{path}} (vitepress-theme, unchanged)", {
               locale,
               path: catalogRelPath,
             })
@@ -255,7 +255,7 @@ export async function translateVitepressThemeCatalog(
   reportFileStart(
     { locale, path: catalogRelPath, total: translatable.length, translatable: translatable.length },
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (vitepress-theme): {{count}} segments", {
+      t("{{locale}} {{path}} (vitepress-theme): {{count}} segments", {
         plurals: true,
         locale,
         path: catalogRelPath,

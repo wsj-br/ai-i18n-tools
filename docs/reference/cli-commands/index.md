@@ -3,6 +3,8 @@
 
 Run `ai-i18n-tools <command> --help` for every flag on a command. Group pages below add context, key options, and links to topic guides.
 
+Human-facing CLI output starts with one run header for the command, scope, and dry-run mode. Each phase then reports state, activity, meaningful counts, and elapsed time, for example `Up to date  Docs: README — 9 of 9 targets checked · 00:01` or `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Success uses restrained green, warnings and interruption use yellow, and errors use red; the wording still carries the meaning without color. Translation runs keep a compact live region on a TTY and a full plain transcript for CI, pipes, `--progress=plain`, and `--write-logs`. Machine-readable payloads such as `--json`, version output, and completion scripts are unchanged.
+
 <a id="command-overview"></a>
 ## Command overview
 
@@ -141,8 +143,8 @@ ai-i18n-tools glossary-generate
 | `-v` / `--verbose`           | Every command | Verbose logging.                                                                          |
 | `-P` / `--provider <name>`   | Every command | Active LLM provider for this run; overrides the config `provider` key. Must be configured under `providers`. |
 | `-L` / `--ui-lang <code>`    | Every command | Language for the tool's own UI (CLI help, logs/summaries, dashboard); highest-priority source. The option help lists the shipped codes. Omitting `<code>` prints that list and exits. See [Tool UI language](/guide/tool-ui-language). |
-| `-w` / `--write-logs [path]` | Selected commands | Tee console output to a `.log` file (default path: under root `cacheDir`). Wired for `translate-docs`, `translate-json`, `translate-svg`, `translate-ui`, `sync-ui`, `sync`, and `cleanup` only. On a TTY, the log still records the full plain transcript rather than the live redraw frames.                |
-| `--progress <mode>`          | Translation commands | Progress display: `auto`, `tty`, or `plain` (default: `auto`). `auto` uses the collapsing TTY display when stdout is a terminal and `CI` is unset; otherwise it keeps the line-by-line log. `tty` falls back to `plain` when stdout is not a TTY. Applies to `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync`, and `cleanup`. |
+| `-w` / `--write-logs [path]` | Selected commands | Tee console output to a `.log` file (default path: under root `cacheDir`). Wired for `translate-docs`, `translate-json`, `translate-svg`, `translate-ui`, `sync-ui`, `sync`, and `cleanup` only. On a TTY, the log still records the full plain transcript rather than the live redraw frames. Captured lines are stored without ANSI styling.                |
+| `--progress <mode>`          | Translation commands | Progress display: `auto`, `tty`, or `plain` (default: `auto`). `auto` uses the collapsing TTY display when stdout is a terminal and `CI` is unset; otherwise it keeps the line-by-line log. `tty` falls back to `plain` when stdout is not a TTY. Applies to `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync`, and `cleanup`. On a TTY, each phase updates in place and leaves one durable result line. Plain output can show start and finish as separate events and keeps the same transcript details as a TTY run, including retry reasons, paths, and timings. |
 | `--debug-failed`             | Translation commands | Write `FAILED-TRANSLATION` logs under root `cacheDir` for each discarded translation-check (wrong script, parse, or quality), including fallbacks — not only when every model fails. Provider API / empty-body errors print on the console (once per model and error message) and do not write those files. Applies to `translate-ui`, `translate-docs`, `translate-json`, `translate-svg`, `sync-ui`, `sync`, and `cleanup`. |
 
 <a id="per-command-help"></a>

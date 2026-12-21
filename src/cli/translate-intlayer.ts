@@ -429,7 +429,7 @@ export async function runTranslateIntlayer(
       if (result.missingDotPaths.length > 0 && opts.verbose) {
         console.log(
           chalk.yellow(
-            t("  ⚠️  {{file}}: {{count}} leaves not found for write-back", {
+            t("  Warning: {{file}}: {{count}} leaves not found for write-back", {
               plurals: true,
               file,
               count: result.missingDotPaths.length,

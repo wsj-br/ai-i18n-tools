@@ -1,16 +1,26 @@
 /**
- * Docker BuildKit-style TTY progress for translation runs.
+ * Human-first TTY progress for translation runs.
  *
  * Plain / CI / piped output stays append-only. On a TTY, each phase keeps a live
- * region of in-flight file lines and collapses to a one-line header when it ends.
+ * region of in-flight file lines and collapses to one durable result when it ends.
  */
 
 import fs from "node:fs";
 import { format } from "node:util";
-import chalk from "chalk";
 import { displayWidth } from "../utils/table.js";
 import { stripAnsi } from "../utils/logger.js";
 import { t } from "../i18n/index.js";
+import {
+  formatPhaseLine,
+  outcomeFromCounts,
+  stripDecorativeLogPrefix,
+  styleMuted,
+  stylePhaseLine,
+  styleWarn,
+  type PhaseOutcomeKind,
+  type PhaseResult,
+  type PhaseWorkCounts,
+} from "./format.js";
 
 export type ProgressModeRequest = "auto" | "tty" | "plain";
 export type ProgressMode = "tty" | "plain";
@@ -58,6 +68,13 @@ export interface FileDoneEvent extends FileProgressKey {
   advancePhase?: boolean;
 }
 
+export interface BeginPhaseOptions {
+  id?: string;
+  total?: number;
+  unit?: string;
+  activity?: string;
+}
+
 interface FileLineState {
   locale: string;
   path: string;
@@ -71,10 +88,15 @@ interface FileLineState {
 }
 
 interface PhaseState {
+  id: string;
   title: string;
+  activity?: string;
   startedAt: number;
+  lastProgressAt: number;
   total: number;
   done: number;
+  skipped: number;
+  failed: number;
   unit: string;
   files: Map<string, FileLineState>;
   warnings: string[];
@@ -86,8 +108,12 @@ const SHOW_CURSOR = "\u001B[?25h";
 const ERASE_LINE = "\u001B[2K";
 const COLUMN0 = "\u001B[0G";
 const REDRAW_MS = 80;
+const LONG_WAIT_MS = 8000;
+const MAX_VISIBLE_FILES = 6;
 
 let activeSession: ProgressSession | null = null;
+let redrawWrite = false;
+let logTeeActive = false;
 
 export function parseProgressMode(raw: string | undefined): ProgressModeRequest {
   const value = (raw ?? "auto").trim().toLowerCase();
@@ -124,6 +150,23 @@ export function ttyProgressActive(): boolean {
   return activeSession?.isTty() === true;
 }
 
+export function isProgressRedrawWrite(): boolean {
+  return redrawWrite;
+}
+
+export function setLogTeeActive(active: boolean): void {
+  logTeeActive = active;
+}
+
+export function writeProgressFrame(stream: ProgressStream, chunk: string): void {
+  redrawWrite = true;
+  try {
+    stream.write(chunk);
+  } finally {
+    redrawWrite = false;
+  }
+}
+
 export function startProgressSession(options?: {
   mode?: ProgressModeRequest;
   stream?: ProgressStream;
@@ -145,18 +188,52 @@ function fileKey(locale: string, path: string): string {
   return `${locale}\0${path}`;
 }
 
-function clipToWidth(text: string, width: number): string {
+function clipNarrowLiveHeader(
+  state: string,
+  title: string,
+  counts: string,
+  elapsed: string,
+  width: number
+): string {
+  const prefix = `${state}  `;
+  const suffix = `  ${counts} · ${elapsed}`;
+  const titleBudget = Math.max(4, width - displayWidth(prefix) - displayWidth(suffix));
+  return `${prefix}${clipPlain(title, titleBudget)}${suffix}`;
+}
+
+function clipPhaseHeader(line: string, width: number): string {
+  if (displayWidth(line) <= width) {
+    return line;
+  }
+  const elapsedSplit = line.lastIndexOf(" · ");
+  const elapsed = elapsedSplit >= 0 ? line.slice(elapsedSplit) : "";
+  const withoutElapsed = elapsedSplit >= 0 ? line.slice(0, elapsedSplit) : line;
+  const countSplit = withoutElapsed.indexOf(" — ");
+  if (countSplit < 0) {
+    return clipPlain(line, width);
+  }
+  const prefix = withoutElapsed.slice(0, countSplit);
+  const counts = withoutElapsed.slice(countSplit);
+  const suffix = `${counts}${elapsed}`;
+  const stateSplit = prefix.indexOf("  ");
+  const state = stateSplit >= 0 ? prefix.slice(0, stateSplit + 2) : "";
+  const title = stateSplit >= 0 ? prefix.slice(stateSplit + 2) : prefix;
+  const titleBudget = Math.max(4, width - displayWidth(state) - displayWidth(suffix));
+  return `${state}${clipPlain(title, titleBudget)}${suffix}`;
+}
+
+function clipPlain(text: string, width: number): string {
   if (width <= 0) {
     return "";
   }
-  if (displayWidth(stripAnsi(text)) <= width) {
+  if (displayWidth(text) <= width) {
     return text;
   }
   const ellipsis = "…";
   const budget = Math.max(1, width - displayWidth(ellipsis));
   let out = "";
   let used = 0;
-  for (const char of stripAnsi(text)) {
+  for (const char of text) {
     const next = used + displayWidth(char);
     if (next > budget) {
       break;
@@ -195,14 +272,81 @@ function cursorUp(lines: number): string {
   return lines > 0 ? `\u001B[${lines}A` : "";
 }
 
+function formatPhaseElapsed(ms: number): string {
+  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+}
+
+function countsFromPhase(phase: PhaseState, extra?: PhaseWorkCounts): PhaseWorkCounts {
+  const processed = extra?.processed ?? Math.max(0, phase.done - phase.skipped);
+  const skipped = extra?.skipped ?? phase.skipped;
+  const failed = extra?.failed ?? phase.failed;
+  const checked = extra?.checked ?? phase.done;
+  const unfinished =
+    extra?.unfinished ?? (phase.total > 0 ? Math.max(0, phase.total - phase.done) : 0);
+  return {
+    processed,
+    skipped,
+    failed,
+    written: extra?.written,
+    checked,
+    total: extra?.total ?? (phase.total > 0 ? phase.total : undefined),
+    unfinished,
+  };
+}
+
+function resolvePhaseResult(
+  phase: PhaseState,
+  result?: string | PhaseResult
+): { outcome: PhaseOutcomeKind; line: string } {
+  const elapsed = formatPhaseElapsed(Date.now() - phase.startedAt);
+  if (typeof result === "string" && result.trim()) {
+    const text = result.trim();
+    const interrupted = /interrupt/i.test(text);
+    const outcome: PhaseOutcomeKind = interrupted ? "interrupted" : "done";
+    return {
+      outcome,
+      line: formatPhaseLine({
+        outcome,
+        title: phase.title,
+        detail: text,
+        elapsed,
+      }),
+    };
+  }
+  const structured = typeof result === "object" ? result : undefined;
+  const counts = countsFromPhase(phase, structured?.counts);
+  const outcome =
+    structured?.outcome ??
+    outcomeFromCounts(counts, {
+      dryRun: structured?.dryRun,
+      warnings: phase.warnings.length > 0,
+    });
+  return {
+    outcome,
+    line: formatPhaseLine({
+      outcome,
+      title: phase.title,
+      counts,
+      detail: structured?.detail,
+      elapsed,
+      unit: structured?.unit ?? phase.unit,
+    }),
+  };
+}
+
 export class ProgressSession {
   readonly mode: ProgressMode;
   private readonly stream: ProgressStream;
   private readonly logPath?: string;
   private phase: PhaseState | null = null;
   private paintedLines = 0;
+  private lastPainted = "";
   private cursorHidden = false;
   private redrawTimer: ReturnType<typeof setTimeout> | null = null;
+  private waitTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
   private readonly onResize: () => void;
   private readonly onExit: () => void;
@@ -215,7 +359,7 @@ export class ProgressSession {
     this.mode = resolveProgressMode(options?.mode, this.stream);
     this.logPath = options?.logPath;
     this.onResize = () => {
-      this.paintedLines = 0;
+      this.clearLiveRegion();
       this.scheduleRedraw(true);
     };
     this.onExit = () => {
@@ -248,8 +392,15 @@ export class ProgressSession {
       clearTimeout(this.redrawTimer);
       this.redrawTimer = null;
     }
+    if (this.waitTimer) {
+      clearTimeout(this.waitTimer);
+      this.waitTimer = null;
+    }
     if (this.phase) {
-      this.endPhase();
+      this.endPhase({
+        outcome: "interrupted",
+        counts: countsFromPhase(this.phase),
+      });
     }
     this.clearLiveRegion();
     this.restoreCursor();
@@ -263,24 +414,41 @@ export class ProgressSession {
     }
   }
 
-  beginPhase(title: string, options?: { total?: number; unit?: string }): void {
-    if (!this.isTty()) {
-      return;
-    }
+  beginPhase(title: string, options?: BeginPhaseOptions): void {
     if (this.phase) {
       this.endPhase();
     }
     this.phase = {
+      id: options?.id ?? title,
       title,
+      activity: options?.activity,
       startedAt: Date.now(),
+      lastProgressAt: Date.now(),
       total: options?.total ?? 0,
       done: 0,
-      unit: options?.unit ?? t("files"),
+      skipped: 0,
+      failed: 0,
+      unit: options?.unit ?? t("targets"),
       files: new Map(),
       warnings: [],
       transcript: [],
     };
+    if (!this.isTty()) {
+      const line = formatPhaseLine({
+        outcome: "working",
+        title,
+        counts:
+          (options?.total ?? 0) > 0
+            ? { checked: 0, total: options?.total, processed: 0 }
+            : undefined,
+        detail: options?.activity,
+        unit: options?.unit,
+      });
+      this.writePlain(line);
+      return;
+    }
     this.scheduleRedraw(true);
+    this.scheduleWaitSignal();
   }
 
   setPhaseTotal(total: number, unit?: string): void {
@@ -291,55 +459,79 @@ export class ProgressSession {
     if (unit) {
       this.phase.unit = unit;
     }
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
-  notePhaseItemDone(): void {
+  setPhaseActivity(activity: string): void {
+    if (!this.phase) {
+      return;
+    }
+    this.phase.activity = activity;
+    this.noteProgress();
+  }
+
+  notePhaseItemDone(skipped = false): void {
     if (!this.phase) {
       return;
     }
     this.phase.done += 1;
-    this.scheduleRedraw();
+    if (skipped) {
+      this.phase.skipped += 1;
+    }
+    this.noteProgress();
   }
 
-  endPhase(summary?: string): void {
-    if (!this.isTty()) {
-      this.phase = null;
-      return;
-    }
+  endPhase(result?: string | PhaseResult): void {
     const phase = this.phase;
     if (!phase) {
       return;
     }
-    this.clearLiveRegion();
-    const elapsed = formatPhaseElapsed(Date.now() - phase.startedAt);
-    const counts =
-      phase.total > 0
-        ? `${phase.done}/${phase.total} ${phase.unit}`
-        : `${phase.done} ${phase.unit}`;
-    const detail = summary?.trim() ? summary.trim() : `${counts}, ${elapsed}`;
-    const header = `${chalk.green("✓")} ${phase.title} — ${detail}`;
-    this.writePersist(header);
+    const resolved = resolvePhaseResult(phase, result);
+    if (this.isTty()) {
+      this.clearLiveRegion();
+    }
+    this.writeDurable(stylePhaseLine(resolved.line, resolved.outcome, this.stream), resolved.line);
     for (const warning of phase.warnings) {
-      this.writePersist(warning);
+      this.writeDurable(styleWarn(warning, this.stream), warning);
     }
     this.phase = null;
   }
 
-  failPhase(error: unknown): void {
-    if (!this.isTty()) {
-      this.phase = null;
-      return;
-    }
+  interruptPhase(detail?: string): void {
     const phase = this.phase;
     if (!phase) {
       return;
     }
-    this.clearLiveRegion();
+    this.endPhase({
+      outcome: "interrupted",
+      counts: countsFromPhase(phase),
+      detail,
+    });
+  }
+
+  failPhase(error: unknown): void {
+    const phase = this.phase;
+    if (!phase) {
+      return;
+    }
+    if (this.isTty()) {
+      this.clearLiveRegion();
+    }
     const message = error instanceof Error ? error.message : String(error);
-    this.writePersist(`${chalk.red("✗")} ${phase.title} — ${message}`);
-    for (const line of phase.transcript) {
-      this.writePersist(line, { log: false });
+    const elapsed = formatPhaseElapsed(Date.now() - phase.startedAt);
+    const line = formatPhaseLine({
+      outcome: "failed",
+      title: phase.title,
+      counts: countsFromPhase(phase),
+      detail: message,
+      elapsed,
+      unit: phase.unit,
+    });
+    this.writeDurable(stylePhaseLine(line, "failed", this.stream), line);
+    if (this.isTty()) {
+      for (const transcriptLine of phase.transcript) {
+        this.writePersist(transcriptLine, { log: false });
+      }
     }
     this.phase = null;
   }
@@ -356,7 +548,7 @@ export class ProgressSession {
   fileStart(event: FileStartEvent, transcriptLine?: string): void {
     this.recordTranscript(
       transcriptLine ??
-        t("📄 {{locale}} {{path}}: {{count}} segments", {
+        t("{{locale}} {{path}}: {{count}} segments", {
           plurals: true,
           locale: event.locale,
           path: event.path,
@@ -376,13 +568,13 @@ export class ProgressSession {
       fails: 0,
       failed: false,
     });
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
   fileProgress(event: FileProgressEvent, transcriptLine?: string): void {
     this.recordTranscript(
       transcriptLine ??
-        t("✔️  {{locale}} {{path}}: {{done}}/{{total}}", {
+        t("{{locale}} {{path}}: {{done}}/{{total}}", {
           locale: event.locale,
           path: event.path,
           done: event.done,
@@ -398,7 +590,7 @@ export class ProgressSession {
     if (event.model) {
       file.model = event.model;
     }
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
   fileProgressAdd(
@@ -412,7 +604,7 @@ export class ProgressSession {
     if (!file) {
       if (!this.isTty()) {
         this.recordTranscript(
-          transcriptLine ?? t("✔️  {{locale}} {{path}}: +{{delta}}", { locale, path, delta })
+          transcriptLine ?? t("{{locale}} {{path}}: +{{delta}}", { locale, path, delta })
         );
       }
       return;
@@ -423,14 +615,14 @@ export class ProgressSession {
     }
     this.recordTranscript(
       transcriptLine ??
-        t("✔️  {{locale}} {{path}}: {{done}}/{{total}}", {
+        t("{{locale}} {{path}}: {{done}}/{{total}}", {
           locale,
           path,
           done: file.done,
           total: file.total,
         })
     );
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
   fileRetry(event: FileRetryEvent, transcriptLine?: string): void {
@@ -438,14 +630,17 @@ export class ProgressSession {
     const line =
       transcriptLine ??
       (event.nextModel
-        ? t("  ⚠️  {{locale}} {{path}}: {{failedModel}} failed{{detail}}. Trying {{nextModel}}…", {
-            locale: event.locale,
-            path: event.path,
-            failedModel: event.failedModel,
-            detail,
-            nextModel: event.nextModel,
-          })
-        : t("  ⚠️  {{locale}} {{path}}: {{failedModel}} failed{{detail}}", {
+        ? t(
+            "Warning: {{locale}} {{path}}: {{failedModel}} failed{{detail}}. Trying {{nextModel}}…",
+            {
+              locale: event.locale,
+              path: event.path,
+              failedModel: event.failedModel,
+              detail,
+              nextModel: event.nextModel,
+            }
+          )
+        : t("Warning: {{locale}} {{path}}: {{failedModel}} failed{{detail}}", {
             locale: event.locale,
             path: event.path,
             failedModel: event.failedModel,
@@ -463,13 +658,13 @@ export class ProgressSession {
       this.persistWarning(line);
       return;
     }
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
   fileFail(event: FileFailEvent, transcriptLine?: string): void {
     const line =
       transcriptLine ??
-      t("  ⚠️  {{locale}} {{path}}: {{detail}}", {
+      t("Warning: {{locale}} {{path}}: {{detail}}", {
         locale: event.locale,
         path: event.path,
         detail: event.detail ?? t("translation failed"),
@@ -481,6 +676,9 @@ export class ProgressSession {
       file.failed = true;
       file.failDetail = event.detail;
     }
+    if (this.phase) {
+      this.phase.failed += 1;
+    }
     this.persistWarning(line);
   }
 
@@ -488,7 +686,7 @@ export class ProgressSession {
     if (!event.skipped || transcriptLine) {
       this.recordTranscript(
         transcriptLine ??
-          t("✅ {{locale}} {{path}} ({{cached}} cached, {{translated}} new)", {
+          t("{{locale}} {{path}} ({{cached}} cached, {{translated}} new)", {
             locale: event.locale,
             path: event.path,
             cached: event.cached ?? 0,
@@ -503,7 +701,7 @@ export class ProgressSession {
     const file = this.phase.files.get(key);
     if (file?.failed && file.failDetail) {
       this.persistWarning(
-        t("  ⚠️  {{locale}} {{path}}: {{detail}}", {
+        t("Warning: {{locale}} {{path}}: {{detail}}", {
           locale: event.locale,
           path: event.path,
           detail: file.failDetail,
@@ -513,8 +711,11 @@ export class ProgressSession {
     this.phase.files.delete(key);
     if (event.advancePhase !== false) {
       this.phase.done += 1;
+      if (event.skipped) {
+        this.phase.skipped += 1;
+      }
     }
-    this.scheduleRedraw();
+    this.noteProgress();
   }
 
   private findFileLine(locale: string, path: string): FileLineState | undefined {
@@ -529,16 +730,22 @@ export class ProgressSession {
   }
 
   persistWarning(line: string): void {
+    const plain = stripDecorativeLogPrefix(line);
     if (this.phase) {
-      if (!this.phase.warnings.includes(line)) {
-        this.phase.warnings.push(line);
+      if (!this.phase.warnings.includes(plain)) {
+        this.phase.warnings.push(plain);
       }
       this.scheduleRedraw();
       return;
     }
     if (this.isTty()) {
-      this.writePersist(line);
+      this.writeStderr(plain);
     }
+  }
+
+  /** Record a plain transcript line without drawing it on the TTY live region. */
+  noteTranscript(line: string): void {
+    this.recordTranscript(stripDecorativeLogPrefix(stripAnsi(line)));
   }
 
   /** Test helper: current live-region lines without ANSI. */
@@ -549,15 +756,33 @@ export class ProgressSession {
     return this.renderLiveLines().map((line) => stripAnsi(line));
   }
 
+  private noteProgress(): void {
+    if (this.phase) {
+      this.phase.lastProgressAt = Date.now();
+    }
+    this.scheduleRedraw();
+    this.scheduleWaitSignal();
+  }
+
+  private scheduleWaitSignal(): void {
+    if (!this.isTty() || this.stopped) {
+      return;
+    }
+    if (this.waitTimer) {
+      clearTimeout(this.waitTimer);
+    }
+    this.waitTimer = setTimeout(() => {
+      this.waitTimer = null;
+      this.scheduleRedraw(true);
+      this.scheduleWaitSignal();
+    }, LONG_WAIT_MS);
+  }
+
   private recordTranscript(line: string): void {
-    const plain = stripAnsi(line);
+    const plain = stripDecorativeLogPrefix(stripAnsi(line));
     this.phase?.transcript.push(plain);
-    if (this.isTty() && this.logPath) {
-      try {
-        fs.appendFileSync(this.logPath, `${plain}\n`, "utf8");
-      } catch (error) {
-        process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
-      }
+    if (this.logPath && (this.isTty() || !logTeeActive)) {
+      this.appendLog(plain);
     }
   }
 
@@ -569,13 +794,13 @@ export class ProgressSession {
     this.originalWarn = console.warn.bind(console);
     this.originalError = console.error.bind(console);
     console.log = (...args: unknown[]) => {
-      this.handleConsoleArgs(args, this.originalLog!);
+      this.handleConsoleArgs(args, this.originalLog!, "stdout");
     };
     console.warn = (...args: unknown[]) => {
-      this.handleConsoleArgs(args, this.originalWarn!);
+      this.handleConsoleArgs(args, this.originalWarn!, "stderr");
     };
     console.error = (...args: unknown[]) => {
-      this.handleConsoleArgs(args, this.originalError!);
+      this.handleConsoleArgs(args, this.originalError!, "stderr");
     };
   }
 
@@ -594,14 +819,25 @@ export class ProgressSession {
     this.originalError = null;
   }
 
-  private handleConsoleArgs(args: unknown[], fallback: (...args: unknown[]) => void): void {
+  private handleConsoleArgs(
+    args: unknown[],
+    fallback: (...args: unknown[]) => void,
+    stream: "stdout" | "stderr"
+  ): void {
     if (this.stopped || !this.isTty()) {
       fallback(...args);
       return;
     }
     const text = args.length === 0 ? "" : format(...args);
     for (const part of text.split("\n")) {
-      this.persist(part);
+      const plain = stripDecorativeLogPrefix(part);
+      if (stream === "stderr") {
+        this.clearLiveRegion();
+        this.writeStderr(plain);
+        this.scheduleRedraw(true);
+      } else {
+        this.persist(plain);
+      }
     }
   }
 
@@ -631,15 +867,21 @@ export class ProgressSession {
       return;
     }
     const lines = this.renderLiveLines();
+    const painted = lines.join("\n");
+    if (painted === this.lastPainted && this.paintedLines === lines.length) {
+      return;
+    }
     this.clearLiveRegion();
     if (lines.length === 0) {
+      this.lastPainted = "";
       return;
     }
     this.hideCursor();
     for (const line of lines) {
-      this.stream.write(`${line}\n`);
+      writeProgressFrame(this.stream, `${line}\n`);
     }
     this.paintedLines = lines.length;
+    this.lastPainted = painted;
   }
 
   private renderLiveLines(): string[] {
@@ -647,58 +889,141 @@ export class ProgressSession {
     if (!phase) {
       return [];
     }
-    const width = Math.max(20, this.stream.columns ?? 80);
-    const counts = phase.total > 0 ? `  ${phase.done}/${phase.total} ${phase.unit}` : "";
-    const header = clipToWidth(`${chalk.cyan("▸")} ${phase.title}${counts}`, width);
+    const reported = this.stream.columns ?? 80;
+    const width = Math.max(20, reported > 0 ? reported : 80);
+    const elapsed = formatPhaseElapsed(Date.now() - phase.startedAt);
+    const waiting = Date.now() - phase.lastProgressAt >= LONG_WAIT_MS;
+    const counts: PhaseWorkCounts | undefined =
+      phase.total > 0
+        ? { checked: phase.done, total: phase.total, processed: phase.done - phase.skipped }
+        : undefined;
+    const headerPlain =
+      width < 72 && phase.total > 0
+        ? clipNarrowLiveHeader(
+            waiting ? t("Waiting") : t("Working"),
+            phase.title,
+            `${phase.done}/${phase.total}`,
+            elapsed,
+            width
+          )
+        : formatPhaseLine({
+            outcome: waiting ? "waiting" : "working",
+            title: phase.title,
+            counts,
+            detail: phase.total > 0 ? undefined : (phase.activity ?? t("in progress")),
+            elapsed,
+            unit: phase.unit,
+          });
+    const header = stylePhaseLine(
+      clipPhaseHeader(headerPlain, width),
+      waiting ? "waiting" : "working",
+      this.stream
+    );
     const lines = [header];
     const files = [...phase.files.values()].sort((a, b) => {
       const loc = a.locale.localeCompare(b.locale);
       return loc !== 0 ? loc : a.path.localeCompare(b.path);
     });
-    for (const file of files) {
+    const rowBudget = Math.max(
+      1,
+      Math.min(MAX_VISIBLE_FILES, Math.max(1, (this.stream.rows ?? 24) - 3))
+    );
+    const visible = files.slice(0, rowBudget);
+    for (const file of visible) {
       lines.push(this.renderFileLine(file, width));
       if (file.failed && file.failDetail) {
-        lines.push(clipToWidth(`    ${file.failDetail}`, width));
+        lines.push(clipPlain(`    ${file.failDetail}`, width));
       }
+    }
+    const hidden = files.length - visible.length;
+    if (hidden > 0) {
+      lines.push(
+        styleMuted(
+          clipPlain(t("{{count}} more in progress", { count: hidden }), width),
+          this.stream
+        )
+      );
     }
     return lines;
   }
 
   private renderFileLine(file: FileLineState, width: number): string {
+    const narrow = width < 60;
     const statusParts = [
       file.total > 0 ? `${file.done}/${file.total}` : t("cached"),
       file.retries > 0 ? t("retry {{count}}", { count: file.retries }) : "",
       file.fails > 0 ? t("fail {{count}}", { count: file.fails }) : "",
-      file.model ?? "",
+      !narrow && file.model ? file.model : "",
     ].filter((part) => part !== "");
     const status = statusParts.join("  ");
-    const prefix = `  ${file.locale}  `;
+    const prefix = narrow ? "  " : `  ${file.locale}  `;
     const statusWidth = displayWidth(status);
     const pathBudget = Math.max(8, width - displayWidth(prefix) - statusWidth - 2);
     const path = clipPathLeft(file.path, pathBudget);
     const gap = Math.max(2, width - displayWidth(prefix) - displayWidth(path) - statusWidth);
-    return clipToWidth(`${prefix}${path}${" ".repeat(gap)}${status}`, width);
+    const line = clipPlain(`${prefix}${path}${" ".repeat(gap)}${status}`, width);
+    if (file.retries > 0 || file.fails > 0) {
+      return styleWarn(line, this.stream);
+    }
+    return line;
   }
 
   private clearLiveRegion(): void {
     if (!this.isTty() || this.paintedLines <= 0) {
       return;
     }
-    this.stream.write(cursorUp(this.paintedLines));
+    writeProgressFrame(this.stream, cursorUp(this.paintedLines));
     for (let i = 0; i < this.paintedLines; i++) {
-      this.stream.write(`${COLUMN0}${ERASE_LINE}\n`);
+      writeProgressFrame(this.stream, `${COLUMN0}${ERASE_LINE}\n`);
     }
-    this.stream.write(cursorUp(this.paintedLines));
+    writeProgressFrame(this.stream, cursorUp(this.paintedLines));
     this.paintedLines = 0;
+    this.lastPainted = "";
+  }
+
+  private writeDurable(styled: string, plain: string): void {
+    if (this.isTty()) {
+      this.stream.write(`${styled}\n`);
+    } else {
+      console.log(styled);
+    }
+    this.appendLogIfNeeded(plain);
+  }
+
+  private writePlain(line: string): void {
+    console.log(line);
+    this.appendLogIfNeeded(line);
   }
 
   private writePersist(line: string, options?: { log?: boolean }): void {
     this.stream.write(`${line}\n`);
-    if (options?.log === false || !this.logPath) {
+    if (options?.log === false) {
+      return;
+    }
+    this.appendLogIfNeeded(stripAnsi(line));
+  }
+
+  private writeStderr(line: string): void {
+    process.stderr.write(`${line}\n`);
+    this.appendLogIfNeeded(stripAnsi(line));
+  }
+
+  private appendLogIfNeeded(line: string): void {
+    if (!this.logPath) {
+      return;
+    }
+    if (logTeeActive && this.stream === process.stdout) {
+      return;
+    }
+    this.appendLog(line);
+  }
+
+  private appendLog(line: string): void {
+    if (!this.logPath) {
       return;
     }
     try {
-      fs.appendFileSync(this.logPath, `${stripAnsi(line)}\n`, "utf8");
+      fs.appendFileSync(this.logPath, `${line}\n`, "utf8");
     } catch (error) {
       process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     }
@@ -708,7 +1033,7 @@ export class ProgressSession {
     if (!this.isTty() || this.cursorHidden) {
       return;
     }
-    this.stream.write(HIDE_CURSOR);
+    writeProgressFrame(this.stream, HIDE_CURSOR);
     this.cursorHidden = true;
   }
 
@@ -716,16 +1041,9 @@ export class ProgressSession {
     if (!this.cursorHidden) {
       return;
     }
-    this.stream.write(SHOW_CURSOR);
+    writeProgressFrame(this.stream, SHOW_CURSOR);
     this.cursorHidden = false;
   }
-}
-
-function formatPhaseElapsed(ms: number): string {
-  const totalSeconds = Math.max(0, Math.floor(ms / 1000));
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
 /** Print a file-progress line in plain mode; TTY mode records it on the live file line instead. */
@@ -733,7 +1051,17 @@ export function logPlainFileLine(line: string): void {
   if (ttyProgressActive()) {
     return;
   }
-  console.log(line);
+  console.log(stripDecorativeLogPrefix(line));
+}
+
+/** Print a detail line in plain mode; TTY mode keeps it in the transcript only. */
+export function logPhaseDetail(line: string): void {
+  const session = getProgressSession();
+  if (session?.isTty()) {
+    session.noteTranscript(line);
+    return;
+  }
+  console.log(stripDecorativeLogPrefix(line));
 }
 
 export function reportFileStart(event: FileStartEvent, plainLine: string): void {
@@ -760,20 +1088,24 @@ export function reportFileSkipped(
       session.fileStart({ locale, path, total: 0 }, plainLine ? stripAnsi(plainLine) : undefined);
       session.fileDone({ locale, path, skipped: true });
     } else {
-      session.notePhaseItemDone();
+      session.notePhaseItemDone(true);
     }
     return;
   }
-  session?.notePhaseItemDone();
+  session?.notePhaseItemDone(true);
   if (plainLine !== undefined) {
     console.log(plainLine);
   }
 }
 
-export function reportFileRetry(event: FileRetryEvent, plainWarn: () => void): void {
+export function reportFileRetry(
+  event: FileRetryEvent,
+  plainWarn: () => void,
+  transcriptLine?: string
+): void {
   const session = getProgressSession();
   if (session?.isTty()) {
-    session.fileRetry(event);
+    session.fileRetry(event, transcriptLine ? stripAnsi(transcriptLine) : undefined);
     return;
   }
   plainWarn();
@@ -799,4 +1131,44 @@ export function reportBatchProgress(
     getProgressSession()?.fileProgressAdd(locale, path, delta, model, stripAnsi(plainLine));
   }
   logPlainFileLine(plainLine);
+}
+
+export function phaseResultFromTotals(
+  totals: {
+    filesProcessed?: number;
+    filesSkipped?: number;
+    filesWritten?: number;
+    segmentValidationFailures?: number;
+  },
+  opts?: {
+    dryRun?: boolean;
+    interrupted?: boolean;
+    failed?: boolean;
+    total?: number;
+    warnings?: boolean;
+  }
+): PhaseResult {
+  const processed = totals.filesProcessed ?? 0;
+  const skipped = totals.filesSkipped ?? 0;
+  const failed = totals.segmentValidationFailures ?? 0;
+  const checked = processed + skipped;
+  const counts: PhaseWorkCounts = {
+    processed: opts?.dryRun ? 0 : processed,
+    skipped: opts?.dryRun ? checked : skipped,
+    failed,
+    written: opts?.dryRun ? 0 : totals.filesWritten,
+    checked,
+    total: opts?.total,
+    unfinished: opts?.interrupted && opts.total ? Math.max(0, opts.total - checked) : 0,
+  };
+  return {
+    outcome: outcomeFromCounts(counts, {
+      dryRun: opts?.dryRun,
+      interrupted: opts?.interrupted,
+      failed: opts?.failed,
+      warnings: opts?.warnings,
+    }),
+    counts,
+    dryRun: opts?.dryRun,
+  };
 }

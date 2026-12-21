@@ -147,6 +147,26 @@ describe("buildDocumentBatchPrompt", () => {
     expect(userContent).toContain('"0": "Hello"');
     expect(userContent).not.toContain("<seg id=");
   });
+
+  it("Hindi batch prompt includes glossary preamble, cited-label rule, and native-script UI clause", () => {
+    const { systemPrompt } = buildDocumentBatchPrompt(
+      oneSeg,
+      {
+        sourceLanguageLabel: "English",
+        targetLanguageLabel: "Hindi",
+        glossaryHints: ['- "Collect backup logs now" → "बैकअप लॉग अभी एकत्र करें"'],
+        targetLocale: "hi",
+      },
+      "markdown",
+      "json-array"
+    );
+    expect(systemPrompt).toContain(PROMPTS.document.glossaryPreamble);
+    expect(systemPrompt).toContain(PROMPTS.document.citedUiLabelRules);
+    expect(systemPrompt).toContain("Devanagari");
+    expect(systemPrompt).toContain("User-visible interface labels must be written in Devanagari");
+    expect(systemPrompt).toContain("बैकअप लॉग अभी एकत्र करें");
+    expect(systemPrompt).not.toContain("Change only capitalization");
+  });
 });
 
 describe("parseUIJsonArrayResponse", () => {
@@ -190,6 +210,11 @@ describe("PROMPTS config shape", () => {
     const doc = PROMPTS.document;
     expect(typeof doc.terminology).toBe("string");
     expect(typeof doc.coreRules).toBe("string");
+    expect(typeof doc.glossaryPreamble).toBe("string");
+    expect(typeof doc.citedUiLabelRules).toBe("string");
+    expect(typeof doc.proseGlossaryRules).toBe("string");
+    expect(typeof doc.nativeScriptUiLabelClause).toBe("string");
+    expect(typeof doc.labelMissRetryPreamble).toBe("string");
     expect(typeof doc.markdownPreservation).toBe("string");
     expect(typeof doc.jsonSegmentAddendum).toBe("string");
     expect(typeof doc.svgSegmentAddendum).toBe("string");
@@ -226,6 +251,9 @@ describe("PROMPTS config shape", () => {
     expect(PROMPTS.document.coreRules).toContain("{{JXA_N}}");
     expect(PROMPTS.document.coreRules).toContain("{{ADM_TCLOSE_N}}");
     expect(PROMPTS.document.coreRules).toContain("{{CDF_N}}");
+    expect(PROMPTS.document.coreRules).toContain("Cited UI labels");
+    expect(PROMPTS.document.coreRules).toContain("This prose rule does not apply to cited UI labels");
+    expect(PROMPTS.document.coreRules).not.toContain("Change only capitalization");
   });
 });
 
@@ -258,6 +286,9 @@ describe("collectDocumentPlaceholderKinds / buildDocumentCoreRules", () => {
   it("omits unused official types from coreRules", () => {
     const none = buildDocumentCoreRules(new Set());
     expect(none).toContain("ordinary prose");
+    expect(none).toContain("Cited UI labels");
+    expect(none).toContain("This prose rule does not apply to cited UI labels");
+    expect(none).not.toContain("Change only capitalization");
     expect(none).toContain("Do not add **bold**");
     expect(none).not.toContain("use that wording exactly");
     expect(buildMarkdownPreservation(new Set())).toContain(
@@ -310,9 +341,63 @@ describe("buildDocumentSinglePrompt", () => {
     const opts = { ...baseOpts, glossaryHints: ['- "Hello" → "Bonjour"'] };
     const { systemPrompt } = buildDocumentSinglePrompt("Hello", opts, "markdown");
     expect(systemPrompt).toContain("<glossary>");
+    expect(systemPrompt).toContain(PROMPTS.document.glossaryPreamble);
     expect(systemPrompt).toContain("Bonjour");
     expect(systemPrompt).not.toContain("{{SE}}");
     expect(systemPrompt).not.toContain("{{GLS_N}}");
+  });
+
+  it("Hindi single prompt includes glossary preamble, cited-label rule, and native-script UI clause", () => {
+    const { systemPrompt } = buildDocumentSinglePrompt(
+      "Click **Collect backup logs now**.",
+      {
+        sourceLanguageLabel: "English",
+        targetLanguageLabel: "Hindi",
+        glossaryHints: ['- "Collect backup logs now" → "बैकअप लॉग अभी एकत्र करें"'],
+        targetLocale: "hi",
+      },
+      "markdown"
+    );
+    expect(systemPrompt).toContain(PROMPTS.document.glossaryPreamble);
+    expect(systemPrompt).toContain(PROMPTS.document.citedUiLabelRules);
+    expect(systemPrompt).toContain("User-visible interface labels must be written in Devanagari");
+    expect(systemPrompt).not.toContain("Change only capitalization");
+  });
+
+  it("omits the native-script UI-label clause for Latin and Latin-script locales", () => {
+    const german = buildDocumentSinglePrompt("Hello", {
+      ...baseOpts,
+      targetLocale: "de",
+      glossaryHints: ['- "Hello" → "Hallo"'],
+    });
+    expect(german.systemPrompt).toContain(PROMPTS.document.glossaryPreamble);
+    expect(german.systemPrompt).not.toContain("User-visible interface labels must be written in");
+
+    const hiLatn = buildDocumentSinglePrompt("Hello", {
+      sourceLanguageLabel: "English",
+      targetLanguageLabel: "hi-Latn: Hindi (Romanized)",
+      glossaryHints: ['- "Hello" → "Namaste"'],
+      targetLocale: "hi-Latn",
+    });
+    expect(hiLatn.systemPrompt).not.toContain("User-visible interface labels must be written in");
+  });
+
+  it("appends a locked-label repair hint naming the missing catalog wording", () => {
+    const { systemPrompt } = buildDocumentSinglePrompt(
+      "Click **Collect backup logs now**.",
+      {
+        sourceLanguageLabel: "English",
+        targetLanguageLabel: "Hindi",
+        glossaryHints: ['- "Collect backup logs now" → "बैकअप लॉग अभी एकत्र करें"'],
+        targetLocale: "hi",
+        labelMissHints: [
+          { term: "Collect backup logs now", translation: "बैकअप लॉग अभी एकत्र करें" },
+        ],
+      },
+      "markdown"
+    );
+    expect(systemPrompt).toContain(PROMPTS.document.labelMissRetryPreamble);
+    expect(systemPrompt).toContain('"Collect backup logs now" → "बैकअप लॉग अभी एकत्र करें"');
   });
 
   it("includes translation-context after glossary and sanitizes closers", () => {

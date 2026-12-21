@@ -9,11 +9,28 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+## [1.16.0] - 2026-12-21
+
+- **Changed**: cli — `dashboard` prints a blank line before the listen line, and one blank line after the dashboard URL.
+- **Changed**: dashboard Glossary Review — the page summary and help modal explain that a cited UI label of two to five words must appear as the glossary catalog wording, and that a miss is still written with exit code 0.
+- **Fixed**: dashboard Glossary Review — the first open no longer waits on the full model catalog. The review list appears when the snapshot is ready, and the model menu fills in afterward.
+- **Changed**: dashboard Glossary Review — the model menu lists OpenRouter models from the serving-provider cache that still have a provider. Fresh checks are reused, and expired checks are refreshed by the existing provider-cache routine.
+- **Changed**: docs prompts — document translation now prefaces glossary hints with a required-wording preamble, splits cited UI-label rules from prose inflection, and for native-script locales requires UI labels in the target script. Locked-label retries and glossary-review retranslate name the missing English label and the catalog translation.
+- **Changed**: cli — run-header details color the label and value separately, with values in 256-color blue `104`, and glossary load notes use the same label color, so the provider, model, and concurrency block stays readable. The overall summary starts on a new line after the completion heading.
+- **Changed**: cli — the overall summary prints total elapsed time under the metrics table, with a blank line after the table and another blank line before the shell prompt.
+- **Fixed**: cli — `sync` and `translate-docs` print the unresolved glossary-review warning at the end of the run, including when every file was skipped. The warning stays on stdout with the summary so it remains visible after the metrics table.
+- **Changed**: cli — the overall completion line starts after a blank line, so it stays separate from the last phase result.
+- **Changed**: cli — human-facing output uses one run header, then phase lines in the order state, activity, counts, and elapsed time. Success, warnings, interruption, and errors keep distinct wording, with restrained green, yellow, and red only as extra cues. `NO_COLOR`, `TERM=dumb`, and per-stream TTY checks disable color.
+- **Fixed**: cli — docs, JSON, and SVG phase results count checked work, including up-to-date targets and framework catalogs, instead of collapsing skipped runs to `0 jobs`. Interrupted phases stay unfinished, and dry runs are reported as previews.
+- **Changed**: cli — TTY progress keeps a bounded live region, restores the cursor after resize or interruption, and writes redraw frames separately from the plain `--write-logs` transcript.
+- **Changed**: `cleanup` — cache preparation and pruning are named phases, and `cleanup` prints its own result after pruning even when sync already succeeded.
+- **Changed**: cli — human-facing logs use short sentence-case headings, `Warning:` / `Error:` labels, and no decorative banners or emoji. TTY translation progress still collapses each phase to a header; plain output, CI, and `--write-logs` keep the detailed transcript without ANSI redraw frames.
 - **Changed**: `sync` — each pipeline no longer prints its own completion summary. The run ends with the overall summary table, including partial pipeline totals after an interrupt or failure.
 - **Fixed**: cli — TTY progress keeps blank `console.log` lines, so the overall summary table has a blank line before and after it.
 - **Changed**: `sync` overall summary — the metrics table is indented by two spaces.
 - **Changed**: `sync` — prints one shared provider, model, glossary, and concurrency banner at the start of the run. Each workflow keeps its headline, counts, and output path, without repeating that banner.
-- **Changed**: `translate-docs` — a locked UI-label miss retries the remaining configured models instead of stopping after three identical failures. Other quality errors still stop after three identical failures.
+- **Fixed**: `translate-docs` - a locked UI-label miss from a batch or cache check retries the segment individually from the first configured model. Once a label miss is detected, even repeated Markdown or placeholder failures cannot cut the model chain short. Segments with no detected label miss still stop after three identical quality failures.
+- **Fixed**: `translate-docs` - rejected model attempts no longer make a completed docs phase appear failed. The overall summary still counts the rejected attempts.
 - **Added**: cli — translation commands can show Docker-style TTY progress. `--progress auto|tty|plain` (default `auto`) keeps one live line per in-flight file or UI locale and collapses each finished phase to a header. CI, pipes, and `--progress=plain` keep the existing line-by-line logs, and `--write-logs` still records that full plain transcript.
 - **Fixed**: docs — VitePress highlights `tcsh` and `ksh` code fences as `bash`, so the shell-completions pages no longer warn that those languages are not loaded.
 - **Added**: cli — static Tab completion scripts for bash, zsh, fish, tcsh, ksh93, and PowerShell. `completions <shell>` prints a script, `completions install` writes the user file, and `completions refresh` plus the first command of a new version rewrite completion files that are already installed. Tab does not start the CLI.

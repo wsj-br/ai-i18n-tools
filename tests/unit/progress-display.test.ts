@@ -1,7 +1,16 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ProgressSession,
+  getProgressSession,
+  logPhaseDetail,
   parseProgressMode,
+  phaseResultFromTotals,
+  reportFileDone,
+  reportFileRetry,
+  reportFileStart,
   resolveProgressMode,
   startProgressSession,
   stopProgressSession,
@@ -78,6 +87,24 @@ describe("parseProgressMode", () => {
 });
 
 describe("ProgressSession TTY renderer", () => {
+  it("reports written targets with retry warnings separately from a failed phase", () => {
+    const stream = new FakeStream();
+    const session = new ProgressSession({ mode: "tty", stream });
+    session.start();
+    const title = "Docs: Docusaurus site";
+    session.beginPhase(title, { total: 1 });
+    session.endPhase(
+      phaseResultFromTotals({ filesProcessed: 1, filesWritten: 1 }, { total: 1, warnings: true })
+    );
+    expect(stream.visible()).toContain(`Warning  ${title} — 1 processed, 1 written`);
+    expect(stream.visible()).not.toContain(`Failed  ${title}`);
+
+    session.beginPhase(title, { total: 1 });
+    session.failPhase(new Error("No model produced a valid translation"));
+    expect(stream.visible()).toContain(`Failed  ${title}`);
+    session.stop();
+  });
+
   it("updates a file line in place and collapses the phase to a header", () => {
     const stream = new FakeStream();
     const session = new ProgressSession({ mode: "tty", stream });
@@ -103,7 +130,7 @@ describe("ProgressSession TTY renderer", () => {
     });
 
     const live = session.snapshotLines().join("\n");
-    expect(live).toContain("VitePress website content");
+    expect(live).toContain("Working  VitePress website content");
     expect(live).toContain("docs/guide/installation.md");
     expect(live).toContain("51/67");
     expect(live).toContain("retry 1");
@@ -121,7 +148,7 @@ describe("ProgressSession TTY renderer", () => {
     session.stop();
 
     const visible = stream.visible();
-    expect(visible).toContain("✓ VitePress website content — 2 files, 00:01");
+    expect(visible).toContain("Done  VitePress website content — 2 files, 00:01");
     expect(visible).not.toContain("51/67");
   });
 
@@ -198,6 +225,37 @@ describe("ProgressSession TTY renderer", () => {
     expect(stream.text()).toContain("\u001B[?25l");
     expect(stream.text()).toContain("\u001B[?25h");
   });
+
+  it("bounds active file rows and reports hidden work", () => {
+    const stream = new FakeStream();
+    const session = new ProgressSession({ mode: "tty", stream });
+    session.start();
+    session.beginPhase("Docs: Website", { total: 8, unit: "targets" });
+    for (let i = 0; i < 8; i++) {
+      session.fileStart({
+        locale: "de",
+        path: `docs/page-${i}.md`,
+        total: 3,
+        translatable: 3,
+      });
+    }
+    const live = session.snapshotLines();
+    expect(live.length).toBeLessThanOrEqual(8);
+    expect(live.join("\n")).toContain("more in progress");
+    session.stop();
+  });
+
+  it("marks an interrupted phase without a success state", () => {
+    const stream = new FakeStream();
+    const session = new ProgressSession({ mode: "tty", stream });
+    session.start();
+    session.beginPhase("UI translation", { total: 9, unit: "locales" });
+    session.notePhaseItemDone();
+    session.interruptPhase();
+    session.stop();
+    expect(stream.visible()).toContain("Interrupted  UI translation");
+    expect(stream.visible()).not.toContain("Done  UI translation");
+  });
 });
 
 describe("progress session module state", () => {
@@ -207,5 +265,57 @@ describe("progress session module state", () => {
     expect(ttyProgressActive()).toBe(true);
     stopProgressSession();
     expect(ttyProgressActive()).toBe(false);
+  });
+});
+
+describe("TTY transcripts", () => {
+  it("keeps original retry wording in the write-logs transcript", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-progress-"));
+    const logPath = path.join(dir, "run.log");
+    const stream = new FakeStream();
+    startProgressSession({ mode: "tty", stream, logPath });
+    getProgressSession()?.beginPhase("Docs", { total: 1, unit: "jobs" });
+    reportFileStart(
+      { locale: "de", path: "docs/index.md", total: 4, translatable: 4 },
+      "de docs/index.md: 4 segments (4 translatable)"
+    );
+    reportFileRetry(
+      {
+        locale: "de",
+        path: "docs/index.md",
+        failedModel: "bad",
+        nextModel: "good",
+        detail: "placeholder leak",
+      },
+      () => {
+        throw new Error("plain warn should not run on a TTY");
+      },
+      "  Warning: de docs/index.md: bad output failed quality check (placeholder leak). Trying good (2/2)…"
+    );
+    reportFileDone(
+      { locale: "de", path: "docs/index.md", cached: 3, translated: 1 },
+      "de docs/index.md (3 cached, 1 new)"
+    );
+    getProgressSession()?.endPhase("1 jobs, 00:01");
+    stopProgressSession();
+    const transcript = fs.readFileSync(logPath, "utf8");
+    expect(transcript).toContain(
+      "Warning: de docs/index.md: bad output failed quality check (placeholder leak). Trying good (2/2)…"
+    );
+    expect(transcript.includes("\u001B[")).toBe(false);
+    expect(stream.visible()).not.toContain("___");
+  });
+
+  it("records phase details in the TTY transcript without drawing them live", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-progress-"));
+    const logPath = path.join(dir, "run.log");
+    const stream = new FakeStream();
+    startProgressSession({ mode: "tty", stream, logPath });
+    logPhaseDetail("Extracted 12 strings (2 new, 1 updated) → strings.json");
+    stopProgressSession();
+    expect(stream.visible()).not.toContain("Extracted 12 strings");
+    expect(fs.readFileSync(logPath, "utf8")).toContain(
+      "Extracted 12 strings (2 new, 1 updated) → strings.json"
+    );
   });
 });

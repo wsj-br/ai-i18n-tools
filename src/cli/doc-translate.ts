@@ -25,7 +25,11 @@ import {
   formatElapsedMmSs,
   printTranslationModelSummary,
   localeModelRowsForRun,
+  printDetail,
+  printHeading,
+  printRunHeader,
 } from "./format.js";
+import { phaseResultFromTotals } from "./progress-display.js";
 import {
   mergeTranslateTotals,
   printTranslationRunSummary,
@@ -275,6 +279,8 @@ export interface TranslateRunOptions {
   totalsSink?: TranslateTotalsSink;
   /** Skip the per-workflow provider/model/concurrency banner; `sync` prints one shared header. */
   suppressRunHeader?: boolean;
+  /** Skip the per-block translating headline when the caller already printed a block heading. */
+  suppressPhaseHeading?: boolean;
   noCache: boolean;
   verbose: boolean;
   pathFilter?: string;
@@ -470,6 +476,10 @@ function warnDocQualityModelSwitch(
   const seg = segmentsLabel ? `: ${segmentsLabel}` : "";
   const ordinal =
     nextModelOrdinal != null ? ` (${nextModelOrdinal.index1Based}/${nextModelOrdinal.total})` : "";
+  const line = t(
+    "  Warning: {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
+    { loc, seg, failedModel, detail, nextModel, ordinal }
+  );
   reportFileRetry(
     {
       locale,
@@ -479,15 +489,9 @@ function warnDocQualityModelSwitch(
       detail,
     },
     () => {
-      console.warn(
-        chalk.yellow(
-          t(
-            "  ⚠️  {{loc}}{{seg}}: {{failedModel}} output failed quality check ({{detail}}). Trying {{nextModel}}{{ordinal}}…",
-            { loc, seg, failedModel, detail, nextModel, ordinal }
-          )
-        )
-      );
-    }
+      console.warn(chalk.yellow(line));
+    },
+    line
   );
 }
 
@@ -525,7 +529,7 @@ function logTranslateFileComplete(
       costUsd,
     },
     chalk.blue(
-      t("✅ {{relPath}} → {{outName}} ({{cached}} cached, {{new}} new) - {{time}} - {{cost}}", {
+      t("{{relPath}} → {{outName}} ({{cached}} cached, {{new}} new) - {{time}} - {{cost}}", {
         relPath,
         outName: path.basename(outPath),
         cached: segmentsCached,
@@ -1250,6 +1254,7 @@ export async function translateSegmentsBatched(
     maxQualityRetrySplitDepth: number;
     emphasisPlaceholders: boolean;
     expressionProtection?: ExpressionProtectionOptions;
+    cachedGlossaryMisses?: ReadonlySet<string>;
     onGlossaryWarning?: (item: GlossaryReviewItem) => void;
     filterLabelIssues?: (
       issues: LockedUiLabelIssue[],
@@ -1371,7 +1376,7 @@ export async function translateSegmentsBatched(
         const batchSummary =
           n === 1
             ? t(
-                "✔️  {{loc}} {{path}}: {{range}} ({{n}} segment in batch, {{tok}} tokens, model: {{model}})",
+                "{{loc}} {{path}}: {{range}} ({{n}} segment in batch, {{tok}} tokens, model: {{model}})",
                 {
                   loc: locale,
                   path: docLog.relativePath,
@@ -1382,7 +1387,7 @@ export async function translateSegmentsBatched(
                 }
               )
             : t(
-                "✔️  {{loc}} {{path}}: {{range}} ({{n}} segments in batch, {{tok}} tokens, model: {{model}})",
+                "{{loc}} {{path}}: {{range}} ({{n}} segments in batch, {{tok}} tokens, model: {{model}})",
                 {
                   loc: locale,
                   path: docLog.relativePath,
@@ -1446,6 +1451,8 @@ export async function translateSegmentsBatched(
       batchSegIndex: number;
       docIdx0: number | undefined;
       priorQualityErrors?: readonly string[];
+      priorGlossaryMiss?: boolean;
+      priorLabelIssues?: readonly LockedUiLabelIssue[];
     }): Promise<DocSegmentTranslation> => {
       const segLabelSingle =
         docLog && args.docIdx0 !== undefined
@@ -1520,6 +1527,11 @@ export async function translateSegmentsBatched(
             ord
           ),
         priorIdenticalQualityErrors: args.priorQualityErrors,
+        priorGlossaryMiss:
+          args.priorGlossaryMiss || qualityRetryOpts?.cachedGlossaryMisses?.has(args.segment.hash),
+        ...(args.priorLabelIssues && args.priorLabelIssues.length > 0
+          ? { priorLabelIssues: args.priorLabelIssues }
+          : {}),
         ...(qualityRetryOpts?.filterLabelIssues
           ? { filterLabelIssues: qualityRetryOpts.filterLabelIssues }
           : {}),
@@ -1571,6 +1583,8 @@ export async function translateSegmentsBatched(
         state: ProtectState | undefined;
         original: Segment;
         errors: string[];
+        hasGlossaryMiss: boolean;
+        labelIssues: LockedUiLabelIssue[];
         docIdx0: number | undefined;
       }> = [];
       for (let i = 0; i < batch.length; i++) {
@@ -1592,7 +1606,8 @@ export async function translateSegmentsBatched(
           : rawLabelIssues;
         const labelErrors = labelIssues.map((issue) => issue.message);
         const allErrors = [...preRestoreErrors, ...v.errors, ...labelErrors];
-        const labelOnly = preRestoreErrors.length === 0 && v.ok && labelIssues.length > 0;
+        const hasGlossaryMiss =
+          labelIssues.length > 0 || qualityRetryOpts?.cachedGlossaryMisses?.has(s.hash) === true;
         const ok = preRestoreErrors.length === 0 && v.ok && labelIssues.length === 0;
         const docIdx0 = batchDocIndices[bi]?.[i];
         const label =
@@ -1612,7 +1627,7 @@ export async function translateSegmentsBatched(
               res.model,
               modelOrder1Based(models, res.model),
               allErrors,
-              labelOnly ? false : nextStart >= models.length,
+              !hasGlossaryMiss && nextStart >= models.length,
               failureFp,
               origSeg.content,
               restored
@@ -1624,6 +1639,8 @@ export async function translateSegmentsBatched(
             state: st,
             original: origSeg,
             errors: allErrors,
+            hasGlossaryMiss,
+            labelIssues,
             docIdx0,
           });
           if (failureLogDirAbs && docLog) {
@@ -1642,6 +1659,21 @@ export async function translateSegmentsBatched(
           docLog && batchDocIndices[bi] && batchDocIndices[bi]!.length > 0
             ? segRangeLabel(batchDocIndices[bi]!, docLog.totalSegments)
             : "";
+        const batchRetryIndex =
+          nextStart >= models.length ? 0 : Math.max(0, models.indexOf(res.model));
+        const retryGroups = new Map<number, typeof failedSegments>();
+        for (const failed of failedSegments) {
+          // A model that failed the batch can still translate an isolated glossary miss.
+          const startModelIndex = failed.hasGlossaryMiss ? 0 : batchRetryIndex;
+          const group = retryGroups.get(startModelIndex);
+          if (group) {
+            group.push(failed);
+          } else {
+            retryGroups.set(startModelIndex, [failed]);
+          }
+        }
+        const firstRetryIndex = retryGroups.keys().next().value ?? batchRetryIndex;
+        const firstRetryModel = models[firstRetryIndex];
 
         let failureLogPath: string | undefined;
         if (failureLogDirAbs && docLog) {
@@ -1650,9 +1682,9 @@ export async function translateSegmentsBatched(
             relativePath: docLog.relativePath,
             locale,
             segmentsLabel: segLabel || "(segment range unknown)",
-            outcome: nextStart >= models.length ? "fatal" : "retrying_next_model",
+            outcome: firstRetryModel ? "retrying_next_model" : "fatal",
             failedModel: res.model,
-            nextModel: nextStart < models.length ? models[nextStart]! : undefined,
+            nextModel: firstRetryModel,
             qualityErrors,
             perSegmentLines,
             systemPrompt: res.debugPrompt?.systemPrompt ?? "",
@@ -1663,71 +1695,68 @@ export async function translateSegmentsBatched(
           });
         }
 
-        if (nextStart >= models.length) {
-          warnTranslationFailureLogPath(failureLogPath);
-        } else {
+        if (firstRetryModel) {
           warnDocQualityModelSwitch(
             locale,
             docLog?.relativePath,
             res.model,
-            models[nextStart]!,
+            firstRetryModel,
             qualityErrors.join("; "),
             segLabel || undefined,
-            { index1Based: nextStart + 1, total: models.length }
+            { index1Based: firstRetryIndex + 1, total: models.length }
           );
-          warnTranslationFailureLogPath(failureLogPath);
         }
+        warnTranslationFailureLogPath(failureLogPath);
 
-        const initialModelIndex =
-          nextStart >= models.length ? 0 : Math.max(0, models.indexOf(res.model));
         const okCount = batch.length - failedSegments.length;
         const failedCount = failedSegments.length;
         const baseLoc = docLog?.relativePath ? `${locale} ${docLog.relativePath}` : locale;
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{loc}}: batch validation complete — {{ok}}/{{count}} segments OK, {{failed}} failed.",
+              "  Warning: {{loc}}: batch validation complete — {{ok}}/{{count}} segments OK, {{failed}} failed.",
               { plurals: true, loc: baseLoc, ok: okCount, count: batch.length, failed: failedCount }
             )
           )
         );
-        const initialTryOrdinal =
-          initialModelIndex >= 0 ? ` (${initialModelIndex + 1}/${models.length})` : "";
-        const retryModelLabel = nextStart >= models.length ? (models[0] ?? "?") : res.model;
-        const failedSegDetail = failedSegments
-          .map((f) =>
-            docLog && f.docIdx0 !== undefined
-              ? `doc #${f.docIdx0 + 1}/${docLog.totalSegments} seg id=${f.index} (hash ${f.segment.hash})`
-              : `batch seg id=${f.index} (hash ${f.segment.hash})`
-          )
-          .join("; ");
-        console.warn(
-          chalk.magenta(
-            t(
-              "  🔄 {{loc}}: retrying {{count}} failed segments individually — {{detail}}. Trying {{model}}{{ordinal}}…",
-              {
-                plurals: true,
-                loc: baseLoc,
-                count: failedCount,
-                detail: failedSegDetail,
-                model: retryModelLabel,
-                ordinal: initialTryOrdinal,
-              }
+        for (const [startModelIndex, group] of retryGroups) {
+          const failedSegDetail = group
+            .map((f) =>
+              docLog && f.docIdx0 !== undefined
+                ? `doc #${f.docIdx0 + 1}/${docLog.totalSegments} seg id=${f.index} (hash ${f.segment.hash})`
+                : `batch seg id=${f.index} (hash ${f.segment.hash})`
             )
-          )
-        );
-        for (const failed of failedSegments) {
-          throwIfAbortSignal(abortSignal);
-          const translated = await retrySegmentWithQuality({
-            segment: failed.segment,
-            protectState: failed.state,
-            original: failed.original,
-            startModelIndex: initialModelIndex,
-            batchSegIndex: failed.index,
-            docIdx0: failed.docIdx0,
-            priorQualityErrors: failed.errors,
-          });
-          partial.set(failed.segment.hash, translated);
+            .join("; ");
+          console.warn(
+            chalk.magenta(
+              t(
+                "  🔄 {{loc}}: retrying {{count}} failed segments individually — {{detail}}. Trying {{model}}{{ordinal}}…",
+                {
+                  plurals: true,
+                  loc: baseLoc,
+                  count: group.length,
+                  detail: failedSegDetail,
+                  model: models[startModelIndex] ?? "?",
+                  ordinal: ` (${startModelIndex + 1}/${models.length})`,
+                }
+              )
+            )
+          );
+          for (const failed of group) {
+            throwIfAbortSignal(abortSignal);
+            const translated = await retrySegmentWithQuality({
+              segment: failed.segment,
+              protectState: failed.state,
+              original: failed.original,
+              startModelIndex,
+              batchSegIndex: failed.index,
+              docIdx0: failed.docIdx0,
+              priorQualityErrors: failed.errors,
+              priorGlossaryMiss: failed.hasGlossaryMiss,
+              priorLabelIssues: failed.labelIssues,
+            });
+            partial.set(failed.segment.hash, translated);
+          }
         }
       }
     } catch (e) {
@@ -1736,7 +1765,7 @@ export async function translateSegmentsBatched(
       }
       if (e instanceof BatchTranslationError && client) {
         const failLine = t(
-          "⚠️  {{loc}} {{path}}: batch failed (expected {{expected}} translated segments, got {{received}}); falling back to single-segment API calls",
+          "Warning: {{loc}} {{path}}: batch failed (expected {{expected}} translated segments, got {{received}}); falling back to single-segment API calls",
           {
             loc: locale,
             path: docLog?.relativePath ?? "?",
@@ -1867,7 +1896,7 @@ export async function scanAndRecordMarkdownSourceIssuesForTranslate(
       const ln = row.startLine ?? "?";
       console.warn(
         chalk.yellow(
-          `${t("  ⚠️  Markdown source {{path}}:{{line}} [{{code}}] {{detail}}", {
+          `${t("  Warning: Markdown source {{path}}:{{line}} [{{code}}] {{detail}}", {
             path: relPath,
             line: ln,
             code: row.issueCode,
@@ -2035,7 +2064,7 @@ export async function translateMarkdownFile(
       relPath,
       opts.verbose,
       chalk.gray(
-        t("⏭️  {{ts}} - {{locale}}  {{path}} (unchanged)", {
+        t("{{ts}} - {{locale}}  {{path}} (unchanged)", {
           ts: timestamp(),
           locale,
           path: relPath,
@@ -2056,7 +2085,7 @@ export async function translateMarkdownFile(
   reportFileStart(
     { locale, path: relPath, total: segments.length, translatable: translatableCount },
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable)", {
+      t("{{locale}} {{path}}: {{count}} segments ({{translatable}} translatable)", {
         plurals: true,
         locale,
         path: relPath,
@@ -2107,6 +2136,7 @@ export async function translateMarkdownFile(
     );
   }
 
+  const cachedGlossaryMisses = new Set<string>();
   // Process segments: use batch cache results and validate
   for (const { s, docIdx } of translatableSegments) {
     const correction = findActiveCorrection(opts.glossaryReviewStore, glossary, {
@@ -2135,13 +2165,18 @@ export async function translateMarkdownFile(
         cached.model,
         checkLockedLabels,
         relPath,
-        (issues) =>
-          filterReviewLabels(opts, issues, {
+        (issues) => {
+          const unresolved = filterReviewLabels(opts, issues, {
             locale,
             relPath,
             sourceText: s.content,
             chosenText: cached.text,
-          })
+          });
+          if (unresolved.length > 0) {
+            cachedGlossaryMisses.add(s.hash);
+          }
+          return unresolved;
+        }
       );
       if (
         cached.glossaryWarning &&
@@ -2172,7 +2207,7 @@ export async function translateMarkdownFile(
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
+              "  Warning: {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
               {
                 path: relPath,
                 locale,
@@ -2250,6 +2285,7 @@ export async function translateMarkdownFile(
       maxQualityRetrySplitDepth: splitCfg.maxQualityRetrySplitDepth,
       emphasisPlaceholders: emphasisOn,
       expressionProtection: documentationExpressionProtection(config.doc),
+      cachedGlossaryMisses,
       onGlossaryWarning: (item) => opts.glossaryWarningCollector?.add(item),
       filterLabelIssues: (issues, sourceText, chosenText) =>
         filterReviewLabels(opts, issues, { locale, relPath, sourceText, chosenText }),
@@ -2284,7 +2320,7 @@ export async function translateMarkdownFile(
   const v = await validateTranslation(segments, merged);
   if (!opts.dryRun && (!v.valid || v.warnings.length > 0)) {
     const parts = [...v.errors, ...v.warnings];
-    console.warn(chalk.yellow(`  ⚠️  ${relPath} (${locale}): ${parts.join("; ")}`));
+    console.warn(chalk.yellow(`  Warning: ${relPath} (${locale}): ${parts.join("; ")}`));
   }
 
   let output = md.reassemble(segments, translations);
@@ -2483,7 +2519,7 @@ export async function translateAstroFile(
       relPath,
       opts.verbose,
       chalk.gray(
-        t("⏭️  {{ts}} - {{locale}}  {{path}} (unchanged)", {
+        t("{{ts}} - {{locale}}  {{path}} (unchanged)", {
           ts: timestamp(),
           locale,
           path: relPath,
@@ -2508,7 +2544,7 @@ export async function translateAstroFile(
   reportFileStart(
     { locale, path: relPath, total: segments.length, translatable: translatableCount },
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [astro]", {
+      t("{{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [astro]", {
         plurals: true,
         locale,
         path: relPath,
@@ -2556,6 +2592,7 @@ export async function translateAstroFile(
     );
   }
 
+  const cachedGlossaryMisses = new Set<string>();
   for (const { s, docIdx } of translatableSegments) {
     const correction = findActiveCorrection(opts.glossaryReviewStore, glossary, {
       locale,
@@ -2583,13 +2620,18 @@ export async function translateAstroFile(
         cached.model,
         checkLockedLabels,
         relPath,
-        (issues) =>
-          filterReviewLabels(opts, issues, {
+        (issues) => {
+          const unresolved = filterReviewLabels(opts, issues, {
             locale,
             relPath,
             sourceText: s.content,
             chosenText: cached.text,
-          })
+          });
+          if (unresolved.length > 0) {
+            cachedGlossaryMisses.add(s.hash);
+          }
+          return unresolved;
+        }
       );
       if (
         cached.glossaryWarning &&
@@ -2620,7 +2662,7 @@ export async function translateAstroFile(
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
+              "  Warning: {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
               {
                 path: relPath,
                 locale,
@@ -2697,6 +2739,7 @@ export async function translateAstroFile(
       maxQualityRetrySplitDepth: splitCfg.maxQualityRetrySplitDepth,
       emphasisPlaceholders: false,
       expressionProtection,
+      cachedGlossaryMisses,
       onGlossaryWarning: (item) => opts.glossaryWarningCollector?.add(item),
     },
     opts.abortSignal
@@ -2729,7 +2772,7 @@ export async function translateAstroFile(
   const v = await validateTranslation(segments, merged);
   if (!opts.dryRun && (!v.valid || v.warnings.length > 0)) {
     const parts = [...v.errors, ...v.warnings];
-    console.warn(chalk.yellow(`  ⚠️  ${relPath} (${locale}): ${parts.join("; ")}`));
+    console.warn(chalk.yellow(`  Warning: ${relPath} (${locale}): ${parts.join("; ")}`));
   }
 
   let output = astro.reassemble(segments, translations);
@@ -2899,7 +2942,7 @@ export async function translateHtmlFile(
       relPath,
       opts.verbose,
       chalk.gray(
-        t("⏭️  {{ts}} - {{locale}}  {{path}} (unchanged)", {
+        t("{{ts}} - {{locale}}  {{path}} (unchanged)", {
           ts: timestamp(),
           locale,
           path: relPath,
@@ -2918,7 +2961,7 @@ export async function translateHtmlFile(
   for (const warning of html.charsetWarnings) {
     console.warn(
       chalk.yellow(
-        t("⚠️  {{path}}: HTML charset is not utf-8 ({{detail}})", {
+        t("Warning: {{path}}: HTML charset is not utf-8 ({{detail}})", {
           path: relPath,
           detail: warning,
         })
@@ -2931,7 +2974,7 @@ export async function translateHtmlFile(
   reportFileStart(
     { locale, path: relPath, total: segments.length, translatable: translatableCount },
     chalk.yellow(
-      t("📄 {{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [html]", {
+      t("{{locale}} {{path}}: {{count}} segments ({{translatable}} translatable) [html]", {
         plurals: true,
         locale,
         path: relPath,
@@ -3009,7 +3052,7 @@ export async function translateHtmlFile(
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
+              "  Warning: {{path}} ({{locale}}): cache rejected for segment (hash {{hash}}): {{errors}}",
               {
                 path: relPath,
                 locale,
@@ -3214,7 +3257,7 @@ export function rewriteSourceHtmlMarkerBlocks(
     }
     writeAtomicUtf8(absSource, output);
     rewritten++;
-    console.log(chalk.green(t("✅ {{path}}: Source language lists refreshed", { path: relPath })));
+    console.log(chalk.green(t("{{path}}: Source language lists refreshed", { path: relPath })));
   }
   return rewritten;
 }
@@ -3295,7 +3338,7 @@ export async function translateJsonFile(
       relPath,
       opts.verbose,
       chalk.gray(
-        t("⏭️  {{ts}} - {{locale}}  {{path}} (json, unchanged)", {
+        t("{{ts}} - {{locale}}  {{path}} (json, unchanged)", {
           ts: timestamp(),
           locale,
           path: relPath,
@@ -3314,7 +3357,7 @@ export async function translateJsonFile(
   reportFileStart(
     { locale, path: relPath, total: segments.length, translatable: translatableCount },
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (json): {{count}} segments ({{translatable}} translatable)", {
+      t("{{locale}} {{path}} (json): {{count}} segments ({{translatable}} translatable)", {
         plurals: true,
         locale,
         path: relPath,
@@ -3565,7 +3608,7 @@ export async function translateSvgAssetFile(
       relPathFromCwd,
       opts.verbose,
       chalk.gray(
-        t("⏭️  {{ts}} - {{locale}}  {{path}} (svg, unchanged)", {
+        t("{{ts}} - {{locale}}  {{path}} (svg, unchanged)", {
           ts: timestamp(),
           locale,
           path: relPathFromCwd,
@@ -3610,7 +3653,7 @@ export async function translateSvgAssetFile(
   reportFileStart(
     { locale, path: relPathFromCwd, total: segments.length, translatable: translatableCount },
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (svg): {{count}} segments ({{translatable}} translatable)", {
+      t("{{locale}} {{path}} (svg): {{count}} segments ({{translatable}} translatable)", {
         plurals: true,
         locale,
         path: relPathFromCwd,
@@ -3833,7 +3876,7 @@ export function rewriteSourceMarkdownLanguageListBlocks(
 
     writeAtomicUtf8(absSource, output);
     rewritten++;
-    console.log(chalk.green(t("✅ {{path}}: Source language lists refreshed", { path: relPath })));
+    console.log(chalk.green(t("{{path}}: Source language lists refreshed", { path: relPath })));
   }
 
   return rewritten;
@@ -3891,12 +3934,12 @@ function printTranslateDocsRunSummary(
       wallElapsedMs,
       outcome,
       {
-        success: t("✅ Translation complete!"),
+        success: t("Translation complete"),
         interrupted: t(
-          "⚠️  Translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+          "Translation interrupted; partial summary (tokens and cost reflect API work completed before the interrupt)."
         ),
         failure: t(
-          "⚠️  Translation failed — partial summary (tokens and cost reflect API work completed before the error)."
+          "Translation failed; partial summary (tokens and cost reflect API work completed before the error)."
         ),
       },
       {
@@ -3985,7 +4028,7 @@ export async function runTranslate(
     } catch (err) {
       warnRun(
         opts,
-        t("⚠️  Could not read glossary-review.json: {{error}}", {
+        t("Warning: Could not read glossary-review.json: {{error}}", {
           error: err instanceof Error ? err.message : String(err),
         })
       );
@@ -3998,7 +4041,7 @@ export async function runTranslate(
   if (unknownSkipLocales.length > 0) {
     warnRun(
       opts,
-      t("⚠️  glossary.labelCheckSkips lists {{count}} unknown locales: {{locales}}", {
+      t("Warning: glossary.labelCheckSkips lists {{count}} unknown locales: {{locales}}", {
         plurals: true,
         count: unknownSkipLocales.length,
         locales: unknownSkipLocales.join(", "),
@@ -4010,7 +4053,7 @@ export async function runTranslate(
     warnRun(
       opts,
       t(
-        "⚠️  Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
+        "Warning: Translation context truncated to {{max}} characters ({{count}} files). Shorten glossary.contextFiles or raise glossary.contextMaxChars.",
         {
           plurals: true,
           max: config.glossary?.contextMaxChars ?? 12_000,
@@ -4021,106 +4064,20 @@ export async function runTranslate(
   }
 
   const htmlFiles = files.html ?? [];
-  const totalFileCount =
-    files.markdown.length + files.json.length + files.astro.length + htmlFiles.length;
-  const displayModels = dedupeOrderedModelIds(
-    ...locales.map((loc) => resolveTranslationModelsForLocale(config, loc))
-  );
-  const provider = safeResolveActiveProvider(config);
-
-  const docDescription = config.doc.description?.trim();
-  const translatingHeadline = docDescription
-    ? `${t("🌐 {{desc}}: translating {{count}} files", {
-        plurals: true,
-        desc: docDescription,
-        count: totalFileCount,
-      })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`
-    : `${t("🌐 Translating {{count}} files", { plurals: true, count: totalFileCount })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}\n`;
-
-  // Header block
-  console.log(
-    chalk.gray(
-      "\n\n___DOCUMENTATION Translation_____________________________________________________________________________\n\n"
-    ) + chalk.bold(`\n${translatingHeadline}`)
-  );
-  if (!opts.suppressRunHeader) {
-    printTranslationModelSummary({
-      resolvedModels: displayModels,
-      provider,
-      localeModels:
-        provider !== undefined
-          ? localeModelRowsForRun(localeModelsMapForProvider(config, provider), locales)
-          : undefined,
-    });
-    console.log(chalk.cyan(t("Glossary terms: ")) + chalk.magenta(`${glossary.size}`));
-    if (translationContext.loadedPaths.length > 0) {
-      console.log(
-        chalk.cyan(t("Translation context: ")) +
-          chalk.magenta(
-            t("{{count}} files", {
-              plurals: true,
-              count: translationContext.loadedPaths.length,
-            }) +
-              ", " +
-              t("{{count}} characters", {
-                plurals: true,
-                count: translationContext.text.length,
-              })
-          )
-      );
-    }
-  }
-  console.log(
-    chalk.cyan(t("Output: ")) + chalk.magenta(`${path.resolve(opts.cwd, config.doc.outputDir)}`)
-  );
-  if (!opts.suppressRunHeader && opts.logPath) {
-    console.log(chalk.cyan(t("Output log: ")) + chalk.magenta(opts.logPath));
-  }
-  if (!opts.suppressRunHeader && opts.dryRun) {
-    console.log(chalk.yellow(`\n${t("⚠️  Dry run mode: no changes will be made")}`));
-  }
-  console.log("");
-
-  const localeConcurrency = Math.max(1, Math.floor(opts.concurrency ?? config.concurrency ?? 3));
-  const batchConcurrencyEffective = Math.max(
-    1,
-    Math.floor(opts.batchConcurrency ?? config.batchConcurrency ?? 4)
-  );
-  const fileConcurrencyEffective = Math.max(
-    1,
-    Math.floor(opts.fileConcurrency ?? config.fileConcurrency ?? 1)
-  );
-
-  if (!opts.suppressRunHeader) {
-    console.log(chalk.cyan(t("Locale concurrency: ")) + chalk.magenta(`${localeConcurrency}`));
-    console.log(
-      chalk.cyan(t("File concurrency per locale: ")) + chalk.magenta(`${fileConcurrencyEffective}`)
-    );
-    console.log(
-      chalk.cyan(t("Parallel API calls per file: ")) + chalk.magenta(`${batchConcurrencyEffective}`)
-    );
-    console.log(
-      chalk.cyan(t("Batch prompt format: ")) + chalk.magenta(`${opts.promptFormat ?? "json-array"}`)
-    );
-    console.log(
-      chalk.cyan(t("Markdown emphasis placeholders: ")) +
-        chalk.magenta(describeEmphasisPlaceholdersPolicy(config.doc, opts))
-    );
-    console.log("");
-  }
-
-  const phaseTitle =
-    docDescription && docDescription.length > 0 ? docDescription : t("Documentation translation");
-  getProgressSession()?.beginPhase(phaseTitle, {
-    total: totalFileCount * locales.length,
-    unit: t("files"),
-  });
-
-  const wallStart = Date.now();
-  const localeTimes: Array<{ locale: string; elapsedMs: number }> = [];
-
-  const cacheMutex = cache && locales.length > 1 ? new AsyncMutex() : undefined;
-  const fileContentCache = new FileContentCache();
+  const scheduledMarkdown = shouldRunMarkdown(opts, config)
+    ? files.markdown.filter((rel) => matchesPathFilter(rel, opts.pathFilter))
+    : [];
+  const scheduledJson = shouldRunJson(opts, config)
+    ? files.json.filter((rel) =>
+        matchesPathFilter(jsonFileProjectRelativePath(opts.cwd, jsonAbsRoot, rel), opts.pathFilter)
+      )
+    : [];
+  const scheduledAstro = shouldRunAstro(opts, config)
+    ? files.astro.filter((rel) => matchesPathFilter(rel, opts.pathFilter))
+    : [];
+  const scheduledHtml = shouldRunHtml(opts, config)
+    ? htmlFiles.filter((rel) => matchesPathFilter(rel, opts.pathFilter))
+    : [];
   const nextraMetaRelPaths =
     matchesDocsOutputStylePreset(config.doc.docsOutput, "nextra") && config.features.translateDocs
       ? collectNextraMetaFiles(opts.cwd, config)
@@ -4145,6 +4102,104 @@ export async function runTranslate(
           verbose: opts.verbose,
         })
       : null;
+  const catalogSourceCount =
+    nextraMetaRelPaths.length +
+    fumadocsMetaRelPaths.length +
+    (vitepressBootstrap ? 1 : 0) +
+    (fumadocsUiBootstrap ? 1 : 0) +
+    (config.doc.nextraDictionaryPath?.trim() ? 1 : 0);
+  const totalFileCount =
+    scheduledMarkdown.length + scheduledJson.length + scheduledAstro.length + scheduledHtml.length;
+  const scheduledJobs = (totalFileCount + catalogSourceCount) * locales.length;
+  const displayModels = dedupeOrderedModelIds(
+    ...locales.map((loc) => resolveTranslationModelsForLocale(config, loc))
+  );
+  const provider = safeResolveActiveProvider(config);
+
+  const docDescription = config.doc.description?.trim();
+  const phaseTitle =
+    docDescription && docDescription.length > 0
+      ? t("Docs: {{desc}}", { desc: docDescription })
+      : t("Docs");
+  const translatingHeadline = `${phaseTitle}: ${t("{{count}} files", {
+    plurals: true,
+    count: totalFileCount + catalogSourceCount,
+  })} ${t("to {{count}} locales", { plurals: true, count: locales.length })}`;
+
+  if (!opts.suppressPhaseHeading && !getProgressSession()) {
+    printHeading(translatingHeadline);
+  }
+  if (!opts.suppressRunHeader) {
+    printRunHeader({
+      command: t("translate-docs"),
+      scope: docDescription,
+      dryRun: Boolean(opts.dryRun),
+    });
+    printTranslationModelSummary({
+      resolvedModels: displayModels,
+      provider,
+      localeModels:
+        provider !== undefined
+          ? localeModelRowsForRun(localeModelsMapForProvider(config, provider), locales)
+          : undefined,
+    });
+    printDetail(t("Glossary terms:"), `${glossary.size}`);
+    if (translationContext.loadedPaths.length > 0) {
+      printDetail(
+        t("Translation context:"),
+        t("{{count}} files", {
+          plurals: true,
+          count: translationContext.loadedPaths.length,
+        }) +
+          ", " +
+          t("{{count}} characters", {
+            plurals: true,
+            count: translationContext.text.length,
+          })
+      );
+    }
+  }
+  if (!opts.suppressRunHeader) {
+    printDetail(t("Output:"), path.resolve(opts.cwd, config.doc.outputDir));
+  }
+  if (!opts.suppressRunHeader && opts.logPath) {
+    printDetail(t("Output log:"), opts.logPath);
+  }
+  console.log("");
+
+  const localeConcurrency = Math.max(1, Math.floor(opts.concurrency ?? config.concurrency ?? 3));
+  const batchConcurrencyEffective = Math.max(
+    1,
+    Math.floor(opts.batchConcurrency ?? config.batchConcurrency ?? 4)
+  );
+  const fileConcurrencyEffective = Math.max(
+    1,
+    Math.floor(opts.fileConcurrency ?? config.fileConcurrency ?? 1)
+  );
+
+  if (!opts.suppressRunHeader) {
+    printDetail(t("Locale concurrency:"), `${localeConcurrency}`);
+    printDetail(t("File concurrency per locale:"), `${fileConcurrencyEffective}`);
+    printDetail(t("Parallel API calls per file:"), `${batchConcurrencyEffective}`);
+    printDetail(t("Batch prompt format:"), `${opts.promptFormat ?? "json-array"}`);
+    printDetail(
+      t("Markdown emphasis placeholders:"),
+      describeEmphasisPlaceholdersPolicy(config.doc, opts)
+    );
+    console.log("");
+  }
+
+  getProgressSession()?.beginPhase(phaseTitle, {
+    id: `docs:${opts.documentationBlockIndex ?? 0}`,
+    total: scheduledJobs,
+    unit: t("targets"),
+  });
+
+  const wallStart = Date.now();
+  const localeTimes: Array<{ locale: string; elapsedMs: number }> = [];
+
+  const cacheMutex = cache && locales.length > 1 ? new AsyncMutex() : undefined;
+  const fileContentCache = new FileContentCache();
   const runOpts: TranslateRunOptions = {
     ...opts,
     batchConcurrency: batchConcurrencyEffective,
@@ -4584,18 +4639,27 @@ export async function runTranslate(
     const wallElapsed = Date.now() - wallStart;
 
     getProgressSession()?.endPhase(
-      t("{{count}} files, {{time}}", {
-        plurals: true,
-        count: sum.filesProcessed ?? 0,
-        time: formatElapsedMmSs(wallElapsed),
-      })
+      phaseResultFromTotals(
+        // A rejected attempt is not a failed target if the docs phase completed.
+        // The overall translation summary still includes the attempt count.
+        {
+          filesProcessed: sum.filesProcessed,
+          filesSkipped: sum.filesSkipped,
+          filesWritten: sum.filesWritten,
+        },
+        {
+          dryRun: Boolean(opts.dryRun),
+          total: scheduledJobs,
+          warnings: (sum.segmentValidationFailures ?? 0) > 0,
+        }
+      )
     );
     printTranslateDocsRunSummary(opts, sum, wallElapsed, "success", config.cacheDir);
 
     return sum;
   } catch (e) {
     if (isRunInterruptedError(e) || runOpts.abortSignal?.aborted) {
-      getProgressSession()?.endPhase(t("interrupted"));
+      getProgressSession()?.interruptPhase();
       printTranslateDocsRunSummary(
         opts,
         liveSum,

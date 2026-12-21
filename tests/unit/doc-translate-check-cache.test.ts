@@ -15,6 +15,7 @@ import { documentationFileTrackingKey } from "../../src/core/doc-file-tracking.j
 import type { Segment } from "../../src/core/types.js";
 import { MarkdownExtractor } from "../../src/extractors/markdown-extractor.js";
 import { Glossary } from "../../src/glossary/glossary.js";
+import { computeGuidanceFingerprint } from "../../src/glossary/translation-context.js";
 
 const SOURCE = "Hello world.\n";
 const HI_TRANSLATION = "नमस्ते दुनिया।";
@@ -352,5 +353,106 @@ describe("translateMarkdownFile rejects cached invented glossary wrappers", () =
     expect(stored).not.toBeNull();
     expect(stored).not.toContain("{{Configuración}}");
     expect(stored).toContain("Configuración cifrada");
+  });
+});
+
+describe("translateMarkdownFile glossary model retries", () => {
+  it.each([
+    { scenario: "a batch glossary miss", recheck: false, batchText: "Consulta aquí." },
+    {
+      scenario: "a previously cached glossary miss",
+      recheck: true,
+      batchText: "Consulta Otros modelos aquí.",
+    },
+  ])("tries the entire single-segment model chain after $scenario", async ({ recheck, batchText }) => {
+    const cwd = fs.mkdtempSync(path.join(os.tmpdir(), "doc-glossary-model-chain-"));
+    const cache = new TranslationCache(":memory:");
+    try {
+      const abs = path.join(cwd, "page.md");
+      const strings = path.join(cwd, "strings.json");
+      const source = "See **Other Models** here.\n";
+      fs.writeFileSync(abs, source, "utf8");
+      fs.writeFileSync(
+        strings,
+        JSON.stringify({ a: { source: "Other Models", translated: { es: "Otros modelos" } } }),
+        "utf8"
+      );
+      const glossary = new Glossary(strings, undefined, ["es"]);
+      const models = Array.from({ length: 10 }, (_, i) => `model-${i + 1}`);
+      const usage = { inputTokens: 1, outputTokens: 1, totalTokens: 2 };
+      const accepted = "Consulta **Otros modelos** aquí.";
+      const config = makeEsDocConfig();
+      const segment = new MarkdownExtractor()
+        .extract(source, "page.md", buildMarkdownExtractOpts(config.doc))
+        .find((seg) => seg.translatable)!;
+      const contextHash = computeGuidanceFingerprint(glossary, "es", "");
+      if (recheck) {
+        cache.setSegment(
+          segment.hash,
+          "es",
+          segment.content,
+          "Consulta **aquí** por favor.",
+          "cached-model",
+          "page.md",
+          1,
+          contextHash,
+          true
+        );
+      }
+      const translateDocumentSegment = vi.fn(
+        async (
+          _text: string,
+          _locale: string,
+          _hints: string[],
+          opts?: { startModelIndex: number }
+        ) => {
+          const index = opts?.startModelIndex ?? 0;
+          return {
+            content: index === models.length - 1 ? accepted : "Consulta Otros modelos aquí.",
+            model: models[index]!,
+            usage,
+            cost: 0,
+          };
+        }
+      );
+      const client = {
+        getConfiguredModels: () => models,
+        translateDocumentBatch: vi.fn(async () => ({
+          translations: new Map([[0, batchText]]),
+          // Earlier models did not produce a usable batch response.
+          model: models[3]!,
+          usage,
+          cost: 0,
+        })),
+        translateDocumentSegment,
+      } as unknown as LlmClient;
+
+      const { totals } = await translateMarkdownFile(
+        abs,
+        "page.md",
+        "es",
+        config,
+        cache,
+        client,
+        glossary,
+        baseOpts(cwd, { locales: ["es"], recheckGlossaryWarnings: recheck }),
+        new Set(),
+        new Set(["page.md"])
+      );
+
+      expect(totals.individualSegmentTranslations).toBe(models.length);
+      expect(translateDocumentSegment.mock.calls.map((call) => call[3]?.startModelIndex)).toEqual(
+        models.map((_, i) => i)
+      );
+      expect(fs.readFileSync(path.join(cwd, "out", "es", "page.md"), "utf8")).toContain(accepted);
+      expect(cache.getSegmentsBatch([segment.hash], "es", contextHash).get(segment.hash)).toEqual({
+        text: accepted,
+        model: models[models.length - 1],
+        glossaryWarning: false,
+      });
+    } finally {
+      cache.close();
+      fs.rmSync(cwd, { recursive: true, force: true });
+    }
   });
 });

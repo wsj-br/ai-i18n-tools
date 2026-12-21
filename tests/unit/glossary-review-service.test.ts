@@ -9,6 +9,7 @@ import {
   type TranslateRunOptions,
 } from "../../src/cli/doc-translate.js";
 import {
+  collectProjectGlossaryReviewSummary,
   printProjectGlossaryReviewSummary,
   runGlossaryReviewAck,
   runGlossaryReviewReport,
@@ -397,6 +398,19 @@ describe("glossary review service", () => {
     expect(fs.existsSync(path.join(cwd, ".translation-cache", "glossary-review-current.md"))).toBe(
       true
     );
+  });
+
+  it("still reports open glossary-review items when this run skipped every file", () => {
+    const { cwd, config, configPath } = setupIncident();
+    const lines = collectProjectGlossaryReviewSummary({
+      cwd,
+      config,
+      configPath,
+      dryRun: false,
+      runItems: [],
+    });
+    expect(lines.join("\n")).toContain("114");
+    expect(lines.join("\n")).toContain("glossary-review-current.md");
   });
 
   it("dashboard counts match the offline snapshot", async () => {

@@ -106,9 +106,9 @@ export async function runListModels(
     }
     const showPricing = entries.some((entry) => catalogUsdPerMillionDisplay(entry) !== undefined);
     if (showPricing) {
-      console.log(chalk.green.bold(t("Available models — pricing USD per 1M tokens")));
+      console.log(chalk.bold(t("Available models — pricing USD per 1M tokens")));
     } else {
-      console.log(chalk.green.bold(t("Available models")));
+      console.log(chalk.bold(t("Available models")));
     }
 
     const idW = Math.max(8, ...entries.map((e) => e.id.length));
@@ -149,8 +149,7 @@ export async function runListModels(
 
   if (isOpenRouter) {
     console.log(
-      chalk.gray(t("Source: OpenRouter models directory @ ")) +
-        chalk.cyan("https://openrouter.ai/models\n")
+      chalk.gray(t("Source: OpenRouter models directory @ ")) + "https://openrouter.ai/models\n"
     );
   } else {
     console.log(chalk.gray(t("Source: {{catalogUrl}}\n", { catalogUrl })));

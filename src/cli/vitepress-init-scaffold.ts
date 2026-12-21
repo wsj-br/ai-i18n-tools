@@ -174,7 +174,7 @@ export function scaffoldVitepressInitFiles(cwd = process.cwd()): string[] {
   }
 
   for (const rel of written) {
-    console.log(chalk.cyan(t("📄 Wrote VitePress scaffold: {{path}}", { path: rel })));
+    console.log(chalk.cyan(t("Wrote VitePress scaffold: {{path}}", { path: rel })));
   }
 
   return written;

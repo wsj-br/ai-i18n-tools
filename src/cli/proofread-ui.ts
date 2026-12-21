@@ -510,7 +510,7 @@ export async function runProofreadUI(
     humanFn(
       chalk.green(
         t(
-          "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
+          "{{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
           { plurals: true, count: 0, ok: 0, total: 0, logBase }
         )
       )
@@ -585,7 +585,7 @@ export async function runProofreadUI(
     outFn(
       chalk.green(
         t(
-          "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}, dry-run). Results written to {{logBase}}",
+          "{{count}} strings checked — all OK ({{ok}} of {{total}}, dry-run). Results written to {{logBase}}",
           {
             plurals: true,
             count: units.length,
@@ -754,7 +754,7 @@ export async function runProofreadUI(
         }
         console.error(
           chalk.red(
-            t("❌ [proofread-ui] batch {{batch}} failed: {{error}}", {
+            t("Error: [proofread-ui] batch {{batch}} failed: {{error}}", {
               batch: r.batchIndex + 1,
               error: r.message,
             })
@@ -900,7 +900,7 @@ export async function runProofreadUI(
       humanFn(
         chalk.green(
           t(
-            "✔  {{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
+            "{{count}} strings checked — all OK ({{ok}} of {{total}}). Results written to {{logBase}}",
             {
               plurals: true,
               count: units.length,
@@ -914,7 +914,7 @@ export async function runProofreadUI(
     } else if (unitsNotReviewed === 0) {
       humanFn(
         chalk.yellow(
-          t("⚠  {{count}} issues", { plurals: true, count: issueCount }) +
+          t("Warning: {{count}} issues", { plurals: true, count: issueCount }) +
             " " +
             t("in {{count}} strings", { plurals: true, count: unitsWithIssues }) +
             "; " +
@@ -928,7 +928,7 @@ export async function runProofreadUI(
     } else {
       humanFn(
         chalk.yellow(
-          t("⚠  {{count}} issues", { plurals: true, count: issueCount }) +
+          t("Warning: {{count}} issues", { plurals: true, count: issueCount }) +
             " " +
             t("in {{count}} strings", { plurals: true, count: unitsWithIssues }) +
             "; " +

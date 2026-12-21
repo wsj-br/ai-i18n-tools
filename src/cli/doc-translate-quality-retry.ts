@@ -114,6 +114,10 @@ export type TranslateOneSegmentQualityRetryParams = {
    * Counts as one identical failure. Ignored for split parts (`splitDepth > 0`).
    */
   priorIdenticalQualityErrors?: readonly string[];
+  /** The batch attempt reported an unresolved locked-label miss on this segment. */
+  priorGlossaryMiss?: boolean;
+  /** Cited labels the previous attempt omitted; injected into the next single-segment prompt. */
+  priorLabelIssues?: readonly LockedUiLabelIssue[];
   abortSignal?: AbortSignal;
   /** Drop acknowledged locked-label misses before retry selection. */
   filterLabelIssues?: (
@@ -221,6 +225,9 @@ async function translateProtectedContent(
   let individualCalls = 0;
   let bestSoft: { text: string; model: string; issues: LockedUiLabelIssue[] } | undefined;
   const softCandidates: Array<{ model: string; text: string; issues: LockedUiLabelIssue[] }> = [];
+  let hasGlossaryMiss = params.splitDepth === 0 && params.priorGlossaryMiss === true;
+  let pendingLabelMisses: LockedUiLabelIssue[] =
+    params.splitDepth === 0 ? [...(params.priorLabelIssues ?? [])] : [];
   const failureCounts = new Map<string, number>();
   if (
     params.splitDepth === 0 &&
@@ -255,6 +262,14 @@ async function translateProtectedContent(
         docLogContext: docLog?.relativePath
           ? { locale, relativePath: docLog.relativePath }
           : undefined,
+        ...(pendingLabelMisses.length > 0
+          ? {
+              labelMissHints: pendingLabelMisses.map((issue) => ({
+                term: issue.term,
+                translation: issue.translation,
+              })),
+            }
+          : {}),
       });
     } catch (err) {
       await recordFailures([
@@ -293,17 +308,19 @@ async function translateProtectedContent(
     const softOnly = hardErrors.length === 0 && labelIssues.length > 0;
     const ok = hardErrors.length === 0 && labelIssues.length === 0;
     const nextIdx = models.indexOf(single.model) + 1;
+    // Once a label miss is observed, try the remaining models even if a later
+    // attempt fixes the label but trips a Markdown or placeholder check.
+    hasGlossaryMiss ||= labelIssues.length > 0;
+    pendingLabelMisses = labelIssues;
     let repeatedIdentical = false;
-    if (!ok) {
+    if (!ok && !hasGlossaryMiss) {
       const signature = qualityFailureSignature(allErrors);
       const seen = (failureCounts.get(signature) ?? 0) + 1;
       failureCounts.set(signature, seen);
       repeatedIdentical = seen >= IDENTICAL_QUALITY_FAILURE_LIMIT;
     }
     const modelsExhausted = nextIdx >= models.length;
-    // Locked-label misses keep going through the remaining models. Other quality
-    // errors still stop early after the same failure repeats.
-    const stopRetrying = modelsExhausted || (repeatedIdentical && !softOnly);
+    const stopRetrying = modelsExhausted || repeatedIdentical;
     const line = perSegLine(params, ok, allErrors, partLabel);
     const logOutcome: DocQualityLogOutcome = ok
       ? "individual_success"
@@ -335,7 +352,7 @@ async function translateProtectedContent(
         checkSnapshots,
       });
       if (debugLogPath) {
-        console.warn(chalk.gray(t("  🧪 Debug log: {{path}}", { path: debugLogPath })));
+        console.warn(chalk.gray(t("  Debug log: {{path}}", { path: debugLogPath })));
       }
     }
 
@@ -388,18 +405,18 @@ async function translateProtectedContent(
         checkSnapshots,
       });
       if (failureLogPath) {
-        console.warn(chalk.gray(t("  📝 Failure log: {{path}}", { path: failureLogPath })));
+        console.warn(chalk.gray(t("  Failure log: {{path}}", { path: failureLogPath })));
       }
     }
 
     if (stopRetrying) {
-      if (repeatedIdentical && !softOnly && !modelsExhausted) {
+      if (repeatedIdentical && !modelsExhausted) {
         const loc = docLog?.relativePath ? `${locale} ${docLog.relativePath}` : locale;
         const seg = params.segLabelSingle ? `: ${params.segLabelSingle}` : "";
         console.warn(
           chalk.yellow(
             t(
-              "  ⚠️  {{loc}}{{seg}}: stopping after {{count}} identical quality failures ({{detail}}).",
+              "  Warning: {{loc}}{{seg}}: stopping after {{count}} identical quality failures ({{detail}}).",
               {
                 loc,
                 seg,
@@ -507,7 +524,7 @@ export async function translateOneSegmentWithQualityRetry(
   console.warn(
     chalk.magenta(
       t(
-        "  ✂️  {{loc}}: splitting segment into {{count}} parts after model exhaustion (depth {{depth}}/{{maxDepth}}) — {{label}}",
+        "  {{loc}}: splitting segment into {{count}} parts after model exhaustion (depth {{depth}}/{{maxDepth}}) — {{label}}",
         {
           plurals: true,
           loc: baseLoc,

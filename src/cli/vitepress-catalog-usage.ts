@@ -189,7 +189,7 @@ export function warnUnusedVitepressCatalogKeys(
     console.log(
       chalk.yellow(
         t(
-          '⚠️  VitePress theme catalog key "{{key}}" in {{catalogPath}} is not referenced in {{configPath}} (wire it in themeConfigFor or remove it).',
+          'Warning: VitePress theme catalog key "{{key}}" in {{catalogPath}} is not referenced in {{configPath}} (wire it in themeConfigFor or remove it).',
           { key, catalogPath: catalogRel, configPath: configRel }
         )
       )

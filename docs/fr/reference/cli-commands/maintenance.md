@@ -14,7 +14,7 @@ Vide l'intégralité de la table `markdown_source_issues`, puis exécute `sync -
 - élague les lignes `translation_failures` orphelines ;
 - supprime les lignes de cache pour les locales absentes de la configuration (`sourceLocale`, `targetLocales` racine et tout `docs[]` / `json[]` `targetLocales` par bloc).
 
-Cache uniquement pour les locales retirées — les documents générés, les fichiers d'interface utilisateur plats et les entrées `strings.json` sont laissés intacts (utilisez [`purge-locale`](#purge-locale) pour les supprimer). Enregistre les nombres d'élagage après la synchronisation (segments obsolètes, `file_tracking` orphelins, traductions orphelines, échecs orphelins, locales non configurées) plus le nombre initial de suppressions de problèmes Markdown.
+Cache-only pour les paramètres régionaux retirés — les documents générés, les fichiers d'interface utilisateur plats et les entrées `strings.json` sont laissés tels quels (utilisez [`purge-locale`](#purge-locale) pour les supprimer). `cleanup` signale la préparation et le nettoyage du cache comme des phases distinctes, puis affiche son propre résultat après le nettoyage, y compris lorsque la synchronisation a réussi mais que le nettoyage a échoué. Les comptes de nettoyage couvrent les segments obsolètes, les `file_tracking` orphelins, les traductions orphelines, les échecs orphelins, les paramètres régionaux non configurés et le nombre de problèmes de markdown effacés au préalable.
 
 **Options clés :** `--dry-run`, `--backup`
 

@@ -14,7 +14,7 @@ Leert die gesamte `markdown_source_issues`-Tabelle und führt dann `sync --force
 - bereinigt verwaiste `translation_failures`-Zeilen;
 - löscht Cache-Zeilen für Lokalisierungen, die nicht in der Konfiguration enthalten sind (`sourceLocale`, Stamm-`targetLocales` und alle pro Block `docs[]` / `json[]` `targetLocales`).
 
-Nur Cache für ausgemusterte Lokalisierungen – generierte Dokumente, flache UI-Dateien und `strings.json`-Einträge bleiben unberührt (verwenden Sie [`purge-locale`](#purge-locale), um diese zu entfernen). Protokolliert die Bereinigungszählungen nach der Synchronisierung (veraltete Segmente, verwaiste `file_tracking`, verwaiste Übersetzungen, verwaiste Fehler, nicht konfigurierte Lokalisierungen) zuzüglich der anfänglichen Löschzählungen für Markdown-Probleme.
+Nur-Cache für ausgemusterte Gebietsschemata – generierte Dokumente, flache UI-Dateien und `strings.json`-Einträge bleiben unverändert (verwenden Sie [`purge-locale`](#purge-locale), um diese zu entfernen). `cleanup` meldet die Cache-Vorbereitung und -Bereinigung als eigene Phasen und gibt nach der Bereinigung ein eigenes Ergebnis aus, auch wenn die Synchronisierung erfolgreich war, die Bereinigung jedoch fehlgeschlagen ist. Die Bereinigungsanzahl umfasst veraltete Segmente, verwaiste `file_tracking`, verwaiste Übersetzungen, verwaiste Fehler, nicht konfigurierte Gebietsschemata sowie die Anzahl der vorab bereinigten Markdown-Probleme.
 
 **Schlüsseloptionen:** `--dry-run`, `--backup`
 

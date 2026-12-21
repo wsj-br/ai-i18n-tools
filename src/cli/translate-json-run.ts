@@ -49,11 +49,12 @@ import {
 import { t } from "../i18n/index.js";
 import {
   getProgressSession,
+  phaseResultFromTotals,
   reportFileDone,
   reportFileSkipped,
   reportFileStart,
 } from "./progress-display.js";
-import { formatElapsedMmSs } from "./format.js";
+import { printHeading, printRunHeader, printWarn } from "./format.js";
 
 export function expandJsonBlockOutputPath(
   template: string,
@@ -145,7 +146,7 @@ export async function translateNestedJsonFile(
       opts.verbose,
       opts.verbose
         ? chalk.gray(
-            t("⏭️  {{time}} - {{locale}}  {{path}} (json, unchanged)", {
+            t("{{time}} - {{locale}}  {{path}} (json, unchanged)", {
               time: timestamp(),
               locale,
               path: relSourcePath,
@@ -171,7 +172,7 @@ export async function translateNestedJsonFile(
     },
     chalk.yellow(
       t(
-        "📄 {{locale}} {{path}} (nested-json): {{count}} segments ({{translatableCount}} translatable)",
+        "{{locale}} {{path}} (nested-json): {{count}} segments ({{translatableCount}} translatable)",
         {
           plurals: true,
           locale,
@@ -338,7 +339,7 @@ export async function runTranslateJson(
   const src = normalizeLocale(config.sourceLocale);
   const targets = locales.filter((l) => normalizeLocale(l) !== src);
   if (targets.length === 0) {
-    console.log(chalk.yellow(t("No target locales for translate-json.")));
+    printWarn(t("No target locales for translate-json."));
     return emptyTranslateTotals();
   }
 
@@ -357,18 +358,29 @@ export async function runTranslateJson(
   const sum = emptyTranslateTotals();
 
   try {
-    let jsonJobs = 0;
+    let jsonSourceFiles = 0;
     for (const block of config.json) {
-      jsonJobs +=
-        resolveContentPathEntries(block.contentPaths, {
-          projectRoot,
-          extensions: [".json"],
-        }).length * targets.length;
+      jsonSourceFiles += resolveContentPathEntries(block.contentPaths, {
+        projectRoot,
+        extensions: [".json"],
+      }).length;
     }
-    getProgressSession()?.beginPhase(t("JSON translation"), {
-      total: jsonJobs,
-      unit: t("files"),
-    });
+    if (!opts.suppressRunHeader) {
+      printRunHeader({
+        command: t("translate-json"),
+        dryRun: Boolean(opts.dryRun),
+      });
+    }
+    if (jsonSourceFiles === 0) {
+      getProgressSession()?.beginPhase(t("JSON"), {
+        id: "json",
+        total: 0,
+        unit: t("targets"),
+      });
+      getProgressSession()?.endPhase(
+        phaseResultFromTotals(sum, { dryRun: Boolean(opts.dryRun), total: 0 })
+      );
+    }
     for (let bi = 0; bi < config.json.length; bi++) {
       if (opts.abortSignal?.aborted) {
         throw interruptErrorFromSignal(opts.abortSignal);
@@ -381,20 +393,24 @@ export async function runTranslateJson(
       if (files.length === 0) {
         continue;
       }
-      const desc =
-        typeof block.description === "string" && block.description.trim()
-          ? ` — ${block.description.trim()}`
-          : "";
-      console.log(
-        chalk.gray(
-          t("\n--- json[{{index}}]{{desc}} ({{count}} files) ---\n", {
+      const desc = typeof block.description === "string" ? block.description.trim() : "";
+      const phaseTitle = desc ? t("JSON: {{desc}}", { desc }) : t("JSON {{index}}", { index: bi });
+      if (!getProgressSession()) {
+        printHeading(
+          t("JSON {{index}}{{desc}}: {{count}} files", {
             plurals: true,
             index: bi,
-            desc,
+            desc: desc ? ` — ${desc}` : "",
             count: files.length,
           })
-        )
-      );
+        );
+      }
+      getProgressSession()?.beginPhase(phaseTitle, {
+        id: `json:${bi}`,
+        total: files.length * targets.length,
+        unit: t("targets"),
+      });
+      const blockSum = emptyTranslateTotals();
       for (const locale of targets) {
         for (const rel of files) {
           if (opts.abortSignal?.aborted) {
@@ -413,35 +429,35 @@ export async function runTranslateJson(
             }
           );
           mergeTranslateTotals(sum, totals, skipped);
+          mergeTranslateTotals(blockSum, totals, skipped);
         }
       }
+      getProgressSession()?.endPhase(
+        phaseResultFromTotals(blockSum, {
+          dryRun: Boolean(opts.dryRun),
+          total: files.length * targets.length,
+        })
+      );
     }
-    getProgressSession()?.endPhase(
-      t("{{count}} files, {{time}}", {
-        plurals: true,
-        count: sum.filesProcessed ?? 0,
-        time: formatElapsedMmSs(Date.now() - wallStart),
-      })
-    );
     recordTranslateTotals(opts.totalsSink, sum);
     if (!opts.suppressRunSummary) {
       printTranslationRunSummary(opts, sum, Date.now() - wallStart, "success", {
-        success: t("✅ JSON translation complete!"),
+        success: t("JSON translation complete"),
         interrupted: t(
-          "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+          "JSON translation interrupted; partial summary (tokens and cost reflect API work completed before the interrupt)."
         ),
       });
     }
     return sum;
   } catch (e) {
     if (isRunInterruptedError(e) || opts.abortSignal?.aborted) {
-      getProgressSession()?.endPhase(t("interrupted"));
+      getProgressSession()?.interruptPhase();
       recordTranslateTotals(opts.totalsSink, sum);
       if (!opts.suppressRunSummary) {
         printTranslationRunSummary(opts, sum, Date.now() - wallStart, "interrupted", {
-          success: t("✅ JSON translation complete!"),
+          success: t("JSON translation complete"),
           interrupted: t(
-            "⚠️  JSON translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+            "JSON translation interrupted; partial summary (tokens and cost reflect API work completed before the interrupt)."
           ),
         });
       }

@@ -88,7 +88,7 @@ export function runMarkHtml(opts: RunMarkHtmlOptions): MarkHtmlSummary {
     console.log(
       chalk.yellow(
         t(
-          "⚠️  {{time}} - {{count}} elements have translatable text mixed with child elements; wrap each text run in <span data-i18n> manually:",
+          "Warning: {{time}} - {{count}} elements have translatable text mixed with child elements; wrap each text run in <span data-i18n> manually:",
           { plurals: true, time: timestamp(), count: skipped.length }
         )
       )

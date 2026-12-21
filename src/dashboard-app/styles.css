@@ -567,6 +567,9 @@ body {
   font-size: 0.95rem;
   color: var(--text-primary);
 }
+.gr-help-body > h3:first-child {
+  margin-top: 0;
+}
 .gr-help-table-wrap {
   margin-bottom: 0.75rem;
 }

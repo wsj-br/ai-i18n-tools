@@ -63,6 +63,12 @@ export const SVG_SEGMENT_CONTEXT_ADDENDUM: string = PROMPTS.document.svgSegmentA
 
 // ── Builder options ───────────────────────────────────────────────────────
 
+/** One cited UI label whose catalog translation was missing from a previous attempt. */
+export interface DocumentLabelMissHint {
+  term: string;
+  translation: string;
+}
+
 export interface PromptBuilderOptions {
   sourceLanguageLabel: string;
   targetLanguageLabel: string;
@@ -71,6 +77,8 @@ export interface PromptBuilderOptions {
   targetLocale?: string;
   /** Project/feature context from `glossary.contextFiles`. */
   translationContext?: string;
+  /** Locked-label misses from a previous attempt; appended to the single-segment prompt. */
+  labelMissHints?: readonly DocumentLabelMissHint[];
 }
 
 // ── Shared helpers ────────────────────────────────────────────────────────
@@ -243,14 +251,45 @@ function unescapeXml(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** Native-script UI-label clause for locales whose required script is not Latin. */
+export function documentNativeScriptUiLabelClause(targetLocale: string | undefined): string {
+  if (!targetLocale) {
+    return "";
+  }
+  const script = effectiveScriptSubtag(targetLocale);
+  if (!script || script === "Latn") {
+    return "";
+  }
+  const name = SCRIPT_DIRECTIVE_NAME_OVERRIDES[script] ?? englishScriptName(script) ?? script;
+  return PROMPTS.document.nativeScriptUiLabelClause.replace(/\{\{SCRIPT_NAME\}\}/g, name);
+}
+
+/** Repair block naming cited labels the previous translation omitted. */
+export function formatDocumentLabelMissRetry(
+  hints: readonly DocumentLabelMissHint[] | undefined
+): string {
+  if (!hints || hints.length === 0) {
+    return "";
+  }
+  const lines = hints
+    .filter((hint) => hint.term.trim().length > 0 && hint.translation.trim().length > 0)
+    .map((hint) => `- "${hint.term}" → "${hint.translation}"`);
+  if (lines.length === 0) {
+    return "";
+  }
+  return `\n\n${PROMPTS.document.labelMissRetryPreamble}\n${lines.join("\n")}\n`;
+}
+
 /** Shared rules block for document batch/single prompts (all document types). */
 function documentCoreRulesBlock(opts: PromptBuilderOptions, texts: readonly string[]): string {
   const kinds = collectDocumentPlaceholderKinds(texts);
+  const nativeScriptLabels = documentNativeScriptUiLabelClause(opts.targetLocale);
+  const nativeScriptBlock = nativeScriptLabels ? `\n\n${nativeScriptLabels}` : "";
   const block = `Translate from ${opts.sourceLanguageLabel} to ${opts.targetLanguageLabel}.
 
 ${PROMPTS.document.terminology}
 
-${buildDocumentCoreRules(kinds)}
+${buildDocumentCoreRules(kinds)}${nativeScriptBlock}
 
 ${buildMarkdownPreservation(kinds)}`;
   return withScriptDirective(block, opts.targetLocale);
@@ -281,7 +320,7 @@ export function buildDocumentBatchPrompt(
   contentType: DocumentPromptContentType = "markdown",
   responseFormat: DocumentBatchResponseFormat = "xml-tags"
 ): { systemPrompt: string; userContent: string } {
-  const glossary = buildGlossaryBlock(opts.glossaryHints);
+  const glossary = buildGlossaryBlock(opts.glossaryHints, PROMPTS.document.glossaryPreamble);
   const translationContext = buildTranslationContextBlock(
     opts.translationContext,
     PROMPTS.document.translationContextPreamble
@@ -328,11 +367,12 @@ export function buildDocumentSinglePrompt(
   opts: PromptBuilderOptions,
   contentType: DocumentPromptContentType = "markdown"
 ): { systemPrompt: string; userContent: string } {
-  const glossary = buildGlossaryBlock(opts.glossaryHints);
+  const glossary = buildGlossaryBlock(opts.glossaryHints, PROMPTS.document.glossaryPreamble);
   const translationContext = buildTranslationContextBlock(
     opts.translationContext,
     PROMPTS.document.translationContextPreamble
   );
+  const labelMissRetry = formatDocumentLabelMissRetry(opts.labelMissHints);
   const addendum = contentTypeAddendum(contentType);
   const outputHint = PROMPTS.document.singleSegmentOutputInstruction;
   const kinds = collectDocumentPlaceholderKinds([content]);
@@ -347,12 +387,12 @@ export function buildDocumentSinglePrompt(
 ${example}
 
 ---
-${outputHint}${glossary}${translationContext}`;
+${outputHint}${glossary}${translationContext}${labelMissRetry}`;
   } else {
     systemPrompt = `${rules}${addendum}
 
 ---
-${outputHint}${glossary}${translationContext}`;
+${outputHint}${glossary}${translationContext}${labelMissRetry}`;
   }
 
   const userContent = content;

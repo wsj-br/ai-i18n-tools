@@ -51,7 +51,7 @@ function passthroughInterruptScope(signal: AbortSignal): RunInterruptScope {
  * `message`; a second signal force-exits with the conventional exit code (130 / 143).
  */
 export function createRunInterruptScope(
-  message = "\n⚠️  Interrupted — stopping after in-flight work and printing partial summary…\n"
+  message = "\nWarning: Interrupted — stopping after in-flight work and printing partial summary…\n"
 ): RunInterruptScope {
   const ac = new AbortController();
   let disposed = false;

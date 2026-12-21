@@ -14,6 +14,10 @@ const WHOLE_SEGMENT = [
   "3. **Costs** — each **Rephrase…** click uses the model again.",
 ].join("\n");
 
+const LABEL_ONLY_MISS = "Siehe **Hier** bitte.";
+const LABEL_AND_MARKDOWN_MISS = "Siehe hier bitte.";
+const MARKDOWN_ONLY_MISS = "Siehe Andere Modelle hier.";
+
 function seg(content: string): Segment {
   return {
     id: "seg-0",
@@ -522,7 +526,17 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
     }
   });
 
-  it("keeps trying remaining models after three identical glossary-label failures", async () => {
+  it.each([
+    ["three label-only failures", [LABEL_ONLY_MISS, LABEL_ONLY_MISS, LABEL_ONLY_MISS]],
+    [
+      "three mixed label and Markdown failures",
+      [LABEL_AND_MARKDOWN_MISS, LABEL_AND_MARKDOWN_MISS, LABEL_AND_MARKDOWN_MISS],
+    ],
+    [
+      "a label miss followed by three Markdown-only failures",
+      [LABEL_ONLY_MISS, MARKDOWN_ONLY_MISS, MARKDOWN_ONLY_MISS, MARKDOWN_ONLY_MISS],
+    ],
+  ])("keeps trying remaining models after %s", async (_scenario, failures) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-failfast-"));
     const strings = path.join(dir, "strings.json");
     fs.writeFileSync(
@@ -538,7 +552,6 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
     const protectForPart = (raw: string) =>
       protectSegmentForTranslation(raw, glossary, "de", true, false);
     const protectedSeg = protectForPart(source);
-    const miss = "Siehe **Hier** bitte.";
     const pass = "Siehe **Andere Modelle** hier.";
     let calls = 0;
     const client = {
@@ -553,7 +566,7 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
           calls++;
           const idx = opts?.startModelIndex ?? 0;
           const model = models[idx]!;
-          const content = idx < 3 ? miss : pass;
+          const content = failures[idx] ?? pass;
           return {
             content,
             model,
@@ -598,9 +611,9 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
         modelOrder1Based: (model) => (model ? models.indexOf(model) + 1 : null),
         segLabelSingle: "segment 1/1",
       });
-      expect(calls).toBe(4);
+      expect(calls).toBe(failures.length + 1);
       expect(result.text).toBe(pass);
-      expect(result.modelUsed).toBe("model-d");
+      expect(result.modelUsed).toBe(models[failures.length]);
       expect(result.glossaryWarning).toBeUndefined();
       expect(
         warn.mock.calls.some((call) => String(call[0]).includes("identical quality failures"))
@@ -686,7 +699,9 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
       expect(calls).toBe(5);
       expect(result.text).toBe(miss);
       expect(result.modelUsed).toBe("model-a");
-      expect(result.glossaryWarning?.candidates.map((candidate) => candidate.model)).toEqual(models);
+      expect(result.glossaryWarning?.candidates.map((candidate) => candidate.model)).toEqual(
+        models
+      );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -926,6 +941,91 @@ describe("translateOneSegmentWithQualityRetry split fallback", () => {
       expect(result.glossaryWarning?.candidates).toHaveLength(4);
     } finally {
       warn.mockRestore();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("injects the missing catalog wording into the next prompt after a label miss", async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-gloss-retry-hint-"));
+    const strings = path.join(dir, "strings.json");
+    fs.writeFileSync(
+      strings,
+      JSON.stringify({
+        a: { source: "Other Models", translated: { de: "Andere Modelle" } },
+      }),
+      "utf8"
+    );
+    const source = "See **Other Models** here.";
+    const models = ["model-a", "model-b"];
+    const glossary = new Glossary(strings, undefined, ["de"]);
+    const protectForPart = (raw: string) =>
+      protectSegmentForTranslation(raw, glossary, "de", true, false);
+    const protectedSeg = protectForPart(source);
+    const miss = "Siehe **Hier** bitte.";
+    const pass = "Siehe **Andere Modelle** hier.";
+    const seenHints: Array<ReadonlyArray<{ term: string; translation: string }> | undefined> = [];
+    const client = {
+      getConfiguredModels: () => models,
+      translateDocumentSegment: vi.fn(
+        async (
+          _text: string,
+          _locale: string,
+          _hints: unknown,
+          opts?: {
+            startModelIndex?: number;
+            labelMissHints?: ReadonlyArray<{ term: string; translation: string }>;
+          }
+        ) => {
+          seenHints.push(opts?.labelMissHints);
+          const idx = opts?.startModelIndex ?? 0;
+          const content = idx === 0 ? miss : pass;
+          return {
+            content,
+            model: models[idx]!,
+            usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+            cost: 0,
+            debugPrompt: { systemPrompt: "", userContent: "" },
+            rawAssistantContent: content,
+          };
+        }
+      ),
+    } as unknown as LlmClient;
+
+    try {
+      const result = await translateOneSegmentWithQualityRetry({
+        client,
+        locale: "de",
+        glossary,
+        contentType: "markdown",
+        models,
+        original: seg(source),
+        protectedContent: protectedSeg.text,
+        protectState: protectedSeg.state,
+        startModelIndex: 0,
+        splitDepth: 0,
+        qualityRetrySplit: false,
+        maxQualityRetrySplitDepth: 3,
+        protectForTranslation: protectForPart,
+        segmentHash: "abc123",
+        failureFp: null,
+        recordFailures: async () => {},
+        buildQualityFailureRows: () => [],
+        buildRuntimeFailureRow: () => ({
+          sourceHash: "abc123",
+          locale: "de",
+          model: null,
+          modelOrder: null,
+          qualityError: "runtime",
+          errorMessage: "",
+          fatal: true,
+        }),
+        modelOrder1Based: (model) => (model ? models.indexOf(model) + 1 : null),
+        segLabelSingle: "",
+      });
+      expect(result.text).toBe(pass);
+      expect(seenHints[0]).toBeUndefined();
+      expect(seenHints[1]).toEqual([{ term: "Other Models", translation: "Andere Modelle" }]);
+    } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
   });

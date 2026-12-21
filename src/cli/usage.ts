@@ -13,6 +13,7 @@ import {
 } from "../core/usage-stats.js";
 import { displayWidth, padEndDisplay } from "../utils/table.js";
 import { t } from "../i18n/index.js";
+import { printHeading } from "./format.js";
 
 export interface RunUsageOptions {
   since?: string;
@@ -159,7 +160,8 @@ export async function runUsage(
     const s = stats.summary;
     const costHeaders = [t("Calls"), t("Accepted"), t("Discarded"), t("Tokens"), t("Cost")];
 
-    console.log(chalk.bold.cyan(`\n${t("📊 Model API usage")}`));
+    console.log("");
+    printHeading(t("Model API usage"));
     console.log(chalk.gray(`(${cacheDir})\n`));
 
     const labelW = 36;
@@ -173,11 +175,11 @@ export async function runUsage(
       [t("Cost"), formatCost(resolvedCostUsd(s))],
     ];
     for (const [label, val] of lines) {
-      console.log(`${chalk.magenta(padEndDisplay(`${label}:`, labelW))} ${val}`);
+      console.log(`${padEndDisplay(`${label}:`, labelW)} ${val}`);
     }
     console.log();
 
-    console.log(chalk.magenta.bold(t("By provider")));
+    console.log(chalk.bold(t("By provider")));
     if (stats.byProvider.length === 0) {
       console.log(chalk.gray(`  ${t("(no API-call rows)")}\n`));
     } else {
@@ -187,7 +189,7 @@ export async function runUsage(
       );
     }
 
-    console.log(chalk.magenta.bold(t("By model")));
+    console.log(chalk.bold(t("By model")));
     if (stats.byModel.length === 0) {
       console.log(chalk.gray(`  ${t("(no API-call rows)")}\n`));
     } else {
@@ -200,7 +202,7 @@ export async function runUsage(
       );
     }
 
-    console.log(chalk.magenta.bold(t("By operation")));
+    console.log(chalk.bold(t("By operation")));
     if (stats.byOperation.length === 0) {
       console.log(chalk.gray(`  ${t("(no API-call rows)")}\n`));
     } else {
@@ -238,7 +240,7 @@ export async function runUsage(
       : [];
     const timeRows = [...dayRows, ...monthRows];
     if (timeRows.length > 0) {
-      console.log(chalk.magenta.bold(t("Usage over time")));
+      console.log(chalk.bold(t("Usage over time")));
       printTable(timeHeaders, timeRows);
     }
   } finally {

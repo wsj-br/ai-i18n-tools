@@ -130,9 +130,7 @@ export function bootstrapFumadocsUiCatalog(
 
   if (!shouldWrite) {
     if (opts.verbose) {
-      console.log(
-        chalk.gray(t("⏭️  Fumadocs UI catalog unchanged: {{path}}", { path: catalogRel }))
-      );
+      console.log(chalk.gray(t("Fumadocs UI catalog unchanged: {{path}}", { path: catalogRel })));
     }
     return { catalogRelPath: catalogRel, updated: false };
   }
@@ -229,7 +227,7 @@ export async function translateFumadocsUiCatalog(
       opts.verbose,
       opts.verbose
         ? chalk.gray(
-            t("⏭️  {{locale}} {{path}} (fumadocs-ui, unchanged)", {
+            t("{{locale}} {{path}} (fumadocs-ui, unchanged)", {
               locale,
               path: catalogRelPath,
             })
@@ -247,7 +245,7 @@ export async function translateFumadocsUiCatalog(
   reportFileStart(
     { locale, path: catalogRelPath, total: translatable.length, translatable: translatable.length },
     chalk.yellow(
-      t("📄 {{locale}} {{path}} (fumadocs-ui): {{count}} segments", {
+      t("{{locale}} {{path}} (fumadocs-ui): {{count}} segments", {
         plurals: true,
         locale,
         path: catalogRelPath,

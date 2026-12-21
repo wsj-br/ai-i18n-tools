@@ -52,7 +52,8 @@ import {
   overlappingHtmlSources,
 } from "../core/html-source-filter.js";
 import { resolveStringsJsonPath, writeAtomicUtf8 } from "./helpers.js";
-import { timestamp } from "./format.js";
+import { printHeading, timestamp } from "./format.js";
+import { getProgressSession, logPhaseDetail } from "./progress-display.js";
 import {
   logGenerateUiLanguagesWarnings,
   resolveDefaultUiLanguagesMasterPath,
@@ -97,7 +98,12 @@ export function runExtract(config: I18nConfig, cwd: string, selector?: string): 
     const locales = effectiveUiTargetLocales(config, item.block);
     const view = toUiTranslateConfig({ ...config, targetLocales: locales }, item.block);
     if (selected.length > 1 || item.block.description?.trim()) {
-      console.log(chalk.cyan(formatUiBlockLabel(item.index, item.block)));
+      const label = formatUiBlockLabel(item.index, item.block);
+      if (getProgressSession()?.isTty()) {
+        logPhaseDetail(label);
+      } else {
+        printHeading(label);
+      }
     }
     return runExtractBlock(view, cwd, item.index, config);
   });
@@ -137,7 +143,7 @@ function runExtractBlock(
     throw new Error(t("ui.sourceRoots must be non-empty to extract UI strings"));
   }
 
-  console.log(chalk.cyan(t("🔍 {{time}} - Extracting UI strings…", { time: timestamp() })));
+  logPhaseDetail(t("Extracting UI strings…"));
 
   const uiExtractor = getUiExtractorConfig(config.ui);
   const rx = new UIStringExtractor(uiExtractor, { cwd });
@@ -169,7 +175,7 @@ function runExtractBlock(
     console.warn(
       chalk.yellow(
         t(
-          "⚠️  {{path}} is both a UI HTML source and a documentation HTML page. Catalog markers and document translation will both apply.",
+          "Warning: {{path}} is both a UI HTML source and a documentation HTML page. Catalog markers and document translation will both apply.",
           { path: rel }
         )
       )
@@ -195,11 +201,11 @@ function runExtractBlock(
           chalk.yellow(
             dotnet
               ? t(
-                  "⚠️  {{file}}:{{line}} pre-evaluated translation {{value}} cannot be looked up. Pass a string literal to T() and format after lookup.",
+                  "Warning: {{file}}:{{line}} pre-evaluated translation {{value}} cannot be looked up. Pass a string literal to T() and format after lookup.",
                   { file: rel, line: call.line, value: JSON.stringify(call.literal) }
                 )
               : t(
-                  "⚠️  {{file}}:{{line}} pre-evaluated translation {{value}} cannot be looked up. Run migrate-python-i18n.",
+                  "Warning: {{file}}:{{line}} pre-evaluated translation {{value}} cannot be looked up. Run migrate-python-i18n.",
                   { file: rel, line: call.line, value: JSON.stringify(call.literal) }
                 )
           )
@@ -209,7 +215,7 @@ function runExtractBlock(
         console.warn(
           chalk.yellow(
             t(
-              "⚠️  {{file}}:{{line}} {{value}} is not a string literal. Define the text with N() and pass that value to T() where it is shown.",
+              "Warning: {{file}}:{{line}} {{value}} is not a string literal. Define the text with N() and pass that value to T() where it is shown.",
               { file: rel, line: call.line, value: JSON.stringify(call.literal) }
             )
           )
@@ -219,7 +225,7 @@ function runExtractBlock(
         console.warn(
           chalk.yellow(
             t(
-              "⚠️  {{file}}:{{line}} {{value}} has leading or trailing whitespace. The helper reapplies it. Prefer keeping the separator inside the format string.",
+              "Warning: {{file}}:{{line}} {{value}} has leading or trailing whitespace. The helper reapplies it. Prefer keeping the separator inside the format string.",
               { file: rel, line: call.line, value: JSON.stringify(call.literal) }
             )
           )
@@ -341,7 +347,7 @@ function runExtractBlock(
         console.warn(
           chalk.yellow(
             t(
-              "⚠️  {{file}}:{{line}} pyproject.toml description is not a basic or triple-quoted string; skipping it.",
+              "Warning: {{file}}:{{line}} pyproject.toml description is not a basic or triple-quoted string; skipping it.",
               { file: pyprojectRel, line: parsed.line }
             )
           )
@@ -376,7 +382,7 @@ function runExtractBlock(
       console.warn(
         chalk.yellow(
           t(
-            "⚠️  {{time}} - includeUiLanguageEnglishNames is enabled but bundled ui-languages master was not found; skipping englishName merge.",
+            "Warning: {{time}} - includeUiLanguageEnglishNames is enabled but bundled ui-languages master was not found; skipping englishName merge.",
             { time: timestamp() }
           )
         )
@@ -399,10 +405,13 @@ function runExtractBlock(
       } catch (err) {
         console.warn(
           chalk.yellow(
-            t("⚠️  {{time}} - Could not merge englishName hints from master catalog: {{error}}", {
-              time: timestamp(),
-              error: err instanceof Error ? err.message : String(err),
-            })
+            t(
+              "Warning: {{time}} - Could not merge englishName hints from master catalog: {{error}}",
+              {
+                time: timestamp(),
+                error: err instanceof Error ? err.message : String(err),
+              }
+            )
           )
         );
       }
@@ -591,7 +600,7 @@ function runExtractBlock(
       console.warn(
         chalk.yellow(
           t(
-            "⚠️  {{time}} - Entry {{hash}}: plain/plural shape changed; clearing stored translations for this key.",
+            "Warning: {{time}} - Entry {{hash}}: plain/plural shape changed; clearing stored translations for this key.",
             { time: timestamp(), hash: h }
           )
         )
@@ -679,7 +688,7 @@ function runExtractBlock(
     } catch (e) {
       console.warn(
         chalk.yellow(
-          t("⚠️  {{time}} - Could not write ui-languages.json: {{error}}", {
+          t("Warning: {{time}} - Could not write ui-languages.json: {{error}}", {
             time: timestamp(),
             error: e instanceof Error ? e.message : String(e),
           })
@@ -690,7 +699,7 @@ function runExtractBlock(
     console.warn(
       chalk.yellow(
         t(
-          "⚠️  {{time}} - Bundled ui-languages master not found at {{path}}; skipping ui-languages.json generation.",
+          "Warning: {{time}} - Bundled ui-languages master not found at {{path}}; skipping ui-languages.json generation.",
           { time: timestamp(), path: masterPath }
         )
       )

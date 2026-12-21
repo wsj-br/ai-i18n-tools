@@ -1,9 +1,11 @@
 import fs from "fs";
+import chalk from "chalk";
 import { minimatch } from "minimatch";
 import type { GlossaryLabelCheckSkip, GlossaryTerm, GlossaryTermHint } from "../core/types.js";
 import { USER_EDITED_MODEL } from "../core/user-edited-model.js";
 import { parseExplicitHeadingId } from "../markdown/write-heading-ids-core.js";
 import { parseGlossaryCsv } from "./parse-glossary-csv.js";
+import { t } from "../i18n/index.js";
 import { sanitizePromptSupplementaryText } from "./translation-context.js";
 
 /** One locked UI label whose catalog translation is absent from the segment. */
@@ -758,7 +760,9 @@ export class Glossary {
       count++;
     }
     if (!this.quiet) {
-      console.log(`✓ Loaded ${count} glossary terms from strings.json (UI)`);
+      console.log(
+        chalk.cyan(t("Loaded {{count}} glossary terms from strings.json (UI)", { count }))
+      );
     }
   }
 
@@ -791,7 +795,9 @@ export class Glossary {
       this.terms.set(english.toLowerCase(), term);
     }
     if (!this.quiet) {
-      console.log(`✓ Loaded ${this.terms.size} glossary terms from UI CSV`);
+      console.log(
+        chalk.cyan(t("Loaded {{count}} glossary terms from UI CSV", { count: this.terms.size }))
+      );
     }
   }
 
@@ -883,7 +889,9 @@ export class Glossary {
     }
 
     if (userOverrideRowCount > 0 && !this.quiet) {
-      console.log(`✓ Loaded ${userOverrideRowCount} user glossary overrides`);
+      console.log(
+        chalk.cyan(t("Loaded {{count}} user glossary overrides", { count: userOverrideRowCount }))
+      );
     }
   }
 

@@ -363,7 +363,7 @@ function exportOneUiCatalog(
 
     writeAtomicUtf8(outPath, xml);
     filesWritten.push(outPath);
-    console.log(chalk.green(t("✅ Wrote {{path}} ({{count}} units)", { path: outPath, count })));
+    console.log(chalk.green(t("Wrote {{path}} ({{count}} units)", { path: outPath, count })));
   }
 
   return {

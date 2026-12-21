@@ -14,7 +14,7 @@
 - 清理孤立的 `translation_failures` 行；
 - 删除配置中不存在的语言环境的缓存行（`sourceLocale`、根 `targetLocales`，以及任何每个块的 `docs[]` / `json[]` `targetLocales`）。
 
-仅针对已停用语言环境的缓存——生成的文档、平面 UI 文件和 `strings.json` 条目保持不变（使用 [`purge-locale`](#purge-locale) 来移除这些）。同步后记录清理计数（过时段、孤立的 `file_tracking`、孤立的翻译、孤立的失败、未配置的语言环境），加上预先的 Markdown 问题清除计数。
+仅缓存已停用区域设置的文档——生成的文档、扁平化 UI 文件和 `strings.json` 条目将保持不变（使用 [`purge-locale`](#purge-locale) 来移除这些内容）。`cleanup` 会将缓存准备和清理作为各自独立的阶段进行报告，并在清理后打印其自身的结果，包括同步成功但清理失败的情况。清理计数涵盖了陈旧片段、孤立的 `file_tracking`、孤立的翻译、孤立的失败项、未配置的区域设置以及预先清理的 markdown 问题计数。
 
 **关键选项：** `--dry-run`, `--backup`
 

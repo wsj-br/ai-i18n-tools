@@ -208,4 +208,120 @@ describe("suggestProviderModels", () => {
     expect(result.models.map((row) => row.id)).not.toContain("chat-b");
     expect(result.warnings.some((warning) => warning.includes("Omitting"))).toBe(false);
   });
+
+  it("ranks the serving-provider cache and refreshes only expired rows", async () => {
+    const { dir, config } = project(freshCache());
+    const previousVitest = process.env.VITEST;
+    delete process.env.VITEST;
+    process.env.OPENROUTER_API_KEY = "sk-or";
+    const now = new Date().toISOString();
+    fs.writeFileSync(
+      path.join(dir, ".translation-cache", "openrouter-serving-providers.json"),
+      `${JSON.stringify({
+        cacheVersion: 1,
+        models: {
+          "chat-a": { resolvedId: "chat-a", providerCount: 2, checkedAt: now },
+          "chat-b": { resolvedId: "chat-b", providerCount: 0, checkedAt: now },
+          "chat-old": {
+            resolvedId: "chat-old",
+            providerCount: 1,
+            checkedAt: "2020-01-01T00:00:00.000Z",
+          },
+        },
+      })}\n`
+    );
+    const endpointCalls: string[] = [];
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/endpoints")) {
+        endpointCalls.push(url);
+        const id = url.split("/models/")[1]?.replace(/\/endpoints$/, "") ?? "";
+        return new Response(
+          JSON.stringify({ data: { id, endpoints: [{ provider_name: "Test" }] } }),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "chat-a",
+              name: "Chat A",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            {
+              id: "chat-b",
+              name: "Chat B",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            {
+              id: "chat-c",
+              name: "Chat C",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            {
+              id: "chat-old",
+              name: "Chat Old",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+
+    try {
+      const result = await suggestProviderModels({
+        config: {
+          ...config,
+          provider: "openrouter",
+          providers: { openrouter: { translationModels: ["chat-a"] } },
+        } as I18nConfig,
+        projectRoot: dir,
+        provider: "openrouter",
+        profile: "quality",
+        servingList: "cache",
+      });
+      expect(result.servingCache).toBe("applied");
+      expect(result.models.map((row) => row.id).sort()).toEqual(["chat-a", "chat-old"]);
+      expect(endpointCalls).toEqual([expect.stringContaining("/models/chat-old/endpoints")]);
+    } finally {
+      if (previousVitest === undefined) {
+        delete process.env.VITEST;
+      } else {
+        process.env.VITEST = previousVitest;
+      }
+    }
+  });
+
+  it("does not call the catalog when the serving-provider cache is missing", async () => {
+    const { dir, config } = project(freshCache());
+    const previousVitest = process.env.VITEST;
+    delete process.env.VITEST;
+    process.env.OPENROUTER_API_KEY = "sk-or";
+    vi.stubGlobal("fetch", async () => {
+      throw new Error("catalog should not be fetched");
+    });
+    try {
+      const result = await suggestProviderModels({
+        config: {
+          ...config,
+          provider: "openrouter",
+          providers: { openrouter: { translationModels: ["chat-a"] } },
+        } as I18nConfig,
+        projectRoot: dir,
+        provider: "openrouter",
+        profile: "quality",
+        servingList: "cache",
+      });
+      expect(result.servingCache).toBe("missing");
+      expect(result.models).toEqual([]);
+    } finally {
+      if (previousVitest === undefined) {
+        delete process.env.VITEST;
+      } else {
+        process.env.VITEST = previousVitest;
+      }
+    }
+  });
 });

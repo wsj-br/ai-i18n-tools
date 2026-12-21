@@ -143,6 +143,8 @@ import {
 import { TranslationCache } from "../core/cache.js";
 import { collectProviderPricing } from "../core/usage-stats.js";
 import { setupLogOutput } from "./log-output.js";
+import { printDetail, printHeading, printRunHeader, printWarn } from "./format.js";
+import { logPhaseDetail } from "./progress-display.js";
 import {
   getProgressSession,
   parseProgressMode,
@@ -359,7 +361,7 @@ function discoverDocumentationHtml(
     discovered
   );
   for (const warning of warnings) {
-    console.warn(chalk.yellow(`⚠️  ${warning}`));
+    console.warn(chalk.yellow(`Warning: ${warning}`));
   }
   const htmlFiles = filterGeneratedHtmlOutputs(html, outputDirs, locales);
   const uiHtml = filterGeneratedHtmlOutputs(
@@ -375,7 +377,7 @@ function discoverDocumentationHtml(
     console.warn(
       chalk.yellow(
         t(
-          "⚠️  {{path}} is both a UI HTML source and a documentation HTML page. Catalog markers and document translation will both apply.",
+          "Warning: {{path}} is both a UI HTML source and a documentation HTML page. Catalog markers and document translation will both apply.",
           { path: rel }
         )
       )
@@ -399,7 +401,7 @@ function warnAndAugmentMarkdownForExplicitPath(
     markdownDiscovered
   );
   for (const w of warnings) {
-    console.warn(chalk.yellow(`⚠️  ${w}`));
+    console.warn(chalk.yellow(`Warning: ${w}`));
   }
   return markdown;
 }
@@ -419,7 +421,7 @@ function warnAndAugmentAstroForExplicitPath(
     astroDiscovered
   );
   for (const w of warnings) {
-    console.warn(chalk.yellow(`⚠️  ${w}`));
+    console.warn(chalk.yellow(`Warning: ${w}`));
   }
   return astro;
 }
@@ -458,7 +460,7 @@ function warnIfCliPathOrFileNotFound(
     ? path.normalize(trimmed)
     : path.resolve(projectRoot, trimmed);
   if (!fs.existsSync(resolved)) {
-    console.warn(chalk.yellow(t("⚠️  path/file does not exist: {{path}}", { path: trimmed })));
+    console.warn(chalk.yellow(t("Warning: path/file does not exist: {{path}}", { path: trimmed })));
   }
 }
 
@@ -1325,7 +1327,7 @@ program
       slugStyle = parseSlugStyle(o.slugStyle);
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
@@ -1340,8 +1342,8 @@ program
       console.error(
         chalk.red(
           remove
-            ? t("❌ --pymdown-* options cannot be used with --remove.")
-            : t("❌ --pymdown-* options are only valid with --slug-style pymdown.")
+            ? t("Error: --pymdown-* options cannot be used with --remove.")
+            : t("Error: --pymdown-* options are only valid with --slug-style pymdown.")
         )
       );
       process.exit(1);
@@ -1350,7 +1352,7 @@ program
     if (o.pymdownPercentEncode && o.noPymdownPercentEncode) {
       console.error(
         chalk.red(
-          t("❌ Use either --pymdown-percent-encode or --no-pymdown-percent-encode, not both.")
+          t("Error: Use either --pymdown-percent-encode or --no-pymdown-percent-encode, not both.")
         )
       );
       process.exit(1);
@@ -1369,13 +1371,13 @@ program
           : undefined;
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
 
     if (!config.docs?.length) {
-      console.error(chalk.red(t("❌ [write-heading-ids] config has no docs[] blocks.")));
+      console.error(chalk.red(t("Error: [write-heading-ids] config has no docs[] blocks.")));
       process.exit(1);
     }
 
@@ -1400,7 +1402,7 @@ program
       console.log(
         chalk.green(
           "\n" +
-            t("✅ write-heading-ids: {{count}} files updated, {{unchanged}} unchanged", {
+            t("write-heading-ids: {{count}} files updated, {{unchanged}} unchanged", {
               plurals: true,
               count: sum.filesWritten,
               unchanged: sum.filesUnchanged,
@@ -1421,7 +1423,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [write-heading-ids] {{error}}", {
+          t("Error: [write-heading-ids] {{error}}", {
             error: e instanceof Error ? e.message : String(e),
           })
         )
@@ -1453,7 +1455,7 @@ program
       const s = runExtract(config, projectRoot, uiBlock);
       console.log(
         chalk.green(
-          t("✅ Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
+          t("Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
             found: s.found,
             added: s.added,
             updated: s.updated,
@@ -1464,7 +1466,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [extract] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [extract] {{error}}", { error: e instanceof Error ? e.message : String(e) })
         )
       );
       process.exit(1);
@@ -1495,14 +1497,14 @@ program
       const markersClause =
         "(" + t("+{{count}} markers", { plurals: true, count: sum.markersAdded }) + ")";
       const headline = sum.written
-        ? t("✅ mark-html: {{changed}}/{{count}} files updated", {
+        ? t("mark-html: {{changed}}/{{count}} files updated", {
             plurals: true,
             changed: sum.filesChanged,
             count: sum.filesScanned,
           }) +
           " " +
           markersClause
-        : t("✅ mark-html (dry run): {{changed}}/{{count}} files would change", {
+        : t("mark-html (dry run): {{changed}}/{{count}} files would change", {
             plurals: true,
             changed: sum.filesChanged,
             count: sum.filesScanned,
@@ -1515,7 +1517,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [mark-html] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [mark-html] {{error}}", { error: e instanceof Error ? e.message : String(e) })
         )
       );
       process.exit(1);
@@ -1576,7 +1578,7 @@ program
           verbose: Boolean(g.verbose),
         });
         const headline = sum.written
-          ? t("✅ migrate-intlayer: {{changed}}/{{count}} files updated", {
+          ? t("migrate-intlayer: {{changed}}/{{count}} files updated", {
               plurals: true,
               changed: sum.filesChanged,
               count: sum.filesScanned,
@@ -1587,7 +1589,7 @@ program
             t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
             " — " +
             t("see {{report}}", { report: sum.reportPath })
-          : t("✅ migrate-intlayer (dry run): {{changed}}/{{count}} files would change", {
+          : t("migrate-intlayer (dry run): {{changed}}/{{count}} files would change", {
               plurals: true,
               changed: sum.filesChanged,
               count: sum.filesScanned,
@@ -1604,7 +1606,7 @@ program
       } catch (e) {
         console.error(
           chalk.red(
-            t("❌ [migrate-intlayer] {{error}}", {
+            t("Error: [migrate-intlayer] {{error}}", {
               error: e instanceof Error ? e.message : String(e),
             })
           )
@@ -1669,7 +1671,7 @@ program
           debugFailed: Boolean(g.debugFailed),
         });
         const headline = sum.written
-          ? t("✅ translate-intlayer: {{count}} files updated", {
+          ? t("translate-intlayer: {{count}} files updated", {
               plurals: true,
               count: sum.filesChanged,
             }) +
@@ -1682,7 +1684,7 @@ program
             " " +
             t("across {{count}} dictionaries", { plurals: true, count: sum.dictionaries })
           : t(
-              "✅ translate-intlayer (dry run): {{pairs}} leaf×locale would be translated ({{missing}} missing, {{stale}} stale)",
+              "translate-intlayer (dry run): {{pairs}} leaf×locale would be translated ({{missing}} missing, {{stale}} stale)",
               {
                 pairs: sum.pairsTranslated,
                 missing: sum.pairsMissing,
@@ -1697,7 +1699,7 @@ program
       } catch (e) {
         console.error(
           chalk.red(
-            t("❌ [translate-intlayer] {{error}}", {
+            t("Error: [translate-intlayer] {{error}}", {
               error: e instanceof Error ? e.message : String(e),
             })
           )
@@ -1746,7 +1748,7 @@ program
       console.log(
         chalk.green(
           sum.written
-            ? t("✅ migrate-python-i18n: {{changed}}/{{count}} files updated", {
+            ? t("migrate-python-i18n: {{changed}}/{{count}} files updated", {
                 plurals: true,
                 changed: sum.filesChanged,
                 count: sum.filesScanned,
@@ -1757,7 +1759,7 @@ program
                 t("{{count}} manual-review sites", { plurals: true, count: sum.reviews }) +
                 " — " +
                 t("see {{report}}", { report: sum.reportPath })
-            : t("✅ migrate-python-i18n (dry run): {{changed}}/{{count}} files would change", {
+            : t("migrate-python-i18n (dry run): {{changed}}/{{count}} files would change", {
                 plurals: true,
                 changed: sum.filesChanged,
                 count: sum.filesScanned,
@@ -1775,7 +1777,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [migrate-python-i18n] {{error}}", {
+          t("Error: [migrate-python-i18n] {{error}}", {
             error: e instanceof Error ? e.message : String(e),
           })
         )
@@ -1828,7 +1830,7 @@ program
         console.log(
           chalk.green(
             sum.written
-              ? t("✅ migrate-dotnet-i18n: {{changed}}/{{count}} files updated", {
+              ? t("migrate-dotnet-i18n: {{changed}}/{{count}} files updated", {
                   plurals: true,
                   changed: sum.filesChanged,
                   count: sum.filesScanned,
@@ -1841,7 +1843,7 @@ program
                   t("{{count}} candidates", { plurals: true, count: sum.candidates }) +
                   " — " +
                   t("see {{report}}", { report: sum.reportPath })
-              : t("✅ migrate-dotnet-i18n (dry run): {{changed}}/{{count}} files would change", {
+              : t("migrate-dotnet-i18n (dry run): {{changed}}/{{count}} files would change", {
                   plurals: true,
                   changed: sum.filesChanged,
                   count: sum.filesScanned,
@@ -1861,7 +1863,7 @@ program
       } catch (e) {
         console.error(
           chalk.red(
-            t("❌ [migrate-dotnet-i18n] {{error}}", {
+            t("Error: [migrate-dotnet-i18n] {{error}}", {
               error: e instanceof Error ? e.message : String(e),
             })
           )
@@ -2084,24 +2086,33 @@ async function runSyncPipeline(args: {
   try {
     if (config.features.translateUIStrings && configHasUiWork(config) && !noUi) {
       try {
-        getProgressSession()?.beginPhase(t("Extract UI strings"));
+        getProgressSession()?.beginPhase(t("Extract UI strings"), {
+          id: "extract",
+          activity: t("scanning source files"),
+        });
         const s = runExtract(config, projectRoot, uiBlock);
-        console.log(
-          chalk.green(
-            t("✅ Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
-              found: s.found,
-              added: s.added,
-              updated: s.updated,
-              outPath: s.outPath,
-            })
-          )
+        logPhaseDetail(
+          t("Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
+            found: s.found,
+            added: s.added,
+            updated: s.updated,
+            outPath: s.outPath,
+          })
         );
-        getProgressSession()?.endPhase(t("{{count}} strings", { plurals: true, count: s.found }));
+        getProgressSession()?.endPhase({
+          outcome: "done",
+          detail: t("{{count}} strings ({{added}} new, {{updated}} updated)", {
+            plurals: true,
+            count: s.found,
+            added: s.added,
+            updated: s.updated,
+          }),
+        });
       } catch (e) {
         getProgressSession()?.failPhase(e);
         console.error(
           chalk.red(
-            t("❌ [sync][extract] {{error}}", {
+            t("Error: [sync][extract] {{error}}", {
               error: e instanceof Error ? e.message : String(e),
             })
           )
@@ -2136,7 +2147,7 @@ async function runSyncPipeline(args: {
         }
         console.error(
           chalk.red(
-            t("❌ [sync][ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+            t("Error: [sync][ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
           )
         );
         throw e;
@@ -2161,7 +2172,7 @@ async function runSyncPipeline(args: {
         }
         console.error(
           chalk.red(
-            t("❌ [sync][svg] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+            t("Error: [sync][svg] {{error}}", { error: e instanceof Error ? e.message : String(e) })
           )
         );
         throw e;
@@ -2273,7 +2284,7 @@ async function runSyncPipeline(args: {
           throw e;
         }
         console.error(
-          chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+          chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
         );
         throw e;
       }
@@ -2295,7 +2306,9 @@ async function runSyncPipeline(args: {
         }
         console.error(
           chalk.red(
-            t("❌ [sync][json] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+            t("Error: [sync][json] {{error}}", {
+              error: e instanceof Error ? e.message : String(e),
+            })
           )
         );
         throw e;
@@ -2323,12 +2336,12 @@ async function runSyncPipeline(args: {
       Date.now() - wallStart,
       outcome,
       {
-        success: t("✅ Sync complete!"),
+        success: t("Sync complete"),
         interrupted: t(
-          "⚠️  Sync interrupted — partial overall summary (tokens and cost reflect API work completed before the interrupt)."
+          "Sync interrupted; partial overall summary (tokens and cost reflect API work completed before the interrupt)."
         ),
         failure: t(
-          "⚠️  Sync failed — partial overall summary (tokens and cost reflect API work completed before the error)."
+          "Sync failed; partial overall summary (tokens and cost reflect API work completed before the error)."
         ),
       },
       warningLines
@@ -2425,7 +2438,7 @@ program
       console.error(
         chalk.red(
           "\n" +
-            t("❌ Use either --force or --force-update, not both.") +
+            t("Error: Use either --force or --force-update, not both.") +
             "\n" +
             t("   --force: ignore segment cache and clear file tracking for processed files.") +
             "\n" +
@@ -2441,7 +2454,8 @@ program
     if (raw.stats) {
       const cache = new TranslationCache(cacheDir);
       const cacheStats = cache.getStats();
-      console.log(chalk.bold("\n" + t("📊 Cache statistics:")));
+      console.log("");
+      printHeading(t("Cache statistics"));
       console.log(`   ${t("Cached segments: {{count}}", { count: cacheStats.totalSegments })}`);
       console.log(`   ${t("Tracked files: {{count}}", { count: cacheStats.totalFiles })}`);
       console.log(`   ${t("By locale:")}`);
@@ -2463,7 +2477,9 @@ program
           console.error(
             chalk.red(
               "\n" +
-                t('❌ Locale "{{locale}}" is not in documentation target locales.', { locale }) +
+                t('Error: Locale "{{locale}}" is not in documentation target locales.', {
+                  locale,
+                }) +
                 "\n" +
                 t("   Configured: {{locales}}", { locales: [...allowed].join(", ") }) +
                 "\n"
@@ -2475,9 +2491,7 @@ program
       }
       cache.clear(locale);
       console.log(
-        chalk.blue(
-          locale ? t("✅ Cache cleared for {{locale}}", { locale }) : t("✅ Cache cleared")
-        )
+        chalk.blue(locale ? t("Cache cleared for {{locale}}", { locale }) : t("Cache cleared"))
       );
       cache.close();
       return;
@@ -2488,7 +2502,7 @@ program
       ({ translateOpts } = buildTranslateOpts(cmd, config, projectRoot, logPath));
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
@@ -2570,19 +2584,20 @@ program
           typeof block.description === "string" && block.description.trim()
             ? ` — ${block.description.trim()}`
             : "";
-        console.log(
-          chalk.gray(
-            `\n--- docs[${bi}]${desc} → ${path.resolve(projectRoot, block.outputDir)} (` +
-              t("{{md}} md, {{astro}} astro, {{html}} html, {{json}} json", {
-                md: mdScoped.length,
-                astro: astroScoped.length,
-                html: htmlScoped.length,
-                json: jsonScoped.length,
-              }) +
-              `) ---\n`
-          )
-        );
-        const blockOpts = { ...translateOpts, documentationBlockIndex: bi };
+        const blockFileCount =
+          mdScoped.length + astroScoped.length + htmlScoped.length + jsonScoped.length;
+        if (!getProgressSession()) {
+          printHeading(
+            `${t("Docs {{index}}{{desc}}", { index: bi, desc })}: ${t("{{count}} files", { plurals: true, count: blockFileCount })} ${t("to {{count}} locales", { plurals: true, count: translateOpts.locales.length })}`
+          );
+        }
+        const blockOpts = {
+          ...translateOpts,
+          documentationBlockIndex: bi,
+          suppressPhaseHeading: true,
+          suppressRunHeader: docsBlocksRan > 0 ? true : translateOpts.suppressRunHeader,
+          suppressRunSummary: config.docs.length > 1 ? true : translateOpts.suppressRunSummary,
+        };
         const sum = await runTranslate(
           view,
           blockOpts,
@@ -2609,27 +2624,27 @@ program
         }),
         ...runSummaryWarnings,
       ];
-      if (docsBlocksRan > 1) {
+      if (docsBlocksRan > 1 || (docsBlocksRan === 1 && config.docs.length > 1)) {
         printOverallTranslationRunSummary(
           [{ id: "docs", totals: docsTotals }],
           Date.now() - docsWallStart,
           "success",
           {
-            success: t("✅ Translation complete!"),
+            success: t("Translation complete"),
             interrupted: t(
-              "⚠️  Translation interrupted — partial summary (tokens and cost reflect API work completed before the interrupt)."
+              "Translation interrupted; partial summary (tokens and cost reflect API work completed before the interrupt)."
             ),
             failure: t(
-              "⚠️  Translation failed — partial summary (tokens and cost reflect API work completed before the error)."
+              "Translation failed; partial summary (tokens and cost reflect API work completed before the error)."
             ),
           },
           warningLines
         );
       } else if (warningLines.length > 0) {
         console.log("");
-        console.log(chalk.bold.yellow(t("⚠️  Warnings:")));
+        console.log(chalk.bold.yellow(t("Warnings:")));
         for (const line of warningLines) {
-          console.warn(chalk.yellow(line));
+          console.log(chalk.yellow(line));
         }
         console.log("");
       }
@@ -2639,7 +2654,9 @@ program
       }
       console.error(
         chalk.red(
-          t("❌ [translate-docs] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [translate-docs] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -2708,7 +2725,7 @@ program
       ({ translateOpts } = buildTranslateOpts(cmd, config, projectRoot, logPath));
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
@@ -2722,7 +2739,9 @@ program
       }
       console.error(
         chalk.red(
-          t("❌ [translate-json] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [translate-json] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -2783,7 +2802,7 @@ program
       console.error(
         chalk.red(
           "\n" +
-            t("❌ Use either --force or --force-update, not both.") +
+            t("Error: Use either --force or --force-update, not both.") +
             "\n" +
             t("   --force: ignore segment cache and clear file tracking for processed files.") +
             "\n" +
@@ -2802,14 +2821,14 @@ program
       ({ translateOpts } = buildTranslateOpts(cmd, config, projectRoot, logPath));
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
     const localeOpt = cmd.opts() as { locale?: string };
     translateOpts.locales = resolveLocalesForSvg(config, projectRoot, localeOpt.locale ?? null);
     if (!config.features.translateSVG) {
-      console.error(chalk.red(t("❌ [translate-svg] Enable features.translateSVG in config.")));
+      console.error(chalk.red(t("Error: [translate-svg] Enable features.translateSVG in config.")));
       process.exit(1);
     }
     try {
@@ -2820,7 +2839,9 @@ program
       }
       console.error(
         chalk.red(
-          t("❌ [translate-svg] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [translate-svg] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -2871,7 +2892,7 @@ program
     const locales = collectUiTargetLocales(config, projectRoot, o.uiBlock, o.locale ?? null);
     if (!config.features.translateUIStrings) {
       console.error(
-        chalk.red(t("❌ [translate-ui] Enable features.translateUIStrings in config."))
+        chalk.red(t("Error: [translate-ui] Enable features.translateUIStrings in config."))
       );
       process.exit(1);
     }
@@ -2901,7 +2922,9 @@ program
       }
       console.error(
         chalk.red(
-          t("❌ [translate-ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [translate-ui] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -2953,31 +2976,40 @@ program
     const logPath = activateWriteLogs(g.writeLogs, cacheDir, "sync-ui");
 
     if (!config.features.translateUIStrings) {
-      console.error(chalk.red(t("❌ [sync-ui] Enable features.translateUIStrings in config.")));
+      console.error(chalk.red(t("Error: [sync-ui] Enable features.translateUIStrings in config.")));
       process.exit(1);
     }
 
     activateTranslationProgress(cmd, logPath);
     try {
-      getProgressSession()?.beginPhase(t("Extract UI strings"));
+      getProgressSession()?.beginPhase(t("Extract UI strings"), {
+        id: "extract",
+        activity: t("scanning source files"),
+      });
       const s = runExtract(config, projectRoot, o.uiBlock);
-      console.log(
-        chalk.green(
-          t("✅ Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
-            found: s.found,
-            added: s.added,
-            updated: s.updated,
-            outPath: s.outPath,
-          })
-        )
+      logPhaseDetail(
+        t("Extracted {{found}} strings ({{added}} new, {{updated}} updated) → {{outPath}}", {
+          found: s.found,
+          added: s.added,
+          updated: s.updated,
+          outPath: s.outPath,
+        })
       );
-      getProgressSession()?.endPhase(t("{{count}} strings", { plurals: true, count: s.found }));
+      getProgressSession()?.endPhase({
+        outcome: "done",
+        detail: t("{{count}} strings ({{added}} new, {{updated}} updated)", {
+          plurals: true,
+          count: s.found,
+          added: s.added,
+          updated: s.updated,
+        }),
+      });
     } catch (e) {
       getProgressSession()?.failPhase(e);
       stopProgressSession();
       console.error(
         chalk.red(
-          t("❌ [sync-ui][extract] {{error}}", {
+          t("Error: [sync-ui][extract] {{error}}", {
             error: e instanceof Error ? e.message : String(e),
           })
         )
@@ -3008,7 +3040,7 @@ program
       }
       console.error(
         chalk.red(
-          t("❌ [sync-ui][ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [sync-ui][ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
         )
       );
       process.exit(1);
@@ -3068,13 +3100,17 @@ program
         json: Boolean(o.json),
       });
       if (result.exitWithError) {
-        console.error(chalk.red(t("❌ [proofread-ui] {{error}}", { error: result.exitWithError })));
+        console.error(
+          chalk.red(t("Error: [proofread-ui] {{error}}", { error: result.exitWithError }))
+        );
         process.exit(1);
       }
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [proofread-ui] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [proofread-ui] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -3120,7 +3156,9 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [check-markdown] {{error}}", { error: e instanceof Error ? e.message : String(e) })
+          t("Error: [check-markdown] {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
         )
       );
       process.exit(1);
@@ -3176,7 +3214,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [export-ui-xliff] {{error}}", {
+          t("Error: [export-ui-xliff] {{error}}", {
             error: e instanceof Error ? e.message : String(e),
           })
         )
@@ -3285,7 +3323,7 @@ program
       console.error(
         chalk.red(
           "\n" +
-            t("❌ Use either --force or --force-update, not both.") +
+            t("Error: Use either --force or --force-update, not both.") +
             "\n" +
             t("   --force: docs ignore segment cache and clear file tracking.") +
             "\n" +
@@ -3309,7 +3347,7 @@ program
       ({ uiLocales, translateOpts } = buildTranslateOpts(cmd, config, projectRoot, logPath));
     } catch (e) {
       console.error(
-        chalk.red(t("❌ {{error}}", { error: e instanceof Error ? e.message : String(e) }))
+        chalk.red(t("Error: {{error}}", { error: e instanceof Error ? e.message : String(e) }))
       );
       process.exit(1);
     }
@@ -3456,7 +3494,7 @@ program
       try {
         stringsData = JSON.parse(fs.readFileSync(stringsPath, "utf8")) as Record<string, unknown>;
       } catch {
-        console.log(chalk.red("\n⚠ Could not read strings.json: " + stringsPath));
+        console.log(chalk.red("\nWarning: Could not read strings.json: " + stringsPath));
       }
 
       const keys = Object.keys(stringsData);
@@ -3581,16 +3619,16 @@ program
           console.log();
         };
 
-        console.log(
-          chalk.bold.cyan(`\n${t("📊 UI strings status")} — ${formatUiBlockLabel(index, block)}`)
-        );
+        console.log("");
+        printHeading(`${t("UI strings status")} — ${formatUiBlockLabel(index, block)}`);
         console.log(chalk.gray(`(${stringsPath})\n`));
         printUiSubset(t("Plain UI strings"), plainKeys);
         printUiSubset(t("Plural UI string groups"), pluralKeys);
       }
     }
 
-    console.log(chalk.bold.cyan(`\n${t("📊 Translation status (markdown)")}`));
+    console.log("");
+    printHeading(t("Translation status (markdown)"));
     console.log(
       chalk.gray(t("Legend: ")) +
         chalk.green("✓") +
@@ -3621,13 +3659,7 @@ program
           ? ` — ${block.description.trim()}`
           : "";
       if (config.docs.length > 1 || desc) {
-        console.log(
-          "\n" +
-            chalk.bold(`docs[${bi}]`) +
-            chalk.cyan(`${desc} `) +
-            chalk.magenta(`(${block.outputDir})`) +
-            "\n"
-        );
+        console.log("\n" + chalk.bold(`docs[${bi}]`) + `${desc} ` + `(${block.outputDir})` + "\n");
       }
       const rows: string[][] = [];
       for (const rel of md) {
@@ -3658,7 +3690,8 @@ program
 
     if (config.features.translateJson && config.json.length > 0) {
       const jsonLocales = getJsonTargetLocaleCodes(config);
-      console.log(chalk.bold.cyan(`\n${t("📊 Translation status (json[])")}`));
+      console.log("");
+      printHeading(t("Translation status (json[])"));
       console.log(
         chalk.gray(t("Legend: ")) +
           chalk.green("✓") +
@@ -3684,11 +3717,7 @@ program
             ? ` — ${block.description.trim()}`
             : "";
         console.log(
-          "\n" +
-            chalk.bold(`json[${bi}]`) +
-            chalk.cyan(`${desc} `) +
-            chalk.magenta(`(${block.outputPathTemplate})`) +
-            "\n"
+          "\n" + chalk.bold(`json[${bi}]`) + `${desc} ` + `(${block.outputPathTemplate})` + "\n"
         );
         const rows: string[][] = [];
         for (const rel of files) {
@@ -3847,10 +3876,9 @@ program
         targetLocales: effectiveUiTargetLocales(config, catalog.block),
       }).uiStrings;
 
-      console.log(
-        chalk.bold.cyan(
-          `\n${t("📊 UI strings (strings.json)")} — ${formatUiBlockLabel(catalog.index, catalog.block)}`
-        )
+      console.log("");
+      printHeading(
+        `${t("UI strings (strings.json)")} — ${formatUiBlockLabel(catalog.index, catalog.block)}`
       );
       console.log(chalk.gray(`(${stringsPath})\n`));
 
@@ -3872,7 +3900,7 @@ program
           [t("Plural groups"), String(ui.pluralTotal)],
         ];
         for (const [label, val] of uiCardLines) {
-          console.log(`${padVis(chalk.magenta(label + ":"), uiCardLabelW)} ${val}`);
+          console.log(`${padVis(`${label}:`, uiCardLabelW)} ${val}`);
         }
         console.log();
 
@@ -3903,7 +3931,7 @@ program
           10
         );
         const uiSep = (cols: string[]) => cols.join(" | ");
-        console.log(chalk.magenta.bold(t("By model")));
+        console.log(chalk.bold(t("By model")));
         console.log(
           uiSep([
             padVis(uiModelHeaders[0]!, wUiModel),
@@ -3975,16 +4003,17 @@ program
 
         const uiLocalesList = ui.modelLocales;
         if (uiLocalesList.length === 0) {
-          console.log(chalk.magenta.bold(t("By model and locale")));
+          console.log(chalk.bold(t("By model and locale")));
           console.log(chalk.gray(`  ${t("(no locale rows)")}\n`));
         } else {
-          console.log(chalk.magenta.bold(t("By model and locale")));
+          console.log(chalk.bold(t("By model and locale")));
           runChunkedLocaleTables(uiLocalesList, printUiMatrixChunk);
         }
       }
     }
 
-    console.log(chalk.bold.cyan(`\n${t("📊 Documentation cache")}`));
+    console.log("");
+    printHeading(t("Documentation cache"));
     console.log(chalk.gray(`(${cacheDir})\n`));
 
     const docCardLabelW = 22;
@@ -3998,7 +4027,7 @@ program
       [t("Glossary entries"), gl.available ? String(gl.totalTerms) : "0"],
     ];
     for (const [label, val] of docLines) {
-      console.log(`${padVis(chalk.magenta(label + ":"), docCardLabelW)} ${val}`);
+      console.log(`${padVis(`${label}:`, docCardLabelW)} ${val}`);
     }
     console.log();
 
@@ -4028,7 +4057,7 @@ program
       10
     );
     const docSep = (cols: string[]) => cols.join(" | ");
-    console.log(chalk.magenta.bold(t("By model")));
+    console.log(chalk.bold(t("By model")));
     console.log(
       docSep([
         padVis(docModelHeaders[0]!, wDocModel),
@@ -4097,10 +4126,10 @@ program
 
     const cacheLocales = c.byLocale.map((r) => r.locale);
     if (cacheLocales.length === 0) {
-      console.log(chalk.magenta.bold(t("By model and locale")));
+      console.log(chalk.bold(t("By model and locale")));
       console.log(chalk.gray(`  ${t("(no locale rows)")}\n`));
     } else {
-      console.log(chalk.magenta.bold(t("By model and locale")));
+      console.log(chalk.bold(t("By model and locale")));
       runChunkedLocaleTables(cacheLocales, printDocMatrixChunk);
     }
 
@@ -4203,30 +4232,46 @@ program
       Boolean(opts.dryRun)
     );
     const svgLocales = resolveLocalesForSvg(loaded, projectRoot, null);
+    printRunHeader({
+      command: t("Cleanup"),
+      scope: t("sync, then cache prune"),
+      dryRun: Boolean(opts.dryRun),
+    });
 
-    // Clear markdown_source_issues up front so the sync --force-update below repopulates only the
-    // currently-configured docs. This drops rows for files that were renamed, deleted, or removed
-    // from `docs[].contentPaths` (a scan never revisits them, so they could otherwise linger
-    // forever); anything not re-scanned can be rebuilt later with `check-markdown`.
-    {
-      const preCache = new TranslationCache(cacheDir);
-      try {
-        const clearedMarkdownIssues = preCache.clearAllMarkdownIssues(Boolean(opts.dryRun));
-        console.log(
-          t(
-            "[cleanup] cleared markdown_source_issues before sync (repopulated by sync / check-markdown): {{count}}",
-            { count: clearedMarkdownIssues }
-          ) + dryTag
-        );
-      } finally {
-        preCache.close();
-      }
-    }
-
-    console.log(chalk.cyan(t("[cleanup] Running sync --force-update first…")));
+    activateTranslationProgress(cmd, logPath);
     try {
-      await withTranslationProgress(cmd, logPath, () =>
-        runSyncPipeline({
+      // Clear markdown_source_issues up front so the sync --force-update below repopulates only the
+      // currently-configured docs. This drops rows for files that were renamed, deleted, or removed
+      // from `docs[].contentPaths` (a scan never revisits them, so they could otherwise linger
+      // forever); anything not re-scanned can be rebuilt later with `check-markdown`.
+      getProgressSession()?.beginPhase(t("Cache preparation"), {
+        id: "cleanup-prepare",
+        activity: t("clearing markdown source issues"),
+      });
+      {
+        const preCache = new TranslationCache(cacheDir);
+        try {
+          const clearedMarkdownIssues = preCache.clearAllMarkdownIssues(Boolean(opts.dryRun));
+          logPhaseDetail(
+            t(
+              "[cleanup] cleared markdown_source_issues before sync (repopulated by sync / check-markdown): {{count}}",
+              { count: clearedMarkdownIssues }
+            ) + dryTag
+          );
+          getProgressSession()?.endPhase({
+            outcome: opts.dryRun ? "preview" : "done",
+            detail: t("{{count}} markdown issue rows cleared", {
+              count: clearedMarkdownIssues,
+            }),
+          });
+        } finally {
+          preCache.close();
+        }
+      }
+
+      logPhaseDetail(t("[cleanup] Running sync --force-update first…"));
+      try {
+        await runSyncPipeline({
           config: loaded,
           projectRoot,
           uiLocales,
@@ -4236,90 +4281,117 @@ program
           noSvg: false,
           noDocs: false,
           noJson: false,
-        })
-      );
-    } catch (e) {
-      if (exitIfRunInterrupted(e)) {
-        return;
-      }
-      process.exit(1);
-    }
-
-    const cache = new TranslationCache(cacheDir);
-    try {
-      const shouldBackup = !opts.dryRun && Boolean(opts.backup);
-      if (shouldBackup && opts.backup) {
-        const backupPath = path.resolve(cwd, opts.backup);
-        await cache.backupTo(backupPath);
-        console.log(t("[cleanup] Backup → {{path}}", { path: backupPath }));
-      }
-
-      const { count, deletedRows } = cache.cleanupStaleTranslations(Boolean(opts.dryRun));
-      console.log(t("[cleanup] stale: {{count}} rows", { plurals: true, count }) + dryTag);
-      if (opts.dryRun && deletedRows.length) {
-        console.log(
-          deletedRows
-            .slice(0, 20)
-            .map((r) => `  ${r.source_hash} ${r.locale}`)
-            .join("\n")
-        );
-      }
-
-      const prunedTracking = cache.pruneOrphanedFileTrackingByDisk(
-        projectRoot,
-        Boolean(opts.dryRun)
-      );
-      console.log(
-        t("[cleanup] orphaned file_tracking (missing on disk): {{count}}", {
-          count: prunedTracking,
-        }) + dryTag
-      );
-
-      let orphanTranslations = 0;
-      for (const fp of cache.getUniqueFilepaths()) {
-        const abs = resolveCacheTrackingKeyToAbs(projectRoot, fp);
-        if (!fs.existsSync(abs)) {
-          if (!opts.dryRun) {
-            orphanTranslations += cache.deleteTranslationsByFilepath(fp);
-          } else {
-            orphanTranslations += 1;
-          }
+        });
+      } catch (e) {
+        if (exitIfRunInterrupted(e)) {
+          return;
         }
+        process.exit(1);
       }
-      console.log(
-        t("[cleanup] orphaned translations (missing on disk): {{count}}", {
-          count: orphanTranslations,
-        }) + dryTag
-      );
 
-      const prunedFailures = cache.pruneOrphanedTranslationFailures(
-        projectRoot,
-        Boolean(opts.dryRun)
-      );
-      console.log(
-        t("[cleanup] orphaned translation_failures: {{count}}", { count: prunedFailures }) + dryTag
-      );
+      getProgressSession()?.beginPhase(t("Cache pruning"), {
+        id: "cleanup-prune",
+        activity: t("removing stale and orphaned cache rows"),
+      });
+      const cache = new TranslationCache(cacheDir);
+      try {
+        const shouldBackup = !opts.dryRun && Boolean(opts.backup);
+        if (shouldBackup && opts.backup) {
+          const backupPath = path.resolve(cwd, opts.backup);
+          await cache.backupTo(backupPath);
+          logPhaseDetail(t("[cleanup] Backup → {{path}}", { path: backupPath }));
+        }
 
-      const allowedLocales = getConfiguredCacheLocales(loaded);
-      const prunedLocales = cache.pruneUnconfiguredLocales(allowedLocales, Boolean(opts.dryRun));
-      console.log(
-        t("[cleanup] unconfigured locales (absent from config): {{count}} rows{{locales}}", {
-          plurals: true,
-          count: prunedLocales.count,
-          locales: prunedLocales.locales.length > 0 ? ` [${prunedLocales.locales.join(", ")}]` : "",
-        }) + dryTag
-      );
-      if (opts.dryRun && prunedLocales.byLocale.length > 0) {
-        for (const row of prunedLocales.byLocale) {
-          console.log(
-            chalk.gray(
-              `  ${row.locale}: translations=${row.translations}, file_tracking=${row.fileTracking}, failures=${row.failures}`
-            )
+        const { count, deletedRows } = cache.cleanupStaleTranslations(Boolean(opts.dryRun));
+        logPhaseDetail(t("[cleanup] stale: {{count}} rows", { plurals: true, count }) + dryTag);
+        if (opts.dryRun && deletedRows.length) {
+          logPhaseDetail(
+            deletedRows
+              .slice(0, 20)
+              .map((r) => `  ${r.source_hash} ${r.locale}`)
+              .join("\n")
           );
         }
+
+        const prunedTracking = cache.pruneOrphanedFileTrackingByDisk(
+          projectRoot,
+          Boolean(opts.dryRun)
+        );
+        logPhaseDetail(
+          t("[cleanup] orphaned file_tracking (missing on disk): {{count}}", {
+            count: prunedTracking,
+          }) + dryTag
+        );
+
+        let orphanTranslations = 0;
+        for (const fp of cache.getUniqueFilepaths()) {
+          const abs = resolveCacheTrackingKeyToAbs(projectRoot, fp);
+          if (!fs.existsSync(abs)) {
+            if (!opts.dryRun) {
+              orphanTranslations += cache.deleteTranslationsByFilepath(fp);
+            } else {
+              orphanTranslations += 1;
+            }
+          }
+        }
+        logPhaseDetail(
+          t("[cleanup] orphaned translations (missing on disk): {{count}}", {
+            count: orphanTranslations,
+          }) + dryTag
+        );
+
+        const prunedFailures = cache.pruneOrphanedTranslationFailures(
+          projectRoot,
+          Boolean(opts.dryRun)
+        );
+        logPhaseDetail(
+          t("[cleanup] orphaned translation_failures: {{count}}", { count: prunedFailures }) +
+            dryTag
+        );
+
+        const allowedLocales = getConfiguredCacheLocales(loaded);
+        const prunedLocales = cache.pruneUnconfiguredLocales(allowedLocales, Boolean(opts.dryRun));
+        logPhaseDetail(
+          t("[cleanup] unconfigured locales (absent from config): {{count}} rows{{locales}}", {
+            plurals: true,
+            count: prunedLocales.count,
+            locales:
+              prunedLocales.locales.length > 0 ? ` [${prunedLocales.locales.join(", ")}]` : "",
+          }) + dryTag
+        );
+        if (opts.dryRun && prunedLocales.byLocale.length > 0) {
+          for (const row of prunedLocales.byLocale) {
+            logPhaseDetail(
+              `  ${row.locale}: translations=${row.translations}, file_tracking=${row.fileTracking}, failures=${row.failures}`
+            );
+          }
+        }
+
+        const prunedTotal =
+          count + prunedTracking + orphanTranslations + prunedFailures + prunedLocales.count;
+        getProgressSession()?.endPhase({
+          outcome: opts.dryRun ? "preview" : prunedTotal === 0 ? "upToDate" : "done",
+          detail: t("{{count}} cache rows pruned", { count: prunedTotal }),
+        });
+        printHeading(t("Cleanup complete"));
+        printDetail(t("Stale rows:"), `${count}${dryTag}`);
+        printDetail(t("Orphaned file tracking:"), `${prunedTracking}${dryTag}`);
+        printDetail(t("Orphaned translations:"), `${orphanTranslations}${dryTag}`);
+        printDetail(t("Orphaned failures:"), `${prunedFailures}${dryTag}`);
+        printDetail(t("Unconfigured locales:"), `${prunedLocales.count}${dryTag}`);
+      } catch (e) {
+        getProgressSession()?.failPhase(e);
+        printWarn(
+          t("Sync finished, but cache pruning failed: {{error}}", {
+            error: e instanceof Error ? e.message : String(e),
+          })
+        );
+        process.exitCode = 1;
+      } finally {
+        cache.close();
       }
     } finally {
-      cache.close();
+      stopProgressSession();
     }
   });
 
@@ -4392,7 +4464,7 @@ program
       const locales = opts.locale ?? [];
       if (locales.length === 0) {
         console.error(
-          chalk.red(t("❌ No locales provided. Pass at least one -l / --locale <code>."))
+          chalk.red(t("Error: No locales provided. Pass at least one -l / --locale <code>."))
         );
         process.exit(1);
       }
@@ -4526,7 +4598,9 @@ function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
     }
     shuttingDown = true;
     const exitCode = signal === "SIGINT" ? 130 : signal === "SIGTERM" ? 143 : 0;
-    console.log(chalk.yellow(`\n${t("[dashboard] Shutting down…")}`));
+    // `^C` is echoed on the banner's trailing blank line; drop to the next line.
+    const prefix = signal ? "\n" : "";
+    console.log(chalk.yellow(`${prefix}${t("[dashboard] Shutting down…")}`));
     server.close((err) => {
       closeCacheOnce();
       process.exit(err ? 1 : exitCode);
@@ -4544,6 +4618,7 @@ function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
   process.once("SIGTERM", () => shutdown("SIGTERM"));
 
   listenTranslationDashboardServer(server, port, (actualPort) => {
+    console.log("");
     console.log(chalk.green(t("[dashboard] Listening on TCP port {{port}}", { port: actualPort })));
     if (actualPort !== port) {
       console.log(
@@ -4559,14 +4634,13 @@ function runDashboardCommand(_opts: { port?: string }, cmd: Command): void {
       );
     }
     const url = `http://127.0.0.1:${actualPort}/`;
-    console.log(chalk.green("-------------------------------------------"));
-    console.log(chalk.green(`  ${t("ai-i18n-tools Translation Dashboard")}`));
-    console.log(chalk.green("-------------------------------------------\n"));
-    console.log(t("[dashboard] Running at {{url}}", { url: chalk.cyan(url) }));
+    console.log("");
+    printHeading(t("ai-i18n-tools Translation Dashboard"));
+    printDetail(t("Running at:"), url);
     if (!cmdOpts.noOpen) {
       openBrowser(url);
     }
-    console.log("\n");
+    console.log("");
   });
 }
 
@@ -4639,18 +4713,18 @@ program
           }
         );
         logGenerateUiLanguagesWarnings(result.warnings);
-        console.log(chalk.cyan(formatUiBlockLabel(item.index, item.block)));
+        printHeading(formatUiBlockLabel(item.index, item.block));
         if (opts.dryRun) {
           console.log(JSON.stringify(result.rows, null, 2));
         } else {
           console.log(
             chalk.green(
               result.rows.length === 1
-                ? t("✅ Wrote {{path}} ({{count}} row)", {
+                ? t("Wrote {{path}} ({{count}} row)", {
                     path: result.outPath,
                     count: result.rows.length,
                   })
-                : t("✅ Wrote {{path}} ({{count}} rows)", {
+                : t("Wrote {{path}} ({{count}} rows)", {
                     path: result.outPath,
                     count: result.rows.length,
                   })
@@ -4661,7 +4735,7 @@ program
     } catch (e) {
       console.error(
         chalk.red(
-          t("❌ [generate-ui-languages] {{error}}", {
+          t("Error: [generate-ui-languages] {{error}}", {
             error: e instanceof Error ? e.message : String(e),
           })
         )

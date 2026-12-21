@@ -1,5 +1,4 @@
 import path from "path";
-import chalk from "chalk";
 import {
   dedupeOrderedModelIds,
   resolveTranslationModels,
@@ -20,7 +19,12 @@ import { Glossary } from "../glossary/glossary.js";
 import { loadTranslationContextFromConfig } from "../glossary/translation-context.js";
 import { t } from "../i18n/index.js";
 import type { TranslateRunOptions } from "./doc-translate.js";
-import { localeModelRowsForRun, printTranslationModelSummary } from "./format.js";
+import {
+  localeModelRowsForRun,
+  printDetail,
+  printRunHeader,
+  printTranslationModelSummary,
+} from "./format.js";
 
 export interface SyncRunHeaderOptions {
   config: I18nConfig;
@@ -41,10 +45,14 @@ function uniqueLocales(locales: readonly string[]): string[] {
 /** One shared provider / model / concurrency banner for the whole `sync` run. */
 export function printSyncRunHeader(opts: SyncRunHeaderOptions): void {
   const { config, projectRoot, translateOpts } = opts;
-  const runUi = Boolean(config.features.translateUIStrings && configHasUiWork(config) && !opts.noUi);
+  const runUi = Boolean(
+    config.features.translateUIStrings && configHasUiWork(config) && !opts.noUi
+  );
   const runSvg = Boolean(config.features.translateSVG && config.svg && !opts.noSvg);
   const runDocs = Boolean(!opts.noDocs && config.features.translateDocs);
-  const runJson = Boolean(!opts.noJson && config.features.translateJson && configHasJsonWork(config));
+  const runJson = Boolean(
+    !opts.noJson && config.features.translateJson && configHasJsonWork(config)
+  );
   if (!runUi && !runSvg && !runDocs && !runJson) {
     return;
   }
@@ -71,12 +79,24 @@ export function printSyncRunHeader(opts: SyncRunHeaderOptions): void {
         )
       : [];
 
+  const scope = [
+    runUi ? t("UI") : "",
+    runSvg ? t("SVG") : "",
+    runDocs ? t("Docs") : "",
+    runJson ? t("JSON") : "",
+  ]
+    .filter((part) => part.length > 0)
+    .join(", ");
   console.log("");
+  printRunHeader({
+    command: t("Sync"),
+    scope,
+    dryRun: Boolean(translateOpts.dryRun),
+  });
   printTranslationModelSummary({
     resolvedModels: runUi && !runDocs && !runSvg && !runJson ? uiModels : defaultModels,
     provider,
-    uiModels:
-      runUi && provider !== undefined ? uiModelsForProvider(config, provider) : undefined,
+    uiModels: runUi && provider !== undefined ? uiModelsForProvider(config, provider) : undefined,
     localeModels:
       provider !== undefined
         ? localeModelRowsForRun(localeModelsMapForProvider(config, provider), headerLocales)
@@ -91,30 +111,28 @@ export function printSyncRunHeader(opts: SyncRunHeaderOptions): void {
   const glossary = new Glossary(glossaryUi, glossaryUser, headerLocales, {
     labelCheckSkips: config.glossary?.labelCheckSkips,
   });
-  console.log(chalk.cyan(`${t("Glossary terms:")} `) + chalk.magenta(`${glossary.size}`));
+  printDetail(t("Glossary terms:"), `${glossary.size}`);
 
   if (runDocs || runJson) {
     const translationContext = loadTranslationContextFromConfig(config, projectRoot);
     if (translationContext.loadedPaths.length > 0) {
-      console.log(
-        chalk.cyan(t("Translation context: ")) +
-          chalk.magenta(
-            t("{{count}} files", {
-              plurals: true,
-              count: translationContext.loadedPaths.length,
-            }) +
-              ", " +
-              t("{{count}} characters", {
-                plurals: true,
-                count: translationContext.text.length,
-              })
-          )
+      printDetail(
+        t("Translation context:"),
+        t("{{count}} files", {
+          plurals: true,
+          count: translationContext.loadedPaths.length,
+        }) +
+          ", " +
+          t("{{count}} characters", {
+            plurals: true,
+            count: translationContext.text.length,
+          })
       );
     }
   }
 
   if (translateOpts.logPath) {
-    console.log(chalk.cyan(`${t("Output log:")} `) + chalk.magenta(translateOpts.logPath));
+    printDetail(t("Output log:"), translateOpts.logPath);
   }
 
   if (runUi) {
@@ -123,13 +141,11 @@ export function printSyncRunHeader(opts: SyncRunHeaderOptions): void {
       1,
       Math.floor(translateOpts.concurrency ?? config.concurrency ?? 4)
     );
-    console.log(
-      chalk.cyan(`${t("Parallel UI batches per locale:")} `) + chalk.magenta(`${uiBatchLimit}`)
-    );
+    printDetail(t("Parallel UI batches per locale:"), `${uiBatchLimit}`);
     if (uiLocales.length > 1) {
-      console.log(
-        chalk.cyan(`${t("Parallel translations:")} `) +
-          chalk.magenta(t("up to {{count}}", { count: Math.min(parallelLimit, uiLocales.length) }))
+      printDetail(
+        t("Parallel translations:"),
+        t("up to {{count}}", { count: Math.min(parallelLimit, uiLocales.length) })
       );
     }
   }
@@ -143,41 +159,32 @@ export function printSyncRunHeader(opts: SyncRunHeaderOptions): void {
       1,
       Math.floor(translateOpts.batchConcurrency ?? config.batchConcurrency ?? 4)
     );
-    console.log(chalk.cyan(t("Locale concurrency: ")) + chalk.magenta(`${localeConcurrency}`));
+    printDetail(t("Locale concurrency:"), `${localeConcurrency}`);
     if (runDocs) {
       const fileConcurrency = Math.max(
         1,
         Math.floor(translateOpts.fileConcurrency ?? config.fileConcurrency ?? 1)
       );
-      console.log(
-        chalk.cyan(t("File concurrency per locale: ")) + chalk.magenta(`${fileConcurrency}`)
-      );
+      printDetail(t("File concurrency per locale:"), `${fileConcurrency}`);
     }
-    console.log(
-      chalk.cyan(t("Parallel API calls per file: ")) + chalk.magenta(`${batchConcurrency}`)
-    );
+    printDetail(t("Parallel API calls per file:"), `${batchConcurrency}`);
     if (runDocs || runJson) {
-      console.log(
-        chalk.cyan(t("Batch prompt format: ")) +
-          chalk.magenta(`${translateOpts.promptFormat ?? "json-array"}`)
-      );
+      printDetail(t("Batch prompt format:"), `${translateOpts.promptFormat ?? "json-array"}`);
     }
     if (runDocs) {
       const policies = [
         ...new Set(
           config.docs.map((block) =>
-            describeEmphasisPlaceholdersPolicy(toDocTranslateConfig(config, block).doc, translateOpts)
+            describeEmphasisPlaceholdersPolicy(
+              toDocTranslateConfig(config, block).doc,
+              translateOpts
+            )
           )
         ),
       ];
-      console.log(
-        chalk.cyan(t("Markdown emphasis placeholders: ")) + chalk.magenta(policies.join("; "))
-      );
+      printDetail(t("Markdown emphasis placeholders:"), policies.join("; "));
     }
   }
 
-  if (translateOpts.dryRun) {
-    console.log(chalk.yellow(`\n${t("⚠️  Dry run mode - no changes will be made")}`));
-  }
   console.log("");
 }

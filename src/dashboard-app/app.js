@@ -4216,7 +4216,11 @@
   function grModelRows() {
     const rows = grModelsState.rows.slice();
     const ids = new Set(rows.map((row) => row.id));
-    if (grModelsState.defaultModel && !ids.has(grModelsState.defaultModel)) {
+    if (
+      !grModelsState.loaded &&
+      grModelsState.defaultModel &&
+      !ids.has(grModelsState.defaultModel)
+    ) {
       rows.unshift({
         id: grModelsState.defaultModel,
         blendedPerMTokens: null,
@@ -4272,42 +4276,50 @@
     return model ? " · " + model : "";
   }
 
+  function grSeedModelsFromReview(data) {
+    if (typeof data.defaultModel === "string" && data.defaultModel) {
+      grModelsState.defaultModel = data.defaultModel;
+    } else if (
+      !grModelsState.defaultModel &&
+      Array.isArray(data.translationModels) &&
+      typeof data.translationModels[0] === "string"
+    ) {
+      grModelsState.defaultModel = data.translationModels[0];
+    }
+    if (
+      !grModelsState.loaded &&
+      grModelsState.rows.length === 0 &&
+      Array.isArray(data.translationModels)
+    ) {
+      grModelsState.rows = data.translationModels
+        .filter((id) => typeof id === "string" && id.trim())
+        .map((id) => ({ id, blendedPerMTokens: null, index: null }));
+    }
+    grFillModelSelect();
+  }
+
   async function grEnsureModels() {
     if (grModelsState.loaded) return;
     if (grModelsState.pending) return grModelsState.pending;
     grModelsState.loading = true;
     grModelsState.pending = (async () => {
       try {
-        const [reviewRes, modelsRes] = await Promise.all([
-          fetch("/api/glossary-review"),
-          fetch("/api/model-suggestions?priority=quality"),
-        ]);
-        const reviewData = await reviewRes.json().catch(() => ({}));
-        if (reviewRes.ok && typeof reviewData.defaultModel === "string") {
-          grModelsState.defaultModel = reviewData.defaultModel;
-        }
+        const modelsRes = await fetch("/api/model-suggestions?priority=quality&list=cache");
         const modelsData = await modelsRes.json().catch(() => ({}));
-        if (modelsRes.ok && Array.isArray(modelsData.models)) {
-          grModelsState.rows = modelsData.models;
-          if (
-            !grModelsState.defaultModel &&
-            Array.isArray(modelsData.translationModels) &&
-            typeof modelsData.translationModels[0] === "string"
-          ) {
-            grModelsState.defaultModel = modelsData.translationModels[0];
-          }
-        } else if (Array.isArray(reviewData.translationModels)) {
-          grModelsState.rows = reviewData.translationModels.map((id) => ({
-            id,
-            blendedPerMTokens: null,
-            index: null,
-          }));
+        if (!modelsRes.ok || !Array.isArray(modelsData.models)) return;
+        if (modelsData.servingCache === "missing") return;
+        grModelsState.rows = modelsData.models;
+        if (
+          !grModelsState.defaultModel &&
+          Array.isArray(modelsData.translationModels) &&
+          typeof modelsData.translationModels[0] === "string"
+        ) {
+          grModelsState.defaultModel = modelsData.translationModels[0];
         }
-        grFillModelSelect();
         grModelsState.loaded = true;
+        grFillModelSelect();
       } catch (err) {
-        const status = document.getElementById("gr-status");
-        if (status) status.textContent = err instanceof Error ? err.message : String(err);
+        console.error(err);
       } finally {
         grModelsState.loading = false;
         grModelsState.pending = null;
@@ -4317,13 +4329,14 @@
   }
 
   async function grOpen() {
+    const modelsReady = grEnsureModels();
     grSetLoading(true, t("Loading glossary review…"));
     try {
-      await grEnsureModels();
       await loadGlossaryReview();
     } finally {
       grSetLoading(false);
     }
+    void modelsReady;
   }
 
   function grFiltersActive() {
@@ -4497,6 +4510,7 @@
         review: data.counts.needsReview,
       });
       list.innerHTML = "";
+      grSeedModelsFromReview(data);
       for (const issue of issues) {
         const review = grLlmById[issue.id];
         const card = document.createElement("div");

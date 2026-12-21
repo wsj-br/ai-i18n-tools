@@ -1335,6 +1335,7 @@ export function createTranslationDashboardApp(
     }
     const priorityRaw = req.query.priority;
     const priority = priorityRaw === "price" ? "price" : "quality";
+    const servingList = req.query.list === "cache" ? "cache" : "catalog";
     const maxPrice = optionalNonNegativeQuery(req.query.maxPrice);
     if (!maxPrice.ok) {
       res.status(400).json({ error: "--max-price must be a number >= 0." });
@@ -1356,6 +1357,7 @@ export function createTranslationDashboardApp(
         projectRoot: suggestion.projectRoot,
         provider,
         profile: priority,
+        servingList,
       });
       const models = selectSuggestRows(result.models, {
         ...(maxPrice.value !== undefined ? { maxPrice: maxPrice.value } : {}),

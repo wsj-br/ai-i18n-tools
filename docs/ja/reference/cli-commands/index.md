@@ -3,6 +3,8 @@
 
 コマンドの各フラグに対して `ai-i18n-tools <command> --help` を実行します。以下のグループページでは、コンテキスト、主なオプション、およびトピックガイドへのリンクを追加しています。
 
+人間向けのCLI出力は、コマンド、スコープ、およびドライランモードを示す1つの実行ヘッダーから始まります。各フェーズでは、状態、アクティビティ、意味のあるカウント、および経過時間が報告されます（例: `Up to date  Docs: README — 9 of 9 targets checked · 00:01` または `Done  Docs: Website — 18 processed, 702 up to date · 00:07`）。成功時は控えめな緑色、警告や中断時は黄色、エラー時は赤色が使用されますが、色に頼らなくても意味が伝わるような表現になっています。翻訳実行では、TTY上ではコンパクトなライブ領域を維持し、CI、パイプ、`--progress=plain`、および `--write-logs` 用には完全なプレーンテキストの記録を保持します。`--json` などの機械可読なペイロード、バージョン出力、および補完スクリプトは変更されません。
+
 <a id="command-overview"></a>
 ## コマンド概要
 
@@ -141,8 +143,8 @@ ai-i18n-tools glossary-generate
 | `-v` / `--verbose`           | すべてのコマンド | 詳細ログ出力。                                                                          |
 | `-P` / `--provider <name>`   | すべてのコマンド | この実行のアクティブな LLM プロバイダー。設定の `provider` キーをオーバーライドします。`providers` の下で設定する必要があります。 |
 | `-L` / `--ui-lang <code>` | すべてのコマンド | ツールのUI（CLIヘルプ、ログ/サマリー、ダッシュボード）の言語。最も優先度の高いソースです。このオプションは、提供されているコードを一覧表示します。`<code>`を省略すると、そのリストが表示され、終了します。[ツールのUI言語](/ja/guide/tool-ui-language)を参照してください。 |
-| `-w` / `--write-logs [path]` | 選択されたコマンド | コンソール出力を `.log` ファイルにティー出力します（デフォルトパス: ルート `cacheDir` 配下）。`translate-docs`、`translate-json`、`translate-svg`、`translate-ui`、`sync-ui`、`sync`、および `cleanup` でのみ有効です。TTY 上では、ライブ再描画フレームではなく、完全なプレーンテキストの記録がログに残ります。 |
-| `--progress <mode>` | 翻訳コマンド | 進捗表示: `auto`、`tty`、または `plain`（デフォルト: `auto`）。`auto` は、stdout が端末であり `CI` が設定されていない場合に折りたたみ可能な TTY 表示を使用します。それ以外の場合は、行ごとのログを保持します。`tty` は、stdout が TTY ではない場合に `plain` にフォールバックします。`translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync`、および `cleanup` に適用されます。 |
+| `-w` / `--write-logs [path]` | 選択されたコマンド | コンソール出力を `.log` ファイルにティー出力します（デフォルトパス: ルート `cacheDir` 配下）。`translate-docs`、`translate-json`、`translate-svg`、`translate-ui`、`sync-ui`、`sync`、および `cleanup` 専用に接続されています。TTY上では、ライブ再描画フレームではなく、完全なプレーンテキストの記録がログに保存されます。キャプチャされた行は、ANSIスタイルなしで保存されます。                |
+| `--progress <mode>`          | 翻訳コマンド | 進捗表示: `auto`、`tty`、または `plain`（デフォルト: `auto`）。`auto` は、stdoutが端末であり、かつ `CI` が設定されていない場合に折りたたみ可能なTTY表示を使用します。それ以外の場合は、行ごとのログを保持します。`tty` は、stdoutがTTYではない場合に `plain` にフォールバックします。`translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync`、および `cleanup` に適用されます。TTY上では、各フェーズはその場で更新され、1つの永続的な結果行を残します。プレーン出力では、開始と終了を別々のイベントとして表示でき、再試行の理由、パス、タイミングなど、TTY実行と同じ記録詳細を保持します。 |
 | `--debug-failed`             | 翻訳コマンド | 破棄された翻訳チェック（スクリプトの誤り、解析、または品質）ごとに、ルート `cacheDir` 配下に `FAILED-TRANSLATION` ログを書き込みます。これにはフォールバックも含まれます — すべてのモデルが失敗した場合だけでありません。プロバイダー API / 空のボディエラーはコンソールに出力され（モデルおよびエラーメッセージごとに1回）、これらのファイルは書き込まれません。`translate-ui`、`translate-docs`、`translate-json`、`translate-svg`、`sync-ui`、`sync`、および `cleanup` に適用されます。 |
 
 <a id="per-command-help"></a>

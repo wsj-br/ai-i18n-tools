@@ -36,6 +36,7 @@ export type GlossaryReviewTranslateSegment = (args: {
   glossaryHints: string[];
   contentType: DocumentPromptContentType;
   relPath: string;
+  labelMissHints?: ReadonlyArray<{ term: string; translation: string }>;
 }) => Promise<{ content: string; model: string }>;
 
 function restoreSegmentTranslation(
@@ -69,7 +70,7 @@ export async function createDefaultGlossaryReviewTranslateSegment(args: {
   cache: GlossaryReviewContext["cache"];
 }): Promise<GlossaryReviewTranslateSegment> {
   const clients = new Map<string, Awaited<ReturnType<typeof createFilteredLlmClient>>>();
-  return async ({ content, locale, model, glossaryHints, contentType, relPath }) => {
+  return async ({ content, locale, model, glossaryHints, contentType, relPath, labelMissHints }) => {
     const key = `${locale}\0${model}`;
     let client = clients.get(key);
     if (!client) {
@@ -85,6 +86,7 @@ export async function createDefaultGlossaryReviewTranslateSegment(args: {
     const result = await client.translateDocumentSegment(content, locale, glossaryHints, {
       contentType,
       docLogContext: { locale, relativePath: relPath },
+      ...(labelMissHints && labelMissHints.length > 0 ? { labelMissHints } : {}),
     });
     return { content: result.content, model: result.model };
   };
@@ -150,6 +152,15 @@ export async function retranslateGlossaryReviewSegment(
   const hints = glossary.findTermsInText(protectedSegment.text, issue.locale, {
     skipUiAbbreviations: true,
   });
+  const cacheRow = ctx.cache.getGlossaryReviewRow(issue.sourceHash, issue.locale);
+  const currentMisses = cacheRow
+    ? glossary.missingLockedUiLabels(
+        source.sourceText,
+        cacheRow.translatedText,
+        issue.locale,
+        issue.relPath
+      )
+    : [];
   const translate =
     args.translate ??
     (await createDefaultGlossaryReviewTranslateSegment({
@@ -164,6 +175,14 @@ export async function retranslateGlossaryReviewSegment(
     glossaryHints: hints,
     contentType,
     relPath: issue.relPath,
+    ...(currentMisses.length > 0
+      ? {
+          labelMissHints: currentMisses.map((miss) => ({
+            term: miss.term,
+            translation: miss.translation,
+          })),
+        }
+      : {}),
   });
   const preRestoreErrors = collectPreRestorePlaceholderErrors(
     protectedSegment.state,
@@ -200,7 +219,6 @@ export async function retranslateGlossaryReviewSegment(
     issue.relPath
   );
   const glossaryWarning = labels.length > 0;
-  const cacheRow = ctx.cache.getGlossaryReviewRow(issue.sourceHash, issue.locale);
   ctx.cache.setSegment(
     issue.sourceHash,
     issue.locale,

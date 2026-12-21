@@ -89,7 +89,7 @@ describe("glossary review LLM helpers", () => {
     expect(prompt).toContain("consider removing the backticks from the source");
     expect(prompt).toContain("do not say a tab or page name should remain in English");
     expect(prompt).toContain("you must add a correction suggestion");
-    expect(prompt).toContain("suggestedText is \"Use **Speichern**.\"");
+    expect(prompt).toContain('suggestedText is "Use **Speichern**."');
     expect(prompt).toContain("Omit suggestedText for FALSE_POSITIVE");
     expect(prompt).toContain("source backticks must be removed first");
   });
@@ -574,10 +574,13 @@ describe("glossary review check command", () => {
         activeProvider: "openrouter",
         providerNames: ["openrouter"],
       },
-      glossaryReviewTranslateSegment: async ({ content, model }) => ({
-        content: content.split("Save changes").join(HI_SAVE),
-        model,
-      }),
+      glossaryReviewTranslateSegment: async ({ content, model, labelMissHints }) => {
+        expect(labelMissHints).toEqual([{ term: "Save changes", translation: HI_SAVE }]);
+        return {
+          content: content.split("Save changes").join(HI_SAVE),
+          model,
+        };
+      },
     });
     const server = createServer(app);
     await new Promise<void>((resolve, reject) => {

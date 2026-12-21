@@ -75,7 +75,7 @@ export async function runCheckMarkdown(opts: CheckMarkdownOptions): Promise<{ ex
         discovered
       );
       for (const w of warnings) {
-        console.warn(chalk.yellow(`⚠️  ${w}`));
+        console.warn(chalk.yellow(`Warning: ${w}`));
       }
 
       const mdExtractOpts = buildMarkdownExtractOpts(view.doc);
@@ -127,14 +127,14 @@ export async function runCheckMarkdown(opts: CheckMarkdownOptions): Promise<{ ex
   } else if (issueCount > 0) {
     console.error(
       chalk.red(
-        t("\n❌ check-markdown: {{count}} issues in documentation sources", {
+        t("\nError: check-markdown: {{count}} issues in documentation sources", {
           plurals: true,
           count: issueCount,
         })
       )
     );
   } else {
-    console.log(chalk.green(t("✅ check-markdown: no markdown source issues found")));
+    console.log(chalk.green(t("check-markdown: no markdown source issues found")));
   }
 
   return { exitCode: issueCount > 0 ? 1 : 0 };

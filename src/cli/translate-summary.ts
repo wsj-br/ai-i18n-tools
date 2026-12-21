@@ -1,9 +1,16 @@
-import chalk from "chalk";
 import { t } from "../i18n/index.js";
 import { stripAnsi } from "../utils/logger.js";
 import { displayWidth } from "../utils/table.js";
 import type { TranslateRunOptions, TranslateTotals } from "./doc-translate.js";
-import { formatElapsedMmSs, formatSegmentCacheHitSuffix } from "./format.js";
+import {
+  formatElapsedMmSs,
+  formatSegmentCacheHitSuffix,
+  stripDecorativeLogPrefix,
+  styleError,
+  styleHeading,
+  styleSuccess,
+  styleWarn,
+} from "./format.js";
 
 export type TranslationSummaryOutcome = "success" | "failure" | "interrupted";
 
@@ -56,8 +63,8 @@ export function mergeTranslateTotals(
   skipped: boolean,
   opts?: { skipUsage?: boolean }
 ): void {
+  target.filesSkipped += source.filesSkipped ?? 0;
   if (skipped) {
-    target.filesSkipped += source.filesSkipped;
     target.filesProcessed = (target.filesProcessed ?? 0) + (source.filesProcessed ?? 0);
     return;
   }
@@ -150,7 +157,7 @@ function printPipeTable(headers: string[], rows: string[][]): void {
   const formatRow = (cells: string[]): string =>
     cells.map((cell, col) => padVis(cell, widths[col]!)).join(" | ");
   const indent = "  ";
-  console.log(`${indent}${formatRow(headers.map((header) => chalk.bold(header)))}`);
+  console.log(`${indent}${formatRow(headers.map((header) => styleHeading(header)))}`);
   console.log(`${indent}${widths.map((width) => "-".repeat(width)).join(" | ")}`);
   for (const row of rows) {
     console.log(`${indent}${formatRow(row)}`);
@@ -303,9 +310,9 @@ function printRunSummaryWarnings(warningLines: readonly string[] | undefined): v
   if (!warningLines || warningLines.length === 0) {
     return;
   }
-  console.log(chalk.bold.yellow(t("⚠️  Warnings:")));
+  console.log(styleWarn(t("Warnings:"), process.stdout));
   for (const line of warningLines) {
-    console.warn(chalk.yellow(line));
+    console.log(styleWarn(line, process.stdout));
   }
   console.log("");
 }
@@ -327,14 +334,16 @@ export function printTranslationRunSummary(
   }
 ): void {
   if (outcome === "success") {
-    console.log(chalk.bold.green(`\n${titles.success}\n`));
+    console.log(styleSuccess(stripDecorativeLogPrefix(titles.success)));
   } else if (outcome === "interrupted") {
-    console.log(chalk.bold.yellow(`\n${titles.interrupted}\n`));
+    console.log(styleWarn(stripDecorativeLogPrefix(titles.interrupted), process.stdout));
   } else {
-    console.log(chalk.bold.yellow(`\n${titles.failure ?? titles.interrupted}\n`));
+    console.log(
+      styleError(stripDecorativeLogPrefix(titles.failure ?? titles.interrupted), process.stdout)
+    );
   }
 
-  console.log(chalk.bold(t("📊 Summary:")));
+  console.log(styleHeading(t("Summary:")));
   printTranslationSummaryMetrics(opts, sum, {
     ...options,
     elapsedMs: wallElapsedMs,
@@ -354,16 +363,19 @@ export function printOverallTranslationRunSummary(
     return;
   }
 
+  console.log("");
   if (outcome === "success") {
-    console.log(chalk.bold.green(`\n${titles.success}\n`));
+    console.log(styleSuccess(stripDecorativeLogPrefix(titles.success)));
   } else if (outcome === "interrupted") {
-    console.log(chalk.bold.yellow(`\n${titles.interrupted}\n`));
+    console.log(styleWarn(stripDecorativeLogPrefix(titles.interrupted), process.stdout));
   } else {
-    console.log(chalk.bold.yellow(`\n${titles.failure ?? titles.interrupted}\n`));
+    console.log(
+      styleError(stripDecorativeLogPrefix(titles.failure ?? titles.interrupted), process.stdout)
+    );
   }
 
-  console.log(chalk.bold(t("📊 Overall summary:")));
-  console.log(t("   Total elapsed time:    {{time}}", { time: formatElapsedMmSs(wallElapsedMs) }));
+  console.log("");
+  console.log(styleHeading(t("Overall summary:")));
   console.log("");
 
   if (pipelines.length > 0) {
@@ -378,5 +390,7 @@ export function printOverallTranslationRunSummary(
     console.log("");
   }
 
+  console.log(t("   Total elapsed time:    {{time}}", { time: formatElapsedMmSs(wallElapsedMs) }));
+  console.log("");
   printRunSummaryWarnings(warningLines);
 }

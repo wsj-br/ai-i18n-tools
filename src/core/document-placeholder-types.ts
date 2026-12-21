@@ -1,3 +1,5 @@
+import { PROMPTS } from "./prompts.js";
+
 /**
  * Classify `{{…}}` tokens present in protected document text so prompts
  * only advertise types the model will actually see.
@@ -265,9 +267,8 @@ export function buildDocumentCoreRules(kinds: Set<DocumentPlaceholderKind>): str
       "Admonition lines only mask the directive prefix (for example `:::note `); translate any title text that appears after {{ADM_OPEN_N}} on the same line."
     );
   }
-  parts.push(
-    "If a <glossary> block appears below, use each suggested target wording when the source cites that term as a UI label: a heading that is the label, a bold or inline-code span whose text is that label, or a line that is only that label. A longer heading that merely contains the term is prose: translate it grammatically, and do not leave the English label in that heading. Change only capitalization so the label fits the sentence. Title case inside a sentence is ordinary prose: translate it grammatically, and you may inflect and reorder (for example a Hindi oblique form). Do not copy the dictionary form into a sentence when grammar requires a different form. Inline code is restored verbatim, so a real UI label inside backticks stays in the source language unless the source markup is changed. Do not add **bold** or *italic* the source does not have. If a <translation-context> block appears, use it to choose accurate product meaning and register; it does not override glossary mappings or forced terms. Maintain coherence for all other phrasing."
-  );
+  parts.push(PROMPTS.document.citedUiLabelRules);
+  parts.push(PROMPTS.document.proseGlossaryRules);
   return parts.join(" ");
 }
 

@@ -90,7 +90,7 @@ function printLanguageTable(entries: UiLanguageEntry[]): void {
         : chalk.gray(padEndDisplay(entry.direction, dirW));
     console.log(
       "  " +
-        chalk.cyan(padEndDisplay(entry.code, codeW)) +
+        padEndDisplay(entry.code, codeW) +
         "  " +
         dir +
         "  " +
