@@ -17,13 +17,13 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "tailwindcss": "^4.3.5"
   },
   "engines": {
     "node": ">=22.16.0"
   },
   "devDependencies": {
-    "ai-i18n-tools": "^1.15.4"
+    "ai-i18n-tools": "^1.16.0"
   }
 }

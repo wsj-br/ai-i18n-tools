@@ -48,6 +48,11 @@ describe("printTranslationRunSummary", () => {
 
     const text = logs.join("\n");
     expect(text).toContain("Done!");
+    const summaryIdx = logs.findIndex((line) => line.includes("Summary:"));
+    expect(summaryIdx).toBeGreaterThan(1);
+    expect(logs[summaryIdx - 1]).toBe("");
+    expect(logs[summaryIdx - 2]).toContain("Done!");
+    expect(logs[logs.length - 1]).toBe("");
     expect(text).toContain("Summary:");
     expect(text).toContain("Total files processed:");
     expect(text).toContain("Segments from cache:");

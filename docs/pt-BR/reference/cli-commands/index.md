@@ -3,7 +3,7 @@
 
 Execute `ai-i18n-tools <command> --help` para cada flag em um comando. As páginas abaixo adicionam contexto, opções-chave e links para guias de tópicos.
 
-A saída da CLI voltada para o usuário começa com um cabeçalho de execução para o comando, escopo e modo de simulação (dry-run). Cada fase então relata o estado, a atividade, contagens significativas e o tempo decorrido, por exemplo `Up to date  Docs: README — 9 of 9 targets checked · 00:01` ou `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. O sucesso utiliza um verde contido, avisos e interrupções utilizam amarelo, e erros utilizam vermelho; a redação ainda transmite o significado sem a cor. As execuções de tradução mantêm uma região ativa compacta em um TTY e uma transcrição simples completa para CI, pipes, `--progress=plain` e `--write-logs`. Payloads legíveis por máquina, como `--json`, saída de versão e scripts de conclusão, permanecem inalterados.
+A saída da CLI voltada para o usuário começa com um cabeçalho de execução para o comando, escopo e modo de simulação (dry-run). Cada fase então relata o estado, a atividade, contagens significativas e o tempo decorrido, por exemplo, `Up to date  Docs: README — 9 of 9 targets checked · 00:01` ou `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. O sucesso utiliza um verde contido, avisos e interrupções utilizam amarelo, e erros utilizam vermelho; a redação ainda transmite o significado sem a cor. As execuções de tradução mantêm uma região ativa compacta em um TTY. A linha da fase ativa começa com um spinner em braille enquanto essa fase está em execução, e uma transcrição completa em texto simples é mantida para CI, pipes, `--progress=plain` e `--write-logs`. Payloads legíveis por máquina, como `--json`, saída de versão e scripts de conclusão, permanecem inalterados.
 
 <a id="command-overview"></a>
 ## Visão geral do comando
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

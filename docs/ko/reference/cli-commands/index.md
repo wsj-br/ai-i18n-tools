@@ -3,7 +3,7 @@
 
 명령의 모든 플래그에 대해 `ai-i18n-tools <command> --help`를 실행하세요. 아래 그룹 페이지에서는 컨텍스트, 주요 옵션 및 주제 가이드 링크를 제공합니다.
 
-사용자 대상 CLI 출력은 명령, 범위, 드라이-런 모드에 대한 실행 헤더 하나로 시작합니다. 각 단계는 상태, 활동, 의미 있는 수치 및 경과 시간을 보고합니다(예: `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 또는 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`). 성공 시에는 절제된 녹색을, 경고 및 중단 시에는 노란색을, 오류 시에는 빨간색을 사용하며, 색상 없이도 의미가 전달되도록 문구가 작성됩니다. 번역 실행은 TTY에서 간결한 라이브 영역을 유지하고 CI, 파이프, `--progress=plain` 및 `--write-logs`을 위한 전체 일반 텍스트 기록을 유지합니다. `--json`와 같은 기계 판독형 페이로드, 버전 출력 및 완성 스크립트는 변경되지 않습니다.
+사용자 대상 CLI 출력은 명령, 범위, 드라이-런 모드에 대한 실행 헤더 하나로 시작합니다. 각 단계는 상태, 활동, 의미 있는 수치 및 경과 시간을 보고하며, 예시는 `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 또는 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`과 같습니다. 성공 시에는 절제된 녹색을, 경고 및 중단 시에는 노란색을, 오류 시에는 빨간색을 사용하며, 색상 없이도 의미가 전달되도록 문구를 작성합니다. 번역 실행은 TTY에서 간결한 라이브 영역을 유지합니다. 라이브 단계 줄은 해당 단계가 실행되는 동안 점자 스피너로 시작하며, CI, 파이프, `--progress=plain` 및 `--write-logs`을 위해 전체 일반 텍스트 기록이 유지됩니다. `--json`, 버전 출력 및 완료 스크립트와 같은 기계 판독 가능 페이로드는 변경되지 않습니다.
 
 <a id="command-overview"></a>
 ## 명령어 개요
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

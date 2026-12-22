@@ -5,8 +5,9 @@ Tabキーによる補完では、`ai-i18n-tools`のコマンド、フラグ、�
 
 `ai-i18n-tools`は`PATH`に含まれている必要があります。一致するシェル関数を定義しない限り、補完は`npx ai-i18n-tools`や`pnpm dlx ai-i18n-tools`にはアタッチされません。
 
-初回インストールはオプトイン方式です。その後のアップグレードでは、インストール済みの補完ファイルが上書きされます。[アップグレード後の更新](#refresh-after-an-upgrade)を参照してください。
+初回インストールはオプトイン方式です。以降のアップグレードでは、インストール済みの補完ファイルが自動的に書き換えられます。「[アップグレード後の更新](#refresh-after-an-upgrade)」を参照してください。
 
+<a id="supported-shells"></a>
 ## サポートされているシェル
 
 | シェル | プログラマブル補完 |
@@ -22,6 +23,7 @@ POSIX `sh`およびdashにはTab補完機能はありません。mksh、pdksh、
 
 `source <(ai-i18n-tools completions zsh)`をスタートアップファイルに記述しないでください。記述すると、新しいターミナルを開くたびにCLIが起動してしまいます。スクリプトは一度だけファイルに書き込んでください。
 
+<a id="install"></a>
 ## インストール
 
 スクリプトを出力します：
@@ -45,6 +47,7 @@ ai-i18n-tools completions install
 
 別のシェルをインストールするには、シェル名を渡します：`ai-i18n-tools completions install zsh`。
 
+<a id="bash"></a>
 ### bash
 
 ```bash
@@ -54,6 +57,7 @@ ai-i18n-tools completions bash > ~/.local/share/bash-completion/completions/ai-i
 
 シェルを再読み込みするか、`source ~/.local/share/bash-completion/completions/ai-i18n-tools`を実行してください。macOSの場合は、Homebrewから最新のbashと`bash-completion@2`をインストールしてください。
 
+<a id="zsh"></a>
 ### zsh
 
 ```zsh
@@ -70,6 +74,7 @@ autoload -U compinit && compinit
 
 Oh My Zsh ユーザーは、代わりに `~/.oh-my-zsh/completions` へ `_ai-i18n-tools` を記述できます。
 
+<a id="fish"></a>
 ### fish
 
 ```fish
@@ -77,6 +82,7 @@ mkdir -p ~/.config/fish/completions
 ai-i18n-tools completions fish > ~/.config/fish/completions/ai-i18n-tools.fish
 ```
 
+<a id="tcsh"></a>
 ### tcsh
 
 ```tcsh
@@ -85,6 +91,7 @@ ai-i18n-tools completions tcsh > ~/.tcsh/completions/ai-i18n-tools.tcsh
 echo 'source ~/.tcsh/completions/ai-i18n-tools.tcsh' >> ~/.tcshrc
 ```
 
+<a id="ksh93"></a>
 ### ksh93
 
 ```ksh
@@ -93,6 +100,7 @@ ai-i18n-tools completions ksh > ~/.ksh/completions/ai-i18n-tools.ksh
 echo '. ~/.ksh/completions/ai-i18n-tools.ksh' >> ~/.kshrc
 ```
 
+<a id="powershell"></a>
 ### PowerShell
 
 ```powershell
@@ -104,21 +112,25 @@ Add-Content $PROFILE ". `"$dir/ai-i18n-tools.ps1`""
 
 Windows では、`completions install powershell` が `Documents\PowerShell\Completions\ai-i18n-tools.ps1` を書き込みます。`$PROFILE` からそのファイルをドットソース（dot-source）してください。
 
+<a id="refresh-after-an-upgrade"></a>
 ## アップグレード後の更新
 
-`ai-i18n-tools upgrade` は、新しい CLI に対して既にインストールされている補完ファイルを更新するよう要求します。新しいバージョンの最初の通常コマンドでも同様のチェックが行われます。これは `npm update`、`pnpm up`、スタンドアロンインストーラーの2回目の実行、および手動でのバイナリ置換を対象としています。
+インストール済みの補完ファイルは自動的に更新されます。追加のコマンドは不要です。
 
-更新は、ファイルに `ai-i18n-tools completion` マーカーが含まれている場合にのみファイルを書き換えます。補完が一度もインストールされていないシェルに対してはファイルを作成しません。更新後は新しいシェルを開き、現在のセッションで新しいスクリプトが読み込まれるようにしてください。
+`ai-i18n-tools upgrade` は終了前にそれらを更新します。`npm update`、`pnpm up`、スタンドアロンインストーラーの2回目の実行、またはバイナリの置き換えが行われた後、新しいバージョンの最初のコマンド実行時に同様の更新が行われます。
 
-自身で同じチェックを実行します：
+ファイル内に `ai-i18n-tools completion` マーカーが含まれており、記録されたバージョンが実行中の CLI と異なる場合にファイルが書き換えられます。インストール済みの補完ファイルがないシェルは、そのままの状態が維持されます。現在のセッションで新しいスクリプトを読み込むには、その後新しいシェルを開いてください。
+
+すぐに更新を実行するには、以下を実行します。
 
 ```bash
 ai-i18n-tools completions refresh
 ```
 
-自動更新をスキップするには `AI_I18N_NO_COMPLETION_REFRESH` を設定します。CI 環境でも自動的にスキップされます。
+上記のコマンドを含め、この更新機能を無効にするには `AI_I18N_NO_COMPLETION_REFRESH` を設定します。CI 環境でも同様にスキップされます。
 
-## Tab キーで補完されるもの
+<a id="what-tab-completes"></a>
+## タブ補完の対象
 
 - コマンド名（`dash` および `glossary-review` サブコマンドを含む）
 - 現在のコマンドのフラグ（`--no-ui` のような否定フラグを含む）

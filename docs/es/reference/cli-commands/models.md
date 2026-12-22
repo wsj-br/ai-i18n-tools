@@ -32,15 +32,17 @@ Enumera todos los modelos que el proveedor activo anuncia a través de su lista 
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**Sinopsis:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**Sinopsis:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 Clasifica los modelos de chat del proveedor activo e imprime los principales (8 por defecto). Las columnas de la tabla, en orden, son: clasificación, ID de modelo, índice (puntuación de calidad multiplicada por 100, un decimal), ChrF de languagebench medido, Puntuación de Arena medida, precio de entrada, precio de salida, precio combinado en USD por 1M de tokens y nivel de frontera. Una medición faltante es `—`. El comando necesita la clave API de ese proveedor (ninguna para proveedores sin clave como Ollama). El proveedor activo sigue la configuración `provider`; anúlala con `-P` / `--provider`.
 
-Los candidatos provienen de la lista `GET /models` del proveedor. Cuando `providers.cheaperinference.zeroDataRetention` es true, esa solicitud es `GET /v1/models?zdr=true`. Las filas caducadas y las filas que no son de chat (embeddings, voz, imagen, vídeo, moderación, rerankers) se excluyen. Para OpenRouter, una fila cuya lista de proveedores está vacía se excluye antes de la clasificación, por lo que no puede ser impresa ni escrita por `--apply`. Una solicitud de endpoints que falla mantiene ese id en la clasificación e indica que la comprobación no terminó. Consulta [check-models](#check-models) para ver los routers que esta comprobación omite. Si la solicitud de catálogo falla, el comando finaliza con 1.
+Los candidatos provienen de la lista `GET /models` del proveedor. Cuando `providers.cheaperinference.zeroDataRetention` es true, esa solicitud se `GET /v1/models?zdr=true`. Las filas caducadas y las que no son de chat (embeddings, voz, imagen, vídeo, moderación, rerankers) se excluyen. Para OpenRouter, una fila cuya lista de proveedores esté vacía o cuya comprobación de proveedor falle se excluye antes de la clasificación, por lo que no puede ser impresa ni escrita por `--apply`. Dicha omisión es silenciosa. Consulte [check-models](#check-models) para ver los routers que omiten esta comprobación. Si la solicitud de catálogo falla, el comando finaliza con un código de salida 1.
 
 El índice es solo de calidad: ChrF de languagebench y puntuación Arena. El precio no forma parte del índice. Los ids de OpenRouter `:batch`, `:free` y `:tee` utilizan las puntuaciones del modelo base, al igual que los ids de GPT-5.6 y GPT-6 `-pro`. `--quality` es el valor predeterminado. Se ordena por índice y, a continuación, por precio combinado más barato cuando dos modelos muestran el mismo índice. `--price` enumera la frontera de Pareto de calidad-precio, empezando por el más barato. Un modelo está dominado cuando otro modelo no cuesta más y tiene al menos el mismo índice, y es estrictamente más barato o tiene un índice estrictamente superior. Un empate exacto en el precio combinado y el índice comparte el nivel. Los modelos no dominados son de nivel 1, luego de nivel 2, y así sucesivamente. El nivel es esa profundidad, no la distancia desde el mejor índice. Los modelos sin precio, seguidos de los modelos por debajo del umbral de calidad, siguen a la frontera. Pasar ambos flags es un error. No pasar ninguno significa calidad. Los pesos opcionales de `modelSuggestion` en la configuración reemplazan la combinación de ChrF/Arena y el umbral de calidad de cualquier perfil. Consulte [Configuration](/es/reference/configuration#modelsuggestion-optional). La misma clasificación es utilizada por la [pestaña Modelos del panel](/es/guide/translation-dashboard/models).
 
 ChrF es la media de las filas `translation_from` y `translation_to` de languagebench cuya métrica es `chrf`, limitada a `sourceLocale` y `targetLocales` de este proyecto. Las configuraciones regionales se asignan a un código de idioma de languagebench (la subetiqueta principal, con algunos alias como `pt-BR` a `pt` y `zh-Hant` a `zh` y `yue`). Un conjunto vacío utiliza `en`. Arena es la puntuación general de Arena de LMArena, no Elo.
+
+`--locales` acepta una lista de configuraciones regionales de destino separadas por comas, por ejemplo `hi,zh-Hans`. Cada configuración regional obtiene su propia tabla. ChrF para esa tabla es solo languagebench `translation_to`: traducción a los códigos de idioma de la configuración regional, a partir de la combinación de idiomas asociados de languagebench. No es una puntuación desde la configuración regional de origen de este proyecto hacia ese destino. `zh-Hans` utiliza `zh`. `zh-Hant` utiliza `zh` y `yue`. Arena permanece como la Puntuación de Arena general. El índice de todo el proyecto, utilizado cuando se omite `--locales`, sigue promediando ambas direcciones. Un `--top` omitido es 3 en este modo y 8 en caso contrario. Un `--top` explícito se aplica a cada configuración regional. Los filtros de precio y delta se aplican a cada lista. El encabezado nombra la configuración regional y los códigos, por ejemplo `zh-Hant (into zh, yue)`. `--locales` no se puede combinar con `--list`. Una configuración regional repetida es un error. Una configuración regional sin ChrF de idioma de destino se imprime de todos modos, con una advertencia de que el índice es solo de Arena.
 
 El precio combinado es de `(3 × input + output) / 4` USD por 1M de tokens. Su origen se resuelve en este orden: una tarifa de catálogo no nula, luego las tarifas de entrada y salida de models.dev, y luego la cifra de costo única de languagebench. Un precio de catálogo de `0` no tiene precio, no es gratuito. Un precio desconocido no cambia el índice. En `--quality` se ordena al final entre índices iguales. En `--price`, un modelo sin precio que supera el umbral viene después de cada nivel de frontera.
 
@@ -60,7 +62,17 @@ Las filas de alias se eliminan primero, excepto con `--list`. `--max-price` mant
 }
 ```
 
-`--apply` copia la configuración actual a un `ai-i18n-tools.config.{timestamp}.backup.json` hermano (o `{name}.{timestamp}.backup.json` cuando `-c` nombra otro archivo), luego reemplaza `providers.<active>.translationModels` con esos ID. Una colisión de nombres añade `-2`, `-3`, y así sucesivamente antes de `.backup.json`. Si la copia falla, el archivo de configuración permanece sin cambios. `uiModels` y `localeModels` permanecen sin cambios. Las puntuaciones no se escriben en el archivo de configuración. El botón **Actualizar configuración** del panel de control escribe la misma copia de seguridad.
+Con `--locales`, `--json` escribe este fragmento en su lugar. Se excluye una configuración regional sin ChrF de idioma de destino:
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply` copia la configuración actual a un `ai-i18n-tools.config.{timestamp}.backup.json` hermano (o `{name}.{timestamp}.backup.json` cuando `-c` nombra otro archivo) y, a continuación, reemplaza `providers.<active>.translationModels` con esos identificadores. Una colisión de nombres añade `-2`, `-3`, y así sucesivamente antes de `.backup.json`. Si la copia falla, el archivo de configuración se deja sin cambios. `uiModels` y `localeModels` se dejan sin cambios. Las puntuaciones no se escriben en el archivo de configuración. El botón **Update config** del panel en la pestaña **Project** escribe la misma copia de seguridad.
+
+`--apply` con `--locales` utiliza esa misma copia de seguridad y, a continuación, realiza una operación upsert de `providers.<active>.localeModels` para las configuraciones regionales que tienen ChrF de idioma de destino. Una coincidencia que no distingue entre mayúsculas y minúsculas reemplaza los modelos de esa entrada y mantiene su ortografía almacenada. Se añade una nueva configuración regional con la ortografía que usted indicó. `translationModels`, `uiModels` y otras entradas de configuración regional permanecen. Se omite una configuración regional sin ChrF de idioma de destino. Si se omite alguna configuración regional, el comando finaliza con un código de salida 1 después de escribir las demás. Si se omiten todas las configuraciones regionales, el archivo no se modifica.
 
 Las comprobaciones de proveedores de OpenRouter se almacenan en caché en `<cacheDir>/openrouter-serving-providers.json` durante seis horas. `--refresh` vuelve a comprobar esos IDs del catálogo y también vuelve a descargar los archivos de referencia descritos a continuación. `list-models --refresh` y `check-models --refresh` comprueban la lista de proveedores sin volver a descargar las referencias. Consulte [check-models](#check-models).
 
@@ -68,7 +80,7 @@ Los datos de referencia se almacenan en caché en `<cacheDir>/benchmark-scores.j
 
 El pie de página atribuye languagebench (CC BY-SA 4.0), LMArena Arena Score (CC BY 4.0) y models.dev (MIT).
 
-**Opciones clave:** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**Opciones clave:** `--quality`, `--price`, `--top`, `--locales`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
 
 **Véase también:** [Modelos de IA](/es/guide/ai-models), [Pestaña Modelos](/es/guide/translation-dashboard/models)
 

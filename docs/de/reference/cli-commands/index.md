@@ -3,7 +3,7 @@
 
 Führen Sie `ai-i18n-tools <command> --help` für jede Flagge in einem Befehl aus. Die nachfolgenden Seiten fügen Kontext, Schlüsseloptionen und Links zu Themenleitfäden hinzu.
 
-Die für Menschen lesbare CLI-Ausgabe beginnt mit einem Ausführungs-Header für den Befehl, den Gültigkeitsbereich und den Trockenlaufmodus. Jede Phase meldet dann den Status, die Aktivität, aussagekräftige Zählwerte und die verstrichene Zeit, zum Beispiel `Up to date  Docs: README — 9 of 9 targets checked · 00:01` oder `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Erfolge werden in dezentem Grün, Warnungen und Unterbrechungen in Gelb und Fehler in Rot dargestellt; der Wortlaut vermittelt die Bedeutung auch ohne Farbe. Übersetzungsläufe behalten einen kompakten Live-Bereich auf einem TTY und ein vollständiges, einfaches Transkript für CI, Pipes, `--progress=plain` und `--write-logs` bei. Maschinenlesbare Payloads wie `--json`, Versionsausgaben und Vervollständigungsskripte bleiben unverändert.
+Die für den Benutzer bestimmte CLI-Ausgabe beginnt mit einem Ausführungs-Header für den Befehl, den Gültigkeitsbereich und den Dry-Run-Modus. Jede Phase meldet dann den Status, die Aktivität, aussagekräftige Zählwerte und die verstrichene Zeit, zum Beispiel `Up to date  Docs: README — 9 of 9 targets checked · 00:01` oder `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Erfolgsmeldungen verwenden ein dezentes Grün, Warnungen und Unterbrechungen ein Gelb und Fehler ein Rot; der Wortlaut vermittelt die Bedeutung auch ohne Farbe. Übersetzungsläufe behalten einen kompakten Live-Bereich auf einem TTY bei. Die Live-Phasenzeile beginnt mit einem Braille-Spinner, während diese Phase läuft, und ein vollständiges Klartext-Protokoll wird für CI, Pipes, `--progress=plain` und `--write-logs` beibehalten. Maschinenlesbare Payloads wie `--json`, Versionsausgaben und Vervollständigungsskripte bleiben unverändert.
 
 <a id="command-overview"></a>
 ## Befehlsübersicht
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

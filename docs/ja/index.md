@@ -23,8 +23,7 @@ hero:
 
 
 
-<a id="start-with-the-project-you-have"></a>
-## 既存のプロジェクトから始める
+## 既存のプロジェクトから始める {#start-here}
 
 現在は単一言語ですか？ここから始めましょう。その言語はどの言語でもかまいません。`sourceLocale` として設定してください。このガイドでは、一般的な例として英語を使用します。国際化 (i18n) は、プロジェクトがさまざまな言語をサポートするための準備です。このガイドでは、セットアップから最初の翻訳体験までを案内します。これには、GitHub、GitLab、またはその他のホストでリポジトリにすでに表示されている README も含まれます。
 
@@ -303,7 +302,7 @@ Streamlitアプリが、アプリにJavaScriptランタイムを追加するこ�
 </article>
 </div>
 
-[すべての実行可能な例を参照](/ja/examples)。これには、.NETヘルパー、プレーンHTML、その他のフレームワーク、および既存のi18nワークフローが含まれます。
+[実行可能なすべてのサンプルを参照](/ja/examples)。Astro、Docusaurus、Nextra、Fumadocs、プレーンなHTML、.NET、Intlayerなどが含まれます。
 
 <a id="already-have-i18n-keep-what-works"></a>
 ## 既存の i18n を活用

@@ -42,7 +42,7 @@ describe("printSyncRunHeader", () => {
     const text = logs.join("\n");
     expect(text).toContain("Provider:");
     expect(text).toContain("Models (try in order):");
-    expect(text).toContain("UI models (try in order):");
+    expect(text).not.toContain("UI models (try in order):");
     expect(text).toContain("Glossary terms:");
     expect(text).toContain("Parallel UI batches per locale:");
     expect(text).toContain("Locale concurrency:");

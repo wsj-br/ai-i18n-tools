@@ -10,6 +10,7 @@ import {
   mergeAstroProtectionContext,
 } from "../../src/extractors/astro-template-extractor.js";
 import { segmentTranslationText } from "../../src/core/types.js";
+import { validateDocTranslatePair } from "../../src/processors/validator.js";
 
 describe("isTranslatablePlainText", () => {
   it("accepts prose and rejects whitespace-only", () => {
@@ -353,5 +354,51 @@ describe("AstroTemplateExtractor", () => {
     expect(
       segmentTranslationText(translations.get(segments.find((s) => s.content === "Hello")!.hash)!)
     ).toBe("Hola");
+  });
+
+  it("translates indented HTML text without treating the indent as a code block", async () => {
+    const content = [
+      "<a>",
+      "          See it in action",
+      "        </a>",
+      '<h2 class="text-gradient">See it in action</h2>',
+      "<p>",
+      "        One line.",
+      "        Another line.",
+      "      </p>",
+      "<pre>",
+      "          keep",
+      "          breaks",
+      "        </pre>",
+    ].join("\n");
+    const segments = extractor.extract(content, "src/pages/index.astro");
+    const visible = segments.filter(
+      (s) => s.translatable && s.content.includes("See it in action")
+    );
+    expect(visible).toHaveLength(2);
+    expect(visible.every((s) => s.content === "See it in action" && s.type === "other")).toBe(true);
+
+    const paragraph = segments.find((s) => s.translatable && s.content.startsWith("One line"));
+    expect(paragraph?.content).toBe("One line. Another line.");
+    expect(paragraph?.type).toBe("other");
+
+    const pre = segments.find((s) => s.translatable && s.content.includes("keep"));
+    expect(pre?.content).toBe("\n          keep\n          breaks\n        ");
+    expect(pre?.type).toBe("other");
+
+    const link = visible[0]!;
+    const quality = await validateDocTranslatePair(link, "Sehen Sie es in Aktion");
+    expect(quality.ok).toBe(true);
+
+    const indentedCache = "\n          查看实际效果\n        ";
+    const cachedQuality = await validateDocTranslatePair(link, indentedCache);
+    expect(cachedQuality.ok).toBe(true);
+
+    const translations = new Map<string, { text: string }>([[link.hash, { text: indentedCache }]]);
+    const out = extractor.reassemble(segments, translations);
+    expect(out).toContain(">\n          查看实际效果\n        </a>");
+    expect(out).toContain('<h2 class="text-gradient">查看实际效果</h2>');
+    expect(out).toContain(">\n        One line. Another line.\n      </p>");
+    expect(out).toContain(">\n          keep\n          breaks\n        </pre>");
   });
 });

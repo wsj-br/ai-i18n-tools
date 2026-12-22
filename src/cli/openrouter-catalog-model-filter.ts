@@ -1,3 +1,4 @@
+import path from "path";
 import chalk from "chalk";
 import type { I18nConfig } from "../core/types.js";
 import { t } from "../i18n/index.js";
@@ -8,6 +9,7 @@ import {
 } from "../core/list-provider-models.js";
 import { openRouterServingProviderCachePath } from "../core/openrouter-serving-provider-cache.js";
 import {
+  allConfiguredModelIdsForProvider,
   OPENROUTER_PROVIDER_KEY,
   resolveActiveProvider,
   resolveProviderSettings,
@@ -119,3 +121,171 @@ export function warnIgnoredUnknownOpenRouterModels(unknownIds: string[]): void {
 
 export const MODELS_ALL_UNKNOWN_AFTER_FILTER =
   "[models] No translation models left after removing unknown OpenRouter ids. Update `openrouter.translationModels` and run `ai-i18n-tools check-models`.";
+
+interface PreparedTranslationModels {
+  /** Ids removed from the configured chains for this run. */
+  dropped: Set<string>;
+  /** Ids already compared with the catalog, including ones that were kept. */
+  checked: Set<string>;
+  warned: Set<string>;
+  /** Serializes checks for ids that were not in the configured chains. */
+  extra: Promise<void>;
+}
+
+type ModelFilterConfig = Pick<I18nConfig, "provider" | "providers"> & { cacheDir?: string };
+
+const preparedByProviders = new WeakMap<object, Map<string, Promise<PreparedTranslationModels>>>();
+
+function emptyPrepared(): PreparedTranslationModels {
+  return { dropped: new Set(), checked: new Set(), warned: new Set(), extra: Promise.resolve() };
+}
+
+function preparationScope(
+  config: ModelFilterConfig,
+  projectRoot: string
+): {
+  bucket: object;
+  key: string;
+} {
+  const cacheDir = config.cacheDir ?? "";
+  return {
+    bucket: config.providers ?? config,
+    key: `${path.resolve(projectRoot)}\0${cacheDir}`,
+  };
+}
+
+function warnUnknownIds(prepared: PreparedTranslationModels, unknownIds: readonly string[]): void {
+  const fresh = unknownIds.filter((id) => !prepared.warned.has(id));
+  if (fresh.length === 0) {
+    return;
+  }
+  for (const id of fresh) {
+    prepared.warned.add(id);
+  }
+  warnIgnoredUnknownOpenRouterModels(fresh);
+}
+
+function rememberFilteredIds(
+  prepared: PreparedTranslationModels,
+  checkedIds: readonly string[],
+  filtered: FilterTranslationModelsResult
+): void {
+  for (const id of checkedIds) {
+    prepared.checked.add(id);
+  }
+  for (const id of filtered.unknownIds) {
+    prepared.dropped.add(id);
+  }
+  for (const id of filtered.unservedIds) {
+    prepared.dropped.add(id);
+  }
+  warnUnknownIds(prepared, filtered.unknownIds);
+}
+
+function stripConfiguredModelIds(
+  config: ModelFilterConfig,
+  providerName: string,
+  dropped: ReadonlySet<string>
+): void {
+  const entry = config.providers?.[providerName];
+  if (!entry || dropped.size === 0) {
+    return;
+  }
+  const keep = (id: string) => !dropped.has(id.trim());
+  if (entry.translationModels) {
+    entry.translationModels = entry.translationModels.filter(keep);
+  }
+  if (entry.uiModels) {
+    entry.uiModels = entry.uiModels.filter(keep);
+  }
+  if (entry.localeModels) {
+    entry.localeModels = entry.localeModels
+      .map((row) => ({ ...row, models: row.models.filter(keep) }))
+      .filter((row) => row.models.length > 0);
+  }
+}
+
+async function prepareTranslationModels(
+  config: ModelFilterConfig,
+  projectRoot: string
+): Promise<PreparedTranslationModels> {
+  const prepared = emptyPrepared();
+  let active: string;
+  try {
+    active = resolveActiveProvider(config);
+  } catch {
+    return prepared;
+  }
+  const ids = allConfiguredModelIdsForProvider(config, active);
+  if (ids.length === 0) {
+    return prepared;
+  }
+  const filtered = await filterTranslationModelsAgainstOpenRouterCatalog(ids, config, projectRoot);
+  rememberFilteredIds(prepared, ids, filtered);
+  stripConfiguredModelIds(config, active, prepared.dropped);
+  return prepared;
+}
+
+/**
+ * Compare the active provider's configured model ids with the catalog once per run.
+ * Unknown and unserved ids are removed from `translationModels`, `uiModels`, and `localeModels`
+ * so later headers and clients use the remaining list. The unknown-id warning is printed once.
+ */
+export function prepareTranslationModelsForRun(
+  config: ModelFilterConfig,
+  projectRoot = process.cwd()
+): Promise<PreparedTranslationModels> {
+  const { bucket, key } = preparationScope(config, projectRoot);
+  let byRoot = preparedByProviders.get(bucket);
+  if (!byRoot) {
+    byRoot = new Map();
+    preparedByProviders.set(bucket, byRoot);
+  }
+  const runs = byRoot;
+  const existing = runs.get(key);
+  if (existing) {
+    return existing;
+  }
+  const pending = prepareTranslationModels(config, projectRoot).catch((error: unknown) => {
+    if (runs.get(key) === pending) {
+      runs.delete(key);
+    }
+    throw error;
+  });
+  runs.set(key, pending);
+  return pending;
+}
+
+/**
+ * Keep ids that survived {@link prepareTranslationModelsForRun}. An explicit id that was not part
+ * of the configured chains is checked once and then remembered for the rest of the run.
+ */
+export async function retainRunnableTranslationModels(
+  config: ModelFilterConfig,
+  models: readonly string[],
+  projectRoot = process.cwd()
+): Promise<string[]> {
+  const prepared = await prepareTranslationModelsForRun(config, projectRoot);
+  const trimmed = models.map((id) => id.trim()).filter((id) => id.length > 0);
+  if (trimmed.some((id) => !prepared.checked.has(id))) {
+    const queued = prepared.extra;
+    const mine = queued.then(async () => {
+      const stillExtra = trimmed.filter((id) => !prepared.checked.has(id));
+      if (stillExtra.length === 0) {
+        return;
+      }
+      const filtered = await filterTranslationModelsAgainstOpenRouterCatalog(
+        stillExtra,
+        config,
+        projectRoot
+      );
+      rememberFilteredIds(prepared, stillExtra, filtered);
+    });
+    prepared.extra = mine.then(
+      () => undefined,
+      () => undefined
+    );
+    await mine;
+  }
+  return trimmed.filter((id) => !prepared.dropped.has(id));
+}

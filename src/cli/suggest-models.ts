@@ -1,7 +1,11 @@
 import chalk from "chalk";
 import type { I18nConfig } from "../core/types.js";
 import { t } from "../i18n/index.js";
-import { replaceProviderTranslationModels } from "../core/apply-translation-models.js";
+import {
+  replaceProviderTranslationModels,
+  upsertProviderLocaleModels,
+} from "../core/apply-translation-models.js";
+import { normalizeLocale } from "../core/locale-utils.js";
 import { resolveActiveProvider, translationModelsForProvider } from "../core/llm-providers.js";
 import {
   suggestProviderModels,
@@ -24,6 +28,40 @@ export interface RunSuggestModelsOptions {
   maxOutput?: number;
   /** Minimum absolute index gap from the previous kept model. */
   minDelta?: number;
+  /** Target locales. Each is ranked by into-language ChrF, and `--apply` writes `localeModels`. */
+  locales?: readonly string[];
+}
+
+/** Default table size. Per-locale suggestions show fewer models than the project list. */
+export function resolveSuggestTop(top: number | undefined, hasLocales: boolean): number {
+  if (top !== undefined) {
+    return top;
+  }
+  return hasLocales ? 3 : 8;
+}
+
+export function parseSuggestLocales(
+  raw: string
+): { ok: true; locales: string[] } | { ok: false; error: string } {
+  const locales = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  if (locales.length === 0) {
+    return { ok: false, error: t("--locales needs at least one BCP-47 locale.") };
+  }
+  const seen = new Set<string>();
+  for (const locale of locales) {
+    const key = normalizeLocale(locale);
+    if (seen.has(key)) {
+      return {
+        ok: false,
+        error: t("--locales lists {{locale}} more than once.", { locale }),
+      };
+    }
+    seen.add(key);
+  }
+  return { ok: true, locales };
 }
 
 export interface RunSuggestModelsResult {
@@ -98,6 +136,12 @@ function attributionLine(result: SuggestProviderModelsResult): string {
 
 function translationModelsJson(ids: readonly string[]): string {
   return `${JSON.stringify({ translationModels: ids }, null, 2)}\n`;
+}
+
+function localeModelsJson(
+  entries: readonly { locale: string; models: readonly string[] }[]
+): string {
+  return `${JSON.stringify({ localeModels: entries }, null, 2)}\n`;
 }
 
 export interface SelectSuggestRowsOpts {
@@ -255,7 +299,27 @@ export async function runSuggestModels(
     );
     return { exitCode: 1 };
   }
-  const top = opts.top ?? 8;
+  const localeList = opts.locales ? [...opts.locales] : [];
+  if (localeList.length > 0 && opts.list === true) {
+    console.error(
+      chalk.red(t("--locales ranks target languages and cannot be combined with --list."))
+    );
+    return { exitCode: 1 };
+  }
+  if (localeList.some((locale) => locale.trim().length === 0)) {
+    console.error(chalk.red(t("--locales needs at least one BCP-47 locale.")));
+    return { exitCode: 1 };
+  }
+  const seenLocales = new Set<string>();
+  for (const locale of localeList) {
+    const key = normalizeLocale(locale);
+    if (seenLocales.has(key)) {
+      console.error(chalk.red(t("--locales lists {{locale}} more than once.", { locale })));
+      return { exitCode: 1 };
+    }
+    seenLocales.add(key);
+  }
+  const top = resolveSuggestTop(opts.top, localeList.length > 0);
   if (opts.list !== true && (!Number.isInteger(top) || top < 1)) {
     console.error(chalk.red(t("--top must be an integer >= 1.")));
     return { exitCode: 1 };
@@ -290,26 +354,114 @@ export async function runSuggestModels(
       provider: activeProvider,
       profile,
       refresh: opts.refresh === true,
+      ...(localeList.length > 0 ? { locales: localeList } : {}),
     });
   } catch (e) {
     console.error(chalk.red(e instanceof Error ? e.message : String(e)));
     return { exitCode: 1 };
   }
 
-  const pool =
-    opts.list === true
-      ? configuredModelRows(result.models, translationModelsForProvider(config, result.provider))
-      : result.models;
-  const filtered = selectSuggestRows(pool, {
+  const filterOpts = {
     ...(opts.maxPrice !== undefined ? { maxPrice: opts.maxPrice } : {}),
     ...(opts.maxOutput !== undefined ? { maxOutput: opts.maxOutput } : {}),
     ...(opts.minDelta !== undefined ? { minDelta: opts.minDelta } : {}),
     ...(opts.list === true ? { keepAliases: true } : {}),
-  });
-  const chosen = opts.list === true ? filtered : filtered.slice(0, top);
+  };
   for (const warning of result.warnings) {
     out(chalk.yellow(warning));
   }
+
+  if (localeList.length > 0) {
+    const rankings = result.localeRankings ?? [];
+    const applicable: { locale: string; models: string[] }[] = [];
+    out(
+      chalk.bold(
+        t('suggest-models: provider "{{provider}}" — {{profile}} — {{count}} locales.', {
+          plurals: true,
+          provider: result.provider,
+          profile,
+          count: rankings.length,
+        })
+      )
+    );
+    for (const ranking of rankings) {
+      const filtered = selectSuggestRows(ranking.models, filterOpts);
+      const chosen = filtered.slice(0, top);
+      out("");
+      out(
+        chalk.bold(
+          t("{{locale}} (into {{codes}})", {
+            locale: ranking.locale,
+            codes: ranking.codes.join(", "),
+          })
+        )
+      );
+      out("");
+      if (chosen.length === 0) {
+        out(chalk.yellow(t("No chat models to suggest.")));
+      } else {
+        out(renderSuggestTable(chosen));
+        const hint = dominanceHint(chosen);
+        if (hint !== null) {
+          out("");
+          out(hint);
+        }
+      }
+      if (ranking.intoChrF && chosen.length > 0) {
+        applicable.push({ locale: ranking.locale, models: chosen.map((model) => model.id) });
+      }
+    }
+    out("");
+    out(chalk.gray(attributionLine(result)));
+    const skipped = rankings.filter((ranking) => !ranking.intoChrF);
+    if (opts.apply === true) {
+      if (applicable.length === 0) {
+        console.error(
+          chalk.red(t("No locale has into-language ChrF, so localeModels was not changed."))
+        );
+        return { exitCode: 1 };
+      }
+      let backupPath: string;
+      try {
+        backupPath = upsertProviderLocaleModels(configPath, result.provider, applicable);
+      } catch (e) {
+        console.error(chalk.red(e instanceof Error ? e.message : String(e)));
+        return { exitCode: 1 };
+      }
+      out(
+        chalk.green(
+          t("Updated providers.{{provider}}.localeModels in {{path}}.", {
+            provider: result.provider,
+            path: configPath,
+          })
+        )
+      );
+      out(chalk.green(t("Config backup → {{path}}.", { path: backupPath })));
+      for (const ranking of skipped) {
+        out(
+          chalk.yellow(
+            t(
+              "Skipped {{locale}}: no into-language ChrF, so localeModels was not changed for it.",
+              {
+                locale: ranking.locale,
+              }
+            )
+          )
+        );
+      }
+    }
+    if (opts.json === true) {
+      process.stdout.write(localeModelsJson(applicable));
+    }
+    return { exitCode: opts.apply === true && skipped.length > 0 ? 1 : 0 };
+  }
+
+  const pool =
+    opts.list === true
+      ? configuredModelRows(result.models, translationModelsForProvider(config, result.provider))
+      : result.models;
+  const filtered = selectSuggestRows(pool, filterOpts);
+  const chosen = opts.list === true ? filtered : filtered.slice(0, top);
   out(
     chalk.bold(
       opts.list === true

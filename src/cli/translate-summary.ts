@@ -343,6 +343,7 @@ export function printTranslationRunSummary(
     );
   }
 
+  console.log("");
   console.log(styleHeading(t("Summary:")));
   printTranslationSummaryMetrics(opts, sum, {
     ...options,

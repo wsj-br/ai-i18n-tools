@@ -25,8 +25,7 @@ hero:
       link: /examples
 ---
 
-<a id="start-with-the-project-you-have"></a>
-## Start with the project you have
+## Start with the project you have {#start-here}
 
 One language today? Start here. That language can be any language: set it as `sourceLocale`. English is a common example in these guides. Internationalisation (i18n) prepares your project to support different languages; these guides take you from setup to your first translated experience, including the README your repository already shows on GitHub, GitLab, or any other host.
 
@@ -305,7 +304,7 @@ See translated VitePress pages alongside localised navigation and theme labels.
 </article>
 </div>
 
-[Browse all runnable examples](/examples), including .NET helpers, plain HTML, other frameworks, and existing-i18n workflows.
+[Browse all runnable examples](/examples), including Astro, Docusaurus, Nextra, Fumadocs, plain HTML, .NET, and Intlayer.
 
 <a id="already-have-i18n-keep-what-works"></a>
 ## Already have i18n? Keep what works.

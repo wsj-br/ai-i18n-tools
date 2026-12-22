@@ -32,15 +32,17 @@ List every model the active provider advertises via its `GET /models` list (sort
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**Synopsis:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**Synopsis:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 Rank the active provider's chat models and print the top ones (default 8). The table columns, in order, are rank, model id, index (quality score times 100, one decimal), measured languagebench ChrF, measured Arena Score, input price, output price, blended price in USD per 1M tokens, and frontier tier. A missing measurement is `—`. The command needs that provider's API key (none for keyless providers such as Ollama). The active provider follows config `provider`; override it with `-P` / `--provider`.
 
-Candidates come from the provider's `GET /models` list. When `providers.cheaperinference.zeroDataRetention` is true, that request is `GET /v1/models?zdr=true`. Expired rows and non-chat rows (embeddings, speech, image, video, moderation, rerankers) are left out. For OpenRouter, a row whose provider list is empty is left out before ranking, so it cannot be printed or written by `--apply`. An endpoints request that fails keeps that id in the ranking and says the check did not finish. See [check-models](#check-models) for the routers this check skips. If the catalog request fails, the command exits 1.
+Candidates come from the provider's `GET /models` list. When `providers.cheaperinference.zeroDataRetention` is true, that request is `GET /v1/models?zdr=true`. Expired rows and non-chat rows (embeddings, speech, image, video, moderation, rerankers) are left out. For OpenRouter, a row whose provider list is empty, or whose provider check fails, is left out before ranking, so it cannot be printed or written by `--apply`. That omission is silent. See [check-models](#check-models) for the routers this check skips. If the catalog request fails, the command exits 1.
 
 The index is quality only: languagebench ChrF and Arena Score. Price is not part of the index. OpenRouter `:batch`, `:free`, and `:tee` ids use the base model's scores, and so do GPT-5.6 and GPT-6 `-pro` ids. `--quality` is the default. It sorts by index, then by cheaper blended price when two models show the same index. `--price` lists the quality-price Pareto frontier cheapest first. A model is dominated when another model costs no more and has at least the same index, and is strictly cheaper or strictly higher on the index. An exact tie on blended price and index shares the tier. Non-dominated models are tier 1, then tier 2, and so on. The tier is that depth, not the distance from the best index. Models with no price, then models below the quality floor, follow the frontier. Passing both flags is an error. Passing neither means quality. Optional `modelSuggestion` weights in config replace either profile's ChrF/Arena mix and quality floor. See [Configuration](/reference/configuration#modelsuggestion-optional). The same ranking is used by the [dashboard Models tab](/guide/translation-dashboard/models).
 
 ChrF is the mean of languagebench `translation_from` and `translation_to` rows whose metric is `chrf`, limited to this project's `sourceLocale` and `targetLocales`. Locales map to a languagebench language code (the primary subtag, with a few aliases such as `pt-BR` to `pt` and `zh-Hant` to `zh` and `yue`). An empty set uses `en`. Arena is the LMArena overall Arena Score, not Elo.
+
+`--locales` takes a comma-separated list of target locales, for example `hi,zh-Hans`. Each locale gets its own table. ChrF for that table is languagebench `translation_to` only: translation into the locale's language codes, from languagebench's mix of partner languages. It is not a score from this project's source locale into that target. `zh-Hans` uses `zh`. `zh-Hant` uses `zh` and `yue`. Arena stays the overall Arena Score. The project-wide index, used when `--locales` is omitted, still averages both directions. An omitted `--top` is 3 in this mode and 8 otherwise. An explicit `--top` applies to every locale. The price and delta filters apply to each list. The heading names the locale and the codes, for example `zh-Hant (into zh, yue)`. `--locales` cannot be combined with `--list`. A repeated locale is an error. A locale with no into-language ChrF is still printed, with a warning that the index is Arena only.
 
 The blended price is `(3 × input + output) / 4` USD per 1M tokens. Its source is resolved in this order: a non-zero catalog rate, then models.dev input and output rates, then languagebench's single cost figure. A catalog price of `0` is unpriced, not free. An unknown price does not change the index. On `--quality` it sorts last among equal indices. On `--price` an unpriced model that clears the floor comes after every frontier tier.
 
@@ -60,7 +62,17 @@ Alias rows are removed first, except with `--list`. `--max-price` then keeps mod
 }
 ```
 
-`--apply` copies the current config to a sibling `ai-i18n-tools.config.{timestamp}.backup.json` (or `{name}.{timestamp}.backup.json` when `-c` names another file), then replaces `providers.<active>.translationModels` with those ids. A name collision adds `-2`, `-3`, and so on before `.backup.json`. If the copy fails, the config file is left unchanged. `uiModels` and `localeModels` are left unchanged. Scores are not written into the config file. The dashboard **Update config** button writes the same backup.
+With `--locales`, `--json` writes this fragment instead. A locale with no into-language ChrF is left out:
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply` copies the current config to a sibling `ai-i18n-tools.config.{timestamp}.backup.json` (or `{name}.{timestamp}.backup.json` when `-c` names another file), then replaces `providers.<active>.translationModels` with those ids. A name collision adds `-2`, `-3`, and so on before `.backup.json`. If the copy fails, the config file is left unchanged. `uiModels` and `localeModels` are left unchanged. Scores are not written into the config file. The dashboard **Update config** button on the **Project** tab writes the same backup.
+
+`--apply` with `--locales` uses that same backup, then upserts `providers.<active>.localeModels` for the locales that have into-language ChrF. A case-insensitive match replaces that entry's models and keeps its stored spelling. A new locale is appended with the spelling you passed. `translationModels`, `uiModels`, and other locale entries stay. A locale with no into-language ChrF is skipped. If any locale is skipped, the command exits 1 after writing the others. If every locale is skipped, the file is not changed.
 
 OpenRouter provider checks are cached at `<cacheDir>/openrouter-serving-providers.json` for six hours. `--refresh` checks those catalog ids again, and also redownloads the benchmark files described below. `list-models --refresh` and `check-models --refresh` check the provider list without redownloading benchmarks. See [check-models](#check-models).
 
@@ -68,7 +80,7 @@ Benchmark data is cached at `<cacheDir>/benchmark-scores.json` (usually `.transl
 
 The footer attributes languagebench (CC BY-SA 4.0), the LMArena Arena Score (CC BY 4.0), and models.dev (MIT).
 
-**Key options:** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**Key options:** `--quality`, `--price`, `--top`, `--locales`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
 
 **See also:** [AI Models](/guide/ai-models), [Models tab](/guide/translation-dashboard/models)
 

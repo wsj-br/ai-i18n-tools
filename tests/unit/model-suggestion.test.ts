@@ -19,6 +19,8 @@ import {
 import { replaceProviderTranslationModels } from "../../src/core/apply-translation-models.js";
 import {
   renderSuggestTable,
+  resolveSuggestTop,
+  parseSuggestLocales,
   runSuggestModels,
   configuredModelRows,
   dominanceHint,
@@ -36,12 +38,18 @@ import type { ProviderModelEntry } from "../../src/api/provider-models-catalog.j
 function sampleCache(): BenchmarkCacheFile {
   const cache = emptyBenchmarkCache();
   cache.languagebench.models = {
-    alpha: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-    beta: { chrfByBcp47: { en: { sum: 0.7, n: 1 }, pt: { sum: 0.4, n: 1 } }, cost: null },
+    alpha: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } }, cost: null },
+    beta: {
+      chrfByBcp47: {
+        en: { from: { sum: 0, n: 0 }, to: { sum: 0.7, n: 1 } },
+        pt: { from: { sum: 0, n: 0 }, to: { sum: 0.4, n: 1 } },
+      },
+      cost: null,
+    },
     gamma: { chrfByBcp47: {}, cost: null },
-    epsilon: { chrfByBcp47: { en: { sum: 0.85, n: 1 } }, cost: 4 },
+    epsilon: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.85, n: 1 } } }, cost: 4 },
     "anthropic/claude-haiku-4.5": {
-      chrfByBcp47: { en: { sum: 0.88, n: 1 } },
+      chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.88, n: 1 } } },
       cost: null,
     },
   };
@@ -114,8 +122,11 @@ describe("rankProviderModels", () => {
     ];
     const twinCache = emptyBenchmarkCache();
     twinCache.languagebench.models = {
-      cheap: { chrfByBcp47: { en: { sum: 0.8, n: 1 } }, cost: null },
-      dear: { chrfByBcp47: { en: { sum: 0.8, n: 1 } }, cost: null },
+      cheap: {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.8, n: 1 } } },
+        cost: null,
+      },
+      dear: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.8, n: 1 } } }, cost: null },
     };
     twinCache.arena.models = [
       { model: "cheap", vendor: "test", score: 1200, publishDate: null },
@@ -157,12 +168,21 @@ describe("rankProviderModels", () => {
     ];
     const stairCache = emptyBenchmarkCache();
     stairCache.languagebench.models = {
-      "cheap-ok": { chrfByBcp47: { en: { sum: 0.7, n: 1 } }, cost: null },
-      dominated: { chrfByBcp47: { en: { sum: 0.7, n: 1 } }, cost: null },
-      mid: { chrfByBcp47: { en: { sum: 0.85, n: 1 } }, cost: null },
-      best: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-      unpriced: { chrfByBcp47: { en: { sum: 0.88, n: 1 } }, cost: null },
-      weak: { chrfByBcp47: { en: { sum: 0.4, n: 1 } }, cost: null },
+      "cheap-ok": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.7, n: 1 } } },
+        cost: null,
+      },
+      dominated: {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.7, n: 1 } } },
+        cost: null,
+      },
+      mid: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.85, n: 1 } } }, cost: null },
+      best: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } }, cost: null },
+      unpriced: {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.88, n: 1 } } },
+        cost: null,
+      },
+      weak: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.4, n: 1 } } }, cost: null },
     };
     stairCache.arena.models = [
       { model: "cheap-ok", vendor: "test", score: 1000, publishDate: null },
@@ -213,12 +233,15 @@ describe("rankProviderModels", () => {
     ];
     const twinCache = emptyBenchmarkCache();
     twinCache.languagebench.models = {
-      "gemini-2.5-pro": { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-      "gemini-2.5-pro-preview-06-05": {
-        chrfByBcp47: { en: { sum: 0.9, n: 1 } },
+      "gemini-2.5-pro": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
         cost: null,
       },
-      opus: { chrfByBcp47: { en: { sum: 0.8, n: 1 } }, cost: null },
+      "gemini-2.5-pro-preview-06-05": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
+      opus: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.8, n: 1 } } }, cost: null },
     };
     twinCache.arena.models = [
       { model: "gemini-2.5-pro", vendor: "test", score: 1400, publishDate: null },
@@ -258,9 +281,18 @@ describe("rankProviderModels", () => {
     ];
     const twinCache = emptyBenchmarkCache();
     twinCache.languagebench.models = {
-      "blend-a": { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-      "blend-b": { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-      dearer: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
+      "blend-a": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
+      "blend-b": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
+      dearer: {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
     };
     twinCache.arena.models = [
       { model: "blend-a", vendor: "test", score: 1400, publishDate: null },
@@ -309,7 +341,10 @@ describe("rankProviderModels", () => {
       ["short", 0.8],
     ];
     twinCache.languagebench.models = Object.fromEntries(
-      scores.map(([id, chrf]) => [id, { chrfByBcp47: { en: { sum: chrf, n: 1 } }, cost: null }])
+      scores.map(([id, chrf]) => [
+        id,
+        { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: chrf, n: 1 } } }, cost: null },
+      ])
     );
     twinCache.arena.models = scores.map(([id, chrf]) => ({
       model: id,
@@ -338,8 +373,8 @@ describe("rankProviderModels", () => {
     const bare: ProviderModelEntry[] = [{ id: "a" }, { id: "b" }];
     const bareCache = emptyBenchmarkCache();
     bareCache.languagebench.models = {
-      a: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-      b: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
+      a: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } }, cost: null },
+      b: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } }, cost: null },
     };
     bareCache.arena.models = [
       { model: "a", vendor: "test", score: 1400, publishDate: null },
@@ -392,6 +427,36 @@ describe("rankProviderModels", () => {
     });
     expect(portuguese.find((row) => row.id === "alpha")?.chrf).toBeNull();
     expect(portuguese.find((row) => row.id === "beta")?.chrf).toBeCloseTo(0.4);
+
+    const directional = emptyBenchmarkCache();
+    directional.languagebench.models = {
+      alpha: {
+        chrfByBcp47: {
+          hi: { from: { sum: 0.2, n: 1 }, to: { sum: 0.8, n: 1 } },
+        },
+        cost: null,
+      },
+    };
+    directional.arena.models = [{ model: "alpha", vendor: "test", score: 1000, publishDate: null }];
+    const both = rankProviderModels({
+      provider: "openai",
+      catalog: [{ id: "alpha" }],
+      benchmarks: directional,
+      profile: "quality",
+      weights: DEFAULT_QUALITY_WEIGHTS,
+      locales: ["hi"],
+    });
+    const into = rankProviderModels({
+      provider: "openai",
+      catalog: [{ id: "alpha" }],
+      benchmarks: directional,
+      profile: "quality",
+      weights: DEFAULT_QUALITY_WEIGHTS,
+      locales: ["hi"],
+      chrfDirection: "into",
+    });
+    expect(both.find((row) => row.id === "alpha")?.chrf).toBeCloseTo(0.5);
+    expect(into.find((row) => row.id === "alpha")?.chrf).toBeCloseTo(0.8);
     const aliased = rankProviderModels({
       provider: "openai",
       catalog,
@@ -441,8 +506,14 @@ describe("rankProviderModels", () => {
     ];
     const variantCache = emptyBenchmarkCache();
     variantCache.languagebench.models = {
-      "google/gemini-3-flash-preview": { chrfByBcp47: { en: { sum: 0.91, n: 1 } }, cost: 2 },
-      "nvidia/nemotron-3-ultra-550b-a55b": { chrfByBcp47: { en: { sum: 0.88, n: 1 } }, cost: 1 },
+      "google/gemini-3-flash-preview": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.91, n: 1 } } },
+        cost: 2,
+      },
+      "nvidia/nemotron-3-ultra-550b-a55b": {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.88, n: 1 } } },
+        cost: 1,
+      },
     };
     variantCache.arena.models = [
       { model: "Gemini 3 Flash", vendor: "google", score: 1460, publishDate: null },
@@ -557,7 +628,7 @@ describe("ensureBenchmarkCache", () => {
     previous.sources.arena.fetchedAt = fetchedAt;
     previous.sources.modelsDev.fetchedAt = fetchedAt;
     previous.languagebench.models = {
-      keep: { chrfByBcp47: { en: { sum: 0.5, n: 1 } }, cost: null },
+      keep: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.5, n: 1 } } }, cost: null },
     };
     previous.arena.models = [{ model: "keep", vendor: "v", score: 10, publishDate: null }];
     previous.modelsDev.pricing = { keep: { input: 1, output: 2 } };
@@ -600,7 +671,7 @@ describe("ensureBenchmarkCache", () => {
     previous.sources.arena.fetchedAt = new Date().toISOString();
     previous.sources.modelsDev.fetchedAt = new Date().toISOString();
     previous.languagebench.models = {
-      keep: { chrfByBcp47: { en: { sum: 0.5, n: 1 } }, cost: null },
+      keep: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.5, n: 1 } } }, cost: null },
     };
     previous.arena.models = [{ model: "keep", vendor: "v", score: 10, publishDate: null }];
     previous.modelsDev.pricing = { keep: { input: 1, output: 2 } };
@@ -694,6 +765,37 @@ describe("runSuggestModels flags", () => {
     expect(result.exitCode).toBe(1);
   });
 
+  it("uses 3 as the default top for locales and 8 otherwise", () => {
+    expect(resolveSuggestTop(undefined, false)).toBe(8);
+    expect(resolveSuggestTop(undefined, true)).toBe(3);
+    expect(resolveSuggestTop(2, true)).toBe(2);
+    const parsed = parseSuggestLocales(" hi, zh-Hans ");
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.locales).toEqual(["hi", "zh-Hans"]);
+    }
+    expect(parseSuggestLocales("hi,HI").ok).toBe(false);
+    expect(parseSuggestLocales(" , ").ok).toBe(false);
+  });
+
+  it("rejects --locales together with --list and a repeated locale", async () => {
+    expect(
+      (
+        await runSuggestModels(config, process.cwd(), "unused.json", {
+          locales: ["de"],
+          list: true,
+        })
+      ).exitCode
+    ).toBe(1);
+    expect(
+      (
+        await runSuggestModels(config, process.cwd(), "unused.json", {
+          locales: ["de", "DE"],
+        })
+      ).exitCode
+    ).toBe(1);
+  });
+
   it("rejects a non-positive --top", async () => {
     const result = await runSuggestModels(config, process.cwd(), "unused.json", { top: 0 });
     expect(result.exitCode).toBe(1);
@@ -710,6 +812,131 @@ describe("runSuggestModels flags", () => {
       (await runSuggestModels(config, process.cwd(), "unused.json", { minDelta: Number.NaN }))
         .exitCode
     ).toBe(1);
+  });
+});
+
+describe("suggest-models --locales", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete process.env.OPENAI_API_KEY;
+  });
+
+  it("applies the top into-language models and skips a locale with no ChrF", async () => {
+    process.env.OPENAI_API_KEY = "test-key";
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "suggest-locales-"));
+    fs.mkdirSync(path.join(dir, ".translation-cache"), { recursive: true });
+    const cacheFile = emptyBenchmarkCache();
+    const now = new Date().toISOString();
+    cacheFile.sources.languagebench.fetchedAt = now;
+    cacheFile.sources.arena.fetchedAt = now;
+    cacheFile.sources.modelsDev.fetchedAt = now;
+    cacheFile.languagebench.models = {
+      alpha: {
+        chrfByBcp47: { hi: { from: { sum: 0.1, n: 1 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
+      beta: {
+        chrfByBcp47: { hi: { from: { sum: 0.8, n: 1 }, to: { sum: 0.4, n: 1 } } },
+        cost: null,
+      },
+      gamma: {
+        chrfByBcp47: { hi: { from: { sum: 0.2, n: 1 }, to: { sum: 0.7, n: 1 } } },
+        cost: null,
+      },
+      epsilon: {
+        chrfByBcp47: { hi: { from: { sum: 0.2, n: 1 }, to: { sum: 0.6, n: 1 } } },
+        cost: null,
+      },
+    };
+    cacheFile.arena.models = [
+      { model: "alpha", vendor: "test", score: 1000, publishDate: null },
+      { model: "beta", vendor: "test", score: 1000, publishDate: null },
+      { model: "gamma", vendor: "test", score: 1000, publishDate: null },
+      { model: "epsilon", vendor: "test", score: 1000, publishDate: null },
+    ];
+    fs.writeFileSync(
+      path.join(dir, ".translation-cache", "benchmark-scores.json"),
+      `${JSON.stringify(cacheFile)}\n`
+    );
+    const configPath = path.join(dir, "ai-i18n-tools.config.json");
+    const before = {
+      sourceLocale: "en",
+      targetLocales: ["hi"],
+      cacheDir: ".translation-cache",
+      provider: "openai",
+      providers: {
+        openai: {
+          translationModels: ["keep-global"],
+          uiModels: ["keep-ui"],
+          localeModels: [{ locale: "ja", models: ["keep-ja"] }],
+        },
+      },
+    };
+    fs.writeFileSync(configPath, `${JSON.stringify(before, null, 2)}\n`);
+    const config = parseI18nConfig(mergeWithDefaults(before));
+    const originalFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const url = String(input);
+        if (url.includes("api.openai.com")) {
+          return new Response(
+            JSON.stringify({
+              data: [
+                { id: "alpha", pricing: { prompt: "0.000003", completion: "0.000015" } },
+                { id: "beta", pricing: { prompt: "0.000001", completion: "0.000002" } },
+                { id: "gamma", pricing: { prompt: "0.000002", completion: "0.000004" } },
+                { id: "epsilon", pricing: { prompt: "0.000002", completion: "0.000004" } },
+              ],
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          );
+        }
+        return originalFetch(input, init);
+      }
+    );
+    const stdout: string[] = [];
+    vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+      stdout.push(String(chunk));
+      return true;
+    });
+    const lines: string[] = [];
+    vi.spyOn(console, "error").mockImplementation((msg?: unknown) => {
+      lines.push(String(msg ?? ""));
+    });
+
+    const result = await runSuggestModels(config, dir, configPath, {
+      locales: ["hi", "xx"],
+      apply: true,
+      json: true,
+    });
+    expect(result.exitCode).toBe(1);
+    const written = JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+      providers: {
+        openai: {
+          translationModels: string[];
+          uiModels: string[];
+          localeModels: { locale: string; models: string[] }[];
+        };
+      };
+    };
+    expect(written.providers.openai.translationModels).toEqual(["keep-global"]);
+    expect(written.providers.openai.uiModels).toEqual(["keep-ui"]);
+    expect(written.providers.openai.localeModels[0]).toEqual({
+      locale: "ja",
+      models: ["keep-ja"],
+    });
+    expect(written.providers.openai.localeModels[1]?.locale).toBe("hi");
+    expect(written.providers.openai.localeModels[1]?.models).toHaveLength(3);
+    expect(written.providers.openai.localeModels[1]?.models[0]).toBe("alpha");
+    expect(lines.join("\n")).toContain("hi (into hi)");
+    expect(lines.join("\n")).toContain("Skipped xx");
+    const json = JSON.parse(stdout.join("")) as {
+      localeModels: { locale: string; models: string[] }[];
+    };
+    expect(json.localeModels.map((row) => row.locale)).toEqual(["hi"]);
+    expect(json.localeModels[0]?.models).toHaveLength(3);
   });
 });
 

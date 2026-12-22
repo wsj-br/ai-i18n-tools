@@ -97,6 +97,11 @@ export function styleLabel(text: string, stream: CliColorStream = process.stdout
   return paint(stream, (value) => chalk.cyan(value), text);
 }
 
+/** Cyan activity mark for the live TTY spinner. Green stays reserved for completion. */
+export function styleSpinner(text: string, stream: CliColorStream = process.stdout): string {
+  return paint(stream, (value) => chalk.cyan(value), text);
+}
+
 /** Distinct value color beside {@link styleLabel}. 256-color 104 is the blue used for values. */
 export function styleValue(text: string, stream: CliColorStream = process.stdout): string {
   return paint(stream, (value) => chalk.ansi256(104)(value), text);
@@ -117,11 +122,11 @@ export function printHeading(text: string): void {
   console.log(styleHeading(stripDecorativeLogPrefix(text)));
 }
 
-/** Print a compact `Label: value` detail line. */
-export function printDetail(label: string, value: string): void {
+/** Print a compact `Label: value` detail line. `indent` is leading spaces, used for nested counts. */
+export function printDetail(label: string, value: string, indent = ""): void {
   const trimmed = label.trimEnd();
   const prefix = trimmed.endsWith(":") ? trimmed : `${trimmed}:`;
-  console.log(styleLabel(`${prefix} `) + styleValue(value));
+  console.log(`${indent}${styleLabel(`${prefix} `)}${styleValue(value)}`);
 }
 
 /** Print optional metadata in muted text. */

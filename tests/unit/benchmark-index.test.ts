@@ -70,7 +70,10 @@ describe("benchmarkIndexesForCatalog", () => {
     cache.sources.languagebench.error = "lb down";
     cache.sources.arena.error = "arena down";
     cache.languagebench.models = {
-      alpha: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
+      alpha: {
+        chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } },
+        cost: null,
+      },
     };
     cache.arena.models = [{ model: "alpha", vendor: "test", score: 1000, publishDate: null }];
     cache.modelsDev.pricing = { keep: { input: 1, output: 2 } };

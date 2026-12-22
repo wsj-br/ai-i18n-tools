@@ -29,6 +29,7 @@ import {
   translationScriptIssue,
 } from "../core/config.js";
 import { createFilteredLlmClient } from "./llm-client-factory.js";
+import { prepareTranslationModelsForRun } from "./openrouter-catalog-model-filter.js";
 import { buildPluralPassBPrompt, buildPluralStep0Prompt } from "../core/prompt-builder.js";
 import {
   compactIdenticalPluralForms,
@@ -647,6 +648,7 @@ async function runTranslateUIBody(
     );
   }
 
+  await prepareTranslationModelsForRun(config, opts.cwd);
   const allLocalesForModels = dedupeOrderedModelIds(
     [srcNorm],
     targets.map((loc) => normalizeLocale(loc))

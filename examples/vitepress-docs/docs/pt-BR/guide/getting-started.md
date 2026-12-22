@@ -48,4 +48,4 @@ docs/
     └── guide/getting-started.md
 ```
 
-O preset `vitepress` mantém a capitalização da pasta BCP-47 (`pt-BR`, não `pt-br`).
+A predefinição `vitepress` mantém o uso de maiúsculas e minúsculas de pastas BCP-47 (`pt-BR`, não `pt-br`).

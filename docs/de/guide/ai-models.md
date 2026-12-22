@@ -11,14 +11,22 @@ Wählen Sie die Liste für dieses Projekt mit `suggest-models` aus oder mit ders
 <a id="from-the-command-line"></a>
 ### Über die Befehlszeile
 
-`suggest-models` bewertet die Chat-Modelle, die der aktive Anbieter derzeit bereitstellt, und gibt eine kurze Tabelle aus. Die Qualität ist der Standardwert: Der Index basiert auf languagebench ChrF und dem Arena Score. Der Preis ist eine separate Spalte und eine Sortierreihenfolge, kein Teil des Index. Für OpenRouter wird eine Zeile, die von keinem Anbieter bedient wird, vor der Ranglistenerstellung ausgeschlossen, sodass sie nicht mit `--apply` gedruckt oder geschrieben werden kann. Der Tab „Modelle“ verwendet dieselbe Liste.
+`suggest-models` bewertet die Chat-Modelle, die der aktuelle Anbieter derzeit bereitstellt, und gibt eine kurze Tabelle aus. Der Tab **Models** verwendet dieselbe Liste. Bei OpenRouter wird eine Zeile, die von keinem Anbieter bedient wird oder deren Anbieterprüfung fehlschlägt, vor der Bewertung ausgeschlossen, sodass sie nicht mit `--apply` ausgegeben oder geschrieben werden kann.
 
 ```bash
 ai-i18n-tools suggest-models
 ai-i18n-tools suggest-models --top 10 --max-price 6
 ```
 
-Die Spalten sind Rang, Modell-ID, Index, gemessenes ChrF, gemessener Arena Score, Eingabepreis, Ausgabepreis, Mischpreis in USD pro 1 Mio. Tokens und Frontier-Stufe. Eine fehlende Messung ist `—`. Der Index ist der Qualitätsscore mal 100. Ein höherer Index bedeutet eine bessere Übereinstimmung für die Sprachen dieses Projekts. Eine ID, die ChrF, Arena Score und Token-Preise einer anderen Zeile wiederholt, wird in dieser Tabelle weggelassen. `--list` gibt sie trotzdem aus.
+`--quality` und `--price` bestimmen die Reihenfolge dieser Tabelle. `--quality` ist der Standardwert. Die Übergabe beider Flags führt zu einem Fehler.
+
+Beide Sortierungen halten ein Qualitätsminimum ein. Ein Modell ohne ChrF-Messung sowie jedes Modell, das zu weit unter dem besten gemessenen ChrF-Wert liegt, wird nach den Modellen sortiert, die das Minimum erfüllen. `--quality` verwendet ein strengeres Minimum als `--price`. Die Prozentsätze und die Indexformel finden Sie unter [How the ranking chooses](#how-the-ranking-chooses).
+
+`--quality` sortiert nach dem Index, beginnend mit dem höchsten Wert, und löst Gleichstände mit dem günstigeren Mischpreis auf. Der Index entspricht dem languagebench-ChrF und dem Arena Score, multipliziert mit 100. Ein höherer Index bedeutet eine stärkere Übereinstimmung mit den Sprachen dieses Projekts. In dieser Reihenfolge ist die Spalte [frontier](#reading-the-frontier-column) eine Bezeichnung.
+
+`--price` sortiert nach der [frontier](#reading-the-frontier-column)-Stufe: Stufe 1 von am günstigsten bis am teuersten, dann Stufe 2 auf die gleiche Weise und so weiter. Jeder Schritt in Stufe 1 kostet mehr und hat einen höheren Index.
+
+Die Spalten sind Rang, Modell-ID, Index, gemessener ChrF, gemessener Arena Score, Eingabepreis, Ausgabepreis, Mischpreis in USD pro 1 Mio. Token und Frontier-Stufe. Eine fehlende Messung ist `—`. Eine ID, die den ChrF-Wert, den Arena Score, den Eingabepreis und den Ausgabepreis einer anderen Zeile wiederholt, wird aus dieser Tabelle ausgeschlossen. `--list` gibt sie dennoch aus.
 
 Tragen Sie diese Liste in die Konfiguration ein, wenn die Tabelle korrekt aussieht:
 
@@ -27,9 +35,15 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply` ersetzt `providers.<active>.translationModels`. Es kopiert zuerst die aktuelle Konfiguration in ein gleichrangiges `ai-i18n-tools.config.{timestamp}.backup.json`. `uiModels` und `localeModels` bleiben unverändert. `--top` (Standardwert 8) gibt an, wie viele IDs die Tabelle und `--apply` enthalten. Die erste ID ist diejenige, die die Übersetzung zuerst versucht. Fügen Sie für diese Liste `--max-price`, `--max-output` und `--min-delta` hinzu. Die Preisobergrenzen verhindern, dass ein Fallback mehr als das Budget kostet, und die Indexlücke verwirft ein Modell, das nur einen kleinen Schritt von dem darüber beibehaltenen Modell entfernt ist.
+`--apply` ersetzt `providers.<active>.translationModels`. Es kopiert zuerst die aktuelle Konfiguration in eine gleichnamige `ai-i18n-tools.config.{timestamp}.backup.json`. `uiModels` und `localeModels` bleiben unverändert.
 
-`--price` listet zuerst die günstigsten Modelle an der Qualitäts-Preis-Frontier auf und behält dennoch eine Qualitätsuntergrenze bei, sodass ein günstiges Modell ohne Messung unter Modellen bleibt, die Scores haben. `--quality` ist die Standardeinstellung. Das Übergeben beider Flags ist ein Fehler.
+`--top` (Standardwert 8) gibt an, wie viele IDs die Tabelle und `--apply` enthalten. Die erste ID ist diejenige, die die Übersetzung zuerst versucht.
+
+`--max-price`, `--max-output` und `--min-delta` schränken diese Liste vor `--top` ein. Die Preisobergrenzen halten einen Fallback innerhalb des Budgets. `--min-delta` verwirft ein Modell, dessen Index nur einen kleinen Schritt von dem darüber liegenden Modell entfernt ist.
+
+`--locales hi,zh-Hans` bewertet jede Ziellokalisierung einzeln. Mit `--apply` schreibt es diese IDs in `localeModels`. Der Standardwert für `--top` in diesem Modus ist 3.
+
+Der ChrF für eine Lokalisierung ist der „Into-the-Language“-Score von languagebench (`translation_to`) für die Sprachcodes dieser Lokalisierung. Er mittelt die Übersetzung in diese Sprache aus den Partnersprachen von languagebench, die mehr als die Quell-Lokalisierung dieses Projekts umfassen. Der projektweite Index, der verwendet wird, wenn `--locales` weggelassen wird, mittelt die Übersetzung in die und aus den Sprachen des Projekts. Eine Lokalisierung ohne „Into-Language“-ChrF wird bei `--apply` übersprungen.
 
 <a id="from-the-dashboard"></a>
 ### Über das Dashboard
@@ -40,50 +54,54 @@ Der Tab **Modelle** zeigt dieselbe Rangliste mit einem Kontrollkästchen in jede
 ai-i18n-tools dashboard
 ```
 
-Öffnen Sie **Modelle**. Wählen Sie **Qualität** oder **Preis**. Aktivieren Sie die gewünschten Zeilen. Die aktivierten Zeilen bestimmen von oben nach unten die Reihenfolge, die bei der Übersetzung versucht wird. **Konfiguration aktualisieren** fordert eine Bestätigung an, schreibt dieselbe Art von Backup und speichert diese Reihenfolge in `translationModels`. **JSON kopieren** legt das `{ "translationModels": [...] }`-Fragment in die Zwischenablage, wenn Sie es lieber selbst einfügen möchten.
+Öffnen Sie **Models**. **Project** ist die `translationModels`-Liste. **+** fügt einen Lokalisierungs-Tab hinzu, der Modelle für diese Lokalisierung bewertet und `localeModels` schreiben kann.
 
-**Max blended price**, **Max output price** und **Min index delta** entsprechen `suggest-models --max-price`, `--max-output` und `--min-delta`. Steuerelemente und Spalten: [Registerkarte „Modelle“](/de/guide/translation-dashboard/models).
+Wählen Sie **Quality** oder **Price**. **Quality** ist `--quality`. **Price** ist `--price`. Markieren Sie die gewünschten Zeilen. Die markierten Zeilen werden von oben nach unten in der Reihenfolge versucht, die die Übersetzung verwendet.
+
+**Update config** fragt nach einer Bestätigung, schreibt die gleiche Art von Backup und speichert diese Reihenfolge. **Copy JSON** legt das passende JSON-Fragment in die Zwischenablage, falls Sie es lieber selbst einfügen möchten. **Remove locale** löscht diesen `localeModels`-Eintrag.
+
+**Max blended price**, **Max output price** und **Min index delta** entsprechen `--max-price`, `--max-output` und `--min-delta`. Steuerelemente und Spalten: [Models tab](/de/guide/translation-dashboard/models).
 
 <a id="how-the-ranking-chooses"></a>
 ### Wie die Rangfolge bestimmt wird
 
 Die Liste ist ein Benchmark-Ranking des Live-Chat-Katalogs des Anbieters. Der erste Durchlauf lädt drei öffentliche Datensätze herunter und kann eine Weile dauern. Spätere Durchläufe verwenden den 7-Tage-Cache wieder.
 
-| Signal            | Beitrag                                                     | Quelle                                                                                            |
-| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ChrF              | Übersetzungsqualität für die Sprachen Ihres Projekts        | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
+| Signal            | Was es beiträgt                                          | Quelle                                                                                            |
+| ----------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| ChrF              | Übersetzungsqualität für die Sprachen Ihres Projekts             | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
 | Arena Score | Gesamtpräferenz aus Kopf-an-Kopf-Vergleichen | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | USD pro 1 Mio. Tokens | Eingabe-, Ausgabe- und kombinierter Preis `(3 × input + output) / 4` | Der Katalog des Anbieters, wenn er Tarife veröffentlicht, andernfalls [models.dev](https://models.dev/) (MIT) |
 
-Aus diesen Signalen leitet das Ranking zwei Werte für jedes Kandidatenmodell ab: den Qualitätsindex (der ChrF und Arena Score kombiniert) und die [Pareto-Front-Stufe](https://en.wikipedia.org/wiki/Pareto_frontier) (die die Qualität im Verhältnis zum gemischten Token-Preis bewertet).
+Aus diesen Signalen leitet die Bewertung zwei Werte für jedes Kandidatenmodell ab: den Index (ChrF und Arena Score) und die [Pareto frontier](https://en.wikipedia.org/wiki/Pareto_frontier)-Stufe (Index im Verhältnis zum Mischpreis).
 
-ChrF verwendet die Übersetzungs-Scores von languagebench für Ihre `sourceLocale` und `targetLocales`. Locales werden einem languagebench-Sprachcode zugeordnet: dem primären Subtag, mit Aliasen wie `pt-BR` für `pt` und `zh-Hant` für `zh`. Ein Modell, das diese Sprachen gut übersetzt, rangiert höher als eines, das nur allgemein gut abschneidet. Embedding-, Bild-, Sprach- und andere Nicht-Chat-Modelle werden übersprungen, ebenso wie IDs, deren Ablaufdatum überschritten ist.
+ChrF verwendet die Übersetzungswerte von languagebench für Ihre `sourceLocale` und `targetLocales`. Locales werden einem languagebench-Sprachcode zugeordnet: dem primären Subtag, mit Aliasen wie `pt-BR` für `pt` sowie `zh-Hant` für `zh` und `yue`. Der Projektindex mittelt die Übersetzung in diese Sprachen hinein und aus ihnen heraus. Ein `--locales`-Ranking verwendet nur die Übersetzung in die ausgewählte Locale. Ein Modell, das diese Sprachen gut übersetzt, rangiert höher als eines, das nur allgemein gut abschneidet.
 
-Der Index ist ChrF und Arena Score. Der Preis ist nicht Teil davon. Der Score gewichtet ChrF (Standard 55 %) und Arena Score (Standard 45 %), jeweils normalisiert auf den höchsten Score im Chat-Katalog des Anbieters, gerundet auf eine Dezimalstelle auf einer Skala von 0–100. Platzhalterwerte (`0.35` für ChrF, `0.45` für Arena) gelten nur, wenn eine Messung fehlt; die Tabelle gibt `—` aus.
+Embeddings, Bild-, Sprach- und andere Nicht-Chat-Modelle werden übersprungen, ebenso wie IDs, deren Ablaufdatum überschritten ist.
+
+Der Index gewichtet ChrF (Standard 55 %) und Arena Score (Standard 45 %). Jeder Wert wird anhand des höchsten Werts im Chat-Katalog des Anbieters normalisiert, dann kombiniert und auf einer Skala von 0–100 auf eine Dezimalstelle gerundet. Ersatzwerte (`0.35` für ChrF, `0.45` für Arena) füllen eine fehlende Messung innerhalb dieser Summe. Die Tabelle zeigt weiterhin `—` an.
 
 OpenRouter-IDs, die `:batch`, `:free` oder `:tee` hinzufügen, verwenden dieselben ChrF- und Arena-Scores wie die Basis-ID. Die Variante behält ihren eigenen Preis bei. Ab GPT-5.6 ist eine OpenAI-`-pro`-ID dasselbe Modell im Pro-Reasoning-Modus; daher verwendet sie die Scores der Basis-ID, wenn die Benchmarks den `-pro`-Slug nicht separat bewertet haben.
 
-Die Qualitätsuntergrenze ist ein minimaler ChrF-Schwellenwert (standardmäßig 70 % des besten ChrF des Kandidatenpools für Qualität und 60 % für den Preis). Modelle unterhalb dieser Untergrenze, einschließlich aller Modelle ohne ChrF-Messung, werden nach Modellen sortiert, die diese Untergrenze überschreiten, und zeigen `—` in der Spalte 'Frontier'. Qualität, das Standardprofil, sortiert nach dem Index und löst gleiche Indizes mit dem günstigeren Blended Price auf. Preis ordnet Modelle nach Frontier-Stufe (Stufe 1 am günstigsten zuerst, dann Stufe 2 usw.). Optionale benutzerdefinierte Gewichtungen und Untergrenzen finden Sie unter [`modelSuggestion`](/de/reference/configuration#modelsuggestion-optional).
+Die Qualitätsuntergrenze ist ein minimaler ChrF-Wert: 70 % des besten ChrF des Kandidatenpools für `--quality` und 60 % für `--price`. Modelle unterhalb dieser Grenze, einschließlich aller Modelle ohne ChrF-Messung, werden nach den Modellen sortiert, die diese Grenze erreichen, und zeigen `—` in der Frontier-Spalte an. Optionale benutzerdefinierte Gewichtungen und Untergrenzen finden Sie unter [`modelSuggestion`](/de/reference/configuration#modelsuggestion-optional).
 
-Zwei IDs, die ChrF, Arena Score, Eingabepreis und Ausgabepreis teilen, sind Aliase. Vorschläge behalten die kürzere ID und eine ID ohne Datum gegenüber einer mit Datum, wie z. B. `preview-06-05` oder `20241022`. Die anderen IDs bleiben in der vollständigen Rangliste, sodass `--list` weiterhin einen konfigurierten Alias anzeigen kann, und sie werden aus der Tabelle, `--json` und `--apply` weggelassen.
+Zwei IDs, die sich ChrF, Arena Score, Eingabepreis und Ausgabepreis teilen, sind Aliase. Vorschläge behalten die kürzere ID bei, und eine ID ohne Datum wird einer ID mit Datum vorgezogen, wie etwa `preview-06-05` oder `20241022`. Die anderen IDs verbleiben im vollständigen Ranking, sodass `--list` weiterhin einen konfigurierten Alias anzeigen kann. Sie werden aus der Tabelle, `--json` und `--apply` ausgeschlossen.
 
 <a id="reading-the-frontier-column"></a>
 #### Lesen der Frontier-Spalte
 
-Die Spalte 'Frontier' ist eine Stufe, kein Score. Ein Modell wird dominiert, wenn ein anderes Modell nicht mehr kostet (Blended Price) und mindestens den gleichen Index hat und entweder streng günstiger oder streng höher im Index ist. Eine `2` ist nicht doppelt so schlecht wie eine `1`, und Stufennummern vergleichen nicht die Qualität zwischen Zeilen: Das tut nur der Index. Zwei Zeilen können `3` und `4` anzeigen und trotzdem innerhalb eines Punktes des Stufe-1-Modells liegen, das beide schlägt.
+Die Frontier-Spalte ist eine Stufe. Ein Modell gilt als dominiert, wenn ein anderes Modell nicht mehr kostet (Mischpreis) und mindestens den gleichen Index aufweist sowie strikt günstiger oder strikt höher im Index ist. Die Stufe entspricht der Länge dieser Kette. Zwei Zeilen können `3` und `4` anzeigen und dennoch innerhalb eines Punktes des Stufe-1-Modells liegen, das beide übertrifft. Auf `--quality` ist die Spalte eine Bezeichnung. Auf `--price` ist sie die Sortierreihenfolge.
 
-- `1` bedeutet, dass kein anderes Modell sowohl günstiger als auch höher im Index ist. Auf `--price` läuft Stufe 1 vom günstigsten zum teuersten, und jeder Schritt kostet mehr und hat einen höheren Index. `--min-delta` verbirgt einen Schritt, der nur einen geringen Gewinn bringt.
-- `2` bedeutet, dass das Modell dominiert wird, aber nur von Stufe-1-Modellen. Die Zeile unter der Tabelle nennt das Stufe-1-Modell, das jede dominierte Zeile schlägt. Bewegen Sie den Mauszeiger über den Wert im Dashboard, um dasselbe Modell anzuzeigen.
-- `3` und höhere folgen der gleichen Regel einen Schritt weiter unten. Je höher die Zahl, desto länger die Kette, nicht desto weiter ist der Index vom besten Modell entfernt.
-- `—` bedeutet, dass das Modell keinen Preis hat, es unter der Qualitätsuntergrenze liegt oder es ein Alias einer anderen Zeile ist. Es wird nicht verglichen.
+- `1` bedeutet, dass kein anderes Modell sowohl günstiger als auch höher im Index ist. Auf `--price` verläuft Stufe 1 von am günstigsten bis am teuersten, wobei jeder Schritt mehr kostet und einen höheren Index aufweist. `--min-delta` verbirgt einen Schritt, der nur einen geringen Gewinn bringt.
+- `2` bedeutet, dass das Modell dominiert wird, jedoch nur von Stufe-1-Modellen. Die Zeile unter der Tabelle nennt das Stufe-1-Modell, das die jeweilige dominierte Zeile übertrifft. Bewegen Sie den Mauszeiger über den Wert im Dashboard, um dasselbe Modell zu sehen.
+- `3` und höher folgen derselben Regel einen Schritt weiter unten.
+- `—` bedeutet, dass das Modell keinen Preis hat, unter der Qualitätsuntergrenze liegt oder ein Alias einer anderen Zeile ist. Diese Zeile wird vom Stufenvergleich ausgeschlossen.
 
 Stufe 1 ist eine Effizienzprüfung: Nichts anderes ist sowohl streng günstiger als auch höher bewertet. Eine höhere Stufe kann immer noch auf der Liste stehen. Anbieterdiversität, Ratenbegrenzungen, Latenz und Kontextfenster liegen außerhalb des Index, und ein Fallback von einem anderen Anbieter hilft immer noch, wenn ein Stufe-1-Modell ratenbegrenzt ist oder einen Batch ablehnt. Eine andere ID für dasselbe Modell hilft dabei nicht.
 
 Ein exakter Gleichstand, der kein Alias ist (der gleiche Blended Price und der gleiche Index, mit unterschiedlichen Token-Preisen oder unterschiedlichen Scores), teilt sich die Stufe. Der Index wird wie in der Tabelle gezeigt verglichen, auf eine Dezimalstelle gerundet.
 
 Die Stufen werden über den gesamten Katalog berechnet, daher blenden `--max-price`, `--max-output`, `--min-delta` und `--top` Zeilen aus, ohne sie neu zu nummerieren. Ein Modell, das in der vollständigen Liste Stufe 1 ist, bleibt nach einer Preisobergrenze Stufe 1. `--max-price` verwirft Modelle, die über einem gemischten Budget liegen, und `--max-output` verwirft Modelle, die über einem Ausgabe-Budget liegen. Keines davon entfernt jede dominierte Zeile unter der Obergrenze. Die Frontier-Spalte und die Linie unter der Tabelle zeigen diese an.
-
-`--price` listet Stufe 1 vom günstigsten zum teuersten auf, dann Stufe 2 auf die gleiche Weise usw. Qualität, der Standard, sortiert nach dem Index und behandelt die Spalte 'Frontier' als Bezeichnung.
 
 `suggest-models --refresh` lädt die Datensätze erneut herunter. Laden Sie danach den Tab **Modelle** neu.
 
@@ -138,7 +156,7 @@ Beispiel (OpenRouter). Die IDs zeigen die Struktur der drei Listen. Nehmen Sie `
 }
 ```
 
-Voreingestellte Listen aus `init` und die Feldreferenz: [Konfiguration —](/de/reference/configuration#provider-and-providers) `provider` [und](/de/reference/configuration#provider-and-providers) `providers`.
+Voreingestellte Listen von `init` sowie die Felder `provider` und `providers`: [Configuration](/de/reference/configuration#provider-and-providers).
 
 <a id="check-list-and-benchmark"></a>
 ## Prüfen, auflisten und benchen
@@ -155,14 +173,18 @@ ai-i18n-tools check-models
 ai-i18n-tools check-models --refresh
 ```
 
-Es ruft den `GET /models`-Endpunkt des Anbieters auf, überprüft jede ID in `translationModels`, `uiModels` und `localeModels`, meldet IDs, die fehlen oder `expiration_date` überschritten haben, und beendet den Vorgang mit einem Status ungleich Null, wenn eine konfigurierte ID ungültig ist. Wenn der Anbieter Preise veröffentlicht (was OpenRouter und Cheaper Inference tun), wird auch der USD-Preis pro 1 Mio. Token angezeigt. Jede gültige Zeile enthält `index`, denselben Qualitätsindex wie `suggest-models`. Eine Zeile, die nicht bewertet wurde oder weder ChrF noch Arena aufweist, zeigt `—` an.
+Es ruft den `GET /models`-Endpunkt des Anbieters auf, prüft jede ID in `translationModels`, `uiModels` und `localeModels`, meldet IDs, die fehlen oder deren `expiration_date` überschritten ist, und beendet den Vorgang mit einem Fehlercode ungleich Null, wenn eine konfigurierte ID ungültig ist. Wenn der Anbieter Preise veröffentlicht (wie OpenRouter und Cheaper Inference), zeigt es auch USD pro 1 Mio. Token an. Jede gültige Zeile enthält `index`, den gleichen Index wie `suggest-models`. Eine Zeile, die nicht gerankt ist oder weder ChrF noch Arena aufweist, zeigt `—` an.
 
-OpenRouter kann eine Zeile beibehalten, nachdem jeder Anbieter die Bereitstellung eingestellt hat. `expiration_date` bleibt leer, und der Chat schlägt dann mit „no provider serves this model anymore“ fehl. Die Anbieterliste ist `GET /models/<id>/endpoints`, nicht die Zeile auf `GET /models`. `check-models`, `doctor`, `list-models`, `suggest-models` und der Filter, der vor der Übersetzung ausgeführt wird, verwenden alle diese Anbieterliste. `check-models` und `doctor` lehnen eine konfigurierte ID ab, deren Liste leer ist. `list-models` und `suggest-models` lassen sie bei den verfügbaren Modellen weg. Rolling Aliases (`~…`), `openrouter/…`-Router und Zeilen mit dem Preis `-1` bleiben erhalten, da dieses Endpunkt-Dokument kein Anbieterverzeichnis ist und der Chat die ID weiterhin akzeptiert. Eine erfolgreiche Anbieterprüfung wird ab `<cacheDir>/openrouter-serving-providers.json` für sechs Stunden wiederverwendet. `--refresh` auf `list-models`, `check-models` und `suggest-models` prüft erneut.
+OpenRouter kann eine Zeile beibehalten, nachdem jeder Anbieter die Bereitstellung eingestellt hat. `expiration_date` bleibt leer, und der Chat schlägt dann mit "no provider serves this model anymore" fehl. Die Anbieterliste ist `GET /models/<id>/endpoints`, nicht die Zeile auf `GET /models`. `check-models`, `doctor`, `list-models`, `suggest-models` und der Filter, der vor der Übersetzung ausgeführt wird, verwenden alle diese Anbieterliste.
+
+`check-models` und `doctor` lehnen eine konfigurierte ID ab, deren Liste leer ist. `list-models` und `suggest-models` lassen sie bei den verfügbaren Modellen weg. Rollierende Aliase (`~…`), `openrouter/…`-Router und Zeilen mit dem Preis `-1` bleiben erhalten, da das Dokument dieses Endpunkts kein Anbieterverzeichnis ist und der Chat die ID weiterhin akzeptiert.
+
+Eine erfolgreiche Anbieterprüfung wird ab `<cacheDir>/openrouter-serving-providers.json` für sechs Stunden wiederverwendet. `--refresh` auf `list-models`, `check-models` und `suggest-models` prüft erneut.
 
 <a id="list-models"></a>
 ### `list-models`
 
-Gibt den vom Anbieter beworbenen Katalog aus, sortiert nach ID. Verwenden Sie diesen, um eine ID nachzuschlagen, die im Ranking ausgelassen wurde. Jede Zeile enthält denselben Qualitäts-`index` wie `suggest-models`. Bei OpenRouter wird eine ID, die zwar noch gelistet ist, aber eine leere Anbieterliste aufweist, ausgelassen. Abgelaufene Zeilen bleiben erhalten und sind als `[expired]` markiert, mit `—` für den Index. Eine Zeile ohne ChrF oder Arena zeigt ebenfalls `—` an.
+Gibt den vom Anbieter beworbenen Katalog aus, sortiert nach id. Verwenden Sie dies, um eine id nachzuschlagen, die im Ranking ausgelassen wurde. Jede Zeile enthält denselben Index wie `suggest-models`. Bei OpenRouter wird eine id, die zwar noch gelistet ist, aber eine leere Anbieterliste aufweist, weggelassen. Abgelaufene Zeilen bleiben erhalten und sind mit `[expired]` gekennzeichnet, wobei `—` für den Index verwendet wird. Eine Zeile, die weder ChrF noch Arena enthält, zeigt ebenfalls `—` an.
 
 ```bash
 ai-i18n-tools list-models
@@ -189,9 +211,9 @@ Details zum Befehl: [CLI – Modelle und Sprachen](/de/reference/cli-commands/mo
 <a id="further-reference"></a>
 ## Weitere Referenzen
 
-- [LLM-Anbieter](/de/guide/providers-and-models) — Voreinstellungen, API-Schlüssel und Wechseln der Anbieter mit `-P`.
-- [Registerkarte „Modelle“](/de/guide/translation-dashboard/models) — die gleiche Rangliste im Dashboard.
-- [Konfiguration —](/de/reference/configuration#provider-and-providers) `provider` [und](/de/reference/configuration#provider-and-providers) `providers` — `translationModels`, `uiModels`, `localeModels`, Timeouts und Kostenraten.
+- [LLM-Anbieter](/de/guide/providers-and-models) — Voreinstellungen, API-Schlüssel und Anbieterwechsel mit `-P`.
+- [Modelle-Tab](/de/guide/translation-dashboard/models) — dasselbe Ranking im Dashboard.
+- [Konfiguration](/de/reference/configuration#provider-and-providers) — `provider`, `providers`, `translationModels`, `uiModels`, `localeModels`, Timeouts und Kostensätze.
 - [suggest-models](/de/reference/cli-commands/models#suggest-models) — Flags, Filter und die Bewertungsformel.
 
 ::: info Externe Benchmark-Quellen

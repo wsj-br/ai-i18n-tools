@@ -32,15 +32,17 @@ Lista todos os modelos que o provedor ativo anuncia por meio de sua lista `GET /
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**Sinopse:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**Sinopse:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 Classifique os modelos de chat do provedor ativo e imprima os principais (padrão 8). As colunas da tabela, em ordem, são classificação, ID do modelo, índice (pontuação de qualidade vezes 100, uma casa decimal), ChrF languagebench medido, Arena Score medido, preço de entrada, preço de saída, preço combinado em USD por 1M de tokens e nível de fronteira. Uma medição ausente é `—`. O comando precisa da chave de API desse provedor (nenhuma para provedores sem chave, como Ollama). O provedor ativo segue a configuração `provider`; substitua-a com `-P` / `--provider`.
 
-Os candidatos vêm da lista `GET /models` do provedor. Quando `providers.cheaperinference.zeroDataRetention` é verdadeiro, essa solicitação é `GET /v1/models?zdr=true`. Linhas expiradas e linhas que não são de chat (embeddings, fala, imagem, vídeo, moderação, rerankers) são deixadas de fora. Para o OpenRouter, uma linha cuja lista de provedores está vazia é deixada de fora antes da classificação, portanto, não pode ser impressa ou escrita por `--apply`. Uma solicitação de endpoints que falha mantém esse id na classificação e informa que a verificação não foi concluída. Consulte [check-models](#check-models) para os roteadores que esta verificação ignora. Se a solicitação do catálogo falhar, o comando encerra com 1.
+Os candidatos vêm da lista `GET /models` do provedor. Quando `providers.cheaperinference.zeroDataRetention` é verdadeiro, essa solicitação é `GET /v1/models?zdr=true`. Linhas expiradas e linhas que não são de chat (embeddings, fala, imagem, vídeo, moderação, rerankers) são excluídas. Para o OpenRouter, uma linha cuja lista de provedores está vazia, ou cuja verificação de provedor falha, é excluída antes da classificação, portanto, não pode ser impressa ou escrita por `--apply`. Essa omissão é silenciosa. Consulte [check-models](#check-models) para os roteadores que esta verificação ignora. Se a solicitação de catálogo falhar, o comando é encerrado com código 1.
 
 O índice é apenas de qualidade: ChrF do languagebench e Arena Score. O preço não faz parte do índice. Os ids `:batch`, `:free` e `:tee` do OpenRouter usam as pontuações do modelo base, assim como os ids `-pro` do GPT-5.6 e GPT-6. `--quality` é o padrão. Ele classifica pelo índice e, em seguida, pelo preço misto mais barato quando dois modelos apresentam o mesmo índice. `--price` lista a fronteira de Pareto de qualidade-preço, do mais barato para o mais caro. Um modelo é dominado quando outro modelo não custa mais e tem pelo menos o mesmo índice, e é estritamente mais barato ou estritamente superior no índice. Um empate exato no preço misto e no índice compartilha o nível. Modelos não dominados são de nível 1, depois nível 2, e assim por diante. O nível é essa profundidade, não a distância do melhor índice. Modelos sem preço, seguidos por modelos abaixo do piso de qualidade, seguem a fronteira. Passar ambos os sinalizadores é um erro. Não passar nenhum significa qualidade. Pesos opcionais de `modelSuggestion` na configuração substituem a combinação ChrF/Arena e o piso de qualidade de qualquer perfil. Consulte [Configuration](/pt-BR/reference/configuration#modelsuggestion-optional). A mesma classificação é usada pela [guia Modelos do painel](/pt-BR/guide/translation-dashboard/models).
 
 ChrF é a média das linhas `translation_from` e `translation_to` do languagebench cuja métrica é `chrf`, limitada a `sourceLocale` e `targetLocales` deste projeto. Locales mapeiam para um código de idioma do languagebench (a subtag primária, com alguns aliases como `pt-BR` para `pt` e `zh-Hant` para `zh` e `yue`). Um conjunto vazio usa `en`. Arena é o Arena Score geral do LMArena, não Elo.
+
+`--locales` aceita uma lista de localidades de destino separadas por vírgula, por exemplo, `hi,zh-Hans`. Cada localidade obtém sua própria tabela. O ChrF para essa tabela é apenas `translation_to` do languagebench: tradução para os códigos de idioma da localidade, a partir da combinação de idiomas parceiros do languagebench. Não é uma pontuação da localidade de origem deste projeto para esse destino. `zh-Hans` usa `zh`. `zh-Hant` usa `zh` e `yue`. O Arena permanece como a Pontuação Geral do Arena. O índice de todo o projeto, usado quando `--locales` é omitido, ainda calcula a média de ambas as direções. Um `--top` omitido é 3 neste modo e 8 caso contrário. Um `--top` explícito se aplica a cada localidade. Os filtros de preço e delta se aplicam a cada lista. O cabeçalho nomeia a localidade e os códigos, por exemplo, `zh-Hant (into zh, yue)`. `--locales` não pode ser combinado com `--list`. Uma localidade repetida é um erro. Uma localidade sem ChrF de idioma de destino ainda é impressa, com um aviso de que o índice é apenas do Arena.
 
 O preço combinado é `(3 × input + output) / 4` USD por 1M de tokens. Sua origem é resolvida nesta ordem: uma taxa de catálogo não zero, depois as taxas de entrada e saída de models.dev, depois o valor de custo único do languagebench. Um preço de catálogo de `0` é sem preço, não gratuito. Um preço desconhecido não altera o índice. Em `--quality`, ele classifica por último entre índices iguais. Em `--price`, um modelo sem preço que atinge o piso vem depois de cada nível de fronteira.
 
@@ -60,7 +62,17 @@ As linhas de alias são removidas primeiro, exceto com `--list`. `--max-price` e
 }
 ```
 
-`--apply` copia a configuração atual para um `ai-i18n-tools.config.{timestamp}.backup.json` irmão (ou `{name}.{timestamp}.backup.json` quando `-c` nomeia outro arquivo), então substitui `providers.<active>.translationModels` por esses IDs. Uma colisão de nome adiciona `-2`, `-3` e assim por diante antes de `.backup.json`. Se a cópia falhar, o arquivo de configuração permanece inalterado. `uiModels` e `localeModels` permanecem inalterados. As pontuações não são gravadas no arquivo de configuração. O botão **Atualizar configuração** do painel grava o mesmo backup.
+Com `--locales`, `--json` escreve este fragmento em vez disso. Uma localidade sem ChrF de idioma de destino é excluída:
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply` copia a configuração atual para um `ai-i18n-tools.config.{timestamp}.backup.json` irmão (ou `{name}.{timestamp}.backup.json` quando `-c` nomeia outro arquivo), então substitui `providers.<active>.translationModels` por esses IDs. Uma colisão de nomes adiciona `-2`, `-3` e assim por diante antes de `.backup.json`. Se a cópia falhar, o arquivo de configuração permanece inalterado. `uiModels` e `localeModels` permanecem inalterados. As pontuações não são gravadas no arquivo de configuração. O botão **Update config** do painel na guia **Project** grava o mesmo backup.
+
+`--apply` com `--locales` usa esse mesmo backup e, em seguida, faz o upsert de `providers.<active>.localeModels` para as localidades que possuem ChrF de idioma de destino. Uma correspondência que não diferencia maiúsculas de minúsculas substitui os modelos dessa entrada e mantém sua grafia armazenada. Uma nova localidade é anexada com a grafia que você passou. `translationModels`, `uiModels` e outras entradas de localidade permanecem. Uma localidade sem ChrF de idioma de destino é ignorada. Se alguma localidade for ignorada, o comando é encerrado com código 1 após gravar as outras. Se todas as localidades forem ignoradas, o arquivo não será alterado.
 
 As verificações de provedor do OpenRouter são armazenadas em cache em `<cacheDir>/openrouter-serving-providers.json` por seis horas. `--refresh` verifica esses IDs de catálogo novamente e também baixa novamente os arquivos de benchmark descritos abaixo. `list-models --refresh` e `check-models --refresh` verificam a lista de provedores sem baixar novamente os benchmarks. Consulte [check-models](#check-models).
 
@@ -68,7 +80,7 @@ Os dados de benchmark são armazenados em cache em `<cacheDir>/benchmark-scores.
 
 O rodapé atribui o languagebench (CC BY-SA 4.0), o LMArena Arena Score (CC BY 4.0) e o models.dev (MIT).
 
-**Opções principais:** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**Opções principais:** `--quality`, `--price`, `--top`, `--locales`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
 
 **Consulte também:** [Modelos de IA](/pt-BR/guide/ai-models), [Guia Modelos](/pt-BR/guide/translation-dashboard/models)
 

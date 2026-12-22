@@ -32,15 +32,17 @@ OpenRouter의 경우, 나열된 ID라도 `expiration_date`가 없으면 사용�
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**개요:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**개요:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 활성 공급자의 채팅 모델 순위를 매기고 상위 모델(기본값 8개)을 출력합니다. 테이블 열은 순서대로 순위, 모델 ID, 인덱스(품질 점수 * 100, 소수점 이하 한 자리), 측정된 languagebench ChrF, 측정된 Arena 점수, 입력 가격, 출력 가격, 100만 토큰당 USD 혼합 가격, 프론티어 티어입니다. 누락된 측정값은 `—`입니다. 이 명령에는 해당 공급자의 API 키가 필요합니다(Ollama와 같이 키가 필요 없는 공급자는 제외). 활성 공급자는 구성 `provider`을 따릅니다. `-P` / `--provider`으로 재정의할 수 있습니다.
 
-후보는 공급자의 `GET /models` 목록에서 가져옵니다. `providers.cheaperinference.zeroDataRetention`이 true인 경우 해당 요청은 `GET /v1/models?zdr=true`입니다. 만료된 행과 채팅이 아닌 행(임베딩, 음성, 이미지, 비디오, 조정, 리랭커)은 제외됩니다. OpenRouter의 경우, 공급자 목록이 비어 있는 행은 순위 지정 전에 제외되므로 `--apply`에 의해 인쇄되거나 기록될 수 없습니다. 실패한 엔드포인트 요청은 해당 id를 순위에 유지하며 검사가 완료되지 않았음을 알립니다. 이 검사에서 건너뛰는 라우터는 [check-models](#check-models)를 참조하십시오. 카탈로그 요청이 실패하면 명령은 1을 반환하며 종료됩니다.
+후보 모델은 공급자의 `GET /models` 목록에서 가져옵니다. `providers.cheaperinference.zeroDataRetention`이(가) true이면 해당 요청은 `GET /v1/models?zdr=true`됩니다. 만료된 행과 채팅용이 아닌 행(임베딩, 음성, 이미지, 비디오, 조정, 리랭커)은 제외됩니다. OpenRouter의 경우, 공급자 목록이 비어 있거나 공급자 확인에 실패한 행은 순위 지정 전에 제외되므로 `--apply`을(를) 통해 출력하거나 기록할 수 없습니다. 이 생략은 별도의 알림 없이 처리됩니다. 이 확인 절차를 건너뛰는 라우터에 대해서는 [check-models](#check-models)를 참조하십시오. 카탈로그 요청이 실패하면 명령은 1을 반환하며 종료됩니다.
 
 이 지수는 languagebench ChrF 및 Arena 점수로만 구성된 품질 지수입니다. 가격은 지수에 포함되지 않습니다. OpenRouter `:batch`, `:free` 및 `:tee` ID는 기본 모델의 점수를 사용하며, GPT-5.6 및 GPT-6 `-pro` ID도 마찬가지입니다. `--quality`가 기본값입니다. 지수별로 정렬한 다음, 두 모델의 지수가 같을 경우 혼합 가격이 더 저렴한 순으로 정렬합니다. `--price`는 품질-가격 파레토 최적 경계선을 가장 저렴한 순으로 나열합니다. 다른 모델보다 비용이 높지 않으면서 지수는 같거나 더 높고, 가격이 더 저렴하거나 지수가 더 높은 모델이 있으면 해당 모델은 지배된 것으로 간주합니다. 혼합 가격과 지수가 정확히 일치하면 동일한 계층으로 분류됩니다. 지배되지 않은 모델은 1계층이 되며, 그다음은 2계층이 되는 식입니다. 계층은 최상의 지수로부터의 거리가 아닌 해당 깊이를 의미합니다. 가격이 없는 모델과 품질 하한선 미만의 모델은 경계선 뒤에 배치됩니다. 두 플래그를 모두 전달하면 오류가 발생합니다. 둘 다 전달하지 않으면 품질 기준으로 정렬합니다. 구성의 선택적 `modelSuggestion` 가중치는 각 프로필의 ChrF/Arena 혼합 및 품질 하한선을 대체합니다. [Configuration](/ko/reference/configuration#modelsuggestion-optional)을 참조하십시오. 동일한 순위 지정 방식이 [dashboard Models tab](/ko/guide/translation-dashboard/models)에서도 사용됩니다.
 
 ChrF는 메트릭이 `chrf`인 languagebench `translation_from` 및 `translation_to` 행의 평균이며, 이 프로젝트의 `sourceLocale` 및 `targetLocales`로 제한됩니다. 로케일은 languagebench 언어 코드(기본 하위 태그이며, `pt-BR`를 `pt`으로, `zh-Hant`을 `zh`으로, 그리고 `yue`와 같은 몇 가지 별칭이 있습니다)로 매핑됩니다. 빈 세트는 `en`을 사용합니다. Arena는 LMArena 전체 Arena 점수이며, Elo가 아닙니다.
+
+`--locales`은(는) 쉼표로 구분된 대상 로캘 목록을 인자로 받습니다(예: `hi,zh-Hans`). 각 로캘은 별도의 표로 생성됩니다. 해당 표의 ChrF는 languagebench `translation_to` 전용입니다. 즉, languagebench의 파트너 언어 조합에서 해당 로캘의 언어 코드로 번역된 값입니다. 이는 이 프로젝트의 소스 로캘에서 대상 로캘로의 점수가 아닙니다. `zh-Hans`은(는) `zh`을(를) 사용합니다. `zh-Hant`은(는) `zh` 및 `yue`을(를) 사용합니다. Arena는 전체 Arena 점수를 유지합니다. `--locales`이(가) 생략될 때 사용되는 프로젝트 전체 인덱스는 여전히 양방향의 평균을 구합니다. 생략된 `--top`은(는) 이 모드에서 3, 그 외의 경우 8입니다. 명시적인 `--top`은(는) 모든 로캘에 적용됩니다. 가격 및 델타 필터는 각 목록에 적용됩니다. 제목에는 로캘과 코드가 표시됩니다(예: `zh-Hant (into zh, yue)`). `--locales`은(는) `--list`과(와) 결합할 수 없습니다. 로캘이 중복되면 오류가 발생합니다. 언어 간 ChrF가 없는 로캘도 인덱스가 Arena 전용이라는 경고와 함께 출력됩니다.
 
 혼합 가격은 100만 토큰당 `(3 × input + output) / 4` USD입니다. 그 출처는 다음 순서로 결정됩니다. 0이 아닌 카탈로그 요율, 그 다음 models.dev 입력 및 출력 요율, 그 다음 languagebench의 단일 비용 수치입니다. `0`의 카탈로그 가격은 가격이 책정되지 않은 것이지 무료가 아닙니다. 알 수 없는 가격은 인덱스를 변경하지 않습니다. `--quality`에서는 동일한 인덱스 중에서 마지막으로 정렬됩니다. `--price`에서는 하한선을 통과한 가격이 책정되지 않은 모델이 모든 프론티어 티어 뒤에 옵니다.
 
@@ -60,7 +62,17 @@ ChrF는 메트릭이 `chrf`인 languagebench `translation_from` 및 `translation
 }
 ```
 
-`--apply`는 현재 구성을 형제 `ai-i18n-tools.config.{timestamp}.backup.json`로 복사합니다(또는 `-c`이 다른 파일의 이름을 지정하는 경우 `{name}.{timestamp}.backup.json`로 복사). 그런 다음 `providers.<active>.translationModels`를 해당 ID로 바꿉니다. 이름 충돌이 발생하면 `.backup.json` 앞에 `-2`, `-3` 등이 추가됩니다. 복사에 실패하면 구성 파일은 변경되지 않은 상태로 유지됩니다. `uiModels` 및 `localeModels`는 변경되지 않은 상태로 유지됩니다. 점수는 구성 파일에 기록되지 않습니다. 대시보드의 **구성 업데이트** 버튼은 동일한 백업을 기록합니다.
+`--locales`을(를) 사용하면 `--json`은(는) 이 조각을 대신 작성합니다. 언어 간 ChrF가 없는 로캘은 제외됩니다:
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply`은(는) 현재 구성을 형제 `ai-i18n-tools.config.{timestamp}.backup.json` 파일(또는 `-c`이(가) 다른 파일을 지정할 경우 `{name}.{timestamp}.backup.json`)로 복사한 다음, `providers.<active>.translationModels`을(를) 해당 ID로 바꿉니다. 이름이 충돌하면 `.backup.json` 앞에 `-2`, `-3` 등이 추가됩니다. 복사에 실패하면 구성 파일은 변경되지 않습니다. `uiModels` 및 `localeModels`은(는) 변경되지 않습니다. 점수는 구성 파일에 기록되지 않습니다. **Project** 탭의 대시보드 **Update config** 버튼은 동일한 백업을 작성합니다.
+
+`--locales`과(와) 함께 `--apply`을(를) 사용하면 동일한 백업을 사용한 다음, 언어 간 ChrF가 있는 로캘에 대해 `providers.<active>.localeModels`을(를) 업서트(upsert)합니다. 대소문자를 구분하지 않는 일치 항목은 해당 항목의 모델을 교체하고 저장된 철자를 유지합니다. 새 로캘은 전달한 철자와 함께 추가됩니다. `translationModels`, `uiModels` 및 기타 로캘 항목은 유지됩니다. 언어 간 ChrF가 없는 로캘은 건너뜁니다. 로캘을 건너뛰면 명령은 다른 항목을 작성한 후 1을 반환하며 종료됩니다. 모든 로캘을 건너뛰면 파일은 변경되지 않습니다.
 
 OpenRouter 공급자 검사는 `<cacheDir>/openrouter-serving-providers.json`에 6시간 동안 캐시됩니다. `--refresh`은 해당 카탈로그 ID를 다시 검사하고 아래에 설명된 벤치마크 파일을 다시 다운로드합니다. `list-models --refresh` 및 `check-models --refresh`은 벤치마크를 다시 다운로드하지 않고 공급자 목록을 검사합니다. [check-models](#check-models)를 참조하십시오.
 
@@ -68,7 +80,7 @@ OpenRouter 공급자 검사는 `<cacheDir>/openrouter-serving-providers.json`에
 
 바닥글은 languagebench(CC BY-SA 4.0), LMArena Arena 점수(CC BY 4.0) 및 models.dev(MIT)의 출처를 밝힙니다.
 
-**주요 옵션:** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**주요 옵션:** `--quality`, `--price`, `--top`, `--locales`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
 
 **참고:** [AI 모델](/ko/guide/ai-models), [모델 탭](/ko/guide/translation-dashboard/models)
 

@@ -2,21 +2,21 @@
 layout: home
 title: VitePress + ai-i18n-tools
 description: >-
-  Demonstração mínima traduzindo a documentação em inglês para pt-BR e zh-Hans
-  com docsOutput.style vitepress.
+  Demonstração mínima traduzindo documentação em inglês para pt-BR e zh-Hans com
+  o estilo VitePress do docsOutput.
 ---
 
 
 
 # VitePress + ai-i18n-tools
 
-Este exemplo mostra o preset de saída **`vitepress`**: páginas de origem em inglês estão disponíveis em `docs/` e cópias traduzidas são escritas em `docs/pt-BR/` e `docs/zh-Hans/`.
+Este exemplo mostra a predefinição de saída **`vitepress`**: as páginas de origem em inglês ficam em `docs/` e as cópias traduzidas são gravadas em `docs/pt-BR/` e `docs/zh-Hans/`.
 
 ## O que você verá
 
-- Configuração estilo `init -t ui-vitepress` com `docsOutput.style: "vitepress"`
-- Apenas dois locais-alvo (`pt-BR`, `zh-Hans`) para uma demonstração rápida e legível
-- Traduções comprometidas para que `pnpm run docs:dev` funcione sem uma chave de API
+- Configuração no estilo `init -t ui-vitepress` com `docsOutput.style: "VitePress"`
+- Apenas dois idiomas de destino (`pt-BR`, `zh-Hans`) para uma demonstração rápida e legível
+- Traduções confirmadas para que o `pnpm run docs:dev` funcione sem uma chave de API
 
 ## Próximos passos
 

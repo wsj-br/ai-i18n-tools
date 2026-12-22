@@ -2,7 +2,8 @@
  * Human-first TTY progress for translation runs.
  *
  * Plain / CI / piped output stays append-only. On a TTY, each phase keeps a live
- * region of in-flight file lines and collapses to one durable result when it ends.
+ * region of in-flight file lines, with a braille spinner at the start of the
+ * phase line, and collapses to one durable result when it ends.
  */
 
 import fs from "node:fs";
@@ -16,6 +17,7 @@ import {
   stripDecorativeLogPrefix,
   styleMuted,
   stylePhaseLine,
+  styleSpinner,
   styleWarn,
   type PhaseOutcomeKind,
   type PhaseResult,
@@ -109,6 +111,9 @@ const ERASE_LINE = "\u001B[2K";
 const COLUMN0 = "\u001B[0G";
 const REDRAW_MS = 80;
 const LONG_WAIT_MS = 8000;
+/** npm/pnpm braille dots. One column each, so the status text does not jump. */
+const SPINNER_FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"] as const;
+const SPINNER_MS = 80;
 const MAX_VISIBLE_FILES = 6;
 
 let activeSession: ProgressSession | null = null;
@@ -347,6 +352,8 @@ export class ProgressSession {
   private cursorHidden = false;
   private redrawTimer: ReturnType<typeof setTimeout> | null = null;
   private waitTimer: ReturnType<typeof setTimeout> | null = null;
+  private spinnerTimer: ReturnType<typeof setInterval> | null = null;
+  private spinnerFrame = 0;
   private stopped = false;
   private readonly onResize: () => void;
   private readonly onExit: () => void;
@@ -396,6 +403,7 @@ export class ProgressSession {
       clearTimeout(this.waitTimer);
       this.waitTimer = null;
     }
+    this.stopSpinner();
     if (this.phase) {
       this.endPhase({
         outcome: "interrupted",
@@ -447,6 +455,7 @@ export class ProgressSession {
       this.writePlain(line);
       return;
     }
+    this.startSpinner();
     this.scheduleRedraw(true);
     this.scheduleWaitSignal();
   }
@@ -486,6 +495,7 @@ export class ProgressSession {
     if (!phase) {
       return;
     }
+    this.stopSpinner();
     const resolved = resolvePhaseResult(phase, result);
     if (this.isTty()) {
       this.clearLiveRegion();
@@ -514,6 +524,7 @@ export class ProgressSession {
     if (!phase) {
       return;
     }
+    this.stopSpinner();
     if (this.isTty()) {
       this.clearLiveRegion();
     }
@@ -841,6 +852,30 @@ export class ProgressSession {
     }
   }
 
+  private startSpinner(): void {
+    if (!this.isTty() || this.stopped || this.spinnerTimer) {
+      return;
+    }
+    this.spinnerFrame = 0;
+    this.spinnerTimer = setInterval(() => {
+      if (this.stopped || !this.phase) {
+        this.stopSpinner();
+        return;
+      }
+      this.spinnerFrame = (this.spinnerFrame + 1) % SPINNER_FRAMES.length;
+      this.scheduleRedraw(true);
+    }, SPINNER_MS);
+    this.spinnerTimer.unref();
+  }
+
+  private stopSpinner(): void {
+    if (this.spinnerTimer) {
+      clearInterval(this.spinnerTimer);
+      this.spinnerTimer = null;
+    }
+    this.spinnerFrame = 0;
+  }
+
   private scheduleRedraw(immediate = false): void {
     if (!this.isTty() || this.stopped) {
       return;
@@ -897,6 +932,8 @@ export class ProgressSession {
       phase.total > 0
         ? { checked: phase.done, total: phase.total, processed: phase.done - phase.skipped }
         : undefined;
+    const spinner = SPINNER_FRAMES[this.spinnerFrame] ?? SPINNER_FRAMES[0];
+    const bodyWidth = Math.max(4, width - displayWidth(`${spinner} `));
     const headerPlain =
       width < 72 && phase.total > 0
         ? clipNarrowLiveHeader(
@@ -904,7 +941,7 @@ export class ProgressSession {
             phase.title,
             `${phase.done}/${phase.total}`,
             elapsed,
-            width
+            bodyWidth
           )
         : formatPhaseLine({
             outcome: waiting ? "waiting" : "working",
@@ -914,11 +951,11 @@ export class ProgressSession {
             elapsed,
             unit: phase.unit,
           });
-    const header = stylePhaseLine(
-      clipPhaseHeader(headerPlain, width),
+    const header = `${styleSpinner(spinner, this.stream)} ${stylePhaseLine(
+      clipPhaseHeader(headerPlain, bodyWidth),
       waiting ? "waiting" : "working",
       this.stream
-    );
+    )}`;
     const lines = [header];
     const files = [...phase.files.values()].sort((a, b) => {
       const loc = a.locale.localeCompare(b.locale);

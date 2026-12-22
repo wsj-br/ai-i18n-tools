@@ -2,7 +2,7 @@
 sidebar_position: 1
 title: عرض ميزة الترجمة
 description: مستند مرجعي يوضح كل عنصر Markdown يعرف ai-i18n-tools كيفية ترجمته.
-translation_last_updated: '2026-10-03T22:27:55.949Z'
+translation_last_updated: '2026-12-21T23:22:16.236Z'
 source_file_mtime: '2026-09-17T22:21:18.231Z'
 source_file_hash: ad61e5d62a39cb332852533980c1de8417791746e8053814b32c4d3785e41215
 translation_language: ar

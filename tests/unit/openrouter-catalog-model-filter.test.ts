@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   filterTranslationModelsAgainstOpenRouterCatalog,
+  prepareTranslationModelsForRun,
+  retainRunnableTranslationModels,
   warnIgnoredUnknownOpenRouterModels,
 } from "../../src/cli/openrouter-catalog-model-filter.js";
 import type { I18nConfig } from "../../src/core/types.js";
@@ -136,6 +138,116 @@ describe("filterTranslationModelsAgainstOpenRouterCatalog", () => {
     const r = await filterTranslationModelsAgainstOpenRouterCatalog(["good"], tinyConfig());
     expect(r.models).toEqual(["good"]);
     expect(r.unservedIds).toEqual([]);
+  });
+});
+
+function catalogResponse(known: readonly string[]) {
+  return vi.fn(async (url: string | URL) => {
+    const address = String(url);
+    if (address.includes("/endpoints")) {
+      const id = decodeURIComponent(address.split("/models/")[1]?.split("/endpoints")[0] ?? "");
+      return {
+        ok: true,
+        status: 200,
+        text: async () =>
+          JSON.stringify({
+            data: { id, endpoints: [{ provider_name: "Test" }] },
+          }),
+      };
+    }
+    return {
+      ok: true,
+      status: 200,
+      text: async () =>
+        JSON.stringify({
+          data: known.map((id) => ({ id, pricing: { prompt: "0", completion: "0" } })),
+        }),
+    };
+  });
+}
+
+describe("prepareTranslationModelsForRun", () => {
+  let prevKey: string | undefined;
+  let prevFetch: typeof fetch;
+
+  beforeEach(() => {
+    prevKey = process.env.OPENROUTER_API_KEY;
+    process.env.OPENROUTER_API_KEY = "k";
+    prevFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = prevFetch;
+    if (prevKey === undefined) {
+      delete process.env.OPENROUTER_API_KEY;
+    } else {
+      process.env.OPENROUTER_API_KEY = prevKey;
+    }
+    vi.restoreAllMocks();
+  });
+
+  function runConfig() {
+    return {
+      provider: "openrouter" as const,
+      cacheDir: ".translation-cache",
+      providers: {
+        openrouter: {
+          translationModels: ["good", "missing"],
+          uiModels: ["good", "missing-ui"],
+          localeModels: [
+            { locale: "de", models: ["missing-locale", "good"] },
+            { locale: "fr", models: ["missing-fr"] },
+          ],
+          maxTokens: 1,
+          temperature: 0,
+          requestTimeoutMs: 30_000,
+        },
+      },
+    };
+  }
+
+  it("warns once, drops unknown ids from every chain, and does not check again", async () => {
+    const fetchImpl = catalogResponse(["good"]);
+    globalThis.fetch = fetchImpl as unknown as typeof fetch;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const config = runConfig();
+
+    const first = prepareTranslationModelsForRun(config, "/tmp/project");
+    const second = prepareTranslationModelsForRun(config, "/tmp/project");
+    await Promise.all([first, second]);
+    await prepareTranslationModelsForRun(config, "/tmp/project");
+
+    expect(config.providers.openrouter.translationModels).toEqual(["good"]);
+    expect(config.providers.openrouter.uiModels).toEqual(["good"]);
+    expect(config.providers.openrouter.localeModels).toEqual([{ locale: "de", models: ["good"] }]);
+    const warningText = warn.mock.calls.map((call) => String(call[0])).join("\n");
+    expect(warningText).toContain("missing");
+    expect(warningText).toContain("missing-ui");
+    expect(warningText).toContain("missing-locale");
+    expect(warningText).toContain("missing-fr");
+    expect(warningText.match(/Ignoring/g)?.length).toBe(1);
+    const fetchesAfterPrepare = fetchImpl.mock.calls.length;
+    expect(fetchesAfterPrepare).toBeGreaterThan(0);
+
+    const kept = await retainRunnableTranslationModels(
+      config,
+      ["good", "missing", "also-missing"],
+      "/tmp/project"
+    );
+    expect(kept).toEqual(["good"]);
+    const fetchesAfterExtra = fetchImpl.mock.calls.length;
+    expect(fetchesAfterExtra).toBeGreaterThan(fetchesAfterPrepare);
+    expect(warn.mock.calls.filter((call) => String(call[0]).includes("Ignoring")).length).toBe(2);
+
+    await retainRunnableTranslationModels(
+      config,
+      ["good", "missing", "also-missing"],
+      "/tmp/project"
+    );
+    expect(fetchImpl.mock.calls.length).toBe(fetchesAfterExtra);
+    expect(warn.mock.calls.filter((call) => String(call[0]).includes("Ignoring")).length).toBe(2);
+
+    warn.mockRestore();
   });
 });
 

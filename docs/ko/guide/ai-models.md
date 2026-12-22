@@ -11,14 +11,22 @@
 <a id="from-the-command-line"></a>
 ### 명령줄에서
 
-`suggest-models`은(는) 현재 활성 공급자가 제공하는 채팅 모델의 순위를 매기고 간단한 표를 출력합니다. 기본값은 품질(Quality)이며, 인덱스는 languagebench ChrF 및 Arena Score입니다. 가격(Price)은 별도의 열이자 정렬 순서일 뿐 인덱스의 일부는 아닙니다. OpenRouter의 경우, 어떤 공급자도 제공하지 않는 행은 순위를 매기기 전에 제외되므로 `--apply`을(를) 사용하여 출력하거나 작성할 수 없습니다. 모델(Models) 탭에서도 동일한 목록을 사용합니다.
+`suggest-models`은(는) 현재 활성 공급자가 제공하는 채팅 모델의 순위를 매기고 간단한 표를 출력합니다. **Models** 탭은 동일한 목록을 사용합니다. OpenRouter의 경우, 공급자가 제공하지 않거나 공급자 확인에 실패한 행은 순위 지정 전에 제외되므로 `--apply`을(를) 사용하여 출력하거나 기록할 수 없습니다.
 
 ```bash
 ai-i18n-tools suggest-models
 ai-i18n-tools suggest-models --top 10 --max-price 6
 ```
 
-컬럼은 순위, 모델 ID, 인덱스, 측정된 ChrF, 측정된 아레나 점수, 입력 가격, 출력 가격, 100만 토큰당 USD 혼합 가격, 그리고 프론티어 티어입니다. 누락된 측정값은 `—`입니다. 인덱스는 품질 점수에 100을 곱한 값입니다. 인덱스가 높을수록 이 프로젝트의 언어에 더 적합합니다. 다른 행의 ChrF, 아레나 점수 및 토큰 가격을 반복하는 ID는 이 표에서 제외됩니다. `--list`은 여전히 이를 출력합니다.
+`--quality` 및 `--price`은(는) 해당 표의 순서를 결정합니다. `--quality`이(가) 기본값입니다. 두 플래그를 모두 전달하는 것은 오류입니다.
+
+두 순서 모두 품질 하한선을 유지합니다. ChrF 측정값이 없는 모델과 최상의 측정 ChrF보다 너무 낮은 모든 모델은 하한선을 통과한 모델 뒤에 정렬됩니다. `--quality`은(는) `--price`보다 더 엄격한 하한선을 사용합니다. 백분율 및 인덱스 공식은 [순위 결정 방식](#how-the-ranking-chooses)에 나와 있습니다.
+
+`--quality`은(는) 인덱스 기준(높은 순)으로 정렬하며, 동점일 경우 더 저렴한 혼합 가격을 기준으로 합니다. 인덱스는 languagebench ChrF와 Arena Score에 100을 곱한 값입니다. 인덱스가 높을수록 이 프로젝트의 언어와 더 잘 일치합니다. 이 순서에서 [frontier](#reading-the-frontier-column) 열은 레이블입니다.
+
+`--price`은(는) [frontier](#reading-the-frontier-column) 계층별로 정렬합니다. 계층 1은 가장 저렴한 것부터 비싼 순으로, 그다음 계층 2도 같은 방식으로 정렬됩니다. 계층 1의 각 단계는 비용이 더 높고 인덱스도 더 높습니다.
+
+열은 순위, 모델 ID, 인덱스, 측정된 ChrF, 측정된 Arena Score, 입력 가격, 출력 가격, 100만 토큰당 USD 기준 혼합 가격, frontier 계층입니다. 측정값이 누락된 경우 `—`으로 표시됩니다. 다른 행의 ChrF, Arena Score, 입력 가격 및 출력 가격과 중복되는 ID는 이 표에서 제외됩니다. `--list`은(는) 이를 계속 출력합니다.
 
 테이블이 올바르게 보일 때 해당 목록을 구성에 작성합니다:
 
@@ -27,9 +35,15 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply`은(는) `providers.<active>.translationModels`을(를) 대체합니다. 먼저 현재 구성을 형제 `ai-i18n-tools.config.{timestamp}.backup.json`에 복사합니다. `uiModels` 및 `localeModels`은(는) 그대로 유지됩니다. `--top`(기본값 8)는 테이블과 `--apply`에 포함할 ID의 개수입니다. 첫 번째 ID는 번역이 가장 먼저 시도하는 ID입니다. 해당 목록에 `--max-price`, `--max-output` 및 `--min-delta`을(를) 추가하십시오. 가격 상한은 대체 항목이 예산보다 많은 비용이 들지 않도록 방지하며, 인덱스 간격은 위에 유지된 모델과 작은 단계 차이만 나는 모델을 제외합니다.
+`--apply`은(는) `providers.<active>.translationModels`을(를) 대체합니다. 먼저 현재 구성을 동일한 위치의 `ai-i18n-tools.config.{timestamp}.backup.json`에 복사합니다. `uiModels` 및 `localeModels`은(는) 그대로 유지됩니다.
 
-`--price`는 품질-가격 프론티어에서 가장 저렴한 모델을 먼저 나열하며 여전히 품질 하한선을 유지합니다. 따라서 측정값이 없는 저렴한 모델은 점수가 있는 모델보다 아래에 위치합니다. `--quality`이 기본값입니다. 두 플래그를 모두 전달하면 오류가 발생합니다.
+`--top`(기본값 8)은(는) 표와 `--apply`에 포함할 ID의 개수입니다. 첫 번째 ID는 번역 시 가장 먼저 시도하는 모델입니다.
+
+`--max-price`, `--max-output` 및 `--min-delta`은(는) `--top` 이전에 해당 목록을 좁힙니다. 가격 상한선은 예산 내에서 대체 모델을 유지합니다. `--min-delta`은(는) 인덱스가 바로 위에 유지된 모델과 차이가 거의 없는 모델을 삭제합니다.
+
+`--locales hi,zh-Hans`은(는) 각 대상 로캘의 순위를 개별적으로 매깁니다. `--apply`을(를) 사용하면 해당 ID를 `localeModels`에 기록합니다. 이 모드에서 기본 `--top`은(는) 3입니다.
+
+로캘에 대한 ChrF는 해당 로캘의 언어 코드에 대한 languagebench의 언어 내 점수(`translation_to`)입니다. 이는 이 프로젝트의 소스 로캘보다 더 많은 언어를 포함하는 languagebench의 파트너 언어에서 해당 언어로의 번역을 평균한 값입니다. `--locales`이(가) 생략될 때 사용되는 프로젝트 전체 인덱스는 프로젝트 언어로의 번역 및 프로젝트 언어로부터의 번역을 평균합니다. 언어 내 ChrF가 없는 로캘은 `--apply`에서 건너뜁니다.
 
 <a id="from-the-dashboard"></a>
 ### 대시보드에서
@@ -40,9 +54,13 @@ ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ai-i18n-tools dashboard
 ```
 
-**모델**을 엽니다. **품질** 또는 **가격**을 선택합니다. 원하는 행을 선택합니다. 선택된 행은 위에서 아래 순서로 번역 시 시도됩니다. **구성 업데이트**는 확인을 요청하고 동일한 종류의 백업을 작성한 다음 해당 순서를 `translationModels`에 저장합니다. 직접 붙여넣고 싶을 때는 **JSON 복사**를 사용하여 `{ "translationModels": [...] }` 조각을 클립보드에 복사할 수 있습니다.
+**Models**를 엽니다. **Project**는 `translationModels` 목록입니다. **+** 를 누르면 해당 로캘에 대한 모델 순위를 매기고 `localeModels`을(를) 기록할 수 있는 로캘 탭이 추가됩니다.
 
-**Max blended price**, **Max output price** 및 **Min index delta**은(는) `suggest-models --max-price`, `--max-output` 및 `--min-delta`과(와) 일치합니다. 컨트롤 및 열: [Models tab](/ko/guide/translation-dashboard/models).
+**Quality** 또는 **Price**를 선택합니다. **Quality**는 `--quality`입니다. **Price**는 `--price`입니다. 원하는 행을 선택하십시오. 선택된 행은 위에서 아래로 번역 시 시도할 순서가 됩니다.
+
+**Update config**는 확인을 요청하고 동일한 종류의 백업을 기록한 후 해당 순서를 저장합니다. **Copy JSON**는 직접 붙여넣기를 원하는 경우 일치하는 JSON 조각을 클립보드에 복사합니다. **Remove locale**는 해당 `localeModels` 항목을 삭제합니다.
+
+**Max blended price**, **Max output price** 및 **Min index delta**는 `--max-price`, `--max-output` 및 `--min-delta`와 일치합니다. 컨트롤 및 열: [Models 탭](/ko/guide/translation-dashboard/models).
 
 <a id="how-the-ranking-chooses"></a>
 ### 순위 결정 방식
@@ -50,40 +68,40 @@ ai-i18n-tools dashboard
 해당 목록은 공급자의 라이브 채팅 카탈로그에 대한 벤치마크 순위입니다. 첫 실행은 세 개의 공개 데이터셋을 다운로드하며 시간이 다소 걸릴 수 있습니다. 이후 실행은 7일 캐시를 재사용합니다.
 
 | 신호 | 기여 항목 | 출처 |
-| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| --- | --- | --- |
 | ChrF | 프로젝트 언어에 대한 번역 품질 | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
 | Arena Score | 일대일 비교를 통한 전반적인 선호도 | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | 100만 토큰당 USD | 입력, 출력 및 혼합 가격 `(3 × input + output) / 4` | 공급자가 요율을 게시할 때의 카탈로그, 그렇지 않으면 [models.dev](https://models.dev/) (MIT) |
 
-이러한 신호로부터 순위는 각 후보 모델에 대해 두 가지 값, 즉 품질 지수(ChrF와 Arena 점수를 결합한 값)와 [파레토 프론티어](https://en.wikipedia.org/wiki/Pareto_frontier) 계층(혼합 토큰 가격 대비 품질을 평가한 값)을 도출합니다.
+이러한 신호로부터 순위 지정은 각 후보 모델에 대해 인덱스(ChrF 및 Arena Score)와 [Pareto frontier](https://en.wikipedia.org/wiki/Pareto_frontier) 계층(인덱스 대 혼합 가격)이라는 두 가지 값을 도출합니다.
 
-ChrF는 `sourceLocale` 및 `targetLocales`에 대한 languagebench의 번역 점수를 사용합니다. 로캘은 languagebench 언어 코드에 매핑됩니다. 기본 하위 태그이며 `pt-BR`를 `pt`으로, `zh-Hant`를 `zh`으로 매핑하는 등의 별칭이 있습니다. 해당 언어를 잘 번역하는 모델이 전반적으로만 점수가 좋은 모델보다 순위가 높습니다. 임베딩, 이미지, 음성 및 기타 비채팅 모델은 건너뛰며, 만료일이 지난 ID도 마찬가지입니다.
+ChrF는 `sourceLocale` 및 `targetLocales`에 대해 languagebench의 번역 점수를 사용합니다. 로캘은 languagebench 언어 코드(기본 하위 태그)에 매핑되며, `pt-BR`에서 `pt`으로, `zh-Hant`에서 `zh` 및 `yue`으로의 별칭과 같은 매핑이 포함됩니다. 프로젝트 지수는 해당 언어로의 번역 및 해당 언어로부터의 번역을 평균화합니다. `--locales` 순위는 선택한 로캘로의 번역만 사용합니다. 해당 언어를 잘 번역하는 모델이 전반적으로 좋은 점수를 받는 모델보다 높은 순위를 차지합니다.
 
-인덱스는 ChrF와 아레나 점수입니다. 가격은 포함되지 않습니다. 점수는 ChrF(기본값 55%)와 아레나 점수(기본값 45%)에 가중치를 부여하며, 각 점수는 공급자의 채팅 카탈로그에서 가장 높은 점수를 기준으로 정규화되고 0-100 스케일에서 소수점 첫째 자리까지 반올림됩니다. 대체 값(ChrF의 경우 `0.35`, 아레나의 경우 `0.45`)은 측정값이 누락된 경우에만 적용됩니다. 테이블에는 `—`가 표시됩니다.
+임베딩, 이미지, 음성 및 기타 채팅 이외의 모델은 건너뛰며, 만료 날짜가 지난 ID도 마찬가지입니다.
+
+지수는 ChrF(기본값 55%)와 Arena Score(기본값 45%)에 가중치를 둡니다. 각 점수는 제공업체의 채팅 카탈로그 내 최고 점수를 기준으로 정규화된 다음, 결합되어 0~100 척도에서 소수점 첫째 자리까지 반올림됩니다. 합계 내에서 측정값이 누락된 경우 대체 값(`0.35`은 ChrF, `0.45`은 Arena)이 채워집니다. 표에는 여전히 `—`가 표시됩니다.
 
 `:batch`, `:free` 또는 `:tee`를 추가하는 OpenRouter ID는 기본 ID와 동일한 ChrF 및 Arena 점수를 사용합니다. 변형 모델은 자체 가격을 유지합니다. GPT-5.6부터 OpenAI `-pro` ID는 프로 추론 모드의 동일한 모델이므로, 벤치마크에서 `-pro` 슬러그를 별도로 점수화하지 않은 경우 기본 ID의 점수를 사용합니다.
 
-품질 하한선은 최소 ChrF 임계값입니다(품질의 경우 후보 풀 최고 ChrF의 기본값 70%, 가격의 경우 60%). 이 하한선 미만의 모델(ChrF 측정값이 없는 모델 포함)은 하한선을 통과한 모델 뒤에 정렬되며, 프론티어 열에 `—`이 표시됩니다. 기본 프로필인 품질은 인덱스별로 정렬하고, 인덱스가 동일한 경우 더 저렴한 혼합 가격으로 정렬합니다. 가격은 프론티어 티어별로 모델을 정렬합니다(티어 1이 가장 저렴하고, 그 다음 티어 2 순). 선택적 사용자 지정 가중치 및 하한선은 [`modelSuggestion`](/ko/reference/configuration#modelsuggestion-optional)에 있습니다.
+품질 하한선은 최소 ChrF입니다. `--quality`의 경우 후보 풀 내 최고 ChrF의 70%, `--price`의 경우 60%입니다. ChrF 측정값이 없는 모델을 포함하여 하한선 미만의 모델은 하한선을 통과한 모델 뒤에 정렬되며 frontier 열에 `—`가 표시됩니다. 선택적 사용자 지정 가중치 및 하한선은 [`modelSuggestion`](/ko/reference/configuration#modelsuggestion-optional)에서 확인할 수 있습니다.
 
-ChrF, 아레나 점수, 입력 가격, 출력 가격을 공유하는 두 ID는 별칭입니다. 제안은 더 짧은 ID를 유지하며, `preview-06-05` 또는 `20241022`과 같이 날짜가 없는 ID를 날짜가 있는 ID보다 선호합니다. 다른 ID는 전체 순위에 남아 있으므로 `--list`는 구성된 별칭을 계속 표시할 수 있으며, 테이블, `--json` 및 `--apply`에서는 제외됩니다.
+ChrF, Arena Score, 입력 가격 및 출력 가격을 공유하는 두 ID는 별칭입니다. 제안 사항에서는 더 짧은 ID를 유지하며, 날짜가 포함된 ID보다 날짜가 없는 ID(예: `preview-06-05` 또는 `20241022`)를 우선합니다. 다른 ID는 전체 순위에 남아 있으므로 `--list`에서 구성된 별칭을 계속 표시할 수 있습니다. 해당 ID는 표, `--json` 및 `--apply`에서 제외됩니다.
 
 <a id="reading-the-frontier-column"></a>
 #### frontier 열 읽기
 
-프론티어 열은 점수가 아닌 티어입니다. 모델은 다른 모델이 더 비싸지 않고(혼합 가격) 최소한 동일한 인덱스를 가지며, 인덱스에서 엄격히 더 저렴하거나 엄격히 더 높은 경우 지배됩니다. `2`이 `1`보다 두 배 나쁜 것은 아니며, 티어 숫자는 행 간의 품질을 비교하지 않습니다. 오직 인덱스만이 비교합니다. 두 행이 `3`와 `4`을 표시하더라도 둘 모두를 능가하는 티어 1 모델과 한 포인트 이내에 있을 수 있습니다.
+frontier 열은 계층(tier)입니다. 다른 모델이 (혼합 가격 기준으로) 더 비싸지 않으면서 지수는 최소한 같고, 가격이 엄격하게 더 저렴하거나 지수가 엄격하게 더 높으면 해당 모델은 지배당하는 것으로 간주됩니다. 계층은 해당 체인의 길이입니다. 두 행에 `3` 및 `4`이 표시되더라도 두 모델 모두를 능가하는 1계층 모델의 범위 내에 있을 수 있습니다. `--quality`에서 이 열은 레이블입니다. `--price`에서 이 열은 정렬 순서입니다.
 
-- `1`은 다른 어떤 모델도 인덱스에서 더 저렴하면서 더 높지 않다는 것을 의미합니다. `--price`에서 티어 1은 가장 저렴한 것부터 가장 비싼 것 순으로 정렬되며, 각 단계는 비용이 더 많이 들고 인덱스가 더 높습니다. `--min-delta`는 작은 이득만 추가하는 단계를 숨깁니다.
-- `2`은 모델이 지배되지만, 티어 1 모델에 의해서만 지배된다는 것을 의미합니다. 테이블 아래 줄에는 각 지배된 행을 능가하는 티어 1 모델의 이름이 표시됩니다. 대시보드에서 해당 값에 마우스를 올리면 동일한 모델을 볼 수 있습니다.
-- `3` 이상은 한 단계 더 아래에서 동일한 규칙을 따릅니다. 숫자가 높을수록 체인이 길어지며, 인덱스가 최고 모델에서 더 멀리 떨어져 있다는 의미는 아닙니다.
-- `—`는 모델에 가격이 없거나, 품질 하한선 미만이거나, 다른 행의 별칭임을 의미합니다. 비교되지 않습니다.
+- `1`은 더 저렴하면서 지수가 더 높은 다른 모델이 없음을 의미합니다. `--price`에서 1계층은 가장 저렴한 것부터 가장 비싼 것 순으로 나열되며, 각 단계는 비용이 더 높고 지수가 더 높습니다. `--min-delta`는 작은 이득만 추가하는 단계를 숨깁니다.
+- `2`은 모델이 지배당하지만 1계층 모델에 의해서만 지배당함을 의미합니다. 표 아래의 줄에는 각 지배당하는 행을 능가하는 1계층 모델의 이름이 나열됩니다. 대시보드에서 값을 가리키면 동일한 모델을 볼 수 있습니다.
+- `3` 이상은 동일한 규칙을 한 단계 더 아래로 따릅니다.
+- `—`는 모델에 가격이 없거나, 품질 하한선 미만이거나, 다른 행의 별칭임을 의미합니다. 해당 행은 계층 비교에서 제외됩니다.
 
 티어 1은 효율성 검사입니다. 다른 어떤 것도 엄격히 더 저렴하면서 점수가 더 높지 않습니다. 더 높은 티어도 목록에 포함될 수 있습니다. 공급업체 다양성, 속도 제한, 지연 시간 및 컨텍스트 창은 인덱스 외부에 있으며, 티어 1 모델이 속도 제한에 걸리거나 배치를 거부할 때 다른 공급업체의 대체 모델이 여전히 도움이 됩니다. 동일한 모델의 다른 ID는 도움이 되지 않습니다.
 
 별칭이 아닌 정확한 동점(동일한 혼합 가격 및 동일한 인덱스, 다른 토큰 가격 또는 다른 점수)은 티어를 공유합니다. 인덱스는 테이블에 표시된 대로 소수점 첫째 자리까지 반올림하여 비교됩니다.
 
 티어는 전체 카탈로그를 기준으로 계산되므로 `--max-price`, `--max-output`, `--min-delta` 및 `--top`은(는) 행 번호를 다시 매기지 않고 행을 숨깁니다. 전체 목록에서 티어 1인 모델은 가격 상한 적용 후에도 티어 1로 유지됩니다. `--max-price`은(는) 혼합 예산을 초과하는 모델을 제외하고, `--max-output`은(는) 출력 예산을 초과하는 모델을 제외합니다. 두 경우 모두 상한선 아래의 모든 지배된 행을 제거하지는 않습니다. 프런티어 열과 테이블 아래의 선이 이를 보여줍니다.
-
-`--price`은 티어 1을 가장 저렴한 것부터 가장 비싼 것 순으로 나열하고, 그 다음 티어 2도 같은 방식으로 나열합니다. 기본값인 품질은 인덱스별로 정렬하고 프론티어 열을 레이블로 취급합니다.
 
 `suggest-models --refresh`는 데이터 세트를 다시 다운로드합니다. 그 후에 **모델** 탭을 다시 로드하세요.
 
@@ -138,7 +156,7 @@ ChrF, 아레나 점수, 입력 가격, 출력 가격을 공유하는 두 ID는 �
 }
 ```
 
-`init`에서 제공하는 사전 설정 목록 및 필드 참조: [구성 —](/ko/reference/configuration#provider-and-providers) `provider` [및](/ko/reference/configuration#provider-and-providers) `providers`.
+`init`의 사전 설정 목록과 `provider` 및 `providers` 필드: [Configuration](/ko/reference/configuration#provider-and-providers).
 
 <a id="check-list-and-benchmark"></a>
 ## 확인, 나열 및 벤치마킹
@@ -155,14 +173,18 @@ ai-i18n-tools check-models
 ai-i18n-tools check-models --refresh
 ```
 
-제공자의 `GET /models` 엔드포인트를 호출하고 `translationModels`, `uiModels` 및 `localeModels`의 모든 ID를 확인하며, 누락되었거나 `expiration_date`가 지난 ID를 보고하고, 구성된 ID 중 유효하지 않은 것이 있으면 0이 아닌 값으로 종료합니다. 제공자가 가격을 게시하는 경우(OpenRouter 및 Cheaper Inference가 해당함), 100만 토큰당 USD 가격도 표시합니다. 각 유효한 행에는 `suggest-models`과 동일한 품질 지수인 `index`가 포함됩니다. 순위가 지정되지 않았거나 ChrF 및 Arena 점수가 모두 없는 행은 `—`을 표시합니다.
+이 기능은 제공업체의 `GET /models` 엔드포인트를 호출하고, `translationModels`, `uiModels` 및 `localeModels`의 모든 ID를 확인하며, 누락되었거나 `expiration_date`가 지난 ID를 보고하고, 구성된 ID가 유효하지 않으면 0이 아닌 값으로 종료합니다. 제공업체가 가격을 게시하는 경우(OpenRouter 및 Cheaper Inference가 해당함), 100만 토큰당 USD도 표시합니다. 각 유효한 행에는 `index`가 포함되며, 이는 `suggest-models`과 동일한 지수입니다. 순위가 지정되지 않았거나 ChrF 또는 Arena가 없는 행에는 `—`이 표시됩니다.
 
-OpenRouter는 모든 제공업체가 서비스 제공을 중단한 후에도 행을 유지할 수 있습니다. `expiration_date`은 비어 있는 상태로 유지되며, 이후 채팅은 "no provider serves this model anymore." 오류와 함께 실패합니다. 제공업체 목록은 `GET /models/<id>/endpoints`이며, `GET /models`의 행이 아닙니다. `check-models`, `doctor`, `list-models`, `suggest-models` 및 번역 전에 실행되는 필터는 모두 해당 제공업체 목록을 사용합니다. `check-models` 및 `doctor`은 목록이 비어 있는 구성된 id를 거부합니다. `list-models` 및 `suggest-models`은 사용 가능한 모델에서 해당 항목을 생략합니다. 롤링 별칭(`~…`), `openrouter/…` 라우터 및 `-1` 가격이 책정된 행은 유지되는데, 이는 해당 엔드포인트 문서가 제공업체 명단이 아니며 채팅이 여전히 해당 id를 허용하기 때문입니다. 성공적인 제공업체 확인은 `<cacheDir>/openrouter-serving-providers.json`부터 6시간 동안 재사용됩니다. `list-models`, `check-models`, `suggest-models`에서의 `--refresh`는 다시 확인을 수행합니다.
+OpenRouter는 모든 제공업체가 서비스 제공을 중단한 후에도 행을 유지할 수 있습니다. `expiration_date`은 비어 있게 되며, 채팅 시 "no provider serves this model anymore." 오류가 발생합니다. 제공업체 목록은 `GET /models/<id>/endpoints`이며, `GET /models`의 행이 아닙니다. `check-models`, `doctor`, `list-models`, `suggest-models` 및 번역 전에 실행되는 필터는 모두 해당 제공업체 목록을 사용합니다.
+
+`check-models` 및 `doctor`은 목록이 비어 있는 구성된 ID를 거부합니다. `list-models` 및 `suggest-models`은 사용 가능한 모델에서 해당 ID를 생략합니다. 롤링 별칭(`~…`), `openrouter/…` 라우터 및 `-1`으로 가격이 책정된 행은 해당 엔드포인트 문서가 제공업체 명단이 아니며 채팅에서 여전히 해당 ID를 허용하므로 유지됩니다.
+
+성공적인 제공업체 확인은 `<cacheDir>/openrouter-serving-providers.json`부터 6시간 동안 재사용됩니다. `list-models`, `check-models` 및 `suggest-models`에서의 `--refresh`은 다시 확인합니다.
 
 <a id="list-models"></a>
 ### `list-models`
 
-제공자가 광고하는 카탈로그를 ID별로 정렬하여 출력합니다. 순위에서 제외된 ID를 조회할 때 사용하세요. 각 행에는 `suggest-models`과 동일한 품질 `index`이 포함됩니다. OpenRouter의 경우, 목록에는 있지만 제공자 목록이 비어 있는 ID는 생략됩니다. 만료된 행은 `[expired]`로 표시되어 유지되며, 지수에는 `—`이 표시됩니다. ChrF 및 Arena 점수가 모두 없는 행도 `—`를 표시합니다.
+제공자가 광고하는 카탈로그를 id별로 정렬하여 출력합니다. 순위에서 제외된 id를 조회할 때 사용하세요. 각 행에는 `suggest-models`와 동일한 인덱스가 포함됩니다. OpenRouter의 경우, 목록에는 있지만 제공자 목록이 비어 있는 id는 생략됩니다. 만료된 행은 `[expired]`로 표시되어 유지되며, 인덱스에는 `—`가 표시됩니다. ChrF와 Arena가 모두 없는 행에는 `—`도 표시됩니다.
 
 ```bash
 ai-i18n-tools list-models
@@ -189,9 +211,9 @@ ai-i18n-tools bench-models --text "Hello world" --source en --target de --model 
 <a id="further-reference"></a>
 ## 추가 참조
 
-- [LLM 제공업체](/ko/guide/providers-and-models) — 사전 설정, API 키 및 `-P`를 사용한 제공업체 전환.
-- [모델 탭](/ko/guide/translation-dashboard/models) — 대시보드에 있는 동일한 순위.
-- [구성 —](/ko/reference/configuration#provider-and-providers) `provider` [및](/ko/reference/configuration#provider-and-providers) `providers` — `translationModels`, `uiModels`, `localeModels`, 시간 초과 및 비용 요율.
+- [LLM 제공자](/ko/guide/providers-and-models) — 사전 설정, API 키 및 `-P`를 사용한 제공자 전환.
+- [모델 탭](/ko/guide/translation-dashboard/models) — 대시보드 내 동일한 순위.
+- [구성](/ko/reference/configuration#provider-and-providers) — `provider`, `providers`, `translationModels`, `uiModels`, `localeModels`, 시간 초과 및 비용 요율.
 - [suggest-models](/ko/reference/cli-commands/models#suggest-models) — 플래그, 필터 및 점수 공식.
 
 ::: info 외부 벤치마크 출처

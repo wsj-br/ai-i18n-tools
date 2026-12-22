@@ -70,9 +70,9 @@ function sampleCache() {
   cache.sources.arena.fetchedAt = now;
   cache.sources.modelsDev.fetchedAt = now;
   cache.languagebench.models = {
-    alpha: { chrfByBcp47: { en: { sum: 0.9, n: 1 } }, cost: null },
-    beta: { chrfByBcp47: { en: { sum: 0.45, n: 1 } }, cost: null },
-    old: { chrfByBcp47: { en: { sum: 0.99, n: 1 } }, cost: null },
+    alpha: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } } }, cost: null },
+    beta: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.45, n: 1 } } }, cost: null },
+    old: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.99, n: 1 } } }, cost: null },
   };
   cache.arena.models = [
     { model: "alpha", vendor: "test", score: 1000, publishDate: null },

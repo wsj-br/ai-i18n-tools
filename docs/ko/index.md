@@ -25,8 +25,7 @@ hero:
 
 
 
-<a id="start-with-the-project-you-have"></a>
-## 기존 프로젝트로 시작하기
+## 기존 프로젝트로 시작하기 {#start-here}
 
 현재 단일 언어를 사용하시나요? 여기서 시작하세요. 어떤 언어든 가능하며, `sourceLocale`(으)로 설정하면 됩니다. 이 가이드에서는 영어를 일반적인 예로 사용합니다. 국제화(i18n)는 프로젝트가 여러 언어를 지원하도록 준비하는 과정입니다. 이 가이드는 설정부터 GitHub, GitLab 또는 다른 호스트에 이미 표시된 리포지토리의 README를 포함한 첫 번역 경험까지 안내합니다.
 
@@ -305,7 +304,7 @@ Streamlit 앱이 앱에 JavaScript 런타임을 추가하지 않고 메시지를
 </article>
 </div>
 
-[모든 실행 가능한 예시 찾아보기](/ko/examples), .NET 헬퍼, 일반 HTML, 다른 프레임워크 및 기존 i18n 워크플로를 포함합니다.
+[모든 실행 가능한 예제 찾아보기](/ko/examples)(Astro, Docusaurus, Nextra, Fumadocs, 일반 HTML, .NET, Intlayer 포함).
 
 <a id="already-have-i18n-keep-what-works"></a>
 ## 이미 i18n이 있나요? 작동하는 것은 그대로 유지하세요.

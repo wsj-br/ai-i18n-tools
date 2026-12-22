@@ -5,9 +5,10 @@ O preenchimento com Tab sugere comandos, sinalizadores e valores comuns do `ai-i
 
 O `ai-i18n-tools` deve estar no `PATH`. Os preenchimentos não são anexados ao `npx ai-i18n-tools` ou `pnpm dlx ai-i18n-tools` a menos que você defina uma função de shell correspondente.
 
-A primeira instalação é opcional. Atualizações posteriores sobrescrevem arquivos de preenchimento que já estão instalados. Consulte [Atualizar após um upgrade](#refresh-after-an-upgrade).
+A primeira instalação é opcional. Atualizações posteriores reescrevem automaticamente os arquivos de conclusão que já estão instalados. Consulte [Atualizar após uma atualização](#refresh-after-an-upgrade).
 
-## Shells suportados
+<a id="supported-shells"></a>
+## Shells compatíveis
 
 | Shell | Preenchimento programável |
 | --- | --- |
@@ -22,6 +23,7 @@ O `sh` POSIX e o dash não possuem preenchimento com Tab. mksh, pdksh, ksh88 e c
 
 Não coloque o `source <(ai-i18n-tools completions zsh)` em um arquivo de inicialização. Isso iniciaria a CLI a cada novo terminal. Grave o script em um arquivo uma única vez.
 
+<a id="install"></a>
 ## Instalação
 
 Exibir um script:
@@ -45,6 +47,7 @@ ai-i18n-tools completions install
 
 Passe um nome de shell para instalar um diferente: `ai-i18n-tools completions install zsh`.
 
+<a id="bash"></a>
 ### bash
 
 ```bash
@@ -54,6 +57,7 @@ ai-i18n-tools completions bash > ~/.local/share/bash-completion/completions/ai-i
 
 Recarregue o shell ou execute `source ~/.local/share/bash-completion/completions/ai-i18n-tools`. No macOS, instale um bash atual e o `bash-completion@2` via Homebrew.
 
+<a id="zsh"></a>
 ### zsh
 
 ```zsh
@@ -70,6 +74,7 @@ autoload -U compinit && compinit
 
 Usuários do Oh My Zsh podem escrever `_ai-i18n-tools` no `~/.oh-my-zsh/completions` em vez disso.
 
+<a id="fish"></a>
 ### fish
 
 ```fish
@@ -77,6 +82,7 @@ mkdir -p ~/.config/fish/completions
 ai-i18n-tools completions fish > ~/.config/fish/completions/ai-i18n-tools.fish
 ```
 
+<a id="tcsh"></a>
 ### tcsh
 
 ```tcsh
@@ -85,6 +91,7 @@ ai-i18n-tools completions tcsh > ~/.tcsh/completions/ai-i18n-tools.tcsh
 echo 'source ~/.tcsh/completions/ai-i18n-tools.tcsh' >> ~/.tcshrc
 ```
 
+<a id="ksh93"></a>
 ### ksh93
 
 ```ksh
@@ -93,6 +100,7 @@ ai-i18n-tools completions ksh > ~/.ksh/completions/ai-i18n-tools.ksh
 echo '. ~/.ksh/completions/ai-i18n-tools.ksh' >> ~/.kshrc
 ```
 
+<a id="powershell"></a>
 ### PowerShell
 
 ```powershell
@@ -104,20 +112,24 @@ Add-Content $PROFILE ". `"$dir/ai-i18n-tools.ps1`""
 
 No Windows, o `completions install powershell` escreve o `Documents\PowerShell\Completions\ai-i18n-tools.ps1`. Faça o dot-source desse arquivo a partir do `$PROFILE`.
 
+<a id="refresh-after-an-upgrade"></a>
 ## Atualizar após um upgrade
 
-O `ai-i18n-tools upgrade` solicita que a nova CLI atualize os arquivos de preenchimento (completion) que já estão instalados. O primeiro comando comum de uma nova versão faz a mesma verificação. Isso cobre o `npm update`, o `pnpm up`, uma segunda execução do instalador independente e uma substituição manual de binário.
+Os arquivos de conclusão instalados são atualizados automaticamente. Nenhum comando extra é necessário.
 
-A atualização (refresh) reescreve um arquivo apenas quando ele ainda contém o marcador `ai-i18n-tools completion`. Ela não cria arquivos para um shell que nunca teve preenchimentos instalados. Abra um novo shell após uma atualização para que a sessão atual carregue o novo script.
+O `ai-i18n-tools upgrade` os atualiza antes de ser encerrado. Após `npm update`, `pnpm up`, uma segunda execução do instalador autônomo ou um binário substituído, o próximo comando da nova versão realiza a mesma atualização.
 
-Execute a mesma verificação você mesmo:
+Um arquivo é reescrito quando ainda contém o marcador `ai-i18n-tools completion` e a versão registrada não é a da CLI em execução. Um shell sem arquivo de conclusão instalado permanece assim. Abra um novo shell posteriormente para que a sessão atual carregue o novo script.
+
+Para executar a atualização imediatamente:
 
 ```bash
 ai-i18n-tools completions refresh
 ```
 
-Defina `AI_I18N_NO_COMPLETION_REFRESH` para pular a atualização automática. Ambientes de CI também a pulam.
+Defina `AI_I18N_NO_COMPLETION_REFRESH` para desativar essa atualização, incluindo o comando acima. Ambientes de CI também a ignoram.
 
+<a id="what-tab-completes"></a>
 ## O que o Tab completa
 
 - Nomes de comandos, incluindo subcomandos `dash` e `glossary-review`

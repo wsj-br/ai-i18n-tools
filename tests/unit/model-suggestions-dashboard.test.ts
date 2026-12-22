@@ -63,8 +63,20 @@ describe("dashboard model suggestions", () => {
     cacheFile.sources.arena.fetchedAt = now;
     cacheFile.sources.modelsDev.fetchedAt = now;
     cacheFile.languagebench.models = {
-      "chat-a": { chrfByBcp47: { en: { sum: 0.8, n: 1 }, de: { sum: 0.7, n: 1 } }, cost: null },
-      "chat-b": { chrfByBcp47: { en: { sum: 0.6, n: 1 }, de: { sum: 0.55, n: 1 } }, cost: null },
+      "chat-a": {
+        chrfByBcp47: {
+          en: { from: { sum: 0, n: 0 }, to: { sum: 0.8, n: 1 } },
+          de: { from: { sum: 0, n: 0 }, to: { sum: 0.7, n: 1 } },
+        },
+        cost: null,
+      },
+      "chat-b": {
+        chrfByBcp47: {
+          en: { from: { sum: 0, n: 0 }, to: { sum: 0.6, n: 1 } },
+          de: { from: { sum: 0, n: 0 }, to: { sum: 0.55, n: 1 } },
+        },
+        cost: null,
+      },
     };
     cacheFile.arena.models = [
       { model: "chat-a", vendor: "test", score: 1200, publishDate: null },
@@ -190,8 +202,67 @@ describe("dashboard model suggestions", () => {
 
         const afterApply = await originalFetch(`${base}/api/model-suggestions?priority=quality`);
         expect(afterApply.status).toBe(200);
-        const afterBody = (await afterApply.json()) as { translationModels: string[] };
+        const afterBody = (await afterApply.json()) as {
+          translationModels: string[];
+          localeModels: unknown[];
+          targetLocales: string[];
+        };
         expect(afterBody.translationModels).toEqual(["chat-b", "chat-a"]);
+        expect(afterBody.localeModels).toEqual([]);
+        expect(afterBody.targetLocales).toEqual(["de"]);
+
+        const intoDe = await originalFetch(`${base}/api/model-suggestions?locale=de`);
+        expect(intoDe.status).toBe(200);
+        const intoBody = (await intoDe.json()) as {
+          locale: string;
+          intoChrF: boolean;
+          intoCodes: string[];
+          models: Array<{ id: string; chrf: number | null }>;
+        };
+        expect(intoBody.locale).toBe("de");
+        expect(intoBody.intoChrF).toBe(true);
+        expect(intoBody.intoCodes).toEqual(["de"]);
+        expect(intoBody.models.find((row) => row.id === "chat-a")?.chrf).toBeCloseTo(0.7);
+
+        const blankLocale = await originalFetch(`${base}/api/model-suggestions?locale=`);
+        expect(blankLocale.status).toBe(400);
+
+        const localeApplied = await originalFetch(`${base}/api/model-suggestions/apply-locale`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "openai", locale: "de", models: ["chat-a", "chat-b"] }),
+        });
+        expect(localeApplied.status).toBe(200);
+        const withLocale = JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+          providers: {
+            openai: {
+              translationModels: string[];
+              localeModels: { locale: string; models: string[] }[];
+            };
+          };
+        };
+        expect(withLocale.providers.openai.translationModels).toEqual(["chat-b", "chat-a"]);
+        expect(withLocale.providers.openai.localeModels).toEqual([
+          { locale: "de", models: ["chat-a", "chat-b"] },
+        ]);
+
+        const missingInto = await originalFetch(`${base}/api/model-suggestions/apply-locale`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "openai", locale: "xx", models: ["chat-a"] }),
+        });
+        expect(missingInto.status).toBe(400);
+
+        const removed = await originalFetch(`${base}/api/model-suggestions/remove-locale`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: "openai", locale: "DE" }),
+        });
+        expect(removed.status).toBe(200);
+        const cleared = JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+          providers: { openai: { localeModels?: unknown } };
+        };
+        expect(cleared.providers.openai.localeModels).toBeUndefined();
 
         cache.recordApiCall({
           provider: "openai",

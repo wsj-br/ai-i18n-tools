@@ -3,7 +3,7 @@
 
 Ejecute `ai-i18n-tools <command> --help` para cada indicador en un comando. Las páginas siguientes añaden contexto, opciones clave y enlaces a guías temáticas.
 
-La salida de la CLI orientada al usuario comienza con un encabezado de ejecución para el comando, el ámbito y el modo de ejecución en seco (dry-run). Cada fase informa entonces del estado, la actividad, los recuentos significativos y el tiempo transcurrido, por ejemplo `Up to date  Docs: README — 9 of 9 targets checked · 00:01` o `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. El éxito utiliza un verde moderado, las advertencias y las interrupciones utilizan amarillo, y los errores utilizan rojo; la redacción sigue transmitiendo el significado sin necesidad de color. Las ejecuciones de traducción mantienen una región activa compacta en una TTY y una transcripción completa en texto plano para CI, tuberías, `--progress=plain` y `--write-logs`. Las cargas útiles legibles por máquina, como `--json`, la salida de versión y los scripts de finalización, permanecen sin cambios.
+La salida de la CLI orientada al usuario comienza con un encabezado de ejecución para el comando, el ámbito y el modo de prueba (dry-run). A continuación, cada fase informa sobre el estado, la actividad, los recuentos significativos y el tiempo transcurrido, por ejemplo `Up to date  Docs: README — 9 of 9 targets checked · 00:01` o `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. El éxito utiliza un verde moderado, las advertencias y las interrupciones utilizan amarillo, y los errores utilizan rojo; la redacción sigue transmitiendo el significado sin necesidad de color. Las ejecuciones de traducción mantienen una región activa compacta en una TTY. La línea de fase activa comienza con un indicador de carga (spinner) en braille mientras se ejecuta dicha fase, y se mantiene una transcripción completa en texto plano para CI, tuberías, `--progress=plain` y `--write-logs`. Las cargas útiles legibles por máquina, como `--json`, la salida de versión y los scripts de finalización, permanecen sin cambios.
 
 <a id="command-overview"></a>
 ## Descripción general de los comandos
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

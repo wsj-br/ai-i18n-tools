@@ -3,7 +3,7 @@
 
 किसी कमांड पर हर फ़्लैग के लिए `ai-i18n-tools <command> --help` चलाएँ। नीचे दिए गए समूह पृष्ठ संदर्भ, मुख्य विकल्प और विषय गाइड के लिंक जोड़ते हैं।
 
-मानव-केंद्रित CLI आउटपुट कमांड, स्कोप और ड्राई-रन मोड के लिए एक रन हेडर के साथ शुरू होता है। इसके बाद प्रत्येक चरण स्थिति, गतिविधि, सार्थक गणना और बीता हुआ समय रिपोर्ट करता है, उदाहरण के लिए `Up to date  Docs: README — 9 of 9 targets checked · 00:01` या `Done  Docs: Website — 18 processed, 702 up to date · 00:07`। सफलता के लिए संयमित हरे रंग का, चेतावनियों और रुकावट के लिए पीले रंग का, और त्रुटियों के लिए लाल रंग का उपयोग किया जाता है; शब्दों का चयन बिना रंग के भी अर्थ स्पष्ट रखता है। अनुवाद रन TTY पर एक कॉम्पैक्ट लाइव क्षेत्र और CI, पाइप, `--progress=plain` और `--write-logs` के लिए एक पूर्ण सादा ट्रांसक्रिप्ट रखते हैं। मशीन-पठनीय पेलोड जैसे कि `--json`, संस्करण आउटपुट और पूर्णता स्क्रिप्ट अपरिवर्तित रहते हैं।
+मानव-केंद्रित CLI आउटपुट कमांड, स्कोप और ड्राई-रन मोड के लिए एक रन हेडर के साथ शुरू होता है। इसके बाद प्रत्येक चरण स्थिति, गतिविधि, सार्थक गणना और बीता हुआ समय रिपोर्ट करता है, उदाहरण के लिए `Up to date  Docs: README — 9 of 9 targets checked · 00:01` या `Done  Docs: Website — 18 processed, 702 up to date · 00:07`। सफलता के लिए संयमित हरे रंग का, चेतावनियों और रुकावट के लिए पीले रंग का, और त्रुटियों के लिए लाल रंग का उपयोग किया जाता है; शब्दों का अर्थ रंग के बिना भी स्पष्ट रहता है। अनुवाद रन TTY पर एक कॉम्पैक्ट लाइव क्षेत्र बनाए रखते हैं। लाइव चरण पंक्ति एक ब्रेल स्पिनर के साथ शुरू होती है जब वह चरण चल रहा होता है, और CI, पाइप्स, `--progress=plain` और `--write-logs` के लिए एक पूर्ण सादा ट्रांसक्रिप्ट रखा जाता है। मशीन-पठनीय पेलोड जैसे कि `--json`, वर्ज़न आउटपुट और कंप्लीशन स्क्रिप्ट अपरिवर्तित रहते हैं।
 
 <a id="command-overview"></a>
 ## कमांड अवलोकन
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

@@ -14,7 +14,7 @@
     "i18n:clean": "rm -rf .translation-cache public/strings.json public/locales"
   },
   "devDependencies": {
-    "ai-i18n-tools": "^1.15.4"
+    "ai-i18n-tools": "^1.16.0"
   },
   "engines": {
     "node": ">=22.16.0"

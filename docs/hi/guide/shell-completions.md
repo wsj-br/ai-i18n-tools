@@ -5,8 +5,9 @@
 
 `ai-i18n-tools` को `PATH` पर होना चाहिए। कंप्लीशन `npx ai-i18n-tools` या `pnpm dlx ai-i18n-tools` से तब तक नहीं जुड़ते जब तक आप कोई मेल खाता शेल फ़ंक्शन परिभाषित नहीं करते।
 
-पहला इंस्टॉलेशन ऑप्ट-इन है। बाद के अपग्रेड पहले से इंस्टॉल की गई कंप्लीशन फ़ाइलों को फिर से लिखते हैं। [अपग्रेड के बाद रिफ्रेश करें](#refresh-after-an-upgrade) देखें।
+पहला इंस्टॉलेशन ऑप्ट-इन है। बाद के अपग्रेड पहले से इंस्टॉल की गई कंप्लीशन फ़ाइलों को स्वचालित रूप से फिर से लिखते हैं। देखें [Refresh after an upgrade](#refresh-after-an-upgrade)।
 
+<a id="supported-shells"></a>
 ## समर्थित शेल
 
 | शेल | प्रोग्रामेबल कंप्लीशन |
@@ -22,6 +23,7 @@ POSIX `sh` और dash में कोई टैब कंप्लीशन �
 
 `source <(ai-i18n-tools completions zsh)` को स्टार्टअप फ़ाइल में न रखें। यह हर नए टर्मिनल पर CLI को शुरू कर देता है। स्क्रिप्ट को एक बार किसी फ़ाइल में लिखें।
 
+<a id="install"></a>
 ## इंस्टॉल करें
 
 स्क्रिप्ट प्रिंट करें:
@@ -45,6 +47,7 @@ ai-i18n-tools completions install
 
 किसी अलग शेल को इंस्टॉल करने के लिए शेल का नाम पास करें: `ai-i18n-tools completions install zsh`।
 
+<a id="bash"></a>
 ### bash
 
 ```bash
@@ -54,6 +57,7 @@ ai-i18n-tools completions bash > ~/.local/share/bash-completion/completions/ai-i
 
 शेल को रीलोड करें, या `source ~/.local/share/bash-completion/completions/ai-i18n-tools` चलाएँ। macOS पर, Homebrew से वर्तमान bash और `bash-completion@2` इंस्टॉल करें।
 
+<a id="zsh"></a>
 ### zsh
 
 ```zsh
@@ -70,6 +74,7 @@ autoload -U compinit && compinit
 
 Oh My Zsh उपयोगकर्ता इसके बजाय `_ai-i18n-tools` को `~/.oh-my-zsh/completions` में लिख सकते हैं।
 
+<a id="fish"></a>
 ### fish
 
 ```fish
@@ -77,6 +82,7 @@ mkdir -p ~/.config/fish/completions
 ai-i18n-tools completions fish > ~/.config/fish/completions/ai-i18n-tools.fish
 ```
 
+<a id="tcsh"></a>
 ### tcsh
 
 ```tcsh
@@ -85,6 +91,7 @@ ai-i18n-tools completions tcsh > ~/.tcsh/completions/ai-i18n-tools.tcsh
 echo 'source ~/.tcsh/completions/ai-i18n-tools.tcsh' >> ~/.tcshrc
 ```
 
+<a id="ksh93"></a>
 ### ksh93
 
 ```ksh
@@ -93,6 +100,7 @@ ai-i18n-tools completions ksh > ~/.ksh/completions/ai-i18n-tools.ksh
 echo '. ~/.ksh/completions/ai-i18n-tools.ksh' >> ~/.kshrc
 ```
 
+<a id="powershell"></a>
 ### PowerShell
 
 ```powershell
@@ -104,21 +112,25 @@ Add-Content $PROFILE ". `"$dir/ai-i18n-tools.ps1`""
 
 Windows पर, `completions install powershell` को `Documents\PowerShell\Completions\ai-i18n-tools.ps1` में लिखा जाता है। उस फ़ाइल को `$PROFILE` से डॉट-सोर्स (dot-source) करें।
 
+<a id="refresh-after-an-upgrade"></a>
 ## अपग्रेड के बाद रिफ्रेश करें
 
-`ai-i18n-tools upgrade` नए CLI से पहले से इंस्टॉल की गई पूर्णता फ़ाइलों (completion files) को रिफ्रेश करने के लिए कहता है। नए संस्करण का पहला सामान्य कमांड भी यही जाँच करता है। इसमें `npm update`, `pnpm up`, स्टैंडअलोन इंस्टॉलर का दूसरा रन, और मैन्युअल बाइनरी रिप्लेसमेंट शामिल हैं।
+इंस्टॉल की गई कंप्लीशन फ़ाइलें स्वचालित रूप से अपडेट हो जाती हैं। किसी अतिरिक्त कमांड की आवश्यकता नहीं है।
 
-रिफ्रेश केवल तभी फ़ाइल को फिर से लिखता है जब उसमें `ai-i18n-tools completion` मार्कर मौजूद हो। यह उन शेल के लिए फ़ाइलें नहीं बनाता जिनमें कभी पूर्णता (completions) इंस्टॉल नहीं की गई थीं। रिफ्रेश के बाद एक नया शेल खोलें ताकि वर्तमान सत्र नई स्क्रिप्ट को लोड कर सके।
+`ai-i18n-tools upgrade` बाहर निकलने से पहले उन्हें अपडेट कर देता है। `npm update`, `pnpm up`, स्टैंडअलोन इंस्टॉलर के दूसरे रन, या बदली गई बाइनरी के बाद, नए वर्ज़न का अगला कमांड वही अपडेट करता है।
 
-स्वयं वही जाँच चलाएँ:
+एक फ़ाइल को तब फिर से लिखा जाता है जब उसमें अभी भी `ai-i18n-tools completion` मार्कर मौजूद हो और रिकॉर्ड किया गया वर्ज़न रनिंग CLI न हो। बिना इंस्टॉल की गई कंप्लीशन फ़ाइल वाला शेल वैसा ही रहता है। उसके बाद एक नया शेल खोलें ताकि वर्तमान सत्र नई स्क्रिप्ट को लोड कर सके।
+
+अपडेट को तुरंत चलाने के लिए:
 
 ```bash
 ai-i18n-tools completions refresh
 ```
 
-स्वचालित रिफ्रेश को छोड़ने के लिए `AI_I18N_NO_COMPLETION_REFRESH` सेट करें। CI वातावरण भी इसे छोड़ देते हैं।
+इस रिफ्रेश को बंद करने के लिए `AI_I18N_NO_COMPLETION_REFRESH` सेट करें, जिसमें ऊपर दिया गया कमांड भी शामिल है। CI वातावरण भी इसे छोड़ देते हैं।
 
-## Tab क्या पूरा करता है
+<a id="what-tab-completes"></a>
+## टैब क्या पूरा करता है
 
 - कमांड नाम, जिसमें `dash` और `glossary-review` सब-कमांड शामिल हैं
 - वर्तमान कमांड के लिए फ़्लैग, जिसमें `--no-ui` जैसे नेगेटेड फ़्लैग शामिल हैं

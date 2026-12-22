@@ -3,7 +3,7 @@
 
 对命令上的每个标志运行 `ai-i18n-tools <command> --help`。下方的分组页面提供了上下文、关键选项以及指向主题指南的链接。
 
-面向用户的 CLI 输出以一行运行标题开头，包含命令、作用域和试运行模式。随后每个阶段都会报告状态、活动、有意义的计数和经过的时间，例如 `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 或 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`。成功使用内敛的绿色，警告和中断使用黄色，错误使用红色；即使没有颜色，措辞也传达了相同的含义。翻译运行在 TTY 上保持一个紧凑的实时区域，并为 CI、管道、`--progress=plain` 和 `--write-logs` 提供完整的纯文本记录。机器可读的有效载荷（如 `--json`）、版本输出和补全脚本保持不变。
+面向用户的 CLI 输出以针对命令、范围和试运行模式的单次运行标题开头。随后，每个阶段都会报告状态、活动、有意义的计数和经过的时间，例如 `Up to date  Docs: README — 9 of 9 targets checked · 00:01` 或 `Done  Docs: Website — 18 processed, 702 up to date · 00:07`。成功使用内敛的绿色，警告和中断使用黄色，错误使用红色；即使没有颜色，措辞依然传达其含义。翻译运行在 TTY 上保持一个紧凑的实时区域。实时阶段行以盲文旋转器开头（当该阶段正在运行时），并为 CI、管道、`--progress=plain` 和 `--write-logs` 保留完整的纯文本记录。机器可读的有效载荷（例如 `--json`）、版本输出和补全脚本保持不变。
 
 <a id="command-overview"></a>
 ## 命令概览
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

@@ -6,6 +6,7 @@ import {
   formatPhaseLine,
   localeModelRowsForRun,
   outcomeFromCounts,
+  printDetail,
   printError,
   printHeading,
   printWarn,
@@ -75,6 +76,15 @@ describe("human CLI log style", () => {
     expect(stripDecorativeLogPrefix("✅ Extracted 3 strings")).toBe("Extracted 3 strings");
     expect(stripDecorativeLogPrefix("  ⚠️  path missing")).toBe("  path missing");
     expect(stripDecorativeLogPrefix("📊 Cache statistics")).toBe("Cache statistics");
+  });
+
+  it("indents a detail line when asked", () => {
+    const logs: string[] = [];
+    vi.spyOn(console, "log").mockImplementation((msg?: unknown) => {
+      logs.push(stripAnsi(String(msg ?? "")));
+    });
+    printDetail("Stale rows:", "162", "  ");
+    expect(logs[0]).toBe("  Stale rows: 162");
   });
 
   it("prints sentence-case headings without decorative prefixes", () => {

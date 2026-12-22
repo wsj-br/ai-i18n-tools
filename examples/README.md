@@ -94,7 +94,7 @@ To re-run extraction without Node.js, install the standalone command. Linux and 
 <a id="net-examples"></a>
 ### .NET examples
 
-`dotnet-console` is an xUnit project that compiles the shipped `assets/dotnet/I18n.cs`. `dotnet-resx` compiles `I18nResx.cs` and checks `ResourceManager` against source-string `.resx` keys. Neither calls a translation API. From the repository root, `pnpm test:dotnet` runs both and skips when `dotnet` is not on `PATH`.
+`dotnet-console` is an xUnit project that compiles the shipped `assets/dotnet/I18n.cs`. `dotnet-resx` compiles `I18nResx.cs` and checks `ResourceManager` against source-string `.resx` keys. Neither calls a translation API, and neither has an `ai-i18n-tools.config.json`. `pnpm update-all` skips both directories. From the repository root, `pnpm test:dotnet` runs both and skips when `dotnet` is not on `PATH`.
 
 Copy one directory with `npx degit`, or take both directories and `assets/dotnet` from `ai-i18n-tools-dotnet-examples.zip`. The projects compile `../../assets/dotnet`, so that path has to stay next to `examples/`. The archive is not inside the npm tarball or the executable. Releases published before that zip do not include it. `degit` of one directory does not include `assets/dotnet`.
 

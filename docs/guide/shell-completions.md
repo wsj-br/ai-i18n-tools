@@ -5,8 +5,9 @@ Tab completion suggests `ai-i18n-tools` commands, flags, and common values such 
 
 `ai-i18n-tools` must be on `PATH`. Completions do not attach to `npx ai-i18n-tools` or `pnpm dlx ai-i18n-tools` unless you define a matching shell function.
 
-The first install is opt-in. Later upgrades rewrite completion files that are already installed. See [Refresh after an upgrade](#refresh-after-an-upgrade).
+The first install is opt-in. Later upgrades automatically rewrite completion files that are already installed. See [Refresh after an upgrade](#refresh-after-an-upgrade).
 
+<a id="supported-shells"></a>
 ## Supported shells
 
 | Shell | Programmable completion |
@@ -22,6 +23,7 @@ POSIX `sh` and dash have no Tab completion. mksh, pdksh, ksh88, and csh complete
 
 Do not put `source <(ai-i18n-tools completions zsh)` in a startup file. That starts the CLI on every new terminal. Write the script to a file once.
 
+<a id="install"></a>
 ## Install
 
 Print a script:
@@ -45,6 +47,7 @@ ai-i18n-tools completions install
 
 Pass a shell name to install a different one: `ai-i18n-tools completions install zsh`.
 
+<a id="bash"></a>
 ### bash
 
 ```bash
@@ -54,6 +57,7 @@ ai-i18n-tools completions bash > ~/.local/share/bash-completion/completions/ai-i
 
 Reload the shell, or run `source ~/.local/share/bash-completion/completions/ai-i18n-tools`. On macOS, install a current bash and `bash-completion@2` from Homebrew.
 
+<a id="zsh"></a>
 ### zsh
 
 ```zsh
@@ -70,6 +74,7 @@ autoload -U compinit && compinit
 
 Oh My Zsh users can write `_ai-i18n-tools` to `~/.oh-my-zsh/completions` instead.
 
+<a id="fish"></a>
 ### fish
 
 ```fish
@@ -77,6 +82,7 @@ mkdir -p ~/.config/fish/completions
 ai-i18n-tools completions fish > ~/.config/fish/completions/ai-i18n-tools.fish
 ```
 
+<a id="tcsh"></a>
 ### tcsh
 
 ```tcsh
@@ -85,6 +91,7 @@ ai-i18n-tools completions tcsh > ~/.tcsh/completions/ai-i18n-tools.tcsh
 echo 'source ~/.tcsh/completions/ai-i18n-tools.tcsh' >> ~/.tcshrc
 ```
 
+<a id="ksh93"></a>
 ### ksh93
 
 ```ksh
@@ -93,6 +100,7 @@ ai-i18n-tools completions ksh > ~/.ksh/completions/ai-i18n-tools.ksh
 echo '. ~/.ksh/completions/ai-i18n-tools.ksh' >> ~/.kshrc
 ```
 
+<a id="powershell"></a>
 ### PowerShell
 
 ```powershell
@@ -104,20 +112,24 @@ Add-Content $PROFILE ". `"$dir/ai-i18n-tools.ps1`""
 
 On Windows, `completions install powershell` writes `Documents\PowerShell\Completions\ai-i18n-tools.ps1`. Dot-source that file from `$PROFILE`.
 
+<a id="refresh-after-an-upgrade"></a>
 ## Refresh after an upgrade
 
-`ai-i18n-tools upgrade` asks the new CLI to refresh completion files that are already installed. The first ordinary command of a new version does the same check. That covers `npm update`, `pnpm up`, a second run of the standalone installer, and a manual binary replace.
+Installed completion files update automatically. No extra command is required.
 
-Refresh rewrites a file only when it still contains the `ai-i18n-tools completion` marker. It does not create files for a shell that never had completions installed. Open a new shell after a refresh so the current session loads the new script.
+`ai-i18n-tools upgrade` updates them before it exits. After `npm update`, `pnpm up`, a second run of the standalone installer, or a replaced binary, the next command of the new version does the same update.
 
-Run the same check yourself:
+A file is rewritten when it still contains the `ai-i18n-tools completion` marker and the recorded version is not the running CLI. A shell with no installed completion file stays that way. Open a new shell afterward so the current session loads the new script.
+
+To run the update immediately:
 
 ```bash
 ai-i18n-tools completions refresh
 ```
 
-Set `AI_I18N_NO_COMPLETION_REFRESH` to skip the automatic refresh. CI environments skip it as well.
+Set `AI_I18N_NO_COMPLETION_REFRESH` to turn this refresh off, including the command above. CI environments skip it as well.
 
+<a id="what-tab-completes"></a>
 ## What Tab completes
 
 - Command names, including `dash` and `glossary-review` subcommands

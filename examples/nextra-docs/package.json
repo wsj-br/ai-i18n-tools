@@ -23,7 +23,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "ai-i18n-tools": "^1.15.4",
+    "ai-i18n-tools": "^1.16.0",
     "typescript": "^6.0.3"
   },
   "engines": {

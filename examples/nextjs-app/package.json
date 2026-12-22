@@ -15,8 +15,8 @@
     "i18n:dashboard": "ai-i18n-tools dashboard"
   },
   "dependencies": {
-    "ai-i18n-tools": "^1.15.4",
-    "i18next": "^27.2.15",
+    "ai-i18n-tools": "^1.16.0",
+    "i18next": "^27.2.16",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

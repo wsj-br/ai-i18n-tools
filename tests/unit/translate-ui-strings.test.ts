@@ -843,7 +843,18 @@ describe("runTranslateUI", () => {
     const catalogPath = path.join(tmp, "strings.json");
     fs.writeFileSync(catalogPath, `${JSON.stringify(catalog, null, 2)}\n`, "utf8");
     const before = fs.readFileSync(catalogPath, "utf8");
-    const fetchMock = vi.fn();
+    const fetchMock = vi.fn().mockImplementation((reqUrl: string | URL | Request) => {
+      const u =
+        typeof reqUrl === "string" ? reqUrl : reqUrl instanceof URL ? reqUrl.href : reqUrl.url;
+      if (u.includes("/models")) {
+        return Promise.resolve(
+          mockJsonResponse({
+            data: [{ id: "model-a", pricing: { prompt: "0", completion: "0" } }],
+          })
+        );
+      }
+      return Promise.resolve(mockJsonResponse({}));
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     await runTranslateUI(buildConfig(), {
@@ -854,7 +865,12 @@ describe("runTranslateUI", () => {
       verbose: false,
     });
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    const chatCalls = fetchMock.mock.calls.filter((call) => !String(call[0]).includes("/models"));
+    expect(chatCalls).toHaveLength(0);
+    const logs = vi.mocked(console.log).mock.calls.map((call) => String(call[0]));
+    expect(logs.some((line) => line.includes("will be re-translated because a placeholder"))).toBe(
+      true
+    );
     expect(fs.existsSync(path.join(tmp, "locales"))).toBe(false);
     expect(fs.readFileSync(catalogPath, "utf8")).toBe(before);
   });

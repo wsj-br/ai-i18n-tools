@@ -2,8 +2,11 @@
 set -euo pipefail
 
 # Build the library, run cleanup on the repo root, then cleanup every example
-# under examples/ except examples/multi-provider and the Python examples.
+# under examples/ that has an ai-i18n-tools.config.json, except
+# examples/multi-provider and the Python examples.
 # Python examples ship committed catalogs; cleanup would run sync and call the LLM.
+# Directories without a config (examples/dotnet-console, examples/dotnet-resx)
+# are helper tests, not translation projects.
 #
 # Usage:
 #   ./scripts/update-all.sh
@@ -35,6 +38,11 @@ for d in examples/*/; do
         exit 0
         ;;
     esac
+    if [[ ! -f "${d}ai-i18n-tools.config.json" ]]; then
+      echo "================================================"
+      echo "Skipping $d (no ai-i18n-tools.config.json) ($(seconds2mmss $SECONDS))"
+      exit 0
+    fi
     echo "================================================"
     echo "Cleaning up $d ($(seconds2mmss $SECONDS))"
     cd "$d"

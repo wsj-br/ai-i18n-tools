@@ -3,7 +3,7 @@
 
 Exécutez `ai-i18n-tools <command> --help` pour chaque indicateur de commande. Les pages de groupe ci-dessous ajoutent un contexte, des options clés et des liens vers des guides de sujet.
 
-La sortie CLI destinée à l'utilisateur commence par un en-tête d'exécution pour la commande, la portée et le mode simulation (dry-run). Chaque phase rapporte ensuite l'état, l'activité, les décomptes significatifs et le temps écoulé, par exemple `Up to date  Docs: README — 9 of 9 targets checked · 00:01` ou `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Le succès utilise un vert sobre, les avertissements et interruptions utilisent le jaune, et les erreurs utilisent le rouge ; le libellé conserve sa signification sans recourir à la couleur. Les exécutions de traduction maintiennent une zone active compacte sur un TTY et une transcription brute complète pour l'intégration continue (CI), les tubes (pipes), `--progress=plain` et `--write-logs`. Les charges utiles lisibles par machine telles que `--json`, la sortie de version et les scripts de complétion restent inchangées.
+La sortie CLI destinée à l'utilisateur commence par un en-tête d'exécution pour la commande, la portée et le mode simulation (dry-run). Chaque phase rapporte ensuite l'état, l'activité, les décomptes significatifs et le temps écoulé, par exemple `Up to date  Docs: README — 9 of 9 targets checked · 00:01` ou `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Le succès utilise un vert sobre, les avertissements et interruptions utilisent le jaune, et les erreurs utilisent le rouge ; le libellé conserve sa signification sans recourir à la couleur. Les exécutions de traduction maintiennent une zone active compacte sur un TTY. La ligne de phase active commence par un indicateur de chargement en braille pendant que cette phase est en cours, et une transcription complète en texte brut est conservée pour l'intégration continue (CI), les tubes (pipes), `--progress=plain` et `--write-logs`. Les charges utiles lisibles par machine telles que `--json`, la sortie de version et les scripts de complétion restent inchangées.
 
 <a id="command-overview"></a>
 ## Présentation des commandes
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

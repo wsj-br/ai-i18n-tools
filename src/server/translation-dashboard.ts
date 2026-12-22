@@ -19,7 +19,7 @@ import {
   pluralTranslatedLocaleHasContent,
 } from "../core/plural-forms.js";
 import { USER_EDITED_MODEL } from "../core/user-edited-model.js";
-import { translationScriptIssue } from "../core/locale-utils.js";
+import { normalizeLocale, translationScriptIssue } from "../core/locale-utils.js";
 import {
   pluralReferenceFormsFromRow,
   translationValuePlaceholderMessages,
@@ -33,7 +33,11 @@ import {
   type ProviderPricingTable,
 } from "../core/usage-stats.js";
 import { writeAtomicUtf8 } from "../cli/helpers.js";
-import { replaceProviderTranslationModels } from "../core/apply-translation-models.js";
+import {
+  removeProviderLocaleModel,
+  replaceProviderTranslationModels,
+  upsertProviderLocaleModels,
+} from "../core/apply-translation-models.js";
 import { readLabelCheckSkips, writeLabelCheckSkips } from "../core/glossary-label-skips.js";
 import { loadI18nConfigFromFile } from "../core/config.js";
 import {
@@ -63,9 +67,15 @@ import {
   retranslateGlossaryReviewSegment,
   type GlossaryReviewTranslateSegment,
 } from "../glossary/glossary-review-retranslate.js";
-import { benchmarkCachePath, ensureModelsDevPricing } from "../core/model-benchmarks.js";
+import {
+  benchmarkCachePath,
+  ensureBenchmarkCache,
+  ensureModelsDevPricing,
+  languagebenchHasIntoChrF,
+} from "../core/model-benchmarks.js";
+import { bcp47ForLocales } from "../core/model-match.js";
 import { resolveActiveProvider, translationModelsForProvider } from "../core/llm-providers.js";
-import { suggestProviderModels } from "../core/suggest-provider-models.js";
+import { missingIntoChrFWarning, suggestProviderModels } from "../core/suggest-provider-models.js";
 import { configuredModelRows, selectSuggestRows } from "../cli/suggest-models.js";
 import { isRunningInSea, readSeaAsset } from "../core/sea-assets.js";
 import { GITHUB_RELEASES_PAGE, type UpdateInfo } from "../core/update-check.js";
@@ -108,6 +118,63 @@ function liveTranslationModels(configPath: string, config: I18nConfig, provider:
     // Fall back to the in-memory config loaded when the dashboard started.
   }
   return translationModelsForProvider(config, provider);
+}
+
+function liveLocaleModels(
+  configPath: string,
+  config: I18nConfig,
+  provider: string
+): { locale: string; models: string[] }[] {
+  const fromEntry = (entry: unknown): { locale: string; models: string[] }[] => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+      return [];
+    }
+    const raw = (entry as { localeModels?: unknown }).localeModels;
+    if (!Array.isArray(raw)) {
+      return [];
+    }
+    const rows: { locale: string; models: string[] }[] = [];
+    for (const item of raw) {
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        continue;
+      }
+      const locale = (item as { locale?: unknown }).locale;
+      const models = trimConfiguredModelIds((item as { models?: unknown }).models);
+      if (typeof locale !== "string" || !locale.trim() || !models || models.length === 0) {
+        continue;
+      }
+      rows.push({ locale: locale.trim(), models });
+    }
+    return rows;
+  };
+  try {
+    const json: unknown = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    if (json && typeof json === "object" && !Array.isArray(json)) {
+      const providers = (json as Record<string, unknown>).providers;
+      if (providers && typeof providers === "object" && !Array.isArray(providers)) {
+        return fromEntry((providers as Record<string, unknown>)[provider]);
+      }
+    }
+  } catch {
+    // Fall back to the in-memory config loaded when the dashboard started.
+  }
+  return fromEntry(config.providers[provider]);
+}
+
+function rememberLocaleModels(
+  config: I18nConfig,
+  provider: string,
+  rows: { locale: string; models: string[] }[]
+): void {
+  const entry = config.providers[provider];
+  if (!entry) {
+    return;
+  }
+  if (rows.length === 0) {
+    delete entry.localeModels;
+    return;
+  }
+  entry.localeModels = rows;
 }
 
 function optionalNonNegativeQuery(value: unknown): { ok: true; value?: number } | { ok: false } {
@@ -1351,6 +1418,12 @@ export function createTranslationDashboardApp(
       res.status(400).json({ error: "--min-delta must be a number >= 0." });
       return;
     }
+    const localeRaw = req.query.locale;
+    const locale = typeof localeRaw === "string" ? localeRaw.trim() : "";
+    if (localeRaw !== undefined && !locale) {
+      res.status(400).json({ error: "locale must be a BCP-47 tag." });
+      return;
+    }
     try {
       const result = await suggestProviderModels({
         config: suggestion.config,
@@ -1358,8 +1431,13 @@ export function createTranslationDashboardApp(
         provider,
         profile: priority,
         servingList,
+        ...(locale ? { locales: [locale] } : {}),
       });
-      const models = selectSuggestRows(result.models, {
+      const ranking = locale
+        ? result.localeRankings?.find((row) => row.locale === locale)
+        : undefined;
+      const ranked = ranking ? ranking.models : result.models;
+      const models = selectSuggestRows(ranked, {
         ...(maxPrice.value !== undefined ? { maxPrice: maxPrice.value } : {}),
         ...(maxOutput.value !== undefined ? { maxOutput: maxOutput.value } : {}),
         ...(minDelta.value !== undefined ? { minDelta: minDelta.value } : {}),
@@ -1369,11 +1447,25 @@ export function createTranslationDashboardApp(
         suggestion.config,
         provider
       );
+      const localeModels = liveLocaleModels(suggestion.configPath, suggestion.config, provider);
+      const configuredIds = locale
+        ? (localeModels.find((row) => normalizeLocale(row.locale) === normalizeLocale(locale))
+            ?.models ?? [])
+        : translationModels;
       res.json({
         ...result,
         models,
         translationModels,
-        configuredModels: configuredModelRows(result.models, translationModels),
+        localeModels,
+        targetLocales: opts.targetLocales,
+        ...(locale
+          ? {
+              locale,
+              intoCodes: ranking?.codes ?? [],
+              intoChrF: ranking?.intoChrF === true,
+            }
+          : {}),
+        configuredModels: configuredModelRows(ranked, configuredIds),
         providers: suggestion.providerNames,
         activeProvider: suggestion.activeProvider,
       });
@@ -1417,6 +1509,82 @@ export function createTranslationDashboardApp(
         backupPath,
         translationModels,
       });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      res.status(400).json({ error: msg });
+    }
+  });
+
+  app.post("/api/model-suggestions/apply-locale", async (req, res) => {
+    const suggestion = opts.suggestion;
+    if (!suggestion) {
+      res.status(503).json({ error: "Model suggestions are not configured for this dashboard." });
+      return;
+    }
+    const body = (req.body ?? {}) as { provider?: unknown; locale?: unknown; models?: unknown };
+    const provider = typeof body.provider === "string" ? body.provider.trim() : "";
+    if (!provider || !suggestion.providerNames.includes(provider)) {
+      res.status(400).json({ error: `Unknown provider "${provider}".` });
+      return;
+    }
+    const locale = typeof body.locale === "string" ? body.locale.trim() : "";
+    if (!locale) {
+      res.status(400).json({ error: "locale must be a BCP-47 tag." });
+      return;
+    }
+    if (!Array.isArray(body.models) || body.models.some((id) => typeof id !== "string")) {
+      res.status(400).json({ error: "models must be an array of model ids." });
+      return;
+    }
+    try {
+      const cachePath = benchmarkCachePath(suggestion.projectRoot, suggestion.config.cacheDir);
+      const benchmarks = await ensureBenchmarkCache(cachePath);
+      const codes = bcp47ForLocales([locale]);
+      if (!languagebenchHasIntoChrF(benchmarks.languagebench.models, codes)) {
+        res.status(400).json({ error: missingIntoChrFWarning(locale, codes) });
+        return;
+      }
+      const models = body.models.map((id) => String(id).trim());
+      const backupPath = upsertProviderLocaleModels(suggestion.configPath, provider, [
+        { locale, models },
+      ]);
+      rememberLocaleModels(
+        suggestion.config,
+        provider,
+        liveLocaleModels(suggestion.configPath, suggestion.config, provider)
+      );
+      res.json({ ok: true, provider, locale, backupPath, models });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      res.status(400).json({ error: msg });
+    }
+  });
+
+  app.post("/api/model-suggestions/remove-locale", (req, res) => {
+    const suggestion = opts.suggestion;
+    if (!suggestion) {
+      res.status(503).json({ error: "Model suggestions are not configured for this dashboard." });
+      return;
+    }
+    const body = (req.body ?? {}) as { provider?: unknown; locale?: unknown };
+    const provider = typeof body.provider === "string" ? body.provider.trim() : "";
+    if (!provider || !suggestion.providerNames.includes(provider)) {
+      res.status(400).json({ error: `Unknown provider "${provider}".` });
+      return;
+    }
+    const locale = typeof body.locale === "string" ? body.locale.trim() : "";
+    if (!locale) {
+      res.status(400).json({ error: "locale must be a BCP-47 tag." });
+      return;
+    }
+    try {
+      const backupPath = removeProviderLocaleModel(suggestion.configPath, provider, locale);
+      rememberLocaleModels(
+        suggestion.config,
+        provider,
+        liveLocaleModels(suggestion.configPath, suggestion.config, provider)
+      );
+      res.json({ ok: true, provider, locale, backupPath });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       res.status(400).json({ error: msg });

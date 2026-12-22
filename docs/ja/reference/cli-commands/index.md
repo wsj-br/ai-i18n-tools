@@ -3,7 +3,7 @@
 
 コマンドの各フラグに対して `ai-i18n-tools <command> --help` を実行します。以下のグループページでは、コンテキスト、主なオプション、およびトピックガイドへのリンクを追加しています。
 
-人間向けのCLI出力は、コマンド、スコープ、およびドライランモードを示す1つの実行ヘッダーから始まります。各フェーズでは、状態、アクティビティ、意味のあるカウント、および経過時間が報告されます（例: `Up to date  Docs: README — 9 of 9 targets checked · 00:01` または `Done  Docs: Website — 18 processed, 702 up to date · 00:07`）。成功時は控えめな緑色、警告や中断時は黄色、エラー時は赤色が使用されますが、色に頼らなくても意味が伝わるような表現になっています。翻訳実行では、TTY上ではコンパクトなライブ領域を維持し、CI、パイプ、`--progress=plain`、および `--write-logs` 用には完全なプレーンテキストの記録を保持します。`--json` などの機械可読なペイロード、バージョン出力、および補完スクリプトは変更されません。
+人間向けのCLI出力は、コマンド、スコープ、およびドライランモードを示す1つの実行ヘッダーから始まります。各フェーズでは、状態、アクティビティ、意味のあるカウント、および経過時間が報告されます（例：`Up to date  Docs: README — 9 of 9 targets checked · 00:01`や`Done  Docs: Website — 18 processed, 702 up to date · 00:07`）。成功時には控えめな緑色が使用され、警告や中断には黄色、エラーには赤色が使用されますが、色に頼らなくても意味が伝わるような表現になっています。翻訳の実行時には、TTY上でコンパクトなライブ領域が維持されます。ライブフェーズの行は、そのフェーズの実行中に点字スピナーで始まり、CI、パイプ、`--progress=plain`、`--write-logs`のために完全なプレーンテキストの記録が保持されます。`--json`、バージョン出力、補完スクリプトなどの機械可読なペイロードは変更されません。
 
 <a id="command-overview"></a>
 ## コマンド概要
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

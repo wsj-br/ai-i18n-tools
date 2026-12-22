@@ -5,8 +5,9 @@ Tab 鍵自動補全會建議 `ai-i18n-tools` 指令、旗標以及常見的值�
 
 `ai-i18n-tools` 必須位於 `PATH` 中。除非您定義了對應的 Shell 函式，否則自動補全功能不會附加到 `npx ai-i18n-tools` 或 `pnpm dlx ai-i18n-tools`。
 
-首次安裝為選擇性加入。後續升級會覆寫已安裝的自動補全檔案。請參閱 [升級後重新整理](#refresh-after-an-upgrade)。
+首次安裝為選擇性加入。後續升級會自動覆寫已安裝的補全檔案。請參閱 [升級後重新整理](#refresh-after-an-upgrade)。
 
+<a id="supported-shells"></a>
 ## 支援的 Shell
 
 | Shell | 可程式化自動補全 |
@@ -22,6 +23,7 @@ POSIX `sh` 和 dash 沒有 Tab 鍵自動補全功能。mksh、pdksh、ksh88 和 
 
 請勿將 `source <(ai-i18n-tools completions zsh)` 放入啟動檔案中。這會在每個新終端機啟動時執行 CLI。請將指令碼寫入檔案一次即可。
 
+<a id="install"></a>
 ## 安裝
 
 列印指令碼：
@@ -45,6 +47,7 @@ ai-i18n-tools completions install
 
 傳遞 Shell 名稱以安裝不同的 Shell：`ai-i18n-tools completions install zsh`。
 
+<a id="bash"></a>
 ### bash
 
 ```bash
@@ -54,6 +57,7 @@ ai-i18n-tools completions bash > ~/.local/share/bash-completion/completions/ai-i
 
 重新載入 Shell，或執行 `source ~/.local/share/bash-completion/completions/ai-i18n-tools`。在 macOS 上，請從 Homebrew 安裝最新的 bash 和 `bash-completion@2`。
 
+<a id="zsh"></a>
 ### zsh
 
 ```zsh
@@ -70,6 +74,7 @@ autoload -U compinit && compinit
 
 Oh My Zsh 使用者可以改為將 `_ai-i18n-tools` 寫入 `~/.oh-my-zsh/completions`。
 
+<a id="fish"></a>
 ### fish
 
 ```fish
@@ -77,6 +82,7 @@ mkdir -p ~/.config/fish/completions
 ai-i18n-tools completions fish > ~/.config/fish/completions/ai-i18n-tools.fish
 ```
 
+<a id="tcsh"></a>
 ### tcsh
 
 ```tcsh
@@ -85,6 +91,7 @@ ai-i18n-tools completions tcsh > ~/.tcsh/completions/ai-i18n-tools.tcsh
 echo 'source ~/.tcsh/completions/ai-i18n-tools.tcsh' >> ~/.tcshrc
 ```
 
+<a id="ksh93"></a>
 ### ksh93
 
 ```ksh
@@ -93,6 +100,7 @@ ai-i18n-tools completions ksh > ~/.ksh/completions/ai-i18n-tools.ksh
 echo '. ~/.ksh/completions/ai-i18n-tools.ksh' >> ~/.kshrc
 ```
 
+<a id="powershell"></a>
 ### PowerShell
 
 ```powershell
@@ -104,20 +112,24 @@ Add-Content $PROFILE ". `"$dir/ai-i18n-tools.ps1`""
 
 在 Windows 上，`completions install powershell` 會寫入 `Documents\PowerShell\Completions\ai-i18n-tools.ps1`。請從 `$PROFILE` 點來源（dot-source）該檔案。
 
+<a id="refresh-after-an-upgrade"></a>
 ## 升級後重新整理
 
-`ai-i18n-tools upgrade` 會要求新的 CLI 重新整理已安裝的自動完成檔案。新版本的第一個一般指令也會執行相同的檢查。這涵蓋了 `npm update`、`pnpm up`、獨立安裝程式的第二次執行，以及手動二進位檔案替換。
+已安裝的補全檔案會自動更新。無需執行額外指令。
 
-重新整理僅會在檔案仍包含 `ai-i18n-tools completion` 標記時才會重寫檔案。它不會為從未安裝過自動完成功能的 Shell 建立檔案。重新整理後請開啟新的 Shell，以便目前的工作階段載入新的指令碼。
+`ai-i18n-tools upgrade` 會在結束前更新它們。在執行 `npm update`、`pnpm up`、第二次執行獨立安裝程式或替換二進位檔案後，新版本的下一個指令會執行相同的更新。
 
-自行執行相同的檢查：
+當檔案仍包含 `ai-i18n-tools completion` 標記且記錄的版本並非執行中的 CLI 時，該檔案將會被覆寫。未安裝補全檔案的 Shell 將保持原狀。之後請開啟新的 Shell，以便目前的工作階段載入新指令碼。
+
+若要立即執行更新：
 
 ```bash
 ai-i18n-tools completions refresh
 ```
 
-設定 `AI_I18N_NO_COMPLETION_REFRESH` 以跳過自動重新整理。CI 環境也會自動跳過此步驟。
+設定 `AI_I18N_NO_COMPLETION_REFRESH` 以關閉此重新整理功能（包含上述指令）。CI 環境也會跳過此步驟。
 
+<a id="what-tab-completes"></a>
 ## Tab 鍵可完成的內容
 
 - 指令名稱，包含 `dash` 和 `glossary-review` 子指令

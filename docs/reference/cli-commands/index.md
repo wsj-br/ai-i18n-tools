@@ -3,7 +3,7 @@
 
 Run `ai-i18n-tools <command> --help` for every flag on a command. Group pages below add context, key options, and links to topic guides.
 
-Human-facing CLI output starts with one run header for the command, scope, and dry-run mode. Each phase then reports state, activity, meaningful counts, and elapsed time, for example `Up to date  Docs: README — 9 of 9 targets checked · 00:01` or `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Success uses restrained green, warnings and interruption use yellow, and errors use red; the wording still carries the meaning without color. Translation runs keep a compact live region on a TTY and a full plain transcript for CI, pipes, `--progress=plain`, and `--write-logs`. Machine-readable payloads such as `--json`, version output, and completion scripts are unchanged.
+Human-facing CLI output starts with one run header for the command, scope, and dry-run mode. Each phase then reports state, activity, meaningful counts, and elapsed time, for example `Up to date  Docs: README — 9 of 9 targets checked · 00:01` or `Done  Docs: Website — 18 processed, 702 up to date · 00:07`. Success uses restrained green, warnings and interruption use yellow, and errors use red; the wording still carries the meaning without color. Translation runs keep a compact live region on a TTY. The live phase line starts with a braille spinner while that phase is running, and a full plain transcript is kept for CI, pipes, `--progress=plain`, and `--write-logs`. Machine-readable payloads such as `--json`, version output, and completion scripts are unchanged.
 
 <a id="command-overview"></a>
 ## Command overview
@@ -104,7 +104,7 @@ ai-i18n-tools migrate-dotnet-i18n [--write] [--wrap] [--report <path>] [--ui-blo
 ai-i18n-tools help [command]
 ai-i18n-tools check-models
 ai-i18n-tools list-models
-ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
+ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]
 ai-i18n-tools bench-models [--model <ids>] [--text <text>|--file <path>] [--source <locale>] [--target <locale>]
 ai-i18n-tools list-languages [search]
 ai-i18n-tools extract

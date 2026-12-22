@@ -9,6 +9,17 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Changed**: cli — `cleanup` prints a blank line before `Cleanup complete`, then indents the cache-pruning counts by two spaces.
+- **Changed**: `suggest-models` and the dashboard Models tab — an OpenRouter model whose serving-provider check fails is left out of the ranking, with no warning.
+- **Added**: cli — TTY progress prefixes the live phase line with a braille spinner while the phase is running.
+- **Added**: `suggest-models --locales` — rank each target locale by languagebench into-language ChrF and, with `--apply`, upsert `localeModels`. The dashboard Models page has a Project tab plus one tab per locale.
+- **Changed**: benchmark cache — languagebench ChrF is stored per direction (`translation_from` and `translation_to`). The project-wide index still averages both. Cache version 2 discards a version 1 file.
+- **Fixed**: scripts — `update-all` skips example directories that have no `ai-i18n-tools.config.json`, including `examples/dotnet-console` and `examples/dotnet-resx`.
+- **Changed**: cli — an OpenRouter model missing from the provider catalog is reported once at the start of the run, then removed from the model list used for the rest of that run.
+- **Changed**: cli — when stdout or stderr is a terminal, the process ends with one blank line so the next shell prompt has a gap after the last output line.
+- **Changed**: cli — an individual workflow summary keeps a blank line before `Summary:`, matching the gap before `Overall summary:`.
+- **Fixed**: astro docs — indented HTML text is translated as the visible sentence. Source indentation stays in the template, so a line such as `See it in action` is no longer rejected as `AST mismatch: code 1 → 0`.
+
 ## [1.16.0] - 2026-12-21
 
 - **Changed**: cli — `dashboard` prints a blank line before the listen line, and one blank line after the dashboard URL.

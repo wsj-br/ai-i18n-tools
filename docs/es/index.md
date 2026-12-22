@@ -29,8 +29,7 @@ hero:
 
 
 
-<a id="start-with-the-project-you-have"></a>
-## Empieza con el proyecto que ya tienes
+## Empiece con el proyecto que ya tiene {#start-here}
 
 ¿Un solo idioma hoy? Empieza aquí. Ese idioma puede ser cualquiera: configúralo como `sourceLocale`. El inglés es un ejemplo común en estas guías. La internacionalización (i18n) prepara tu proyecto para admitir diferentes idiomas; estas guías te llevan desde la configuración hasta tu primera experiencia traducida, incluyendo el README que tu repositorio ya muestra en GitHub, GitLab o cualquier otro host.
 
@@ -309,7 +308,7 @@ Vea páginas de VitePress traducidas junto con la navegación localizada y las e
 </article>
 </div>
 
-[Explorar todos los ejemplos ejecutables](/es/examples), incluidos los asistentes de .NET, HTML sin formato, otros frameworks y flujos de trabajo de i18n existentes.
+[Explorar todos los ejemplos ejecutables](/es/examples), incluidos Astro, Docusaurus, Nextra, Fumadocs, HTML sin formato, .NET e Intlayer.
 
 <a id="already-have-i18n-keep-what-works"></a>
 ## ¿Ya tienes i18n? Conserva lo que funciona.

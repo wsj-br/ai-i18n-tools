@@ -12,9 +12,9 @@
     "i18n:cleanup": "node ../../bin/ai-i18n-tools.mjs cleanup"
   },
   "dependencies": {
-    "fumadocs-core": "^17.0.2",
+    "fumadocs-core": "^17.0.3",
     "fumadocs-mdx": "^16.1.6",
-    "fumadocs-ui": "^17.0.2",
+    "fumadocs-ui": "^17.0.3",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -24,7 +24,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "ai-i18n-tools": "^1.15.4",
+    "ai-i18n-tools": "^1.16.0",
     "@tailwindcss/postcss": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2"

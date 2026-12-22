@@ -17,7 +17,7 @@
     "clean": "rm -rf .translation-cache translated-docs/"
   },
   "dependencies": {
-    "ai-i18n-tools": "^1.15.4"
+    "ai-i18n-tools": "^1.16.0"
   },
   "engines": {
     "node": ">=22.16.0"

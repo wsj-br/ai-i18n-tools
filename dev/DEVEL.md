@@ -299,7 +299,7 @@ The docs site deploys to GitHub Pages on release via `.github/workflows/docs.yml
 | `pnpm i18n:status`           | Run `status`                                                                                              |
 | `pnpm i18n:dashboard`        | Run `dashboard`                                                                                           |
 | `pnpm i18n:cleanup`          | Run `cleanup`                                                                                             |
-| `pnpm update-all`            | Build, then `cleanup` on the repo root and every directory under `examples/` (`scripts/update-all.sh`)    |
+| `pnpm update-all`            | Build, then `cleanup` on the repo root and every `examples/` directory that has `ai-i18n-tools.config.json`, except `multi-provider` and the Python examples (`scripts/update-all.sh`) |
 
 
 Run `pnpm i18n:self` after changing user-facing CLI, log, or dashboard strings (`t()` or `data-i18n*` markers). Run `pnpm i18n:update-headings` after adding, renaming, or removing headings in English docs under configured `contentPaths`, then `pnpm update-tocs` for `README.md` / `dev/*.md` TOCs. Run `pnpm i18n:sync` after changing English content under `docs/` (including `docs/index.md`); run `translate-docs` on `README.md` separately when the GitHub landing changes. Prefer `pnpm i18n:translate:sync` (or `ai-i18n-tools sync`) for the full translation pipeline; use individual CLI subcommands (`translate-ui`, `translate-docs`, …) only when you need a single step in isolation.

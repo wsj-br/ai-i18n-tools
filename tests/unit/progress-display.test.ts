@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ProgressSession,
   getProgressSession,
@@ -17,6 +17,7 @@ import {
   ttyProgressActive,
 } from "../../src/cli/progress-display.js";
 import { stripAnsi } from "../../src/utils/logger.js";
+import { displayWidth } from "../../src/utils/table.js";
 
 class FakeStream {
   columns = 80;
@@ -103,6 +104,34 @@ describe("ProgressSession TTY renderer", () => {
     session.failPhase(new Error("No model produced a valid translation"));
     expect(stream.visible()).toContain(`Failed  ${title}`);
     session.stop();
+  });
+
+  it("prefixes the live phase line with a braille spinner", () => {
+    vi.useFakeTimers();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "i18n-progress-"));
+    const logPath = path.join(dir, "run.log");
+    const stream = new FakeStream();
+    const session = new ProgressSession({ mode: "tty", stream, logPath });
+    try {
+      session.start();
+      session.beginPhase("Docs: Docusaurus docs site with a long title", { total: 340 });
+      const first = session.snapshotLines()[0] ?? "";
+      expect(first.startsWith("⠋ ")).toBe(true);
+      expect(first).toContain("Working  Docs: Docusaurus docs site");
+      expect(displayWidth(first)).toBeLessThanOrEqual(stream.columns);
+
+      vi.advanceTimersByTime(80);
+      expect(session.snapshotLines()[0]?.startsWith("⠙ ")).toBe(true);
+
+      session.endPhase();
+      const transcript = fs.readFileSync(logPath, "utf8");
+      expect(transcript.split("\n").some((line) => line.startsWith("Done  Docs:"))).toBe(true);
+      expect(transcript).not.toMatch(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/);
+      expect(stream.visible()).toContain("Done  Docs:");
+    } finally {
+      session.stop();
+      vi.useRealTimers();
+    }
   });
 
   it("updates a file line in place and collapses the phase to a header", () => {

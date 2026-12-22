@@ -11,14 +11,22 @@
 <a id="from-the-command-line"></a>
 ### 从命令行
 
-`suggest-models` 会对当前活跃提供商所提供的聊天模型进行排名，并打印出一个简短的表格。默认排序依据为质量：索引基于 languagebench ChrF 和 Arena Score。价格作为单独的一列和排序方式，不包含在索引中。对于 OpenRouter，如果某一行没有提供商支持，则会在排名之前将其剔除，因此无法通过 `--apply` 打印或写入该模型。“模型”选项卡使用相同的列表。
+`suggest-models` 会对当前提供商所提供的聊天模型进行排名，并打印出一个简短的表格。**Models** 选项卡使用了相同的列表。对于 OpenRouter，如果某一行没有提供商支持，或者提供商检查失败，则会在排名之前将其剔除，因此它无法被打印或通过 `--apply` 写入。
 
 ```bash
 ai-i18n-tools suggest-models
 ai-i18n-tools suggest-models --top 10 --max-price 6
 ```
 
-列包括排名、模型 ID、索引、测量的 ChrF、测量的 Arena Score、输入价格、输出价格、每百万 token 的混合价格（美元）以及前沿层级。缺失的测量值为 `—`。索引是质量分数乘以 100。索引越高，表示与本项目语言的匹配度越强。如果某个 ID 的 ChrF、Arena Score 和 token 价格与另一行重复，则该 ID 不会显示在此表中。`--list` 仍会打印它。
+`--quality` 和 `--price` 用于选择该表格的排序方式。`--quality` 是默认选项。同时传递这两个标志会导致错误。
+
+两种排序方式都保持了质量底线。没有 ChrF 测量值的模型，以及任何 ChrF 测量值远低于最佳值的模型，其排序都会排在达到底线的模型之后。`--quality` 使用的底线比 `--price` 更严格。百分比和索引公式详见 [排名选择方式](#how-the-ranking-chooses)。
+
+`--quality` 按索引从高到低排序，如果索引相同，则按更便宜的混合价格进行平局决胜。索引是 languagebench ChrF 和 Arena Score 的乘积（乘以 100）。索引越高，与本项目语言的匹配度就越强。在此排序中，[frontier](#reading-the-frontier-column) 列是一个标签。
+
+`--price` 按 [frontier](#reading-the-frontier-column) 层级排序：先按第 1 层级从最便宜到最贵排序，然后按同样方式对第 2 层级排序，依此类推。第 1 层级的每一步成本更高，且索引也更高。
+
+表格列包括：排名、模型 ID、索引、测得的 ChrF、测得的 Arena Score、输入价格、输出价格、以每百万 token 美元计的混合价格，以及 frontier 层级。缺失的测量值显示为 `—`。如果某个 ID 的 ChrF、Arena Score、输入价格和输出价格与另一行重复，则会从该表中剔除。`--list` 仍会打印它。
 
 当表格无误时，将该列表写入配置：
 
@@ -27,9 +35,15 @@ ai-i18n-tools suggest-models --apply
 ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ```
 
-`--apply` 将取代 `providers.<active>.translationModels`。它会首先将当前配置复制到同级的 `ai-i18n-tools.config.{timestamp}.backup.json`。`uiModels` 和 `localeModels` 保持不变。`--top`（默认值为 8）表示表格和 `--apply` 中包含的 ID 数量。第一个 ID 是翻译尝试使用的首选 ID。对于该列表，请添加 `--max-price`、`--max-output` 和 `--min-delta`。价格上限可防止回退项的成本超过预算，而索引间距则会剔除与上方保留模型相比仅有微小差异的模型。
+`--apply` 会替换 `providers.<active>.translationModels`。它首先将当前配置复制到同级的 `ai-i18n-tools.config.{timestamp}.backup.json` 中。`uiModels` 和 `localeModels` 保持不变。
 
-`--price` 首先列出质量-价格前沿上最便宜的模型，并且仍然保持质量底线，因此没有测量值的廉价模型会排在有分数的模型之后。`--quality` 是默认设置。同时传递这两个标志会报错。
+`--top`（默认值为 8）是表格和 `--apply` 中包含的 ID 数量。第一个 ID 是翻译尝试使用的首选模型。
+
+`--max-price`、`--max-output` 和 `--min-delta` 会在 `--top` 之前缩小该列表。价格上限确保了回退模型在预算范围内。`--min-delta` 会丢弃那些索引与上方保留模型仅有微小差距的模型。
+
+`--locales hi,zh-Hans` 会对每个目标区域设置进行单独排名。使用 `--apply` 时，它会将这些 ID 写入 `localeModels`。在此模式下，默认的 `--top` 为 3。
+
+区域设置的 ChrF 是 languagebench 针对该区域语言代码的“译入语言”得分（`translation_to`）。它计算了从 languagebench 合作伙伴语言（包含比本项目源区域设置更多的语言）翻译成该语言的平均值。当省略 `--locales` 时，使用的项目级索引是翻译进出本项目语言的平均值。没有“译入语言”ChrF 的区域设置将在 `--apply` 中被跳过。
 
 <a id="from-the-dashboard"></a>
 ### 从仪表板
@@ -40,50 +54,54 @@ ai-i18n-tools suggest-models --apply --top 10 --max-price 6
 ai-i18n-tools dashboard
 ```
 
-打开 **模型**。选择 **质量** 或 **价格**。选中您想要的行。选中行的顺序（从上到下）就是翻译功能将尝试的顺序。**更新配置** 会请求确认，写入同类备份，并将该顺序保存到 `translationModels`。当您希望自己粘贴时，**复制 JSON** 会将 `{ "translationModels": [...] }` 片段放到剪贴板上。
+打开 **Models**。**Project** 是 `translationModels` 列表。**+** 会添加一个区域设置选项卡，用于对该区域设置的模型进行排名，并可以写入 `localeModels`。
 
-**最大混合价格**、**最大输出价格** 和 **最小索引增量** 分别对应 `suggest-models --max-price`、`--max-output` 和 `--min-delta`。控件和列：[模型选项卡](/zh-Hans/guide/translation-dashboard/models)。
+选择 **Quality** 或 **Price**。**Quality** 即 `--quality`。**Price** 即 `--price`。勾选您想要的行。勾选的行将按照从上到下的顺序作为翻译尝试的顺序。
+
+**Update config** 会请求确认，写入相同类型的备份，并保存该顺序。**Copy JSON** 会在您希望自行粘贴时，将匹配的 JSON 片段放入剪贴板。**Remove locale** 会删除该 `localeModels` 条目。
+
+**Max blended price**、**Max output price** 和 **Min index delta** 分别对应 `--max-price`、`--max-output` 和 `--min-delta`。控件和列说明：[Models 选项卡](/zh-Hans/guide/translation-dashboard/models)。
 
 <a id="how-the-ranking-chooses"></a>
 ### 排名选择机制
 
 该列表是提供商实时聊天目录的基准排名。首次运行会下载三个公共数据集，可能需要一些时间。后续运行会重用 7 天的缓存。
 
-| 信号            | 贡献内容                                         | 来源                                                                                            |
-| ----------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| ChrF              | 针对您项目语言的翻译质量            | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0)          |
+| 信号 | 贡献内容 | 来源 |
+| --- | --- | --- |
+| ChrF | 项目语言的翻译质量 | [languagebench](https://huggingface.co/spaces/fair-forward/languagebench) (CC BY-SA 4.0) |
 | Arena Score | 来自一对一比较的总体偏好 | [LMArena Arena Score](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset) (CC BY 4.0) |
 | 每百万令牌美元 | 输入、输出和混合价格 `(3 × input + output) / 4` | 提供商发布费率时的目录，否则为 [models.dev](https://models.dev/) (MIT) |
 
-根据这些信号，该排名会为每个候选模型得出两个值：质量指数（结合了 ChrF 和 Arena Score）和[帕累托前沿](https://en.wikipedia.org/wiki/Pareto_frontier)层级（根据混合令牌价格评估质量）。
+根据这些信号，排名为每个候选模型推导出两个值：索引（ChrF 和 Arena Score）以及 [Pareto frontier](https://en.wikipedia.org/wiki/Pareto_frontier) 层级（索引与混合价格的对比）。
 
-ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的翻译分数。区域设置会映射到一个 languagebench 语言代码：主要子标签，以及诸如 `pt-BR` 到 `pt` 和 `zh-Hant` 到 `zh` 的别名。一个能很好地翻译这些语言的模型，其排名会高于一个仅在总体上得分较高的模型。嵌入、图像、语音和其他非聊天模型会被跳过，已过期的 ID 也是如此。
+ChrF 使用 languagebench 的翻译分数来计算您的 `sourceLocale` 和 `targetLocales`。区域设置映射到 languagebench 语言代码：即主要子标签，并包含诸如 `pt-BR` 到 `pt` 以及 `zh-Hant` 到 `zh` 和 `yue` 等别名。项目索引会对这些语言的互译进行平均。`--locales` 排名仅使用针对所选区域设置的翻译。一个能很好地翻译这些语言的模型，其排名会高于仅在一般情况下得分较高的模型。
 
-指标是 ChrF 和 Arena Score。价格不包含在内。分数权重 ChrF（默认 55%）和 Arena Score（默认 45%），每个分数都根据提供商聊天目录中的最高分数进行归一化，并四舍五入到 0-100 范围内的一位小数。替补值（ChrF 为 `0.35`，Arena 为 `0.45`）仅在缺少测量值时适用；表格会打印 `—`。
+嵌入、图像、语音和其他非聊天模型将被跳过，超过过期日期的 ID 也会被跳过。
+
+该索引对 ChrF（默认 55%）和 Arena Score（默认 45%）进行加权。每一项都根据提供商聊天目录中的最高分进行归一化，然后合并并四舍五入到 0–100 范围内的一位小数。替代值（ChrF 为 `0.35`，Arena 为 `0.45`）用于填充该总和中缺失的测量值。表格中仍会打印 `—`。
 
 添加 `:batch`、`:free` 或 `:tee` 的 OpenRouter ID 使用与基础 ID 相同的 ChrF 和 Arena 分数。该变体保留其自己的价格。从 GPT-5.6 开始，OpenAI `-pro` ID 即为专业推理模式下的同一模型，因此当基准测试未单独对 `-pro` 标识符进行评分时，它会使用基础 ID 的分数。
 
-质量下限是 ChrF 的最低阈值（质量默认为候选池最佳 ChrF 的 70%，价格默认为 60%）。低于此下限的模型（包括任何没有 ChrF 测量的模型）会排在高于此下限的模型之后，并在“前沿”列中显示 `—`。质量（默认配置文件）按指标排序，并以更便宜的混合价格打破相同的指标。价格按前沿层级对模型进行排序（第 1 层最便宜，然后是第 2 层，依此类推）。可选的自定义权重和下限位于 [`modelSuggestion`](/zh-Hans/reference/configuration#modelsuggestion-optional) 中。
+质量底线是 ChrF 的最小值：对于 `--quality`，为候选池中最佳 ChrF 的 70%；对于 `--price`，为 60%。低于此底线的模型（包括任何没有 ChrF 测量值的模型）将排在达标模型之后，并在 frontier 列中显示 `—`。可选的自定义权重和底线位于 [`modelSuggestion`](/zh-Hans/reference/configuration#modelsuggestion-optional) 中。
 
-共享 ChrF、Arena Score、输入价格和输出价格的两个 ID 是别名。建议保留较短的 ID，以及不带日期的 ID（而不是带日期的 ID），例如 `preview-06-05` 或 `20241022`。其他 ID 保留在完整排名中，因此 `--list` 仍然可以显示已配置的别名，并且它们被排除在表格、`--json` 和 `--apply` 之外。
+共享 ChrF、Arena Score、输入价格和输出价格的两个 ID 为别名。建议保留较短的 ID，并优先保留不含日期的 ID 而非含日期的 ID，例如 `preview-06-05` 或 `20241022`。其他 ID 保留在完整排名中，因此 `--list` 仍可显示已配置的别名。它们不会出现在表格、`--json` 和 `--apply` 中。
 
 <a id="reading-the-frontier-column"></a>
 #### 读取前沿列
 
-“前沿”列是一个层级，而不是分数。当另一个模型成本不高于（混合价格）且指标至少相同，并且在指标上严格更便宜或严格更高时，该模型就被支配。`2` 并不比 `1` 差两倍，层级数字不比较行之间的质量：只有指标才能做到这一点。两行可以显示 `3` 和 `4`，并且仍然与击败它们的第 1 层模型相差一个点。
+frontier 列是一个层级。当另一个模型成本不更高（混合价格）且具有至少相同的索引，且价格严格更低或索引严格更高时，该模型即被支配。层级是该链的长度。两行可以显示 `3` 和 `4`，但仍位于击败它们两者的 1 级模型的一分之内。在 `--quality` 上，该列是一个标签。在 `--price` 上，它是排序顺序。
 
-- `1` 表示没有其他模型在指标上既更便宜又更高。在 `--price` 上，第 1 层从最便宜到最贵排列，每一步成本更高且指标更高。`--min-delta` 隐藏了一个只带来微小增益的步骤。
-- `2` 表示该模型被支配，但仅被第 1 层模型支配。表格下方的行会列出击败每个被支配行的第 1 层模型。将鼠标悬停在仪表板中的值上以查看相同的模型。
-- `3` 及更高层级遵循相同的规则，再往下推一步。数字越高，链条越长，而不是指标离最佳模型越远。
-- `—` 表示该模型没有价格，低于质量下限，或者是另一行的别名。它不参与比较。
+- `1` 表示没有其他模型既更便宜且索引又更高。在 `--price` 上，1 级从最便宜到最贵排列，每一步成本更高且索引更高。`--min-delta` 隐藏了仅带来微小收益的步骤。
+- `2` 表示该模型被支配，但仅被 1 级模型支配。表格下方的行指出了击败每个被支配行的 1 级模型。将鼠标悬停在仪表板中的值上即可查看相同的模型。
+- `3` 及更高层级遵循相同的规则，向下推进一步。
+- `—` 表示该模型没有价格、低于质量底线，或者是另一行的别名。该行不参与层级比较。
 
 第 1 层是效率检查：没有其他模型既严格更便宜又得分更高。更高的层级仍然可以出现在列表中。供应商多样性、速率限制、延迟和上下文窗口都在指标之外，当第 1 层模型受到速率限制或拒绝批处理时，来自其他供应商的备用方案仍然有所帮助。同一模型的另一个 ID 对此没有帮助。
 
 非别名的精确平局（相同的混合价格和相同的指标，但令牌价格或分数不同）共享层级。指标按照表格中所示进行比较，四舍五入到一位小数。
 
 层级是根据整个目录计算的，因此 `--max-price`、`--max-output`、`--min-delta` 和 `--top` 会隐藏行而不重新编号。在完整列表中处于第 1 层的模型在设置价格上限后仍保持第 1 层。`--max-price` 会剔除超出混合预算的模型，`--max-output` 会剔除超出输出预算的模型。两者都不会移除上限之下的所有受控行。前沿列和表格下方的线条会显示这些内容。
-
-`--price` 会列出从最便宜到最贵的第 1 层，然后以同样的方式列出第 2 层，依此类推。质量（默认）按指标排序，并将“前沿”列视为标签。
 
 `suggest-models --refresh` 会重新下载数据集。之后请重新加载 **模型** 选项卡。
 
@@ -138,7 +156,7 @@ ChrF 使用 languagebench 为您的 `sourceLocale` 和 `targetLocales` 提供的
 }
 ```
 
-来自 `init` 的预设列表，以及字段参考：[配置 —](/zh-Hans/reference/configuration#provider-and-providers) `provider` [和](/zh-Hans/reference/configuration#provider-and-providers) `providers`。
+来自 `init` 的预设列表，以及字段 `provider` 和 `providers`：[Configuration](/zh-Hans/reference/configuration#provider-and-providers)。
 
 <a id="check-list-and-benchmark"></a>
 ## 检查、列出与基准测试
@@ -155,14 +173,18 @@ ai-i18n-tools check-models
 ai-i18n-tools check-models --refresh
 ```
 
-它调用提供商的 `GET /models` 端点，检查 `translationModels`、`uiModels` 和 `localeModels` 中的每个 ID，报告缺失或已过期 `expiration_date` 的 ID，并在任何配置的 ID 无效时以非零状态退出。当提供商发布价格时（OpenRouter 和 Cheaper Inference 会发布），它还会显示每百万 token 的美元价格。每一有效行都包含 `index`，即与 `suggest-models` 相同的质量索引。未排名或既没有 ChrF 也没有 Arena 分数的行将显示 `—`。
+它调用提供商的 `GET /models` 端点，检查 `translationModels`、`uiModels` 和 `localeModels` 中的每个 ID，报告缺失或超过 `expiration_date` 的 ID，并在任何已配置的 ID 无效时以非零状态退出。当提供商发布价格时（OpenRouter 和 Cheaper Inference 会发布），它还会显示每 100 万个 token 的美元价格。每个有效行都包含 `index`，即与 `suggest-models` 相同的索引。未排名或既没有 ChrF 也没有 Arena 的行显示 `—`。
 
-即使所有提供商都已停止服务，OpenRouter 仍可能保留某一行。`expiration_date` 保持为空，此时聊天会失败并显示“no provider serves this model anymore”。提供商列表是 `GET /models/<id>/endpoints`，而不是 `GET /models` 上的行。`check-models`、`doctor`、`list-models`、`suggest-models` 以及在翻译前运行的过滤器都使用该提供商列表。`check-models` 和 `doctor` 会拒绝列表为空的已配置 id。`list-models` 和 `suggest-models` 会将其从可用模型中剔除。滚动别名 (`~…`)、`openrouter/…` 路由器以及定价为 `-1` 的行会保留，因为该端点文档并非提供商名册，且聊天仍接受该 id。成功的提供商检查结果会从 `<cacheDir>/openrouter-serving-providers.json` 起重复使用六小时。`--refresh` 在 `list-models`、`check-models` 和 `suggest-models` 上会再次进行检查。
+OpenRouter 可以在每个提供商停止服务后保留一行。`expiration_date` 保持为空，随后聊天会失败并显示“no provider serves this model anymore”。提供商列表是 `GET /models/<id>/endpoints`，而不是 `GET /models` 上的行。`check-models`、`doctor`、`list-models`、`suggest-models` 以及在翻译前运行的过滤器都使用该提供商列表。
+
+`check-models` 和 `doctor` 会拒绝列表为空的已配置 ID。`list-models` 和 `suggest-models` 会将其从可用模型中剔除。滚动别名 (`~…`)、`openrouter/…` 路由器和定价为 `-1` 的行会保留，因为该端点文档不是提供商名册，且聊天仍接受该 ID。
+
+成功的提供商检查将从 `<cacheDir>/openrouter-serving-providers.json` 起重复使用六小时。`--refresh` 在 `list-models`、`check-models` 和 `suggest-models` 上会再次检查。
 
 <a id="list-models"></a>
 ### `list-models`
 
-打印提供商公布的目录，按 ID 排序。使用此命令查找排名中遗漏的 ID。每一行都包含与 `suggest-models` 相同的质量 `index`。对于 OpenRouter，如果某个 ID 仍在列表中但提供商列表为空，则会被省略。过期的行会保留，标记为 `[expired]`，索引显示为 `—`。既没有 ChrF 也没有 Arena 分数的行也会显示 `—`。
+打印提供商发布的目录，并按 id 排序。使用此命令查找排名中遗漏的 id。每一行都包含与 `suggest-models` 相同的索引。对于 OpenRouter，如果某个 id 仍在列表中但提供商列表为空，则会被忽略。过期行会保留，标记为 `[expired]`，索引显示为 `—`。如果某行既没有 ChrF 也没有 Arena，也会显示 `—`。
 
 ```bash
 ai-i18n-tools list-models
@@ -191,8 +213,8 @@ ai-i18n-tools bench-models --text "Hello world" --source en --target de --model 
 
 - [LLM 提供商](/zh-Hans/guide/providers-and-models) — 预设、API 密钥以及使用 `-P` 切换提供商。
 - [模型选项卡](/zh-Hans/guide/translation-dashboard/models) — 仪表板中的相同排名。
-- [配置 —](/zh-Hans/reference/configuration#provider-and-providers) `provider` [和](/zh-Hans/reference/configuration#provider-and-providers) `providers` — `translationModels`、`uiModels`、`localeModels`、超时和成本费率。
-- [suggest-models](/zh-Hans/reference/cli-commands/models#suggest-models) — 标志、过滤器和分数公式。
+- [配置](/zh-Hans/reference/configuration#provider-and-providers) — `provider`、`providers`、`translationModels`、`uiModels`、`localeModels`、超时和费率。
+- [suggest-models](/zh-Hans/reference/cli-commands/models#suggest-models) — 标志、过滤器和评分公式。
 
 ::: info 外部基准来源
 分数根据外部数据源计算：

@@ -70,7 +70,15 @@ export async function createDefaultGlossaryReviewTranslateSegment(args: {
   cache: GlossaryReviewContext["cache"];
 }): Promise<GlossaryReviewTranslateSegment> {
   const clients = new Map<string, Awaited<ReturnType<typeof createFilteredLlmClient>>>();
-  return async ({ content, locale, model, glossaryHints, contentType, relPath, labelMissHints }) => {
+  return async ({
+    content,
+    locale,
+    model,
+    glossaryHints,
+    contentType,
+    relPath,
+    labelMissHints,
+  }) => {
     const key = `${locale}\0${model}`;
     let client = clients.get(key);
     if (!client) {

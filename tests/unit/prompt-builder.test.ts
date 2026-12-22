@@ -252,7 +252,9 @@ describe("PROMPTS config shape", () => {
     expect(PROMPTS.document.coreRules).toContain("{{ADM_TCLOSE_N}}");
     expect(PROMPTS.document.coreRules).toContain("{{CDF_N}}");
     expect(PROMPTS.document.coreRules).toContain("Cited UI labels");
-    expect(PROMPTS.document.coreRules).toContain("This prose rule does not apply to cited UI labels");
+    expect(PROMPTS.document.coreRules).toContain(
+      "This prose rule does not apply to cited UI labels"
+    );
     expect(PROMPTS.document.coreRules).not.toContain("Change only capitalization");
   });
 });
@@ -390,9 +392,7 @@ describe("buildDocumentSinglePrompt", () => {
         targetLanguageLabel: "Hindi",
         glossaryHints: ['- "Collect backup logs now" → "बैकअप लॉग अभी एकत्र करें"'],
         targetLocale: "hi",
-        labelMissHints: [
-          { term: "Collect backup logs now", translation: "बैकअप लॉग अभी एकत्र करें" },
-        ],
+        labelMissHints: [{ term: "Collect backup logs now", translation: "बैकअप लॉग अभी एकत्र करें" }],
       },
       "markdown"
     );

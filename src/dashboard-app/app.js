@@ -73,7 +73,8 @@
     if (vars && vars.plurals === true) {
       const forms = I18N.plurals[source] || I18N.plurals[source.trim()];
       if (forms) {
-        const chosen = forms[pluralCategory(I18N.locale, pluralAxisCount(source, vars))] || forms.other;
+        const chosen =
+          forms[pluralCategory(I18N.locale, pluralAxisCount(source, vars))] || forms.other;
         if (typeof chosen === "string" && chosen.length > 0) text = chosen;
       }
     } else {
@@ -763,7 +764,8 @@
       alert(t("No entries to delete."));
       return;
     }
-    if (!confirm(t("Delete all {{count}} filtered translations?", { plurals: true, count }))) return;
+    if (!confirm(t("Delete all {{count}} filtered translations?", { plurals: true, count })))
+      return;
     try {
       const params = new URLSearchParams();
       if (seg.filters.filename) params.set("filename", seg.filters.filename);
@@ -3554,7 +3556,109 @@
     configured: [],
     selected: [],
     attribution: "",
+    locale: "",
+    savedLocales: [],
+    pendingLocales: [],
+    targetLocales: [],
+    intoCodes: [],
+    intoChrF: true,
   };
+
+  function modelsLocaleKey(locale) {
+    return String(locale || "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function modelsRenderTabs() {
+    const strip = document.getElementById("models-locale-tabs");
+    const add = document.getElementById("models-tab-add");
+    const project = document.getElementById("models-tab-project");
+    if (!strip || !add || !project) return;
+    strip.querySelectorAll("button[data-locale-tab]").forEach((el) => el.remove());
+    const seen = new Set();
+    const labels = [];
+    for (const row of modelsState.savedLocales) {
+      const key = modelsLocaleKey(row.locale);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      labels.push(row.locale);
+    }
+    for (const locale of modelsState.pendingLocales) {
+      const key = modelsLocaleKey(locale);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      labels.push(locale);
+    }
+    for (const locale of labels) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.localeTab = locale;
+      btn.setAttribute("role", "tab");
+      btn.textContent = locale;
+      const active = modelsLocaleKey(modelsState.locale) === modelsLocaleKey(locale);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.addEventListener("click", () => {
+        modelsSelectLocale(locale);
+      });
+      strip.insertBefore(btn, add);
+    }
+    const projectActive = modelsState.locale === "";
+    project.classList.toggle("active", projectActive);
+    project.setAttribute("aria-selected", projectActive ? "true" : "false");
+    const remove = document.getElementById("models-btn-remove");
+    if (remove) remove.hidden = modelsState.locale === "";
+  }
+
+  function modelsSelectLocale(locale) {
+    const next = locale || "";
+    if (next === modelsState.locale) return;
+    if (next !== "" && modelsLocaleKey(next) === modelsLocaleKey(modelsState.locale)) return;
+    modelsState.locale = next;
+    modelsState.selected = [];
+    const top = document.getElementById("models-top");
+    if (top) top.value = next ? "3" : "8";
+    const box = document.getElementById("models-select-top");
+    if (box) box.checked = false;
+    modelsRenderTabs();
+    void modelsLoad();
+  }
+
+  function modelsFillLocaleOptions() {
+    const list = document.getElementById("models-locale-options");
+    if (!list) return;
+    const seen = new Set();
+    const options = [];
+    for (const locale of modelsState.targetLocales) {
+      const key = modelsLocaleKey(locale);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      options.push(locale);
+    }
+    list.innerHTML = options
+      .map((locale) => '<option value="' + escapeHtml(locale) + '"></option>')
+      .join("");
+  }
+
+  function modelsUpdateSuggestMeta() {
+    const suggestMeta = document.getElementById("models-suggest-meta");
+    if (!suggestMeta) return;
+    if (modelsState.locale) {
+      const codes =
+        Array.isArray(modelsState.intoCodes) && modelsState.intoCodes.length > 0
+          ? modelsState.intoCodes.join(", ")
+          : modelsState.locale;
+      suggestMeta.textContent = t(
+        "Into-language ChrF for {{codes}}. This is not a source-to-target pair. Check rows, then update config to write localeModels.",
+        { codes }
+      );
+      return;
+    }
+    suggestMeta.textContent = t(
+      "Ranked catalog. Check rows, then update config to replace the chain on the left."
+    );
+  }
 
   function modelsSetStatus(message, isError) {
     const el = document.getElementById("models-status");
@@ -3568,6 +3672,8 @@
       ? t("Loading model suggestions…")
       : "";
     document.getElementById("models-toolbar").toggleAttribute("inert", loading);
+    const tabs = document.getElementById("models-locale-tabs");
+    if (tabs) tabs.toggleAttribute("inert", loading);
     document.getElementById("models-actions").toggleAttribute("inert", !ready);
     const results = document.getElementById("models-results");
     results.toggleAttribute("inert", !ready);
@@ -3691,14 +3797,24 @@
     if (!body) return;
     const provider = modelsState.provider || "";
     if (meta) {
-      meta.textContent = provider
-        ? t("Fallback chain for {{provider}}. First row is tried first.", { provider })
-        : t("Fallback chain for the selected provider. First row is tried first.");
+      if (modelsState.locale) {
+        meta.textContent = t("localeModels for {{locale}}. First row is tried first.", {
+          locale: modelsState.locale,
+        });
+      } else {
+        meta.textContent = provider
+          ? t("Fallback chain for {{provider}}. First row is tried first.", { provider })
+          : t("Fallback chain for the selected provider. First row is tried first.");
+      }
     }
+    modelsUpdateSuggestMeta();
     if (modelsState.configured.length === 0) {
+      const empty = modelsState.locale
+        ? t("No models are configured for {{locale}}.", { locale: modelsState.locale })
+        : t("No translation models are configured for this provider.");
       body.innerHTML =
         '<tr class="models-config-empty-row"><td colspan="9" class="models-config-empty">' +
-        escapeHtml(t("No translation models are configured for this provider.")) +
+        escapeHtml(empty) +
         "</td></tr>";
       return;
     }
@@ -3970,6 +4086,7 @@
       params.set("maxOutput", String(maxOutput.value));
     }
     if (minDelta.value !== undefined) params.set("minDelta", String(minDelta.value));
+    if (modelsState.locale) params.set("locale", modelsState.locale);
     let ready = false;
     try {
       const res = await fetch("/api/model-suggestions?" + params.toString());
@@ -3985,6 +4102,17 @@
         : Array.isArray(body.translationModels)
           ? body.translationModels.map((id) => ({ id, rank: 0 }))
           : [];
+      modelsState.savedLocales = Array.isArray(body.localeModels) ? body.localeModels : [];
+      modelsState.targetLocales = Array.isArray(body.targetLocales) ? body.targetLocales : [];
+      modelsState.intoCodes = Array.isArray(body.intoCodes) ? body.intoCodes : [];
+      modelsState.intoChrF = body.intoChrF !== false;
+      modelsState.pendingLocales = modelsState.pendingLocales.filter((locale) => {
+        return !modelsState.savedLocales.some(
+          (row) => modelsLocaleKey(row.locale) === modelsLocaleKey(locale)
+        );
+      });
+      modelsFillLocaleOptions();
+      modelsRenderTabs();
       const select = document.getElementById("models-provider");
       const providerWrap = document.getElementById("models-provider-wrap");
       if (providerWrap) providerWrap.hidden = modelsState.providers.length < 2;
@@ -4086,7 +4214,53 @@
       void modelsLoad();
     });
     document.getElementById("models-provider").addEventListener("change", () => {
+      modelsState.pendingLocales = [];
+      modelsState.locale = "";
+      modelsState.selected = [];
+      const top = document.getElementById("models-top");
+      if (top) top.value = "8";
+      const box = document.getElementById("models-select-top");
+      if (box) box.checked = false;
+      modelsRenderTabs();
       void modelsLoad();
+    });
+    document.getElementById("models-tab-project").addEventListener("click", () => {
+      modelsSelectLocale("");
+    });
+    document.getElementById("models-tab-add").addEventListener("click", () => {
+      const dialog = document.getElementById("models-add-dialog");
+      const input = document.getElementById("models-add-input");
+      const error = document.getElementById("models-add-error");
+      if (error) error.textContent = "";
+      if (input) input.value = "";
+      if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+      if (input) input.focus();
+    });
+    document.getElementById("models-add-cancel").addEventListener("click", () => {
+      const dialog = document.getElementById("models-add-dialog");
+      if (dialog && typeof dialog.close === "function") dialog.close();
+    });
+    document.getElementById("models-add-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const input = document.getElementById("models-add-input");
+      const error = document.getElementById("models-add-error");
+      const locale = input ? input.value.trim() : "";
+      if (!locale) {
+        if (error) error.textContent = t("Enter a BCP-47 locale.");
+        return;
+      }
+      const key = modelsLocaleKey(locale);
+      const saved = modelsState.savedLocales.find((row) => modelsLocaleKey(row.locale) === key);
+      const dialog = document.getElementById("models-add-dialog");
+      if (dialog && typeof dialog.close === "function") dialog.close();
+      if (saved) {
+        modelsSelectLocale(saved.locale);
+        return;
+      }
+      if (!modelsState.pendingLocales.some((item) => modelsLocaleKey(item) === key)) {
+        modelsState.pendingLocales.push(locale);
+      }
+      modelsSelectLocale(locale);
     });
     document.getElementById("models-max-price").addEventListener("change", () => {
       void modelsLoad();
@@ -4105,28 +4279,68 @@
         modelsSetStatus(t("Select at least one model."), true);
         return;
       }
+      if (modelsState.locale && modelsState.intoChrF === false) {
+        modelsSetStatus(
+          t(
+            "{{locale}} has no languagebench into-language ChrF for {{codes}}. The index is Arena only.",
+            {
+              locale: modelsState.locale,
+              codes: (modelsState.intoCodes || []).join(", "),
+            }
+          ),
+          true
+        );
+        return;
+      }
       const confirmed = window.confirm(
-        t(
-          'Replace translationModels for provider "{{provider}}" with {{count}} models? The current config file will be copied to a timestamped backup first.',
-          { plurals: true, provider: modelsState.provider, count: modelsState.selected.length }
-        )
+        modelsState.locale
+          ? t(
+              'Write localeModels for "{{locale}}" with {{count}} models? The current config file will be copied to a timestamped backup first.',
+              {
+                plurals: true,
+                locale: modelsState.locale,
+                count: modelsState.selected.length,
+              }
+            )
+          : t(
+              'Replace translationModels for provider "{{provider}}" with {{count}} models? The current config file will be copied to a timestamped backup first.',
+              { plurals: true, provider: modelsState.provider, count: modelsState.selected.length }
+            )
       );
       if (!confirmed) return;
       modelsSetStatus(t("Updating config…"), false);
       try {
-        const res = await fetch("/api/model-suggestions/apply", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            provider: modelsState.provider,
-            models: modelsState.selected,
-          }),
-        });
+        const res = await fetch(
+          modelsState.locale
+            ? "/api/model-suggestions/apply-locale"
+            : "/api/model-suggestions/apply",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              modelsState.locale
+                ? {
+                    provider: modelsState.provider,
+                    locale: modelsState.locale,
+                    models: modelsState.selected,
+                  }
+                : {
+                    provider: modelsState.provider,
+                    models: modelsState.selected,
+                  }
+            ),
+          }
+        );
         const body = await res.json();
         if (!res.ok) throw new Error(body.error || res.statusText);
-        const appliedMsg = t("Updated translationModels. Backup → {{path}}.", {
-          path: body.backupPath || "",
-        });
+        const appliedMsg = modelsState.locale
+          ? t("Updated localeModels for {{locale}}. Backup → {{path}}.", {
+              locale: modelsState.locale,
+              path: body.backupPath || "",
+            })
+          : t("Updated translationModels. Backup → {{path}}.", {
+              path: body.backupPath || "",
+            });
         modelsSetStatus(appliedMsg, false);
         const reloaded = await modelsLoad();
         if (reloaded) modelsSetStatus(appliedMsg, false);
@@ -4134,11 +4348,68 @@
         modelsSetStatus(e instanceof Error ? e.message : String(e), true);
       }
     });
+    document.getElementById("models-btn-remove").addEventListener("click", async () => {
+      const locale = modelsState.locale;
+      if (!locale) return;
+      const saved = modelsState.savedLocales.some(
+        (row) => modelsLocaleKey(row.locale) === modelsLocaleKey(locale)
+      );
+      if (!saved) {
+        modelsState.pendingLocales = modelsState.pendingLocales.filter(
+          (item) => modelsLocaleKey(item) !== modelsLocaleKey(locale)
+        );
+        modelsSelectLocale("");
+        return;
+      }
+      const confirmed = window.confirm(
+        t(
+          'Remove localeModels for "{{locale}}"? The current config file will be copied to a timestamped backup first.',
+          { locale }
+        )
+      );
+      if (!confirmed) return;
+      modelsSetStatus(t("Updating config…"), false);
+      try {
+        const res = await fetch("/api/model-suggestions/remove-locale", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: modelsState.provider, locale }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error || res.statusText);
+        modelsState.pendingLocales = modelsState.pendingLocales.filter(
+          (item) => modelsLocaleKey(item) !== modelsLocaleKey(locale)
+        );
+        const removedMsg = t("Removed localeModels for {{locale}}. Backup → {{path}}.", {
+          locale,
+          path: body.backupPath || "",
+        });
+        modelsState.locale = "";
+        modelsState.selected = [];
+        const top = document.getElementById("models-top");
+        if (top) top.value = "8";
+        const reloaded = await modelsLoad();
+        if (reloaded) modelsSetStatus(removedMsg, false);
+      } catch (e) {
+        modelsSetStatus(e instanceof Error ? e.message : String(e), true);
+      }
+    });
     document.getElementById("models-btn-copy").addEventListener("click", async () => {
-      const text = JSON.stringify({ translationModels: modelsState.selected }, null, 2);
+      const text = modelsState.locale
+        ? JSON.stringify(
+            {
+              localeModels: [{ locale: modelsState.locale, models: modelsState.selected }],
+            },
+            null,
+            2
+          )
+        : JSON.stringify({ translationModels: modelsState.selected }, null, 2);
       try {
         await navigator.clipboard.writeText(text);
-        modelsSetStatus(t("Copied translationModels JSON."), false);
+        modelsSetStatus(
+          modelsState.locale ? t("Copied localeModels JSON.") : t("Copied translationModels JSON."),
+          false
+        );
       } catch (e) {
         modelsSetStatus(e instanceof Error ? e.message : String(e), true);
       }
@@ -4210,7 +4481,9 @@
   }
 
   function grModelLabel(row) {
-    return row.id + " (" + grFormatCost(row.blendedPerMTokens) + "/" + grFormatIndex(row.index) + ")";
+    return (
+      row.id + " (" + grFormatCost(row.blendedPerMTokens) + "/" + grFormatIndex(row.index) + ")"
+    );
   }
 
   function grModelRows() {
@@ -4840,10 +5113,9 @@
               "Retranslated with {{model}}. The locked-label warning is still open. Run translate-docs or sync to refresh the document.",
               { model: result.model || model }
             )
-          : t(
-              "Retranslated with {{model}}. Run translate-docs or sync to refresh the document.",
-              { model: result.model || model }
-            );
+          : t("Retranslated with {{model}}. Run translate-docs or sync to refresh the document.", {
+              model: result.model || model,
+            });
       }
     } catch (err) {
       if (status) status.textContent = err instanceof Error ? err.message : String(err);
@@ -4990,8 +5262,9 @@
           grLlmById[review.id] = review;
         }
         const counts = {
-          falsePositive: (data.reviews || []).filter((review) => review.verdict === "FALSE_POSITIVE")
-            .length,
+          falsePositive: (data.reviews || []).filter(
+            (review) => review.verdict === "FALSE_POSITIVE"
+          ).length,
           truePositive: (data.reviews || []).filter((review) => review.verdict === "TRUE_POSITIVE")
             .length,
           unsure: (data.reviews || []).filter((review) => review.verdict === "UNSURE").length,

@@ -113,6 +113,7 @@ import {
   type TranslationSummaryOutcome,
 } from "./translate-summary.js";
 import { printSyncRunHeader } from "./sync-run-header.js";
+import { prepareTranslationModelsForRun } from "./openrouter-catalog-model-filter.js";
 import {
   filterGeneratedHtmlOutputs,
   htmlOutputLocales,
@@ -143,6 +144,7 @@ import {
 import { TranslationCache } from "../core/cache.js";
 import { collectProviderPricing } from "../core/usage-stats.js";
 import { setupLogOutput } from "./log-output.js";
+import { installTrailingBlankLine } from "./trailing-blank-line.js";
 import { printDetail, printHeading, printRunHeader, printWarn } from "./format.js";
 import { logPhaseDetail } from "./progress-display.js";
 import {
@@ -186,7 +188,7 @@ import { DOCTOR_EXIT_ERROR, runDoctor } from "./doctor.js";
 import { runUpgrade } from "./upgrade.js";
 import { ensureProjectGitignore } from "./project-gitignore.js";
 import { runListModels } from "./list-models.js";
-import { runSuggestModels } from "./suggest-models.js";
+import { parseSuggestLocales, runSuggestModels } from "./suggest-models.js";
 import { runBenchModels } from "./bench-models.js";
 import { runListLanguages } from "./list-languages.js";
 import { runCleanTemp } from "./clean-temp.js";
@@ -869,7 +871,7 @@ program
   .command("suggest-models")
   .description(
     t(
-      "Rank the active provider's chat models by translation quality or price and optionally write the top ids to translationModels. For OpenRouter, skips an id that no provider serves"
+      "Rank the active provider's chat models by translation quality or price and optionally write the top ids to translationModels. --locales ranks each target language and can write localeModels. For OpenRouter, skips an id that no provider serves"
     )
   )
   .option(
@@ -882,13 +884,30 @@ program
     t("List the cheapest models on the quality-price frontier first, keeping a quality floor"),
     false
   )
-  .option("--top <n>", t("How many models to show, print, and apply"), "8")
+  .option(
+    "--top <n>",
+    t("How many models to show, print, and apply. Defaults to 8, or 3 with --locales")
+  )
+  .option(
+    "--locales <list>",
+    t(
+      "Comma-separated target locales. Rank each by into-language ChrF and, with --apply, write localeModels"
+    )
+  )
   .option(
     "--json",
-    t("Write a translationModels JSON fragment to stdout (the table goes to stderr)"),
+    t(
+      "Write a translationModels or localeModels JSON fragment to stdout (the table goes to stderr)"
+    ),
     false
   )
-  .option("--apply", t("Replace providers.<active>.translationModels with the top models"), false)
+  .option(
+    "--apply",
+    t(
+      "Replace translationModels, or upsert localeModels when --locales is set, with the suggested ids"
+    ),
+    false
+  )
   .option(
     "--list",
     t("Print the score table for the configured translationModels instead of the top suggestions"),
@@ -923,6 +942,7 @@ program
         quality?: boolean;
         price?: boolean;
         top?: string;
+        locales?: string;
         json?: boolean;
         apply?: boolean;
         refresh?: boolean;
@@ -943,19 +963,30 @@ program
         process.exitCode = 1;
         return;
       }
-      const top = Number(opts.top);
       const maxPrice = opts.maxPrice === undefined ? undefined : Number(opts.maxPrice);
       const maxOutput = opts.maxOutput === undefined ? undefined : Number(opts.maxOutput);
       const minDelta = opts.minDelta === undefined ? undefined : Number(opts.minDelta);
+      let locales: string[] | undefined;
+      if (opts.locales !== undefined) {
+        const parsed = parseSuggestLocales(opts.locales);
+        if (parsed.ok === false) {
+          console.error(chalk.red(parsed.error));
+          process.exitCode = 1;
+          return;
+        }
+        locales = parsed.locales;
+      }
+      const top = opts.top === undefined ? undefined : Number(opts.top);
       try {
         const { exitCode } = await runSuggestModels(config, projectRoot, configPath, {
           quality: opts.quality === true,
           price: opts.price === true,
-          top: Number.isFinite(top) ? top : Number.NaN,
+          ...(top !== undefined ? { top } : {}),
           json: opts.json === true,
           apply: opts.apply === true,
           refresh: opts.refresh === true,
           list: opts.list === true,
+          ...(locales ? { locales } : {}),
           ...(maxPrice !== undefined ? { maxPrice } : {}),
           ...(maxOutput !== undefined ? { maxOutput } : {}),
           ...(minDelta !== undefined ? { minDelta } : {}),
@@ -973,6 +1004,7 @@ program
   ai-i18n-tools suggest-models
   ai-i18n-tools suggest-models --price --top 8 --json
   ai-i18n-tools suggest-models --quality --apply
+  ai-i18n-tools suggest-models --locales hi,zh-Hans --apply
   ai-i18n-tools suggest-models --list
   ai-i18n-tools suggest-models --max-price 2 --max-output 10 --min-delta 2
   ai-i18n-tools suggest-models --refresh`)}\n`
@@ -2066,6 +2098,7 @@ async function runSyncPipeline(args: {
     suppressRunSummary: true,
     suppressRunHeader: true,
   };
+  await prepareTranslationModelsForRun(config, projectRoot);
   printSyncRunHeader({
     config,
     projectRoot,
@@ -4373,12 +4406,14 @@ program
           outcome: opts.dryRun ? "preview" : prunedTotal === 0 ? "upToDate" : "done",
           detail: t("{{count}} cache rows pruned", { count: prunedTotal }),
         });
+        console.log("");
         printHeading(t("Cleanup complete"));
-        printDetail(t("Stale rows:"), `${count}${dryTag}`);
-        printDetail(t("Orphaned file tracking:"), `${prunedTracking}${dryTag}`);
-        printDetail(t("Orphaned translations:"), `${orphanTranslations}${dryTag}`);
-        printDetail(t("Orphaned failures:"), `${prunedFailures}${dryTag}`);
-        printDetail(t("Unconfigured locales:"), `${prunedLocales.count}${dryTag}`);
+        const cleanupIndent = "  ";
+        printDetail(t("Stale rows:"), `${count}${dryTag}`, cleanupIndent);
+        printDetail(t("Orphaned file tracking:"), `${prunedTracking}${dryTag}`, cleanupIndent);
+        printDetail(t("Orphaned translations:"), `${orphanTranslations}${dryTag}`, cleanupIndent);
+        printDetail(t("Orphaned failures:"), `${prunedFailures}${dryTag}`, cleanupIndent);
+        printDetail(t("Unconfigured locales:"), `${prunedLocales.count}${dryTag}`, cleanupIndent);
       } catch (e) {
         getProgressSession()?.failPhase(e);
         printWarn(
@@ -5019,6 +5054,7 @@ function isDirectCliRun(): boolean {
 }
 
 if (isDirectCliRun()) {
+  installTrailingBlankLine();
   void program.parseAsync();
 }
 

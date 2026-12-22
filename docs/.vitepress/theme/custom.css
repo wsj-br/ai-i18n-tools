@@ -487,6 +487,12 @@
   scroll-margin-top: 96px;
 }
 
+/* The hero button targets this heading. Offset by the heading's top
+   border and padding so the title line sits flush under the nav. */
+.home-onboarding #start-here {
+  scroll-margin-top: calc(var(--vp-nav-height) - 2rem - 1px);
+}
+
 @media (max-width: 959px) {
   .home-onboarding .home-examples,
   .home-onboarding .home-features,

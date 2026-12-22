@@ -104,6 +104,7 @@ import {
 } from "../core/config.js";
 import { safeResolveActiveProvider, localeModelsMapForProvider } from "../core/llm-providers.js";
 import { createFilteredLlmClient } from "./llm-client-factory.js";
+import { prepareTranslationModelsForRun } from "./openrouter-catalog-model-filter.js";
 import { usageRecorderForCache } from "../core/usage-recorder.js";
 import {
   buildTranslationCheckSnapshot,
@@ -4111,6 +4112,7 @@ export async function runTranslate(
   const totalFileCount =
     scheduledMarkdown.length + scheduledJson.length + scheduledAstro.length + scheduledHtml.length;
   const scheduledJobs = (totalFileCount + catalogSourceCount) * locales.length;
+  await prepareTranslationModelsForRun(config, opts.cwd);
   const displayModels = dedupeOrderedModelIds(
     ...locales.map((loc) => resolveTranslationModelsForLocale(config, loc))
   );

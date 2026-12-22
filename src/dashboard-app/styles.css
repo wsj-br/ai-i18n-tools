@@ -170,6 +170,50 @@ body {
 }
 
 .dash-toolbar,
+.models-locale-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+.models-locale-tabs button {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.models-locale-tabs button.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+#models-add-dialog {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  color: inherit;
+  padding: 1rem 1.1rem;
+  min-width: min(24rem, 90vw);
+}
+#models-add-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+#models-add-dialog h3 {
+  margin: 0 0 0.75rem;
+}
+.models-add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+#models-btn-remove {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
 .models-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -1306,6 +1350,7 @@ td.last-hit-at.stale {
   }
 }
 
+.models-locale-tabs[inert],
 .models-toolbar[inert],
 .models-toolbar:not([inert]) #models-actions[inert],
 .models-split[inert] {

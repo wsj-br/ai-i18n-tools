@@ -1,5 +1,5 @@
 ---
-translation_last_updated: '2026-10-03T22:27:55.306Z'
+translation_last_updated: '2026-12-21T23:22:15.693Z'
 source_file_mtime: '2026-09-17T22:21:18.231Z'
 source_file_hash: 6dd907fbf677c7f74b4b338263c315239bdf5b35ae40fe1b462c93766b0a54e9
 translation_language: de

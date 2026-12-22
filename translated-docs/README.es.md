@@ -50,7 +50,7 @@ Funciona con [VitePress](https://vitepress.dev/), [Starlight](https://starlight.
 Consulta [¿Qué es ai-i18n-tools?](https://wsj-br.github.io/ai-i18n-tools/es/guide/what-is-ai-i18n-tools) para saber cómo encajan los pipelines.
 
 <a id="install"></a>
-## Instalar
+## Instalación
 
 Solo ESM. Requiere Node.js `>=22.16.0`.
 

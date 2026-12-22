@@ -32,15 +32,17 @@ OpenRouterの場合、リストに記載されているIDであっても`expirat
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**概要:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**概要:** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 アクティブなプロバイダーのチャットモデルをランク付けし、上位のモデルを表示します（デフォルトは8）。テーブルの列は、順に、ランク、モデルID、インデックス（品質スコアの100倍、小数点以下1桁）、測定されたlanguagebench ChrF、測定されたArena Score、入力価格、出力価格、100万トークンあたりのUSDでのブレンド価格、およびフロンティアティアです。測定値がない場合は`—`です。このコマンドには、そのプロバイダーのAPIキーが必要です（Ollamaのようなキーレスプロバイダーの場合は不要です）。アクティブなプロバイダーは設定`provider`に従います。`-P` / `--provider`で上書きできます。
 
-候補はプロバイダーの `GET /models` リストから取得されます。`providers.cheaperinference.zeroDataRetention` が true の場合、そのリクエストは `GET /v1/models?zdr=true` されます。期限切れの行およびチャット以外の行（埋め込み、音声、画像、動画、モデレーション、リランカー）は除外されます。OpenRouter の場合、プロバイダーリストが空の行はランキング前に除外されるため、`--apply` によって出力または書き込みを行うことはできません。エンドポイントのリクエストが失敗した場合、その ID はランキング内に保持され、チェックが完了しなかったことが示されます。このチェックがスキップされるルーターについては、[check-models](#check-models) を参照してください。カタログのリクエストが失敗した場合、コマンドは 1 を返して終了します。
+候補はプロバイダーの `GET /models` リストから取得されます。`providers.cheaperinference.zeroDataRetention` が true の場合、そのリクエストは `GET /v1/models?zdr=true` されます。期限切れの行およびチャット以外の行（埋め込み、音声、画像、動画、モデレーション、リランカー）は除外されます。OpenRouter の場合、プロバイダーリストが空であるか、プロバイダーチェックに失敗した行はランキング前に除外されるため、`--apply` によって出力または書き込みを行うことはできません。この除外は通知されません。このチェックをスキップするルーターについては、[check-models](#check-models) を参照してください。カタログリクエストが失敗した場合、コマンドは 1 を返して終了します。
 
 このインデックスは品質のみ（languagebench の ChrF および Arena スコア）に基づいています。価格はインデックスの一部ではありません。OpenRouter の `:batch`、`:free`、および `:tee` ID はベースモデルのスコアを使用し、GPT-5.6 および GPT-6 `-pro` ID も同様です。`--quality` がデフォルトです。インデックス順にソートされ、同じインデックスを示すモデルが 2 つある場合は、より安価な混合価格が優先されます。`--price` は、品質と価格のパレートフロンティアを安価な順にリストします。あるモデルが別のモデルよりもコストが高くなく、かつ同じインデックス以上であり、さらに価格が厳密に安いかインデックスが厳密に高い場合、そのモデルは支配されているとみなされます。混合価格とインデックスが完全に一致する場合は、同じ階層（ティア）を共有します。支配されていないモデルがティア 1 となり、以下同様に続きます。ティアはその深さであり、最高のインデックスからの距離ではありません。価格のないモデル、および品質基準を下回るモデルは、フロンティアの後に続きます。両方のフラグを渡すとエラーになります。どちらも渡さない場合は品質が優先されます。設定内のオプションの `modelSuggestion` 重み付けは、いずれかのプロファイルの ChrF/Arena の組み合わせおよび品質基準を置き換えます。[Configuration](/ja/reference/configuration#modelsuggestion-optional) を参照してください。同じランキングが [dashboard Models tab](/ja/guide/translation-dashboard/models) でも使用されます。
 
 ChrF は、メトリックが `chrf` である languagebench の `translation_from` および `translation_to` の行の平均であり、このプロジェクトの `sourceLocale` および `targetLocales` に限定されます。ロケールは languagebench の言語コード (プライマリサブタグであり、`pt-BR` から `pt`、`zh-Hant` から `zh`、および `yue` のようないくつかのエイリアスがあります) にマッピングされます。空のセットは `en` を使用します。Arena は LMArena の全体的な Arena スコアであり、Elo ではありません。
+
+`--locales` は、カンマ区切りのターゲットロケールリストを受け取ります（例: `hi,zh-Hans`）。各ロケールに対して個別のテーブルが作成されます。そのテーブルの ChrF は languagebench `translation_to` のみに基づきます。つまり、languagebench のパートナー言語の混合から、そのロケールの言語コードへの翻訳となります。これは、本プロジェクトのソースロケールからターゲットへのスコアではありません。`zh-Hans` は `zh` を使用します。`zh-Hant` は `zh` および `yue` を使用します。Arena は全体的な Arena Score のままです。`--locales` が省略された場合に使用されるプロジェクト全体のインデックスは、引き続き両方向の平均をとります。省略された `--top` は、このモードでは 3、それ以外では 8 となります。明示的な `--top` はすべてのロケールに適用されます。価格およびデルタフィルターは各リストに適用されます。見出しにはロケールとコードが記載されます（例: `zh-Hant (into zh, yue)`）。`--locales` を `--list` と組み合わせることはできません。ロケールの重複はエラーとなります。言語間 ChrF が存在しないロケールも出力されますが、インデックスが Arena のみであるという警告が表示されます。
 
 ブレンド価格は100万トークンあたり`(3 × input + output) / 4` USDです。そのソースは、この順序で解決されます：ゼロ以外のカタログレート、次にmodels.devの入力および出力レート、次にlanguagebenchの単一コスト数値。`0`のカタログ価格は価格設定なしであり、無料ではありません。不明な価格はインデックスを変更しません。`--quality`では、同じインデックスの中で最後にソートされます。`--price`では、フロアをクリアする価格設定なしのモデルは、すべてのフロンティアティアの後に来ます。
 
@@ -60,7 +62,17 @@ ChrFが欠落している場合、品質フロアより下にソートされま�
 }
 ```
 
-`--apply`は現在の設定を兄弟の`ai-i18n-tools.config.{timestamp}.backup.json`にコピーし（または`-c`が別のファイル名を指定する場合は`{name}.{timestamp}.backup.json`）、その後`providers.<active>.translationModels`をそれらのIDで置き換えます。名前が衝突した場合、`.backup.json`の前に`-2`、`-3`などが追加されます。コピーが失敗した場合、設定ファイルは変更されません。`uiModels`と`localeModels`は変更されません。スコアは設定ファイルに書き込まれません。ダッシュボードの**Update config**ボタンも同じバックアップを書き込みます。
+`--locales` を指定すると、`--json` は代わりにこのフラグメントを書き込みます。言語間 ChrF が存在しないロケールは除外されます：
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply` は現在の設定を兄弟ファイルの `ai-i18n-tools.config.{timestamp}.backup.json`（または `-c` が別のファイルを指定している場合は `{name}.{timestamp}.backup.json`）にコピーし、`providers.<active>.translationModels` をそれらの ID で置き換えます。名前が競合した場合は、`.backup.json` の前に `-2`、`-3` などが追加されます。コピーに失敗した場合、設定ファイルは変更されません。`uiModels` および `localeModels` は変更されません。スコアは設定ファイルに書き込まれません。**Project** タブにあるダッシュボードの **Update config** ボタンは、同じバックアップを書き込みます。
+
+`--locales` を指定した `--apply` は同じバックアップを使用し、言語間 ChrF を持つロケールに対して `providers.<active>.localeModels` をアップサートします。大文字と小文字を区別しない一致により、そのエントリのモデルが置き換えられ、保存されているスペルが保持されます。新しいロケールは、渡されたスペルで追加されます。`translationModels`、`uiModels`、およびその他のロケールエントリは保持されます。言語間 ChrF を持たないロケールはスキップされます。ロケールがスキップされた場合、コマンドは他のロケールを書き込んだ後に 1 を返して終了します。すべてのロケールがスキップされた場合、ファイルは変更されません。
 
 OpenRouterのプロバイダーチェックは、`<cacheDir>/openrouter-serving-providers.json`で6時間キャッシュされます。`--refresh`はそれらのカタログIDを再チェックし、以下に説明するベンチマークファイルも再ダウンロードします。`list-models --refresh`および`check-models --refresh`は、ベンチマークを再ダウンロードせずにプロバイダーリストをチェックします。[check-models](#check-models)を参照してください。
 
@@ -68,7 +80,7 @@ OpenRouterのプロバイダーチェックは、`<cacheDir>/openrouter-serving-
 
 フッターには、languagebench (CC BY-SA 4.0)、LMArena Arena Score (CC BY 4.0)、およびmodels.dev (MIT)の帰属が記載されています。
 
-**主要なオプション:** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**主要オプション:** `--quality`、`--price`、`--top`、`--locales`、`--json`、`--apply`、`--list`、`--max-price`、`--max-output`、`--min-delta`、`--refresh`、`-P` / `--provider`
 
 **関連項目:** [AI モデル](/ja/guide/ai-models)、[モデル タブ](/ja/guide/translation-dashboard/models)
 

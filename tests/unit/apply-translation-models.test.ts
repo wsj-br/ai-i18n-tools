@@ -4,8 +4,10 @@ import path from "path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   configBackupPath,
+  removeProviderLocaleModel,
   replaceProviderTranslationModels,
   TranslationModelsApplyError,
+  upsertProviderLocaleModels,
 } from "../../src/core/apply-translation-models.js";
 
 /** Throw a non-Error so catch sites that stringify unknown failures are exercised. */
@@ -159,6 +161,68 @@ describe("replaceProviderTranslationModels", () => {
         )
       )
     ).toBe(true);
+  });
+
+  it("upserts localeModels by normalized locale and remove deletes the last entry", () => {
+    const { configPath, before } = writeSample();
+    const withJa = {
+      ...sample,
+      providers: {
+        openai: {
+          ...sample.providers.openai,
+          localeModels: [
+            { locale: "ja", models: ["keep-ja"] },
+            { locale: "zh-Hans", models: ["old-zh"] },
+          ],
+        },
+      },
+    };
+    fs.writeFileSync(configPath, `${JSON.stringify(withJa, null, 2)}\n`);
+    const now = new Date("2026-10-23T00:21:00.123Z");
+    const backupPath = upsertProviderLocaleModels(
+      configPath,
+      "openai",
+      [
+        { locale: "ZH-hans", models: ["  qwen  ", "glm"] },
+        { locale: "hi", models: ["sarvam"] },
+      ],
+      now
+    );
+    expect(fs.readFileSync(backupPath, "utf8")).toBe(`${JSON.stringify(withJa, null, 2)}\n`);
+    const written = JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+      providers: {
+        openai: {
+          translationModels: string[];
+          uiModels: string[];
+          localeModels: { locale: string; models: string[] }[];
+        };
+      };
+    };
+    expect(written.providers.openai.translationModels).toEqual(["old"]);
+    expect(written.providers.openai.uiModels).toEqual(["keep-ui"]);
+    expect(written.providers.openai.localeModels).toEqual([
+      { locale: "ja", models: ["keep-ja"] },
+      { locale: "zh-Hans", models: ["qwen", "glm"] },
+      { locale: "hi", models: ["sarvam"] },
+    ]);
+    expect(() => upsertProviderLocaleModels(configPath, "openai", [])).toThrow(
+      /at least one locale/
+    );
+    expect(() =>
+      upsertProviderLocaleModels(configPath, "openai", [{ locale: "hi", models: [" "] }])
+    ).toThrow(/non-empty list of model ids/);
+    expect(fs.readFileSync(configPath, "utf8")).toContain('"sarvam"');
+
+    removeProviderLocaleModel(configPath, "openai", "hi", now);
+    removeProviderLocaleModel(configPath, "openai", "ja", now);
+    removeProviderLocaleModel(configPath, "openai", "zh-Hans", now);
+    const cleared = JSON.parse(fs.readFileSync(configPath, "utf8")) as {
+      providers: { openai: { localeModels?: unknown; translationModels: string[] } };
+    };
+    expect(cleared.providers.openai.localeModels).toBeUndefined();
+    expect(cleared.providers.openai.translationModels).toEqual(["old"]);
+    expect(() => removeProviderLocaleModel(configPath, "openai", "hi")).toThrow(/no entry/);
+    expect(before).toContain('"old"');
   });
 
   it("throws when every backup name is already taken", () => {

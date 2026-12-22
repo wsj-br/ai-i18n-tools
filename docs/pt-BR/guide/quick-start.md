@@ -24,7 +24,7 @@ pnpm run i18n:sync
 Substitua `console-app` por qualquer outro exemplo de Node.js. Os exemplos de Python e .NET não têm `package.json`; copie-os da mesma forma. Os quatro exemplos de Python também estão em `ai-i18n-tools-python-examples.zip` na Versão do GitHub, e os dois exemplos de .NET estão em `ai-i18n-tools-dotnet-examples.zip`. A lista completa, com o que cada um mostra, está na página [Exemplos](/pt-BR/examples).
 
 <a id="install"></a>
-## Instalar
+## Instalação
 
 ```bash
 pnpm add -D ai-i18n-tools

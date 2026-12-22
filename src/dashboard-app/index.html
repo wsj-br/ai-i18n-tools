@@ -22,7 +22,8 @@
               data-i18n-ignore
             />
             <h1>
-              <span data-i18n>ai-i18n-tools - Translation Dashboard</span><span id="top-project-path" class="top-project-path" data-i18n-ignore hidden></span>
+              <span data-i18n>ai-i18n-tools - Translation Dashboard</span
+              ><span id="top-project-path" class="top-project-path" data-i18n-ignore hidden></span>
             </h1>
           </div>
           <a
@@ -498,7 +499,12 @@
               <h3 id="ui-heading-filters" data-i18n>Filters</h3>
               <label class="dash-field" for="ui-filter-id">
                 <span data-i18n>Id</span>
-                <input type="text" id="ui-filter-id" placeholder="Id / hash" data-i18n-placeholder />
+                <input
+                  type="text"
+                  id="ui-filter-id"
+                  placeholder="Id / hash"
+                  data-i18n-placeholder
+                />
               </label>
               <label class="dash-field" for="ui-filter-filename">
                 <span data-i18n>Filename</span>
@@ -557,12 +563,7 @@
                 Clear
               </button>
               <button type="button" id="ui-btn-apply" data-i18n>Apply filters</button>
-              <button
-                type="button"
-                id="ui-btn-delete-filtered"
-                class="dash-btn-danger"
-                data-i18n
-              >
+              <button type="button" id="ui-btn-delete-filtered" class="dash-btn-danger" data-i18n>
                 Delete filtered
               </button>
             </section>
@@ -620,7 +621,12 @@
               <h3 id="up-heading-filters" data-i18n>Filters</h3>
               <label class="dash-field" for="up-filter-id">
                 <span data-i18n>Id</span>
-                <input type="text" id="up-filter-id" placeholder="Id / hash" data-i18n-placeholder />
+                <input
+                  type="text"
+                  id="up-filter-id"
+                  placeholder="Id / hash"
+                  data-i18n-placeholder
+                />
               </label>
               <label class="dash-field" for="up-filter-filename">
                 <span data-i18n>Filename</span>
@@ -687,12 +693,7 @@
                 Clear
               </button>
               <button type="button" id="up-btn-apply" data-i18n>Apply filters</button>
-              <button
-                type="button"
-                id="up-btn-delete-filtered"
-                class="dash-btn-danger"
-                data-i18n
-              >
+              <button type="button" id="up-btn-delete-filtered" class="dash-btn-danger" data-i18n>
                 Delete filtered
               </button>
             </section>
@@ -738,7 +739,11 @@
           </div>
           <div id="gl-editing-wrap">
             <div class="dash-toolbar">
-              <section class="dash-group dash-group-grow" id="gl-add-row" aria-labelledby="gl-heading-add">
+              <section
+                class="dash-group dash-group-grow"
+                id="gl-add-row"
+                aria-labelledby="gl-heading-add"
+              >
                 <h3 id="gl-heading-add" data-i18n>Add row</h3>
                 <label class="dash-field dash-field-search" for="gl-new-original">
                   <span data-i18n>Original</span>
@@ -913,163 +918,193 @@
         <section id="panel-glossary-review" class="panel">
           <div id="gr-loading" class="models-loading" role="status"></div>
           <div id="gr-body">
-          <p class="hint gr-hint">
-            <span data-i18n>
-              During translate-docs or sync, a cited UI label of two to five words must appear in the
-              translation as the glossary's catalog wording. A cited label is a whole bold or
-              inline-code span, a heading that is the label, or a line that is only that label. Open
-              warnings are segments that still miss that wording after every configured model.
-              Acknowledge a false positive, or edit a validated correction for one document segment.
-              These actions do not create glossary.labelCheckSkips rules. If you cannot read every
-              target language, ask a model to classify the open warnings.
-            </span>
-            <button
-              type="button"
-              id="gr-btn-help"
-              class="gr-help"
-              aria-label="Glossary Review help"
-              title="Glossary Review help"
-              data-i18n-aria-label
-              data-i18n-title
-            >
-              ?
-            </button>
-          </p>
-          <div id="gr-status" class="status" role="status" aria-live="polite"></div>
-          <div class="gr-toolbar">
-            <section class="gr-group" aria-labelledby="gr-heading-view">
-              <h3 id="gr-heading-view" data-i18n>View</h3>
-              <div id="gr-view" class="gr-views" role="group" aria-labelledby="gr-heading-view">
-                <button type="button" class="gr-view-btn active" data-gr-view="open" aria-pressed="true">
-                  <span data-i18n>Open</span>
-                  <span id="gr-count-open" class="gr-view-count" data-i18n-ignore>0</span>
-                </button>
-                <button type="button" class="gr-view-btn" data-gr-view="acknowledged" aria-pressed="false">
-                  <span data-i18n>Acknowledged</span>
-                  <span id="gr-count-acknowledged" class="gr-view-count" data-i18n-ignore>0</span>
-                </button>
-                <button type="button" class="gr-view-btn" data-gr-view="corrections" aria-pressed="false">
-                  <span data-i18n>Corrections</span>
-                  <span id="gr-count-corrections" class="gr-view-count" data-i18n-ignore>0</span>
-                </button>
-                <button type="button" class="gr-view-btn" data-gr-view="needs-review" aria-pressed="false">
-                  <span data-i18n>Needs review</span>
-                  <span id="gr-count-needs-review" class="gr-view-count" data-i18n-ignore>0</span>
-                </button>
-              </div>
-            </section>
-            <section class="gr-group" aria-labelledby="gr-heading-filters">
-              <h3 id="gr-heading-filters" data-i18n>Filters</h3>
-              <label class="gr-filter-field" for="gr-filter-locale">
-                <span data-i18n>Locale</span>
-                <input
-                  type="text"
-                  id="gr-filter-locale"
-                  name="gr-filter-locale"
-                  placeholder="de…"
-                  autocomplete="off"
-                  data-i18n-placeholder
-                />
-              </label>
-              <label class="gr-filter-field" for="gr-filter-path">
-                <span data-i18n>File</span>
-                <input
-                  type="text"
-                  id="gr-filter-path"
-                  name="gr-filter-path"
-                  placeholder="docs/guide…"
-                  autocomplete="off"
-                  data-i18n-placeholder
-                />
-              </label>
-              <label class="gr-filter-field" for="gr-filter-term">
-                <span data-i18n>Term</span>
-                <input
-                  type="text"
-                  id="gr-filter-term"
-                  name="gr-filter-term"
-                  placeholder="Save…"
-                  autocomplete="off"
-                  spellcheck="false"
-                  data-i18n-placeholder
-                />
-              </label>
-              <button type="button" id="gr-btn-apply" data-i18n>Apply</button>
-              <button type="button" id="gr-btn-clear" class="gr-btn-secondary" data-i18n>Clear</button>
-            </section>
-            <section class="gr-group" id="gr-model-row" aria-labelledby="gr-heading-model">
-              <h3 id="gr-heading-model" data-i18n>Model review</h3>
-              <label class="gr-filter-field gr-model-field" for="gr-model">
-                <span data-i18n>Model</span>
-                <select
-                  id="gr-model"
-                  name="gr-model"
-                  title="Model used when asking a model to review. Each option shows blended cost and index."
-                  data-i18n-title
-                ></select>
-              </label>
-              <button type="button" id="gr-btn-check" data-i18n>Ask a model to review</button>
-              <p id="gr-model-summary" class="gr-model-summary" hidden></p>
-              <button type="button" id="gr-btn-ack-false" data-i18n hidden>
-                Acknowledge model false positives
-              </button>
-              <button type="button" id="gr-btn-apply-fixes" data-i18n hidden>
-                Apply suggested corrections
-              </button>
-            </section>
-            <section class="gr-group" id="gr-bulk" aria-labelledby="gr-heading-actions">
-              <h3 id="gr-heading-actions" data-i18n>List actions</h3>
-              <button type="button" id="gr-btn-select-all" class="gr-btn-secondary" data-i18n>
-                Select all
-              </button>
-              <button type="button" id="gr-btn-select-false" class="gr-btn-secondary" data-i18n hidden>
-                Select false positives
-              </button>
-              <button type="button" id="gr-btn-ack-selected" data-i18n>Acknowledge selected</button>
+            <p class="hint gr-hint">
+              <span data-i18n>
+                During translate-docs or sync, a cited UI label of two to five words must appear in
+                the translation as the glossary's catalog wording. A cited label is a whole bold or
+                inline-code span, a heading that is the label, or a line that is only that label.
+                Open warnings are segments that still miss that wording after every configured
+                model. Acknowledge a false positive, or edit a validated correction for one document
+                segment. These actions do not create glossary.labelCheckSkips rules. If you cannot
+                read every target language, ask a model to classify the open warnings.
+              </span>
               <button
                 type="button"
-                id="gr-btn-undo-selected"
-                class="gr-btn-danger"
-                title="Remove the selected saved decisions."
+                id="gr-btn-help"
+                class="gr-help"
+                aria-label="Glossary Review help"
+                title="Glossary Review help"
+                data-i18n-aria-label
+                data-i18n-title
+              >
+                ?
+              </button>
+            </p>
+            <div id="gr-status" class="status" role="status" aria-live="polite"></div>
+            <div class="gr-toolbar">
+              <section class="gr-group" aria-labelledby="gr-heading-view">
+                <h3 id="gr-heading-view" data-i18n>View</h3>
+                <div id="gr-view" class="gr-views" role="group" aria-labelledby="gr-heading-view">
+                  <button
+                    type="button"
+                    class="gr-view-btn active"
+                    data-gr-view="open"
+                    aria-pressed="true"
+                  >
+                    <span data-i18n>Open</span>
+                    <span id="gr-count-open" class="gr-view-count" data-i18n-ignore>0</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="gr-view-btn"
+                    data-gr-view="acknowledged"
+                    aria-pressed="false"
+                  >
+                    <span data-i18n>Acknowledged</span>
+                    <span id="gr-count-acknowledged" class="gr-view-count" data-i18n-ignore>0</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="gr-view-btn"
+                    data-gr-view="corrections"
+                    aria-pressed="false"
+                  >
+                    <span data-i18n>Corrections</span>
+                    <span id="gr-count-corrections" class="gr-view-count" data-i18n-ignore>0</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="gr-view-btn"
+                    data-gr-view="needs-review"
+                    aria-pressed="false"
+                  >
+                    <span data-i18n>Needs review</span>
+                    <span id="gr-count-needs-review" class="gr-view-count" data-i18n-ignore>0</span>
+                  </button>
+                </div>
+              </section>
+              <section class="gr-group" aria-labelledby="gr-heading-filters">
+                <h3 id="gr-heading-filters" data-i18n>Filters</h3>
+                <label class="gr-filter-field" for="gr-filter-locale">
+                  <span data-i18n>Locale</span>
+                  <input
+                    type="text"
+                    id="gr-filter-locale"
+                    name="gr-filter-locale"
+                    placeholder="de…"
+                    autocomplete="off"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="gr-filter-field" for="gr-filter-path">
+                  <span data-i18n>File</span>
+                  <input
+                    type="text"
+                    id="gr-filter-path"
+                    name="gr-filter-path"
+                    placeholder="docs/guide…"
+                    autocomplete="off"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <label class="gr-filter-field" for="gr-filter-term">
+                  <span data-i18n>Term</span>
+                  <input
+                    type="text"
+                    id="gr-filter-term"
+                    name="gr-filter-term"
+                    placeholder="Save…"
+                    autocomplete="off"
+                    spellcheck="false"
+                    data-i18n-placeholder
+                  />
+                </label>
+                <button type="button" id="gr-btn-apply" data-i18n>Apply</button>
+                <button type="button" id="gr-btn-clear" class="gr-btn-secondary" data-i18n>
+                  Clear
+                </button>
+              </section>
+              <section class="gr-group" id="gr-model-row" aria-labelledby="gr-heading-model">
+                <h3 id="gr-heading-model" data-i18n>Model review</h3>
+                <label class="gr-filter-field gr-model-field" for="gr-model">
+                  <span data-i18n>Model</span>
+                  <select
+                    id="gr-model"
+                    name="gr-model"
+                    title="Model used when asking a model to review. Each option shows blended cost and index."
+                    data-i18n-title
+                  ></select>
+                </label>
+                <button type="button" id="gr-btn-check" data-i18n>Ask a model to review</button>
+                <p id="gr-model-summary" class="gr-model-summary" hidden></p>
+                <button type="button" id="gr-btn-ack-false" data-i18n hidden>
+                  Acknowledge model false positives
+                </button>
+                <button type="button" id="gr-btn-apply-fixes" data-i18n hidden>
+                  Apply suggested corrections
+                </button>
+              </section>
+              <section class="gr-group" id="gr-bulk" aria-labelledby="gr-heading-actions">
+                <h3 id="gr-heading-actions" data-i18n>List actions</h3>
+                <button type="button" id="gr-btn-select-all" class="gr-btn-secondary" data-i18n>
+                  Select all
+                </button>
+                <button
+                  type="button"
+                  id="gr-btn-select-false"
+                  class="gr-btn-secondary"
+                  data-i18n
+                  hidden
+                >
+                  Select false positives
+                </button>
+                <button type="button" id="gr-btn-ack-selected" data-i18n>
+                  Acknowledge selected
+                </button>
+                <button
+                  type="button"
+                  id="gr-btn-undo-selected"
+                  class="gr-btn-danger"
+                  title="Remove the selected saved decisions."
+                  data-i18n
+                  data-i18n-title
+                >
+                  Undo selected
+                </button>
+              </section>
+            </div>
+            <div id="gr-empty" class="gr-empty" hidden></div>
+            <div id="gr-list"></div>
+            <section class="gr-group gr-maintenance" aria-labelledby="gr-heading-maintenance">
+              <h3 id="gr-heading-maintenance" data-i18n>Maintenance</h3>
+              <button
+                type="button"
+                id="gr-btn-audit"
+                class="gr-btn-secondary"
+                title="Scan current sources and saved glossary-review decisions."
                 data-i18n
                 data-i18n-title
               >
-                Undo selected
+                Audit
               </button>
+              <button
+                type="button"
+                id="gr-btn-prune"
+                class="gr-btn-danger"
+                title="List unused decisions. Deletes them only after confirmation and a complete scan."
+                data-i18n
+                data-i18n-title
+              >
+                Preview cleanup
+              </button>
+              <div
+                id="gr-audit-result"
+                class="gr-audit-result"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></div>
             </section>
-          </div>
-          <div id="gr-empty" class="gr-empty" hidden></div>
-          <div id="gr-list"></div>
-          <section class="gr-group gr-maintenance" aria-labelledby="gr-heading-maintenance">
-            <h3 id="gr-heading-maintenance" data-i18n>Maintenance</h3>
-            <button
-              type="button"
-              id="gr-btn-audit"
-              class="gr-btn-secondary"
-              title="Scan current sources and saved glossary-review decisions."
-              data-i18n
-              data-i18n-title
-            >
-              Audit
-            </button>
-            <button
-              type="button"
-              id="gr-btn-prune"
-              class="gr-btn-danger"
-              title="List unused decisions. Deletes them only after confirmation and a complete scan."
-              data-i18n
-              data-i18n-title
-            >
-              Preview cleanup
-            </button>
-            <div
-              id="gr-audit-result"
-              class="gr-audit-result"
-              role="status"
-              aria-live="polite"
-              hidden
-            ></div>
-          </section>
           </div>
         </section>
 
@@ -1174,18 +1209,63 @@
         <section id="panel-models" class="panel">
           <div id="models-loading" class="models-loading" role="status"></div>
           <p class="hint" data-i18n>
-            Rank the active provider's chat models. The left pane is the current translationModels
-            fallback chain for the selected provider. Check the rows you want on the right. The
-            number in the table header is how many rows the header checkbox selects; clearing that
-            checkbox clears the selection. Move a row with its arrows or by dragging its handle.
-            Checked rows, from top to bottom, are the fallback order. Update config asks for
-            confirmation, saves a timestamped backup of the config file, then writes that order to
-            translationModels. Copy JSON copies the same list. Max blended price is USD per 1M
-            tokens, (3 × input + output) / 4. Max output price is the output USD per 1M tokens. Min
-            index delta keeps a later model only when its index differs from the previous kept
-            model by at least that many points. Leave a box empty to skip that filter. Press Enter
-            in a field to refresh the table.
+            Rank the active provider's chat models. Project is the translationModels chain. A locale
+            tab ranks models by into-language ChrF for that locale and writes localeModels. The left
+            pane is the chain already stored. Check the rows you want on the right. The number in
+            the table header is how many rows the header checkbox selects; clearing that checkbox
+            clears the selection. Move a row with its arrows or by dragging its handle. Checked
+            rows, from top to bottom, are the fallback order. Update config asks for confirmation,
+            saves a timestamped backup of the config file, then writes that order. Copy JSON copies
+            the same list. Remove locale deletes that localeModels entry. Max blended price is USD
+            per 1M tokens, (3 × input + output) / 4. Max output price is the output USD per 1M
+            tokens. Min index delta keeps a later model only when its index differs from the
+            previous kept model by at least that many points. Leave a box empty to skip that filter.
+            Press Enter in a field to refresh the table.
           </p>
+          <div id="models-locale-tabs" class="models-locale-tabs" role="tablist">
+            <button
+              type="button"
+              id="models-tab-project"
+              class="active"
+              role="tab"
+              data-i18n
+              aria-selected="true"
+            >
+              Project
+            </button>
+            <button
+              type="button"
+              id="models-tab-add"
+              role="tab"
+              title="Add locale"
+              data-i18n-title
+              aria-label="Add locale"
+              data-i18n-aria-label
+            >
+              +
+            </button>
+          </div>
+          <dialog id="models-add-dialog">
+            <form id="models-add-form">
+              <h3 data-i18n>Add locale</h3>
+              <label class="dash-field" for="models-add-input">
+                <span data-i18n>Locale</span>
+                <input
+                  id="models-add-input"
+                  list="models-locale-options"
+                  autocomplete="off"
+                  title="BCP-47 locale"
+                  data-i18n-title
+                />
+                <datalist id="models-locale-options"></datalist>
+              </label>
+              <p id="models-add-error" class="status" role="status"></p>
+              <div class="models-add-actions">
+                <button type="button" id="models-add-cancel" data-i18n>Cancel</button>
+                <button type="submit" id="models-add-confirm" data-i18n>Add</button>
+              </div>
+            </form>
+          </dialog>
           <div id="models-toolbar" class="models-toolbar">
             <section class="models-card" aria-labelledby="models-card-ranking">
               <h3 id="models-card-ranking" data-i18n>Ranking</h3>
@@ -1253,6 +1333,7 @@
               <h3 id="models-card-actions" data-i18n>Actions</h3>
               <button type="button" id="models-btn-copy" data-i18n>Copy JSON</button>
               <button type="button" id="models-btn-apply" data-i18n>Update config</button>
+              <button type="button" id="models-btn-remove" hidden data-i18n>Remove locale</button>
             </section>
           </div>
           <div id="models-status" class="status" role="status"></div>
@@ -1273,7 +1354,11 @@
                       >
                         Order
                       </th>
-                      <th data-i18n title="Model identifier for the selected provider." data-i18n-title>
+                      <th
+                        data-i18n
+                        title="Model identifier for the selected provider."
+                        data-i18n-title
+                      >
                         Model
                       </th>
                       <th
@@ -1298,7 +1383,11 @@
                       <th data-i18n title="Input token price in USD per 1M tokens." data-i18n-title>
                         Input
                       </th>
-                      <th data-i18n title="Output token price in USD per 1M tokens." data-i18n-title>
+                      <th
+                        data-i18n
+                        title="Output token price in USD per 1M tokens."
+                        data-i18n-title
+                      >
                         Output
                       </th>
                       <th
@@ -1327,7 +1416,7 @@
             >
               <div class="models-pane-head">
                 <h3 id="models-suggest-heading" data-i18n>Suggestions</h3>
-                <p class="models-pane-meta" data-i18n>
+                <p id="models-suggest-meta" class="models-pane-meta" data-i18n>
                   Ranked catalog. Check rows, then update config to replace the chain on the left.
                 </p>
               </div>
@@ -1376,7 +1465,11 @@
                       >
                         Rank
                       </th>
-                      <th data-i18n title="Model identifier for the selected provider." data-i18n-title>
+                      <th
+                        data-i18n
+                        title="Model identifier for the selected provider."
+                        data-i18n-title
+                      >
                         Model
                       </th>
                       <th
@@ -1401,7 +1494,11 @@
                       <th data-i18n title="Input token price in USD per 1M tokens." data-i18n-title>
                         Input
                       </th>
-                      <th data-i18n title="Output token price in USD per 1M tokens." data-i18n-title>
+                      <th
+                        data-i18n
+                        title="Output token price in USD per 1M tokens."
+                        data-i18n-title
+                      >
                         Output
                       </th>
                       <th
@@ -1553,8 +1650,8 @@
                 <tr>
                   <td><span class="gr-help-name" data-i18n>Acknowledged</span></td>
                   <td data-i18n>
-                    False positives silenced for the exact document, locale, source, translation, and
-                    expected term.
+                    False positives silenced for the exact document, locale, source, translation,
+                    and expected term.
                   </td>
                 </tr>
                 <tr>
@@ -1564,8 +1661,8 @@
                 <tr>
                   <td><span class="gr-help-name" data-i18n>Needs review</span></td>
                   <td data-i18n>
-                    Decisions whose source, translation, or glossary terms changed, or whose document
-                    output is still stale.
+                    Decisions whose source, translation, or glossary terms changed, or whose
+                    document output is still stale.
                   </td>
                 </tr>
               </tbody>
@@ -1618,7 +1715,8 @@
                   <td><span class="gr-help-name" data-i18n>Retranslate</span></td>
                   <td data-i18n>
                     Asks the selected model to translate that segment again and writes the result to
-                    the cache. The current document file stays until the next translate-docs or sync.
+                    the cache. The current document file stays until the next translate-docs or
+                    sync.
                   </td>
                 </tr>
                 <tr>
@@ -1633,9 +1731,9 @@
                   <td><span class="gr-help-name" data-i18n>Ask a model to review</span></td>
                   <td data-i18n>
                     Sends the open warnings to the selected model. The default is the first model in
-                    the configuration. Each option shows the model name, blended cost, and index. The
-                    check can incur cost. Each card then shows a false-positive, true-positive, or
-                    unsure verdict, and a suggested correction when the model can propose one.
+                    the configuration. Each option shows the model name, blended cost, and index.
+                    The check can incur cost. Each card then shows a false-positive, true-positive,
+                    or unsure verdict, and a suggested correction when the model can propose one.
                   </td>
                 </tr>
                 <tr>

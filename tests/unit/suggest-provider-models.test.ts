@@ -14,8 +14,20 @@ function freshCache(mutate?: (cache: BenchmarkCacheFile) => void): BenchmarkCach
   cache.sources.arena.fetchedAt = now;
   cache.sources.modelsDev.fetchedAt = now;
   cache.languagebench.models = {
-    "chat-a": { chrfByBcp47: { en: { sum: 0.9, n: 1 }, de: { sum: 0.4, n: 1 } }, cost: null },
-    "chat-b": { chrfByBcp47: { en: { sum: 0.5, n: 1 }, de: { sum: 0.8, n: 1 } }, cost: null },
+    "chat-a": {
+      chrfByBcp47: {
+        en: { from: { sum: 0, n: 0 }, to: { sum: 0.9, n: 1 } },
+        de: { from: { sum: 0, n: 0 }, to: { sum: 0.4, n: 1 } },
+      },
+      cost: null,
+    },
+    "chat-b": {
+      chrfByBcp47: {
+        en: { from: { sum: 0, n: 0 }, to: { sum: 0.5, n: 1 } },
+        de: { from: { sum: 0, n: 0 }, to: { sum: 0.8, n: 1 } },
+      },
+      cost: null,
+    },
   };
   cache.arena.models = [
     { model: "chat-a", vendor: "test", score: 1400, publishDate: null },
@@ -316,6 +328,132 @@ describe("suggestProviderModels", () => {
       });
       expect(result.servingCache).toBe("missing");
       expect(result.models).toEqual([]);
+    } finally {
+      if (previousVitest === undefined) {
+        delete process.env.VITEST;
+      } else {
+        process.env.VITEST = previousVitest;
+      }
+    }
+  });
+
+  it("treats a serving-provider cache list as missing while the cache path is hidden", async () => {
+    const { dir, config } = project(freshCache());
+    process.env.OPENROUTER_API_KEY = "sk-or";
+    const result = await suggestProviderModels({
+      config: {
+        ...config,
+        provider: "openrouter",
+        providers: { openrouter: { translationModels: ["chat-a"] } },
+      } as I18nConfig,
+      projectRoot: dir,
+      provider: "openrouter",
+      profile: "quality",
+      servingList: "cache",
+    });
+    expect(result.servingCache).toBe("missing");
+    expect(result.models).toEqual([]);
+  });
+
+  it("ignores a serving-provider cache list for providers other than OpenRouter", async () => {
+    const { dir, config } = project(freshCache());
+    process.env.OPENAI_API_KEY = "sk-test";
+    vi.stubGlobal("fetch", async () => new Response(catalogBody, { status: 200 }));
+    const result = await suggestProviderModels({
+      config,
+      projectRoot: dir,
+      provider: "openai",
+      profile: "quality",
+      servingList: "cache",
+    });
+    expect(result.servingCache).toBeUndefined();
+    expect(result.models.map((row) => row.id)).toEqual(
+      expect.arrayContaining(["chat-a", "chat-b"])
+    );
+  });
+
+  it("drops failed empty cache rows and refreshes a catalog list from disk", async () => {
+    const { dir, config } = project(freshCache());
+    const previousVitest = process.env.VITEST;
+    delete process.env.VITEST;
+    process.env.OPENROUTER_API_KEY = "sk-or";
+    const now = new Date().toISOString();
+    fs.writeFileSync(
+      path.join(dir, ".translation-cache", "openrouter-serving-providers.json"),
+      `${JSON.stringify({
+        cacheVersion: 1,
+        models: {
+          "chat-a": { resolvedId: "chat-a", providerCount: 2, checkedAt: now },
+          "chat-empty": {
+            resolvedId: "chat-empty",
+            providerCount: 0,
+            checkedAt: "2020-01-01T00:00:00.000Z",
+          },
+          "chat-ghost": { resolvedId: "chat-ghost", providerCount: 1, checkedAt: now },
+        },
+      })}\n`
+    );
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/endpoints")) {
+        if (url.includes("chat-empty")) {
+          return new Response("unavailable", { status: 500 });
+        }
+        const id = url.split("/models/")[1]?.replace(/\/endpoints$/, "") ?? "chat-a";
+        return new Response(
+          JSON.stringify({ data: { id, endpoints: [{ provider_name: "Test" }] } }),
+          { status: 200 }
+        );
+      }
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: "chat-a",
+              name: "Chat A",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            {
+              id: "chat-b",
+              name: "Chat B",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+            {
+              id: "chat-empty",
+              name: "Chat Empty",
+              pricing: { prompt: "0.000003", completion: "0.000012" },
+            },
+          ],
+        }),
+        { status: 200 }
+      );
+    });
+    const openrouter = {
+      ...config,
+      provider: "openrouter",
+      providers: { openrouter: { translationModels: ["chat-a"] } },
+    } as I18nConfig;
+    try {
+      const cached = await suggestProviderModels({
+        config: openrouter,
+        projectRoot: dir,
+        provider: "openrouter",
+        profile: "quality",
+        servingList: "cache",
+      });
+      expect(cached.servingCache).toBe("applied");
+      expect(cached.models.map((row) => row.id)).toEqual(["chat-a"]);
+      expect(cached.warnings.some((warning) => warning.includes("serving providers"))).toBe(false);
+
+      const listed = await suggestProviderModels({
+        config: openrouter,
+        projectRoot: dir,
+        provider: "openrouter",
+        profile: "quality",
+      });
+      expect(listed.servingCache).toBeUndefined();
+      expect(listed.models.map((row) => row.id).sort()).toEqual(["chat-a", "chat-b"]);
+      expect(listed.warnings.some((warning) => warning.includes("serving providers"))).toBe(false);
     } finally {
       if (previousVitest === undefined) {
         delete process.env.VITEST;

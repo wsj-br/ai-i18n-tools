@@ -9,10 +9,12 @@ import {
   benchmarkCachePath,
   BenchmarkUnavailableError,
   BENCHMARK_CACHE_FILENAME,
+  BENCHMARK_CACHE_VERSION,
   buildModelsDevPricing,
   emptyBenchmarkCache,
   ensureBenchmarkCache,
   ensureModelsDevPricing,
+  meanDirectionalChrF,
   pickLatestParquetPath,
   readBenchmarkCache,
   type BenchmarkCacheFile,
@@ -50,7 +52,7 @@ function populatedCache(ageMs = 0): BenchmarkCacheFile {
   cache.sources.arena.fetchedAt = fetchedAt;
   cache.sources.modelsDev.fetchedAt = fetchedAt;
   cache.languagebench.models = {
-    keep: { chrfByBcp47: { en: { sum: 0.5, n: 1 } }, cost: 1 },
+    keep: { chrfByBcp47: { en: { from: { sum: 0, n: 0 }, to: { sum: 0.5, n: 1 } } }, cost: 1 },
   };
   cache.arena.models = [{ model: "keep", vendor: "v", score: 10, publishDate: "2026-01-01" }];
   cache.modelsDev.pricing = { keep: { input: 1, output: 2 } };
@@ -116,6 +118,12 @@ describe("benchmark cache paths and reads", () => {
 
     fs.writeFileSync(cachePath, JSON.stringify({ cacheVersion: 1, languagebench: { models: {} } }));
     expect(readBenchmarkCache(cachePath)).toBeNull();
+
+    const version1 = populatedCache();
+    version1.cacheVersion = 1;
+    writeCache(cachePath, version1);
+    expect(readBenchmarkCache(cachePath)).toBeNull();
+    expect(BENCHMARK_CACHE_VERSION).toBe(2);
   });
 
   it("throws when the cache file is not JSON, including a non-Error failure", () => {
@@ -167,9 +175,14 @@ describe("aggregateLanguagebench", () => {
       ]
     );
     expect(aggregated.models.m).toEqual({
-      chrfByBcp47: { en: { sum: 0.5, n: 2 } },
+      chrfByBcp47: {
+        en: { from: { sum: 0.2, n: 1 }, to: { sum: 0.3, n: 1 } },
+      },
       cost: 4,
     });
+    const combined = meanDirectionalChrF(aggregated.models.m, new Set(["en"]), "both");
+    expect(combined).toBeCloseTo(0.25);
+    expect(meanDirectionalChrF(aggregated.models.m, new Set(["en"]), "into")).toBeCloseTo(0.3);
     expect(aggregated.models["only-cost"]).toEqual({ chrfByBcp47: {}, cost: 2 });
   });
 

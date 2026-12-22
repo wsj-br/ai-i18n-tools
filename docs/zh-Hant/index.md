@@ -23,8 +23,7 @@ hero:
 
 
 
-<a id="start-with-the-project-you-have"></a>
-## 從您現有的專案開始
+## 從您現有的專案開始 {#start-here}
 
 今天只有一種語言？從這裡開始。該語言可以是任何語言：將其設定為 `sourceLocale`。在這些指南中，英文是一個常見的範例。國際化 (i18n) 為您的專案做好支援不同語言的準備；這些指南將帶您從設定到首次翻譯體驗，包括您的儲存庫已在 GitHub、GitLab 或任何其他主機上顯示的 README。
 
@@ -303,7 +302,7 @@ t("Save changes");
 </article>
 </div>
 
-[瀏覽所有可執行的範例](/zh-Hant/examples)，包括 .NET 輔助工具、純 HTML、其他框架和現有的 i18n 工作流程。
+[瀏覽所有可執行的範例](/zh-Hant/examples)，包含 Astro、Docusaurus、Nextra、Fumadocs、純 HTML、.NET 以及 Intlayer。
 
 <a id="already-have-i18n-keep-what-works"></a>
 ## 已經有 i18n？保留可行的部分。

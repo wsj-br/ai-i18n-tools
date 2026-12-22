@@ -2,9 +2,9 @@ import { LlmClient, type LlmClientOptions } from "../api/llm-client.js";
 import { resolveTranslationModelsForLocale } from "../core/config.js";
 import type { I18nConfig, I18nDocTranslateConfig, I18nUiTranslateConfig } from "../core/types.js";
 import {
-  filterTranslationModelsAgainstOpenRouterCatalog,
   MODELS_ALL_UNKNOWN_AFTER_FILTER,
-  warnIgnoredUnknownOpenRouterModels,
+  prepareTranslationModelsForRun,
+  retainRunnableTranslationModels,
 } from "./openrouter-catalog-model-filter.js";
 
 export type CreateFilteredLlmClientConfig =
@@ -28,25 +28,19 @@ export async function createFilteredLlmClient(
   opts: CreateFilteredLlmClientOptions = {}
 ): Promise<LlmClient> {
   const { ui, projectRoot, models, ...clientOpts } = opts;
+  const root = projectRoot ?? process.cwd();
+  await prepareTranslationModelsForRun(config, root);
   const resolved =
     models && models.length > 0
       ? [...models]
       : resolveTranslationModelsForLocale(config, locale, { ui });
-  if (resolved.length === 0) {
-    throw new Error(MODELS_ALL_UNKNOWN_AFTER_FILTER);
-  }
-  const filtered = await filterTranslationModelsAgainstOpenRouterCatalog(
-    resolved,
-    config,
-    projectRoot ?? process.cwd()
-  );
-  warnIgnoredUnknownOpenRouterModels(filtered.unknownIds);
-  if (filtered.models.length === 0) {
+  const usable = await retainRunnableTranslationModels(config, resolved, root);
+  if (usable.length === 0) {
     throw new Error(MODELS_ALL_UNKNOWN_AFTER_FILTER);
   }
   return new LlmClient({
     config: config as I18nConfig,
     ...clientOpts,
-    translationModels: filtered.models,
+    translationModels: usable,
   });
 }

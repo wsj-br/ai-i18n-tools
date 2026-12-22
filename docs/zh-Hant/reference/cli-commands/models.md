@@ -32,15 +32,17 @@
 <a id="suggest-models"></a>
 ### `suggest-models`
 
-**概要：** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
+**概要：** `ai-i18n-tools suggest-models [--quality | --price] [--top <n>] [--locales <list>] [--json] [--apply] [--list] [--max-price <usd>] [--max-output <usd>] [--min-delta <points>] [--refresh]`
 
 排名活躍供應商的聊天模型並列印前幾名（預設為 8 個）。表格欄位依序為：排名、模型 ID、索引（品質分數乘以 100，一位小數）、測量的 languagebench ChrF、測量的 Arena 分數、輸入價格、輸出價格、每百萬個權杖的美元混合價格，以及前沿層級。缺少測量值時為 `—`。此指令需要該供應商的 API 金鑰（對於 Ollama 等無金鑰供應商則不需要）。活躍供應商遵循設定 `provider`；使用 `-P` / `--provider` 覆寫它。
 
-候選項目來自提供者的 `GET /models` 清單。當 `providers.cheaperinference.zeroDataRetention` 為 true 時，該請求會是 `GET /v1/models?zdr=true`。過期的列與非聊天類型的列（嵌入、語音、影像、影片、審核、重新排序）會被排除。對於 OpenRouter，提供者清單為空的列會在排名之前被排除，因此無法被 `--apply` 列印或寫入。若端點請求失敗，則會在排名中保留該 ID 並說明檢查未完成。請參閱 [check-models](#check-models) 以了解此檢查會略過的路由器。若目錄請求失敗，指令將以狀態碼 1 退出。
+候選項目來自提供者的 `GET /models` 清單。當 `providers.cheaperinference.zeroDataRetention` 為 true 時，該請求會被 `GET /v1/models?zdr=true`。過期的列以及非聊天列（嵌入、語音、圖像、影片、審核、重排序器）會被排除。對於 OpenRouter，若某列的提供者清單為空，或其提供者檢查失敗，則會在排序前被排除，因此無法由 `--apply` 列印或寫入。此類省略不會發出提示。請參閱 [check-models](#check-models) 以了解此檢查會跳過的路由器。如果目錄請求失敗，指令將以 1 退出。
 
 該索引僅代表品質：languagebench ChrF 與 Arena 分數。價格不包含在索引中。OpenRouter `:batch`、`:free` 與 `:tee` ID 使用基礎模型的評分，GPT-5.6 與 GPT-6 `-pro` ID 亦同。`--quality` 為預設值。它會先按索引排序，若兩個模型索引相同，則按較便宜的混合價格排序。`--price` 會列出品質與價格的帕累托前沿（Pareto frontier），由最便宜者開始。當另一個模型價格不高於該模型且具有至少相同的索引，且價格嚴格更低或索引嚴格更高時，該模型即被佔優。混合價格與索引完全相同的模型共享同一層級。未被佔優的模型為第 1 層，依此類推。層級代表深度，而非與最佳索引的距離。無價格的模型，以及低於品質底線的模型，會排在該前沿之後。同時傳入兩個旗標會導致錯誤。兩者皆不傳入則預設為品質排序。設定中選用的 `modelSuggestion` 權重會取代任一設定檔的 ChrF/Arena 組合與品質底線。請參閱 [Configuration](/zh-Hant/reference/configuration#modelsuggestion-optional)。相同的排名方式也用於 [dashboard Models tab](/zh-Hant/guide/translation-dashboard/models) 中。
 
 ChrF 是 languagebench `translation_from` 和 `translation_to` 列的平均值，其指標為 `chrf`，僅限於此專案的 `sourceLocale` 和 `targetLocales`。語系會對應至 languagebench 語言代碼 (主要子標籤，帶有一些別名，例如 `pt-BR` 對應至 `pt`，`zh-Hant` 對應至 `zh`，以及 `yue`)。空集合使用 `en`。Arena 是 LMArena 的整體 Arena 分數，而非 Elo。
+
+`--locales` 接受以逗號分隔的目標語言環境清單，例如 `hi,zh-Hans`。每個語言環境都會有自己的表格。該表格的 ChrF 僅限於 languagebench `translation_to`：即翻譯成該語言環境的語言代碼，來源為 languagebench 的合作夥伴語言組合。這並非從本專案的來源語言環境到該目標的評分。`zh-Hans` 使用 `zh`。`zh-Hant` 使用 `zh` 和 `yue`。Arena 保持為整體的 Arena Score。當省略 `--locales` 時所使用的專案範圍索引，仍會對兩個方向進行平均。省略的 `--top` 在此模式下為 3，否則為 8。明確指定的 `--top` 適用於每個語言環境。價格和增量篩選器適用於每個清單。標題會標示語言環境和代碼，例如 `zh-Hant (into zh, yue)`。`--locales` 無法與 `--list` 結合使用。重複的語言環境會導致錯誤。沒有「目標語言」ChrF 的語言環境仍會被列印，並會出現索引僅為 Arena 的警告。
 
 混合價格為每百萬個權杖 `(3 × input + output) / 4` 美元。其來源依此順序解析：非零的目錄費率，然後是 models.dev 的輸入和輸出費率，最後是 languagebench 的單一成本數字。目錄價格為 `0` 表示未定價，而非免費。未知價格不會改變索引。在 `--quality` 上，它在相同索引中排在最後。在 `--price` 上，通過下限但未定價的模型會排在所有前沿層級之後。
 
@@ -60,7 +62,17 @@ ChrF 是 languagebench `translation_from` 和 `translation_to` 列的平均值�
 }
 ```
 
-`--apply` 會將當前配置複製到同級的 `ai-i18n-tools.config.{timestamp}.backup.json` (或當 `-c` 命名另一個檔案時為 `{name}.{timestamp}.backup.json`)，然後用這些 ID 替換 `providers.<active>.translationModels`。命名衝突會在 `.backup.json` 之前加上 `-2`、`-3` 等。如果複製失敗，配置檔案將保持不變。`uiModels` 和 `localeModels` 保持不變。分數不會寫入配置檔案。儀表板的 **更新配置** 按鈕會寫入相同的備份。
+使用 `--locales` 時，`--json` 會改為寫入此片段。沒有「目標語言」ChrF 的語言環境會被排除：
+
+```json
+{
+  "localeModels": [{ "locale": "hi", "models": ["model-a", "model-b"] }]
+}
+```
+
+`--apply` 會將目前的設定複製到同層級的 `ai-i18n-tools.config.{timestamp}.backup.json`（或當 `-c` 指定其他檔案時為 `{name}.{timestamp}.backup.json`），然後將 `providers.<active>.translationModels` 取代為這些識別碼。名稱衝突會導致在 `.backup.json` 之前加入 `-2`、`-3` 等。如果複製失敗，設定檔將保持不變。`uiModels` 和 `localeModels` 保持不變。評分不會寫入設定檔。**Project** 頁籤上的 **Update config** 按鈕會寫入相同的備份。
+
+`--apply` 搭配 `--locales` 會使用該相同的備份，然後針對具有「目標語言」ChrF 的語言環境執行 `providers.<active>.localeModels`（upsert）。不區分大小寫的匹配會取代該項目的模型，並保留其儲存的拼寫。新的語言環境會以您傳入的拼寫附加。`translationModels`、`uiModels` 以及其他語言環境項目會保留。沒有「目標語言」ChrF 的語言環境會被跳過。如果跳過了任何語言環境，指令在寫入其他項目後會以 1 退出。如果所有語言環境都被跳過，檔案則不會變更。
 
 OpenRouter 供應商檢查結果會快取於 `<cacheDir>/openrouter-serving-providers.json`，為期六小時。`--refresh` 會再次檢查這些目錄 ID，並重新下載下方描述的基準測試檔案。`list-models --refresh` 與 `check-models --refresh` 會檢查供應商清單，但不會重新下載基準測試檔案。請參閱 [check-models](#check-models)。
 
@@ -68,7 +80,7 @@ OpenRouter 供應商檢查結果會快取於 `<cacheDir>/openrouter-serving-prov
 
 頁尾標註了 languagebench (CC BY-SA 4.0)、LMArena Arena Score (CC BY 4.0) 以及 models.dev (MIT)。
 
-**主要選項：** `--quality`, `--price`, `--top`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
+**主要選項：** `--quality`, `--price`, `--top`, `--locales`, `--json`, `--apply`, `--list`, `--max-price`, `--max-output`, `--min-delta`, `--refresh`, `-P` / `--provider`
 
 **另請參閱：** [人工智慧模型](/zh-Hant/guide/ai-models)、[「模型」分頁](/zh-Hant/guide/translation-dashboard/models)
 

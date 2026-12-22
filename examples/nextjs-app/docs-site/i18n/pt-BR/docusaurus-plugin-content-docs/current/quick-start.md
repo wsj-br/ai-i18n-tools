@@ -4,7 +4,7 @@ title: Primeiros Passos
 description: >-
   Obtenha seu primeiro documento traduzido em menos de cinco minutos usando
   ai-i18n-tools com este projeto de exemplo Next.js.
-translation_last_updated: '2026-10-03T22:27:57.883Z'
+translation_last_updated: '2026-12-21T23:22:22.939Z'
 source_file_mtime: '2026-10-03T01:51:02.952Z'
 source_file_hash: 04db03d5c1768b2fc27b7594418322242ccb8daa0eee82bc280e020c89ce6979
 translation_language: pt-BR

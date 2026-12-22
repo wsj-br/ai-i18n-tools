@@ -20,6 +20,7 @@ import {
 } from "../glossary/translation-context.js";
 import { LlmClient } from "../api/llm-client.js";
 import { createFilteredLlmClient } from "./llm-client-factory.js";
+import { prepareTranslationModelsForRun } from "./openrouter-catalog-model-filter.js";
 import {
   translateSvgAssetFile,
   type TranslateRunOptions,
@@ -125,6 +126,7 @@ async function runTranslateSvgBody(
   const hasNonSourceTarget = locales.some(
     (l) => normalizeLocale(l) !== normalizeLocale(config.sourceLocale)
   );
+  await prepareTranslationModelsForRun(config, opts.cwd);
   const resolvedModels = resolveTranslationModels(config);
   const needsApi = !opts.dryRun && hasNonSourceTarget && resolvedModels.length > 0;
 

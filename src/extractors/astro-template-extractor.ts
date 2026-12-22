@@ -84,8 +84,21 @@ export class AstroTemplateExtractor extends BaseExtractor {
     const merged = escapeExpressionStringTranslations(segments, translations);
     const delta = this.reassembleContext.importDepthDelta;
     let out = "";
-    for (const seg of merged) {
+    for (let index = 0; index < merged.length; index++) {
+      const seg = merged[index]!;
+      const source = segments[index]!;
       let chunk = seg.content;
+      if (
+        source.translatable &&
+        source.type === "other" &&
+        !source.content.includes("\n") &&
+        chunk !== source.content
+      ) {
+        const collapsed = chunk.replace(/\s+/g, " ").trim();
+        if (collapsed.length > 0) {
+          chunk = collapsed;
+        }
+      }
       if (delta > 0 && seg.type === "other" && /^\s*---/.test(chunk)) {
         chunk = adjustRelativeImportsInFrontmatter(chunk, delta);
       }
@@ -115,6 +128,7 @@ function parseAstroTemplate(
   let i = 0;
   let line = startLine;
   let pendingNonTranslatable = "";
+  const elementStack: string[] = [];
 
   const flushPending = () => {
     if (pendingNonTranslatable.length > 0) {
@@ -176,6 +190,7 @@ function parseAstroTemplate(
       flushPending();
       const tagEnd = findTagEnd(template, i);
       const tag = template.slice(i, tagEnd);
+      noteHtmlElement(tag, elementStack);
       segments.push(...parseHtmlTag(tag, line, protection));
       i = tagEnd;
       line = lineAt(template, i) + startLine;
@@ -184,12 +199,11 @@ function parseAstroTemplate(
 
     const textEnd = findTextEnd(template, i);
     if (textEnd > i) {
-      flushPending();
       const text = template.slice(i, textEnd);
-      const classified = classifyTextNode(text, line);
-      if (classified) {
-        segments.push(classified);
-      } else if (text.length > 0) {
+      pushHtmlText(segments, text, line, preservesWhitespace(elementStack), () => {
+        flushPending();
+      });
+      if (!isTranslatablePlainText(text) && text.length > 0) {
         pendingNonTranslatable += text;
       }
       i = textEnd;
@@ -419,16 +433,109 @@ function parseHtmlTag(
   return segments;
 }
 
-function classifyTextNode(text: string, startLine: number): Omit<Segment, "id" | "hash"> | null {
-  if (!isTranslatablePlainText(text)) {
-    return null;
+/** HTML elements whose text keeps source newlines (`white-space: pre`). */
+const PRESERVE_WHITESPACE_ELEMENTS = new Set(["pre", "textarea"]);
+
+const VOID_HTML_ELEMENTS = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "param",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/**
+ * Track open HTML elements so text inside `<pre>` / `<textarea>` keeps its newlines.
+ * Other text is source-formatted: indentation is not part of the sentence.
+ */
+function noteHtmlElement(tag: string, stack: string[]): void {
+  const match = /^<\s*(\/)?\s*([A-Za-z][\w:-]*)/.exec(tag);
+  if (!match) {
+    return;
   }
-  return {
-    type: "paragraph",
-    content: text,
+  const name = match[2]!.toLowerCase();
+  if (match[1]) {
+    for (let index = stack.length - 1; index >= 0; index--) {
+      if (stack[index] === name) {
+        stack.splice(index);
+        return;
+      }
+    }
+    return;
+  }
+  const selfClosing = /\/>\s*$/.test(tag) || VOID_HTML_ELEMENTS.has(name);
+  if (!selfClosing) {
+    stack.push(name);
+  }
+}
+
+function preservesWhitespace(stack: readonly string[]): boolean {
+  return stack.some((name) => PRESERVE_WHITESPACE_ELEMENTS.has(name));
+}
+
+/**
+ * HTML text outside `<pre>` / `<textarea>`. Leading and trailing source whitespace stays
+ * in the template. The translatable slice is the visible sentence, with internal
+ * whitespace collapsed the way a browser would. Markdown structure checks must not
+ * see that indentation: four spaces would parse as an indented code block and reject
+ * a translation that only changes the words.
+ */
+function pushHtmlText(
+  segments: Omit<Segment, "id" | "hash">[],
+  text: string,
+  startLine: number,
+  keepWhitespace: boolean,
+  flushPending: () => void
+): void {
+  if (!isTranslatablePlainText(text)) {
+    return;
+  }
+  flushPending();
+  if (keepWhitespace) {
+    segments.push({
+      type: "other",
+      content: text,
+      translatable: true,
+      startLine,
+    });
+    return;
+  }
+
+  const leading = /^\s*/.exec(text)?.[0] ?? "";
+  const rest = text.slice(leading.length);
+  const trailing = /\s*$/.exec(rest)?.[0] ?? "";
+  const core = rest.slice(0, rest.length - trailing.length).replace(/\s+/g, " ");
+  if (leading.length > 0) {
+    segments.push({
+      type: "other",
+      content: leading,
+      translatable: false,
+      startLine,
+    });
+  }
+  segments.push({
+    type: "other",
+    content: core,
     translatable: true,
     startLine,
-  };
+  });
+  if (trailing.length > 0) {
+    segments.push({
+      type: "other",
+      content: trailing,
+      translatable: false,
+      startLine,
+    });
+  }
 }
 
 /** Split a `{ … }` expression into segments, extracting translatable string literals inline. */

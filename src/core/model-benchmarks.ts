@@ -10,7 +10,7 @@ import { parquetReadObjects } from "hyparquet";
 import type { AsyncBuffer } from "hyparquet";
 import { normalizeMatchKey } from "./model-match.js";
 
-export const BENCHMARK_CACHE_VERSION = 1;
+export const BENCHMARK_CACHE_VERSION = 2;
 export const BENCHMARK_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 export const BENCHMARK_CACHE_FILENAME = "benchmark-scores.json";
 
@@ -29,6 +29,81 @@ const ARENA_RESOLVE_BASE =
 export interface ChrFBucket {
   sum: number;
   n: number;
+}
+
+/** `from` is translation out of the language. `to` is translation into it. */
+export interface DirectionalChrF {
+  from: ChrFBucket;
+  to: ChrFBucket;
+}
+
+/** `both` is the project index. `into` is the per-locale index. */
+export type ChrFDirection = "both" | "into";
+
+export function emptyDirectionalChrF(): DirectionalChrF {
+  return { from: { sum: 0, n: 0 }, to: { sum: 0, n: 0 } };
+}
+
+function chrFSides(bucket: DirectionalChrF, direction: ChrFDirection): readonly ChrFBucket[] {
+  switch (direction) {
+    case "both":
+      return [bucket.from, bucket.to];
+    case "into":
+      return [bucket.to];
+    default: {
+      const exhaustive: never = direction;
+      return exhaustive;
+    }
+  }
+}
+
+/**
+ * Mean ChrF for the allowed language codes.
+ * `both` sums the two directions, which is the project index.
+ * `into` reads only translation into those languages.
+ */
+export function meanDirectionalChrF(
+  model: { chrfByBcp47: Record<string, DirectionalChrF> } | undefined,
+  allow: ReadonlySet<string>,
+  direction: ChrFDirection = "both"
+): number | null {
+  if (!model) {
+    return null;
+  }
+  let sum = 0;
+  let n = 0;
+  for (const [code, bucket] of Object.entries(model.chrfByBcp47)) {
+    if (!allow.has(code)) {
+      continue;
+    }
+    for (const side of chrFSides(bucket, direction)) {
+      if (side.n <= 0) {
+        continue;
+      }
+      sum += side.sum;
+      n += side.n;
+    }
+  }
+  return n > 0 ? sum / n : null;
+}
+
+/** True when any cached model has translation-into ChrF for one of `codes`. */
+export function languagebenchHasIntoChrF(
+  models: Record<string, LanguagebenchModelAggregate>,
+  codes: readonly string[]
+): boolean {
+  if (codes.length === 0) {
+    return false;
+  }
+  for (const agg of Object.values(models)) {
+    for (const code of codes) {
+      const bucket = agg.chrfByBcp47[code];
+      if (bucket && bucket.to.n > 0) {
+        return true;
+      }
+    }
+  }
+  return false;
 }
 
 export interface ModelsDevRate {
@@ -52,7 +127,7 @@ export interface BenchmarkSourceMeta {
 }
 
 export interface LanguagebenchModelAggregate {
-  chrfByBcp47: Record<string, ChrFBucket>;
+  chrfByBcp47: Record<string, DirectionalChrF>;
   cost: number | null;
 }
 
@@ -231,9 +306,10 @@ export function aggregateLanguagebench(
       agg = { chrfByBcp47: {}, cost: null };
       byModel.set(model, agg);
     }
-    const bucket = agg.chrfByBcp47[bcp] ?? { sum: 0, n: 0 };
-    bucket.sum += score;
-    bucket.n += 1;
+    const bucket = agg.chrfByBcp47[bcp] ?? emptyDirectionalChrF();
+    const side = rec.task === "translation_from" ? bucket.from : bucket.to;
+    side.sum += score;
+    side.n += 1;
     agg.chrfByBcp47[bcp] = bucket;
   }
   for (const row of models) {

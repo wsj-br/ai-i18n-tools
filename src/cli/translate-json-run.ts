@@ -21,6 +21,7 @@ import {
 } from "../glossary/translation-context.js";
 import { LlmClient } from "../api/llm-client.js";
 import { createFilteredLlmClient } from "./llm-client-factory.js";
+import { prepareTranslationModelsForRun } from "./openrouter-catalog-model-filter.js";
 import { usageRecorderForCache } from "../core/usage-recorder.js";
 import { hashFileContent, translatedOutputIsCurrent, writeAtomicUtf8 } from "./helpers.js";
 import type { Segment } from "../core/types.js";
@@ -333,6 +334,7 @@ export async function runTranslateJson(
   if (!config.features.translateJson) {
     throw new Error(t("Enable features.translateJson in config"));
   }
+  await prepareTranslationModelsForRun(config, projectRoot);
   const locales = opts.locales?.length
     ? opts.locales
     : resolveLocalesForJson(config, projectRoot, null);

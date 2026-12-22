@@ -7,7 +7,12 @@
 
 import type { ProviderModelEntry } from "../api/provider-models-catalog.js";
 import { isExpirationDatePast, modelDisplayName } from "../api/provider-models-catalog.js";
-import type { BenchmarkCacheFile, ModelsDevRate } from "./model-benchmarks.js";
+import {
+  meanDirectionalChrF,
+  type BenchmarkCacheFile,
+  type ChrFDirection,
+  type ModelsDevRate,
+} from "./model-benchmarks.js";
 import {
   bcp47ForLocales,
   curatedCatalogKeys,
@@ -77,6 +82,8 @@ export interface RankProviderModelsOpts {
   profile: SuggestionProfile;
   weights?: SuggestionWeights;
   locales: readonly string[];
+  /** `into` scores translation into the locales. The default averages both directions. */
+  chrfDirection?: ChrFDirection;
 }
 
 const MISSING_CHRF_STAND_IN = 0.35;
@@ -154,25 +161,6 @@ function blendedPerMillion(input: number | null, output: number | null): number 
     return null;
   }
   return (3 * (input ?? 0) + (output ?? 0)) / 4;
-}
-
-function meanChrf(
-  model: { chrfByBcp47: Record<string, { sum: number; n: number }> } | undefined,
-  allow: ReadonlySet<string>
-): number | null {
-  if (!model) {
-    return null;
-  }
-  let sum = 0;
-  let n = 0;
-  for (const [code, bucket] of Object.entries(model.chrfByBcp47)) {
-    if (!allow.has(code) || bucket.n <= 0) {
-      continue;
-    }
-    sum += bucket.sum;
-    n += bucket.n;
-  }
-  return n > 0 ? sum / n : null;
 }
 
 interface PricedCandidate {
@@ -517,6 +505,7 @@ function comparePriceOrder(a: ScoredCandidate, b: ScoredCandidate): number {
 export function rankProviderModels(opts: RankProviderModelsOpts): RankedModel[] {
   const weights = opts.weights ?? DEFAULT_QUALITY_WEIGHTS;
   const allow = new Set(bcp47ForLocales(opts.locales));
+  const chrfDirection = opts.chrfDirection ?? "both";
   const chat = opts.catalog.filter((entry) => {
     if (!entry.id.trim()) {
       return false;
@@ -537,7 +526,7 @@ export function rankProviderModels(opts: RankProviderModelsOpts): RankedModel[] 
   const chrfById = new Map<string, number>();
   const lbCostById = new Map<string, number>();
   for (const [benchId, agg] of Object.entries(opts.benchmarks.languagebench.models)) {
-    const chrf = meanChrf(agg, allow);
+    const chrf = meanDirectionalChrF(agg, allow, chrfDirection);
     for (const catalogId of catalogIdsForBenchmark(benchId, qualityIndex)) {
       if (chrf !== null) {
         const prev = chrfById.get(catalogId);

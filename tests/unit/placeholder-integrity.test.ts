@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { protectHtmlTags, restoreHtmlTags } from "../../src/processors/html-tag-placeholders.js";
 import { hasInternalPlaceholderLeak } from "../../src/processors/translation-placeholder-leaks.js";
 import {
+  collectJsxAppendixErrors,
   collectPostRestorePlaceholderErrors,
   collectPreRestorePlaceholderErrors,
   collectUnexpectedIdentErrors,
   compareHtmlTagKindSequences,
   compareIdentTokenSequences,
   extractIdentTokens,
+  htmlTagKindFingerprint,
 } from "../../src/processors/placeholder-integrity.js";
 import { PlaceholderHandler } from "../../src/processors/placeholder-handler.js";
 
@@ -481,5 +483,46 @@ describe("collectPreRestorePlaceholderErrors", () => {
   it("returns empty when sequences match", () => {
     const p = protectedLiA();
     expect(collectPreRestorePlaceholderErrors({ text: p.protected }, p.protected)).toEqual([]);
+  });
+
+  it("rejects a missing protect state and checks JSX appendix ids", () => {
+    expect(collectPreRestorePlaceholderErrors(undefined, "anything")).toEqual([]);
+    expect(compareIdentTokenSequences("{{HTM}} {{SE}}", "{{SE}} {{HTM}}")).toBeNull();
+    expect(collectJsxAppendixErrors(0, "||JXA0: ignored||")).toEqual([]);
+    expect(collectJsxAppendixErrors(1, "||JXA0: label||")).toEqual([]);
+    expect(collectJsxAppendixErrors(1, "||JXA5: extra||")).toEqual([
+      "JSX attribute appendix 0 missing or duplicated",
+      "JSX attribute appendix 5 is not in the source map",
+    ]);
+    const withMap = collectPreRestorePlaceholderErrors(
+      {
+        text: "Hello",
+        jsxAttributeMap: ["style"],
+        jsxAttributeText: "||JXA0: style||",
+      },
+      "Hello\n||JXA0: style||",
+      "abc"
+    );
+    expect(withMap).toEqual([]);
+    const counted = collectPreRestorePlaceholderErrors(
+      { text: "Hello", jsxAttributeText: "||JXA0: style||" },
+      "Hello\n||JXA9: style||"
+    );
+    expect(counted.some((err) => err.includes("JSX attribute appendix"))).toBe(true);
+  });
+});
+
+describe("placeholder tag fingerprints and leftover markers", () => {
+  it("classifies comments, self-closing tags, and raw leftovers", () => {
+    expect(htmlTagKindFingerprint("  <!-- note -->")).toBe("comment");
+    expect(htmlTagKindFingerprint("<br/>")).toBe("self:br");
+    expect(htmlTagKindFingerprint("not a tag")).toBe("raw:not a tag");
+    expect(compareHtmlTagKindSequences("<p>Hello</p>", "Hello")).toContain("expected 2 HTML tag");
+    expect(collectUnexpectedIdentErrors("plain", "||JXA1: leaked||")).toContain(
+      "Internal translation placeholder leaked in output"
+    );
+    expect(collectUnexpectedIdentErrors("plain", "Use {{SE}} here")).toContain(
+      "Internal translation placeholder leaked in output"
+    );
   });
 });
