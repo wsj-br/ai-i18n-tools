@@ -517,7 +517,7 @@ T("Hello {name}")
 
 `extract` imprime um aviso para os três primeiros e para em `{name}`. A [próxima etapa](#step-3-check-wrapped-calls) reescreve os três primeiros.
 
-Os espaços reservados permanecem no formato .NET: `{0}`, `{0,-10}`, `{0:C}`. `%` é texto comum, portanto, uma tradução como `10% off` não é um token printf. Chaves duplas (`` e `}}`) são chaves literais e devem ser copiadas sem alterações. Mais formatos de chamada: [Chamadas que traduzem](/pt-BR/guide/ui-strings/dotnet#calls-that-translate).
+Os espaços reservados permanecem no formato .NET: `{0}`, `{0,-10}`, `{0:C}`. `%` é texto comum, portanto, uma tradução como `10% off` não é um token printf. Chaves duplas (<code v-pre></code> e `}}`) são chaves literais e devem ser copiadas sem alterações. Mais formatos de chamada: [Chamadas que traduzem](/pt-BR/guide/ui-strings/dotnet#calls-that-translate).
 
 XAML e AXAML:
 

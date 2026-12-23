@@ -1472,6 +1472,8 @@ export async function translateSegmentsBatched(
       priorQualityErrors?: readonly string[];
       priorGlossaryMiss?: boolean;
       priorLabelIssues?: readonly LockedUiLabelIssue[];
+      quietFirstAttempt?: boolean;
+      onFirstAttemptFailed?: () => void;
     }): Promise<DocSegmentTranslation> => {
       const segLabelSingle =
         docLog && args.docIdx0 !== undefined
@@ -1554,6 +1556,8 @@ export async function translateSegmentsBatched(
         ...(qualityRetryOpts?.filterLabelIssues
           ? { filterLabelIssues: qualityRetryOpts.filterLabelIssues }
           : {}),
+        ...(args.quietFirstAttempt ? { quietFirstAttempt: true } : {}),
+        ...(args.onFirstAttemptFailed ? { onFirstAttemptFailed: args.onFirstAttemptFailed } : {}),
       });
       localIn += result.inTok;
       localOut += result.outTok;
@@ -1714,67 +1718,90 @@ export async function translateSegmentsBatched(
           });
         }
 
-        if (firstRetryModel) {
-          warnDocQualityModelSwitch(
-            locale,
-            docLog?.relativePath,
-            res.model,
-            firstRetryModel,
-            qualityErrors.join("; "),
-            segLabel || undefined,
-            { index1Based: firstRetryIndex + 1, total: models.length }
-          );
-        }
-        warnTranslationFailureLogPath(failureLogPath);
-
         const okCount = batch.length - failedSegments.length;
         const failedCount = failedSegments.length;
         const baseLoc = docLog?.relativePath ? `${locale} ${docLog.relativePath}` : locale;
-        console.warn(
-          chalk.yellow(
-            t(
-              "  Warning: {{loc}}: batch validation complete — {{ok}}/{{count}} segments OK, {{failed}} failed.",
-              { plurals: true, loc: baseLoc, ok: okCount, count: batch.length, failed: failedCount }
-            )
-          )
-        );
-        for (const [startModelIndex, group] of retryGroups) {
-          const failedSegDetail = group
-            .map((f) =>
-              docLog && f.docIdx0 !== undefined
-                ? `doc #${f.docIdx0 + 1}/${docLog.totalSegments} seg id=${f.index} (hash ${f.segment.hash})`
-                : `batch seg id=${f.index} (hash ${f.segment.hash})`
-            )
-            .join("; ");
+        let batchRetryFailureLogged = false;
+        const logBatchRetryFailure = () => {
+          if (batchRetryFailureLogged) {
+            return;
+          }
+          batchRetryFailureLogged = true;
+          if (firstRetryModel) {
+            warnDocQualityModelSwitch(
+              locale,
+              docLog?.relativePath,
+              res.model,
+              firstRetryModel,
+              qualityErrors.join("; "),
+              segLabel || undefined,
+              { index1Based: firstRetryIndex + 1, total: models.length }
+            );
+          }
+          warnTranslationFailureLogPath(failureLogPath);
           console.warn(
-            chalk.magenta(
+            chalk.yellow(
               t(
-                "  🔄 {{loc}}: retrying {{count}} failed segments individually — {{detail}}. Trying {{model}}{{ordinal}}…",
+                "  Warning: {{loc}}: batch validation complete — {{ok}}/{{count}} segments OK, {{failed}} failed.",
                 {
                   plurals: true,
                   loc: baseLoc,
-                  count: group.length,
-                  detail: failedSegDetail,
-                  model: models[startModelIndex] ?? "?",
-                  ordinal: ` (${startModelIndex + 1}/${models.length})`,
+                  ok: okCount,
+                  count: batch.length,
+                  failed: failedCount,
                 }
               )
             )
           );
+          for (const [startModelIndex, group] of retryGroups) {
+            const failedSegDetail = group
+              .map((f) =>
+                docLog && f.docIdx0 !== undefined
+                  ? `doc #${f.docIdx0 + 1}/${docLog.totalSegments} seg id=${f.index} (hash ${f.segment.hash})`
+                  : `batch seg id=${f.index} (hash ${f.segment.hash})`
+              )
+              .join("; ");
+            console.warn(
+              chalk.magenta(
+                t(
+                  "  🔄 {{loc}}: retrying {{count}} failed segments individually — {{detail}}. Trying {{model}}{{ordinal}}…",
+                  {
+                    plurals: true,
+                    loc: baseLoc,
+                    count: group.length,
+                    detail: failedSegDetail,
+                    model: models[startModelIndex] ?? "?",
+                    ordinal: ` (${startModelIndex + 1}/${models.length})`,
+                  }
+                )
+              )
+            );
+          }
+        };
+        for (const [startModelIndex, group] of retryGroups) {
           for (const failed of group) {
             throwIfAbortSignal(abortSignal);
-            const translated = await retrySegmentWithQuality({
-              segment: failed.segment,
-              protectState: failed.state,
-              original: failed.original,
-              startModelIndex,
-              batchSegIndex: failed.index,
-              docIdx0: failed.docIdx0,
-              priorQualityErrors: failed.errors,
-              priorGlossaryMiss: failed.hasGlossaryMiss,
-              priorLabelIssues: failed.labelIssues,
-            });
-            partial.set(failed.segment.hash, translated);
+            try {
+              const translated = await retrySegmentWithQuality({
+                segment: failed.segment,
+                protectState: failed.state,
+                original: failed.original,
+                startModelIndex,
+                batchSegIndex: failed.index,
+                docIdx0: failed.docIdx0,
+                priorQualityErrors: failed.errors,
+                priorGlossaryMiss: failed.hasGlossaryMiss,
+                priorLabelIssues: failed.labelIssues,
+                quietFirstAttempt: true,
+                onFirstAttemptFailed: logBatchRetryFailure,
+              });
+              partial.set(failed.segment.hash, translated);
+            } catch (retryError) {
+              if (!isRunInterruptedError(retryError)) {
+                logBatchRetryFailure();
+              }
+              throw retryError;
+            }
           }
         }
       }

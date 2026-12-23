@@ -125,6 +125,16 @@ export type TranslateOneSegmentQualityRetryParams = {
     sourceText: string,
     chosenText: string
   ) => LockedUiLabelIssue[];
+  /**
+   * After a batch quality miss, the first individual retry stays quiet on the console.
+   * Ignored for split parts (`splitDepth > 0`).
+   */
+  quietFirstAttempt?: boolean;
+  /**
+   * Called once when that quiet first individual retry fails, before the usual
+   * failure logs and later-model retries.
+   */
+  onFirstAttemptFailed?: () => void;
 };
 
 export type GlossarySoftAccept = {
@@ -223,6 +233,8 @@ async function translateProtectedContent(
   let cost = 0;
   let validationFailures = 0;
   let individualCalls = 0;
+  let attemptsThisCall = 0;
+  const quietFirstAttempt = params.quietFirstAttempt === true && params.splitDepth === 0;
   let bestSoft: { text: string; model: string; issues: LockedUiLabelIssue[] } | undefined;
   const softCandidates: Array<{ model: string; text: string; issues: LockedUiLabelIssue[] }> = [];
   let hasGlossaryMiss = params.splitDepth === 0 && params.priorGlossaryMiss === true;
@@ -253,6 +265,7 @@ async function translateProtectedContent(
   while (startIdx < models.length) {
     throwIfAbortSignal(params.abortSignal);
     individualCalls++;
+    attemptsThisCall++;
     const startModel = models[startIdx] ?? null;
     let single;
     try {
@@ -355,7 +368,7 @@ async function translateProtectedContent(
         mode: "debug",
         checkSnapshots,
       });
-      if (debugLogPath) {
+      if (debugLogPath && !(quietFirstAttempt && attemptsThisCall === 1 && ok)) {
         console.warn(chalk.gray(t("  Debug log: {{path}}", { path: debugLogPath })));
       }
     }
@@ -372,6 +385,10 @@ async function translateProtectedContent(
         individualCalls,
         qualitySplitRetries: 0,
       };
+    }
+
+    if (quietFirstAttempt && attemptsThisCall === 1) {
+      params.onFirstAttemptFailed?.();
     }
 
     validationFailures++;

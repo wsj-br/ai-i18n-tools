@@ -136,6 +136,8 @@ Bare <code v-pre>{{</code> and `}}` are ambiguous with real interpolation. Mark 
 
 Without a locked UI-label miss, three identical quality failures stop the model list early. If a batch result or a cached translation misses a locked label, the individual retry starts from the first configured model. Once a label miss is detected, the runner tries the remaining models until one passes all checks, even if some attempts also fail Markdown or placeholder validation.
 
+When a batch result fails quality checks, `translate-docs` retries each failed segment individually with the same model first. That first retry stays quiet on the console. If it also fails, the run prints the batch-validation warning and the individual-retry line, then continues with the remaining models.
+
 When the models tried for a segment fail with an `AST mismatch`, `translate-docs` can automatically split that segment into smaller parts (list midpoint first, then single list items or shorter paragraph chunks), retry each part from the first model, and rejoin the result under the original segment cache key. Splitting is on by default (`segmentSplitting.qualityRetrySplit`); set it to `false` to disable it. The run summary reports `Quality split retries` when this fallback runs.
 
 To see **which segments failed**, how often, and the stored **quality / error messages**, use the Translation Dashboard's **Failures** tab ([Translation Dashboard → Failures](/guide/translation-dashboard/failures#failures-document-translation)).

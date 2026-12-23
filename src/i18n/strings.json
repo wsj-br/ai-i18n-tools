@@ -3188,7 +3188,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 359
+        "line": 372
       }
     ]
   },
@@ -3219,7 +3219,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 412
+        "line": 429
       }
     ]
   },
@@ -3250,7 +3250,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 422
+        "line": 439
       }
     ]
   },
@@ -3283,7 +3283,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 461
+        "line": 478
       }
     ]
   },
@@ -3343,7 +3343,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate-quality-retry.ts",
-        "line": 531
+        "line": 548
       }
     ]
   },
@@ -3625,7 +3625,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1735
+        "line": 1744
       }
     ]
   },
@@ -3685,7 +3685,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1751
+        "line": 1766
       }
     ]
   },
@@ -3716,7 +3716,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1786
+        "line": 1813
       }
     ]
   },
@@ -3747,7 +3747,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 1918
+        "line": 1945
       }
     ]
   },
@@ -3778,19 +3778,19 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2053
+        "line": 2080
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2512
+        "line": 2539
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3340
+        "line": 3367
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3610
+        "line": 3637
       }
     ]
   },
@@ -3821,15 +3821,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2086
+        "line": 2113
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2545
+        "line": 2572
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2972
+        "line": 2999
       }
     ]
   },
@@ -3892,7 +3892,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2107
+        "line": 2134
       }
     ]
   },
@@ -3923,15 +3923,15 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2232
+        "line": 2259
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2691
+        "line": 2718
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3085
+        "line": 3112
       }
     ]
   },
@@ -3994,7 +3994,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2570
+        "line": 2597
       }
     ]
   },
@@ -4025,7 +4025,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 2991
+        "line": 3018
       }
     ]
   },
@@ -4088,7 +4088,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3004
+        "line": 3031
       }
     ]
   },
@@ -4119,11 +4119,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3291
+        "line": 3318
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3910
+        "line": 3937
       }
     ]
   },
@@ -4154,7 +4154,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3372
+        "line": 3399
       }
     ]
   },
@@ -4217,7 +4217,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3391
+        "line": 3418
       }
     ]
   },
@@ -4248,7 +4248,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3642
+        "line": 3669
       }
     ]
   },
@@ -4311,7 +4311,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3687
+        "line": 3714
       }
     ]
   },
@@ -4342,7 +4342,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3936
+        "line": 3963
       }
     ]
   },
@@ -4373,7 +4373,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3940
+        "line": 3967
       }
     ]
   },
@@ -4404,7 +4404,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3968
+        "line": 3995
       },
       {
         "file": "src/cli/index.ts",
@@ -4439,7 +4439,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3969
+        "line": 3996
       },
       {
         "file": "src/cli/index.ts",
@@ -4474,7 +4474,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 3972
+        "line": 3999
       },
       {
         "file": "src/cli/index.ts",
@@ -4509,7 +4509,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4062
+        "line": 4089
       }
     ]
   },
@@ -4572,7 +4572,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4075
+        "line": 4102
       }
     ]
   },
@@ -4635,7 +4635,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4086
+        "line": 4113
       },
       {
         "file": "src/cli/translate-ui-strings.ts",
@@ -4670,7 +4670,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4154
+        "line": 4181
       }
     ]
   },
@@ -4701,7 +4701,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4155
+        "line": 4182
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -4768,11 +4768,11 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4156
+        "line": 4183
       },
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4182
+        "line": 4209
       },
       {
         "file": "src/cli/index.ts",
@@ -4844,7 +4844,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4159
+        "line": 4186
       },
       {
         "file": "src/cli/index.ts",
@@ -4883,7 +4883,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4166
+        "line": 4193
       }
     ]
   },
@@ -4916,7 +4916,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4178
+        "line": 4205
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -4959,7 +4959,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4181
+        "line": 4208
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5026,7 +5026,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4187
+        "line": 4214
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5061,7 +5061,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4195
+        "line": 4222
       }
     ]
   },
@@ -5094,7 +5094,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4198
+        "line": 4225
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5139,7 +5139,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4213
+        "line": 4240
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5178,7 +5178,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4214
+        "line": 4241
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5215,7 +5215,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4215
+        "line": 4242
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5254,7 +5254,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4216
+        "line": 4243
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5289,7 +5289,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4218
+        "line": 4245
       },
       {
         "file": "src/cli/sync-run-header.ts",
@@ -5324,7 +5324,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4227
+        "line": 4254
       },
       {
         "file": "src/cli/format.ts",
@@ -5375,7 +5375,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4583
+        "line": 4610
       }
     ]
   },
@@ -5408,7 +5408,7 @@
     "locations": [
       {
         "file": "src/cli/doc-translate.ts",
-        "line": 4631
+        "line": 4658
       }
     ]
   },

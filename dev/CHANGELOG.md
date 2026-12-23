@@ -9,6 +9,7 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Changed**: cli — after a document or JSON batch quality miss, the first individual retry of each failed segment stays quiet on the console. The previous batch-validation and retry warnings print only when that first model retry also fails.
 - **Changed**: `doctor` — the `benchmark-scores.json` read warning notes that this is fine if `suggest-models` has never been used.
 - **Fixed**: processors — short source text uses a higher length-ratio max so a compact heading such as `## Tray` can become a longer UI phrase such as `## Zone de notification`.
 - **Changed**: processors — an unusual length-ratio error tells the user to add the source term and its translation to the glossary when the expansion is a false positive. A matching glossary label waives that check.
