@@ -607,7 +607,7 @@ describe("glossary review gaps", () => {
         options?: { labelMissHints?: unknown }
       ) => ({
         content: content.includes("Save changes")
-          ? content.replaceAll("Save changes", HI_SAVE)
+          ? content.replace(/Save changes/g, HI_SAVE)
           : content,
         model: options?.labelMissHints ? "hint-model" : "",
         usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
@@ -858,7 +858,7 @@ describe("glossary review dashboard routes", () => {
 
   function appFor(
     project: { cwd: string; config: I18nConfig; configPath: string },
-    extra?: Parameters<typeof createTranslationDashboardApp>[1]
+    extra?: Partial<Parameters<typeof createTranslationDashboardApp>[1]>
   ) {
     return createTranslationDashboardApp(cache!, {
       cwd: project.cwd,
@@ -905,7 +905,7 @@ describe("glossary review dashboard routes", () => {
         ({
           chat: async () => ({ content: JSON.stringify({ reviews: [] }), model: "mock/review" }),
           translateDocumentSegment: async (content: string) => ({
-            content: content.replaceAll("Save changes", HI_SAVE),
+            content: content.replace(/Save changes/g, HI_SAVE),
             model: "mock/model",
             usage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
           }),

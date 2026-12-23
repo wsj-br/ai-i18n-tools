@@ -10,7 +10,7 @@ description: >-
 
 # VitePress + ai-i18n-tools
 
-Este exemplo mostra a predefinição de saída **`vitepress`**: as páginas de origem em inglês ficam em `docs/` e as cópias traduzidas são gravadas em `docs/pt-BR/` e `docs/zh-Hans/`.
+Este exemplo mostra a predefinição de saída **`vitepress`**: as páginas de origem em inglês estão em `docs/` e as cópias traduzidas são gravadas em `docs/pt-BR/` e `docs/zh-Hans/`.
 
 ## O que você verá
 

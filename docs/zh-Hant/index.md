@@ -23,7 +23,8 @@ hero:
 
 
 
-## 從您現有的專案開始 {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## 從您現有的專案開始
 
 今天只有一種語言？從這裡開始。該語言可以是任何語言：將其設定為 `sourceLocale`。在這些指南中，英文是一個常見的範例。國際化 (i18n) 為您的專案做好支援不同語言的準備；這些指南將帶您從設定到首次翻譯體驗，包括您的儲存庫已在 GitHub、GitLab 或任何其他主機上顯示的 README。
 
@@ -361,7 +362,7 @@ t("Save changes");
 
 <div class="home-cta">
 
-[選擇您的專案](#start-here) 以取得完整的逐步解說，或[開啟快速入門](/zh-Hant/guide/quick-start) 以進行安裝與設定。
+[選擇您的專案](#start-with-the-project-you-have) 以獲取完整逐步指南，或 [開啟快速入門](/zh-Hant/guide/quick-start) 進行安裝與設定。
 
 為 Node.js 專案安裝 [npm 套件](/zh-Hant/guide/installation)。
 

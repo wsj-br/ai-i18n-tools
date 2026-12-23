@@ -48,4 +48,4 @@ docs/
     └── guide/getting-started.md
 ```
 
-`vitepress` 预设保留 BCP-47 文件夹大小写（例如 `pt-BR`，而非 `pt-br`）。
+`vitepress` 预设保留 BCP-47 文件夹大小写（例如 `pt-BR`，而不是 `pt-br`）。

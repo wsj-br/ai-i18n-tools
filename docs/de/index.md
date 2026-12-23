@@ -29,7 +29,8 @@ hero:
 
 
 
-## Beginnen Sie mit Ihrem vorhandenen Projekt {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## Beginnen Sie mit Ihrem vorhandenen Projekt
 
 Heute nur eine Sprache? Beginnen Sie hier. Diese Sprache kann jede beliebige Sprache sein: Legen Sie sie als `sourceLocale` fest. Englisch ist ein gängiges Beispiel in diesen Anleitungen. Internationalisierung (i18n) bereitet Ihr Projekt darauf vor, verschiedene Sprachen zu unterstützen; diese Anleitungen führen Sie von der Einrichtung bis zu Ihrer ersten übersetzten Erfahrung, einschließlich der README-Datei, die Ihr Repository bereits auf GitHub, GitLab oder einem anderen Host anzeigt.
 
@@ -367,7 +368,7 @@ Haben Sie auch Diagramme? [Übersetzen Sie SVG-Textlabels](/de/guide/svg-transla
 
 <div class="home-cta">
 
-[Wählen Sie Ihr Projekt](#start-here) für die vollständige Anleitung, oder [öffnen Sie den Schnellstart](/de/guide/quick-start) für Installation und Konfiguration.
+[Wählen Sie Ihr Projekt](#start-with-the-project-you-have) für die vollständige Anleitung oder [öffnen Sie den Schnelleinstieg](/de/guide/quick-start) für die Installation und Konfiguration.
 
 Installieren Sie das [npm-Paket](/de/guide/installation) für ein Node.js-Projekt.
 

@@ -269,6 +269,22 @@ function collectImageAltValidationErrors(
 }
 
 const LENGTH_RATIO_MAX = 3;
+/** Short headings can expand into a full UI phrase (`## Tray` → `## Zone de notification`). */
+const LENGTH_RATIO_MAX_SHORT = 5;
+const LENGTH_RATIO_SHORT_SOURCE = 25;
+const LENGTH_RATIO_GLOSSARY_HINT =
+  "If this is a false positive, add the source term and its translation to the glossary.";
+
+/** Glossary row used to waive a length-ratio false positive on a cited label. */
+export interface LengthRatioGlossaryHint {
+  english: string;
+  translation: string;
+}
+
+/** Optional glossary context for {@link validateDocTranslatePair}. */
+export interface DocTranslatePairOptions {
+  glossaryHints?: readonly LengthRatioGlossaryHint[];
+}
 
 /**
  * Minimum acceptable translated/source length ratio for a given source length.
@@ -289,6 +305,19 @@ export function lengthRatioMin(sourceLength: number): number | null {
   return 0.2;
 }
 
+/**
+ * Maximum acceptable translated/source length ratio for a given source length.
+ * Short source text uses a higher cap so a compact English heading can become a
+ * longer locale UI phrase.
+ */
+export function lengthRatioMax(sourceLength: number): number {
+  const len = Math.max(1, sourceLength);
+  if (len < LENGTH_RATIO_SHORT_SOURCE) {
+    return LENGTH_RATIO_MAX_SHORT;
+  }
+  return LENGTH_RATIO_MAX;
+}
+
 /** True when translated length is within expected bounds relative to source length. */
 export function isAcceptableLengthRatio(sourceLength: number, translatedLength: number): boolean {
   const min = lengthRatioMin(sourceLength);
@@ -296,7 +325,42 @@ export function isAcceptableLengthRatio(sourceLength: number, translatedLength: 
     return true;
   }
   const ratio = translatedLength / Math.max(1, sourceLength);
-  return ratio >= min && ratio <= LENGTH_RATIO_MAX;
+  return ratio >= min && ratio <= lengthRatioMax(sourceLength);
+}
+
+function visibleGlossaryLabel(sourceText: string): string {
+  const trimmed = sourceText.trim();
+  const heading = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/.exec(trimmed);
+  const raw = heading?.[2] ?? trimmed;
+  const bold = /^\*\*(.+)\*\*$/.exec(raw);
+  return (bold?.[1] ?? raw).trim();
+}
+
+/**
+ * True when a short source label matches a glossary term and the translation
+ * contains that term's catalog wording. Used to accept a length-ratio false positive.
+ */
+export function glossaryWaivesLengthRatio(
+  sourceText: string,
+  translatedText: string,
+  hints: readonly LengthRatioGlossaryHint[] | undefined
+): boolean {
+  if (!hints || hints.length === 0) {
+    return false;
+  }
+  const label = visibleGlossaryLabel(sourceText).toLowerCase();
+  if (!label) {
+    return false;
+  }
+  const translatedLower = translatedText.toLowerCase();
+  return hints.some((hint) => {
+    const english = hint.english.trim().toLowerCase();
+    const translation = hint.translation.trim();
+    if (!english || !translation || english !== label) {
+      return false;
+    }
+    return translatedLower.includes(translation.toLowerCase());
+  });
 }
 
 function lengthRatioError(
@@ -308,7 +372,7 @@ function lengthRatioError(
   if (!isAcceptableLengthRatio(sourceLength, translatedLength)) {
     const ratio = translatedLength / Math.max(1, sourceLength);
     const loc = segmentIndex !== undefined ? ` at segment ${segmentIndex}` : "";
-    return `Unusual length ratio (${ratio.toFixed(2)})${loc} (hash ${hash})`;
+    return `Unusual length ratio (${ratio.toFixed(2)})${loc}. ${LENGTH_RATIO_GLOSSARY_HINT} (hash ${hash})`;
   }
   return null;
 }
@@ -391,7 +455,8 @@ export async function validateTranslation(
  */
 export async function validateDocTranslatePair(
   source: Segment,
-  translatedText: string
+  translatedText: string,
+  options?: DocTranslatePairOptions
 ): Promise<{
   ok: boolean;
   errors: string[];
@@ -411,7 +476,10 @@ export async function validateDocTranslatePair(
 
   if (source.translatable && translatedText.length > 0) {
     const ratioErr = lengthRatioError(source.content.length, translatedText.length, source.hash);
-    if (ratioErr) {
+    if (
+      ratioErr &&
+      !glossaryWaivesLengthRatio(source.content, translatedText, options?.glossaryHints)
+    ) {
       errors.push(ratioErr);
     }
   }

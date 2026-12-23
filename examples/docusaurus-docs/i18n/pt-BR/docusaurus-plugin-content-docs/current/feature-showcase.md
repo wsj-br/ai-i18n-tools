@@ -4,7 +4,7 @@ title: Demonstração de Recurso de Tradução
 description: >-
   Um documento de referência que demonstra cada elemento Markdown que o
   ai-i18n-tools sabe traduzir.
-translation_last_updated: '2026-12-21T23:22:16.383Z'
+translation_last_updated: '2026-12-23T15:37:53.060Z'
 source_file_mtime: '2026-09-17T22:21:18.231Z'
 source_file_hash: ad61e5d62a39cb332852533980c1de8417791746e8053814b32c4d3785e41215
 translation_language: pt-BR

@@ -8,7 +8,7 @@ description: 最小化演示，将英文文档翻译为 pt-BR 和 zh-Hans，并�
 
 # VitePress + ai-i18n-tools
 
-此示例展示了 **`vitepress`** 输出预设：英文源页面位于 `docs/`，翻译后的副本被写入 `docs/pt-BR/` 和 `docs/zh-Hans/`。
+此示例展示了 **`vitepress`** 输出预设：英文源页面位于 `docs/`，翻译后的副本将写入 `docs/pt-BR/` 和 `docs/zh-Hans/`。
 
 ## 您将看到的内容
 

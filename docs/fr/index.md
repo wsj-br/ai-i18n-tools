@@ -29,7 +29,8 @@ hero:
 
 
 
-## Commencez avec votre projet existant {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## Commencez avec votre projet existant
 
 Un seul langage aujourd'hui ? Commencez ici. Ce langage peut être n'importe quel langage : définissez-le comme `sourceLocale`. L'anglais est un exemple courant dans ces guides. L'internationalisation (i18n) prépare votre projet à prendre en charge différentes langues ; ces guides vous mènent de la configuration à votre première expérience traduite, y compris le fichier README que votre dépôt affiche déjà sur GitHub, GitLab ou tout autre hébergeur.
 
@@ -367,7 +368,7 @@ Vous avez aussi des diagrammes ? [Traduisez les étiquettes de texte SVG](/fr/gu
 
 <div class="home-cta">
 
-[Choisissez votre projet](#start-here) pour le guide complet, ou [ouvrez le démarrage rapide](/fr/guide/quick-start) pour l'installation et la configuration.
+[Choisissez votre projet](#start-with-the-project-you-have) pour la procédure complète, ou [ouvrez le guide de démarrage rapide](/fr/guide/quick-start) pour l'installation et la configuration.
 
 Installez le [paquet npm](/fr/guide/installation) pour un projet Node.js.
 

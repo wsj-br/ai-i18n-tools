@@ -4,7 +4,7 @@ title: Muestra de características de traducción
 description: >-
   Un documento de referencia que demuestra cada elemento de Markdown que
   ai-i18n-tools sabe traducir.
-translation_last_updated: '2026-12-21T23:22:16.242Z'
+translation_last_updated: '2026-12-23T15:37:52.921Z'
 source_file_mtime: '2026-09-17T22:21:18.231Z'
 source_file_hash: ad61e5d62a39cb332852533980c1de8417791746e8053814b32c4d3785e41215
 translation_language: es

@@ -210,7 +210,11 @@ export async function retranslateGlossaryReviewSegment(
   };
   const quality =
     contentType === "markdown"
-      ? await validateDocTranslatePair(segment, restored)
+      ? await validateDocTranslatePair(segment, restored, {
+          glossaryHints: glossary.findTermHintsInText(source.sourceText, issue.locale, {
+            skipUiAbbreviations: true,
+          }),
+        })
       : validatePlaceholderTranslatePair(segment, restored, {
           htmlTags: contentType === "html",
         });

@@ -4,7 +4,7 @@ title: Démarrage rapide
 description: >-
   Obtenez votre premier document traduit en moins de cinq minutes en utilisant
   ai-i18n-tools avec ce projet exemple Next.js.
-translation_last_updated: '2026-12-21T23:22:22.819Z'
+translation_last_updated: '2026-12-23T15:37:55.405Z'
 source_file_mtime: '2026-10-03T01:51:02.952Z'
 source_file_hash: 04db03d5c1768b2fc27b7594418322242ccb8daa0eee82bc280e020c89ce6979
 translation_language: fr

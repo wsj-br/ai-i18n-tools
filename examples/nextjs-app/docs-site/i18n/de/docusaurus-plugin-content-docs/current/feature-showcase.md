@@ -4,7 +4,7 @@ title: Übersicht der Übersetzungsfunktionen
 description: >-
   Ein Referenzdokument, das jedes Markdown-Element zeigt, das ai-i18n-tools
   übersetzen kann.
-translation_last_updated: '2026-12-21T23:22:22.760Z'
+translation_last_updated: '2026-12-23T15:37:55.348Z'
 source_file_mtime: '2026-09-17T22:21:18.235Z'
 source_file_hash: ab62a8c7eafe5b18776b41e28c22c18b609913597cf062f6774b98aeb0178084
 translation_language: de

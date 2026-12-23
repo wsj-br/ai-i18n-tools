@@ -5,6 +5,8 @@ import {
   compareMarkdownAST,
   isAcceptableLengthRatio,
   lengthRatioMin,
+  lengthRatioMax,
+  glossaryWaivesLengthRatio,
   formatMarkdownStructureStats,
   buildTranslationCheckSnapshot,
   collectMarkdownStructure,
@@ -106,6 +108,41 @@ describe("lengthRatioMin", () => {
   });
 });
 
+describe("lengthRatioMax", () => {
+  it("allows short headings to expand into a longer UI phrase", () => {
+    expect(lengthRatioMax(7)).toBe(5);
+    expect(lengthRatioMax(60)).toBe(3);
+    expect("## Tray".length).toBe(7);
+    expect("## Zone de notification".length).toBe(23);
+    expect(isAcceptableLengthRatio("## Tray".length, "## Zone de notification".length)).toBe(true);
+    expect(isAcceptableLengthRatio("## Tray".length, "## Bandeja de notificaciones".length)).toBe(
+      true
+    );
+  });
+
+  it("still flags extreme expansion on short source text", () => {
+    expect(isAcceptableLengthRatio(7, 50)).toBe(false);
+  });
+});
+
+describe("glossaryWaivesLengthRatio", () => {
+  it("waives a length-ratio miss when the heading matches a glossary term", () => {
+    expect(
+      glossaryWaivesLengthRatio("## Tray", "## Zone de notification du système", [
+        { english: "Tray", translation: "Zone de notification" },
+      ])
+    ).toBe(true);
+  });
+
+  it("does not waive when the translation omits the glossary wording", () => {
+    expect(
+      glossaryWaivesLengthRatio("## Tray", "## Tiroir de rangement très long", [
+        { english: "Tray", translation: "Zone de notification" },
+      ])
+    ).toBe(false);
+  });
+});
+
 describe("validateTranslation", () => {
   it("flags code change as error", async () => {
     const src = [S({ type: "code", content: "```\na\n```", hash: "1", translatable: false })];
@@ -186,6 +223,9 @@ describe("validateDocTranslatePair", () => {
     const r = await validateDocTranslatePair(src, "x".repeat(500));
     expect(r.ok).toBe(false);
     expect(r.errors.some((e) => e.includes("length ratio"))).toBe(true);
+    expect(
+      r.errors.some((e) => e.includes("add the source term and its translation to the glossary"))
+    ).toBe(true);
   });
 
   it("accepts compact CJK translations of short English labels", async () => {
@@ -196,6 +236,27 @@ describe("validateDocTranslatePair", () => {
     const src2 = S({ type: "paragraph", content: "Open Source", hash: "h2" });
     const r2 = await validateDocTranslatePair(src2, "开源");
     expect(r2.ok).toBe(true);
+  });
+
+  it("accepts a short heading that expands into a locale UI phrase", async () => {
+    const src = S({ type: "heading", content: "## Tray", hash: "tray" });
+    const r = await validateDocTranslatePair(src, "## Zone de notification");
+    expect(r.ok).toBe(true);
+  });
+
+  it("waives an extreme short-heading expansion when the glossary translation is present", async () => {
+    const src = S({ type: "heading", content: "## Tray", hash: "tray" });
+    const translated = "## Zone de notification du système d'exploitation";
+    expect(translated.length / src.content.length).toBeGreaterThan(5);
+
+    const rejected = await validateDocTranslatePair(src, translated);
+    expect(rejected.ok).toBe(false);
+    expect(rejected.errors.some((e) => e.includes("glossary"))).toBe(true);
+
+    const accepted = await validateDocTranslatePair(src, translated, {
+      glossaryHints: [{ english: "Tray", translation: "Zone de notification" }],
+    });
+    expect(accepted.ok).toBe(true);
   });
 
   it("fails on leaked internal placeholders", async () => {
@@ -322,7 +383,11 @@ describe("validateDocTranslatePair", () => {
   it("errorsIncludeAstMismatch detects AST mismatch errors", async () => {
     const { errorsIncludeAstMismatch } = await import("../../src/processors/validator.js");
     expect(errorsIncludeAstMismatch(["AST mismatch: strong 2 → 1 (hash abc)"])).toBe(true);
-    expect(errorsIncludeAstMismatch(["Unusual length ratio (0.05) (hash abc)"])).toBe(false);
+    expect(
+      errorsIncludeAstMismatch([
+        "Unusual length ratio (0.05). If this is a false positive, add the source term and its translation to the glossary. (hash abc)",
+      ])
+    ).toBe(false);
   });
 
   it("passes AST check for Korean bold after ellipsis when placeholders restore with spacing", async () => {

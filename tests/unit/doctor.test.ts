@@ -891,6 +891,25 @@ describe("runDoctor", () => {
       "languagebench 2, arena 1, models.dev 2 (fetched 2026-10-21)"
     );
 
+    fs.writeFileSync(
+      path.join(root, ".translation-cache", "benchmark-scores.json"),
+      JSON.stringify({ cacheVersion: 1, languagebench: { models: {} } })
+    );
+    const unread = await runDoctor({
+      cwd: root,
+      local: true,
+      sea: false,
+      execPath: "node",
+      argv1: "cli",
+    });
+    expect(messages(unread)).toContain(
+      "benchmark-scores.json could not be read (this is fine if you have never used suggest-models)"
+    );
+
+    fs.writeFileSync(
+      path.join(root, ".translation-cache", "benchmark-scores.json"),
+      JSON.stringify(bench)
+    );
     initUiI18n("pt-BR");
     try {
       const translated = await runDoctor({

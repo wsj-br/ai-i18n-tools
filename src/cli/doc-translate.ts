@@ -1035,13 +1035,31 @@ function canSkipUnchangedTranslatedFile(_locale: string, checkCache: boolean | u
   return !checkCache;
 }
 
+function docTranslatePairOptions(
+  glossary: Glossary,
+  locale: string,
+  sourceText: string
+): { glossaryHints: ReturnType<Glossary["findTermHintsInText"]> } {
+  return {
+    glossaryHints: glossary.findTermHintsInText(sourceText, locale, {
+      skipUiAbbreviations: true,
+    }),
+  };
+}
+
 async function validateTranslatedSegment(
   contentType: DocumentPromptContentType,
   source: Segment,
-  restored: string
+  restored: string,
+  glossary: Glossary,
+  locale: string
 ): Promise<{ ok: boolean; errors: string[] }> {
   if (contentType === "markdown") {
-    return validateDocTranslatePair(source, restored);
+    return validateDocTranslatePair(
+      source,
+      restored,
+      docTranslatePairOptions(glossary, locale, source.content)
+    );
   }
   return validatePlaceholderTranslatePair(source, restored, {
     htmlTags: contentType === "html",
@@ -1598,7 +1616,7 @@ export async function translateSegmentsBatched(
         const restored = restoreSegmentTranslation(ph, raw, st);
         const origSeg = segmentOriginalContent(s, originalContentByHash);
         const preRestoreErrors = collectPreRestorePlaceholderErrors(st, raw, s.hash);
-        const v = await validateTranslatedSegment(contentType, origSeg, restored);
+        const v = await validateTranslatedSegment(contentType, origSeg, restored, glossary, locale);
         const rawLabelIssues = markdownQuality
           ? glossary.missingLockedUiLabels(origSeg.content, restored, locale, docLog?.relativePath)
           : [];
@@ -2155,7 +2173,11 @@ export async function translateMarkdownFile(
     }
     const cached = batchCacheHits?.get(s.hash);
     if (cached) {
-      const quality = await validateDocTranslatePair(s, cached.text);
+      const quality = await validateDocTranslatePair(
+        s,
+        cached.text,
+        docTranslatePairOptions(glossary, locale, s.content)
+      );
       const scriptIssue = translationScriptIssue(cached.text, locale, s.content);
       const checkLockedLabels = !(cached.glossaryWarning && !opts.recheckGlossaryWarnings);
       const glossaryErrors = glossaryCacheMissErrors(
@@ -2610,7 +2632,11 @@ export async function translateAstroFile(
     }
     const cached = batchCacheHits?.get(s.hash);
     if (cached) {
-      const quality = await validateDocTranslatePair(s, cached.text);
+      const quality = await validateDocTranslatePair(
+        s,
+        cached.text,
+        docTranslatePairOptions(glossary, locale, s.content)
+      );
       const scriptIssue = translationScriptIssue(cached.text, locale, s.content);
       const checkLockedLabels = !(cached.glossaryWarning && !opts.recheckGlossaryWarnings);
       const glossaryErrors = glossaryCacheMissErrors(
@@ -3026,7 +3052,11 @@ export async function translateHtmlFile(
   for (const { s, docIdx } of translatableSegments) {
     const cached = batchCacheHits?.get(s.hash);
     if (cached) {
-      const quality = await validateDocTranslatePair(s, cached.text);
+      const quality = await validateDocTranslatePair(
+        s,
+        cached.text,
+        docTranslatePairOptions(glossary, locale, s.content)
+      );
       const scriptIssue = translationScriptIssue(cached.text, locale, s.content);
       const tagIssue = compareHtmlTagKindSequences(s.content, cached.text);
       const glossaryErrors = glossaryCacheMissErrors(

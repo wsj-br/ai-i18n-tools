@@ -61,6 +61,12 @@ const CATEGORY_RULES = [
     match: (error) => /^Output for .* expected .* script/.test(error),
     assessment: "model output did not use the target writing system",
   },
+  {
+    name: "length ratio",
+    match: (error) => /^Unusual length ratio/.test(error),
+    assessment:
+      "translated length is far from the source length; a matching glossary term can pin a legitimate expansion",
+  },
 ];
 
 const CATEGORY_BY_NAME = new Map(CATEGORY_RULES.map((rule) => [rule.name, rule]));

@@ -1124,7 +1124,12 @@ function checkCache(
   try {
     const cache = readBenchmarkCache(benchPath);
     if (!cache) {
-      warn(section, t("benchmark-scores.json could not be read"));
+      warn(
+        section,
+        t(
+          "benchmark-scores.json could not be read (this is fine if you have never used suggest-models)"
+        )
+      );
       return;
     }
     const fetched = [

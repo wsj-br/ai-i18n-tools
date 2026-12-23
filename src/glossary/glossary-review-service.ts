@@ -946,7 +946,11 @@ export async function validateCorrectionText(args: {
     hash: sourceHash,
     translatable: true,
   };
-  const quality = await validateDocTranslatePair(segment, args.approvedText);
+  const quality = await validateDocTranslatePair(segment, args.approvedText, {
+    glossaryHints: args.glossary.findTermHintsInText(args.sourceText, args.locale, {
+      skipUiAbbreviations: true,
+    }),
+  });
   const scriptIssue = translationScriptIssue(args.approvedText, args.locale, args.sourceText);
   const forced = args.glossary.missingForcedTranslations(
     args.sourceText,

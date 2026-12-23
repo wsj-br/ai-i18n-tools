@@ -29,7 +29,8 @@ hero:
 
 
 
-## Empiece con el proyecto que ya tiene {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## Comience con su proyecto actual
 
 ¿Un solo idioma hoy? Empieza aquí. Ese idioma puede ser cualquiera: configúralo como `sourceLocale`. El inglés es un ejemplo común en estas guías. La internacionalización (i18n) prepara tu proyecto para admitir diferentes idiomas; estas guías te llevan desde la configuración hasta tu primera experiencia traducida, incluyendo el README que tu repositorio ya muestra en GitHub, GitLab o cualquier otro host.
 
@@ -367,7 +368,7 @@ Mantén Intlayer y completa las traducciones faltantes, o migra la aplicación a
 
 <div class="home-cta">
 
-[Elige tu proyecto](#start-here) para la guía completa, o [abre el inicio rápido](/es/guide/quick-start) para la instalación y configuración.
+[Elija su proyecto](#start-with-the-project-you-have) para obtener el tutorial completo, o [abra el inicio rápido](/es/guide/quick-start) para la instalación y configuración.
 
 Instala el [paquete npm](/es/guide/installation) para un proyecto de Node.js.
 

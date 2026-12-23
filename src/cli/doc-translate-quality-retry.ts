@@ -291,7 +291,11 @@ async function translateProtectedContent(
     );
     const v =
       contentType === "markdown"
-        ? await validateDocTranslatePair(origSeg, restored)
+        ? await validateDocTranslatePair(origSeg, restored, {
+            glossaryHints: glossary.findTermHintsInText(originalContent, locale, {
+              skipUiAbbreviations: true,
+            }),
+          })
         : validatePlaceholderTranslatePair(origSeg, restored, {
             htmlTags: contentType === "html",
           });
@@ -480,6 +484,7 @@ export async function translateOneSegmentWithQualityRetry(
     docLog,
     segLabelSingle,
     locale,
+    glossary,
   } = params;
 
   const direct = await translateProtectedContent(
@@ -578,7 +583,11 @@ export async function translateOneSegmentWithQualityRetry(
   }
 
   const joined = translatedParts.join("\n");
-  const joinedValidation = await validateDocTranslatePair(original, joined);
+  const joinedValidation = await validateDocTranslatePair(original, joined, {
+    glossaryHints: glossary.findTermHintsInText(original.content, locale, {
+      skipUiAbbreviations: true,
+    }),
+  });
   if (!joinedValidation.ok) {
     throwQualityFatal(params, [`joined sub-parts: ${joinedValidation.errors.join("; ")}`]);
   }

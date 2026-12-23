@@ -74,7 +74,8 @@
     "clean-temp": "node bin/ai-i18n-tools.mjs clean-temp",
     "release:github": "node scripts/release.mjs",
     "release:github:dry": "node scripts/release.mjs --dry-run",
-    "notices:write": "node scripts/write-third-party-notices.js"
+    "notices:write": "node scripts/write-third-party-notices.js",
+    "install:local": "pnpm build && pnpm build:binary && /bin/cp dist-sea/ai-i18n-tools-linux-x64  ~/.local/bin/ai-i18n-tools && echo '\nok: new version copied to ~/.local/bin/ai-i18n-tools'"
   },
   "keywords": [
     "i18n",
@@ -128,7 +129,7 @@
     "@babel/parser": "^8.1.9",
     "@babel/types": "^8.1.8",
     "@mdit/plugin-container": "^1.0.2",
-    "ai": "^7.1.17",
+    "ai": "^7.1.18",
     "chalk": "^6.0.1",
     "commander": "^15.1.0",
     "csv-parse": "^7.0.3",
@@ -141,7 +142,7 @@
     "mdast-util-from-markdown": "^2.1.0",
     "mdast-util-gfm": "^3.1.0",
     "micromark-extension-gfm": "^3.0.0",
-    "minimatch": "^11.0.21",
+    "minimatch": "^11.0.22",
     "remove-markdown": "^0.8.4",
     "unist-util-visit": "^5.2.0",
     "zod": "^4.6.7"

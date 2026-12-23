@@ -4,7 +4,7 @@ title: Início Rápido
 description: >-
   Obtenha seu primeiro documento traduzido em menos de cinco minutos usando
   ai-i18n-tools com este projeto de exemplo do Docusaurus.
-translation_last_updated: '2026-12-21T23:22:16.398Z'
+translation_last_updated: '2026-12-23T15:37:53.075Z'
 source_file_mtime: '2026-09-17T22:21:18.232Z'
 source_file_hash: bb346aef23ab36ff210d39e8af7bbe4359fe6fcc88ad584942ebe6504f2a0f7f
 translation_language: pt-BR

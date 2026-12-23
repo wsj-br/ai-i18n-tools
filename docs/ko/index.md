@@ -25,7 +25,8 @@ hero:
 
 
 
-## 기존 프로젝트로 시작하기 {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## 기존 프로젝트로 시작하기
 
 현재 단일 언어를 사용하시나요? 여기서 시작하세요. 어떤 언어든 가능하며, `sourceLocale`(으)로 설정하면 됩니다. 이 가이드에서는 영어를 일반적인 예로 사용합니다. 국제화(i18n)는 프로젝트가 여러 언어를 지원하도록 준비하는 과정입니다. 이 가이드는 설정부터 GitHub, GitLab 또는 다른 호스트에 이미 표시된 리포지토리의 README를 포함한 첫 번역 경험까지 안내합니다.
 
@@ -363,7 +364,7 @@ Intlayer를 유지하고 누락된 번역을 채우거나, 앱을 소스 문자�
 
 <div class="home-cta">
 
-전체 둘러보기를 보려면 [프로젝트를 선택](#start-here)하거나, 설치 및 구성을 위해 [빠른 시작을 여세요](/ko/guide/quick-start).
+전체 단계별 안내를 보려면 [프로젝트 선택](#start-with-the-project-you-have)을 클릭하거나, 설치 및 구성을 바로 시작하려면 [퀵 스타트 열기](/ko/guide/quick-start)를 선택하세요.
 
 Node.js 프로젝트의 경우 [npm 패키지](/ko/guide/installation)를 설치하세요.
 

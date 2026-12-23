@@ -25,7 +25,8 @@ hero:
       link: /examples
 ---
 
-## Start with the project you have {#start-here}
+<a id="start-with-the-project-you-have"></a>
+## Start with the project you have
 
 One language today? Start here. That language can be any language: set it as `sourceLocale`. English is a common example in these guides. Internationalisation (i18n) prepares your project to support different languages; these guides take you from setup to your first translated experience, including the README your repository already shows on GitHub, GitLab, or any other host.
 
@@ -363,7 +364,7 @@ Also have diagrams? [Translate SVG text labels](/guide/svg-translation/) alongsi
 
 <div class="home-cta">
 
-[Choose your project](#start-here) for the complete walkthrough, or [open the quick start](/guide/quick-start) for installation and configuration.
+[Choose your project](#start-with-the-project-you-have) for the complete walkthrough, or [open the quick start](/guide/quick-start) for installation and configuration.
 
 Install the [npm package](/guide/installation) for a Node.js project.
 

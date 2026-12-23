@@ -9,6 +9,9 @@ Add new entries in the `## [Unreleased]` section. When releasing a new version, 
 
 ## [Unreleased]
 
+- **Changed**: `doctor` — the `benchmark-scores.json` read warning notes that this is fine if `suggest-models` has never been used.
+- **Fixed**: processors — short source text uses a higher length-ratio max so a compact heading such as `## Tray` can become a longer UI phrase such as `## Zone de notification`.
+- **Changed**: processors — an unusual length-ratio error tells the user to add the source term and its translation to the glossary when the expansion is a false positive. A matching glossary label waives that check.
 - **Changed**: cli — `cleanup` prints a blank line before `Cleanup complete`, then indents the cache-pruning counts by two spaces.
 - **Changed**: `suggest-models` and the dashboard Models tab — an OpenRouter model whose serving-provider check fails is left out of the ranking, with no warning.
 - **Added**: cli — TTY progress prefixes the live phase line with a braille spinner while the phase is running.

@@ -517,7 +517,7 @@ T("Hello {name}")
 
 `extract` gibt eine Warnung für die ersten drei aus und stoppt bei `{name}`. Der [nächste Schritt](#step-3-check-wrapped-calls) schreibt die ersten drei neu.
 
-Platzhalter bleiben in der .NET-Form: `{0}`, `{0,-10}`, `{0:C}`. `%` ist gewöhnlicher Text, daher ist eine Übersetzung wie `10% off` kein printf-Token. Doppelte geschweifte Klammern (<code v-pre></code> und `}}`) sind literale Klammern und müssen unverändert kopiert werden. Weitere Aufrufformen: [Aufrufe, die übersetzt werden](/de/guide/ui-strings/dotnet#calls-that-translate).
+Platzhalter bleiben in der .NET-Form: `{0}`, `{0,-10}`, `{0:C}`. `%` ist gewöhnlicher Text, daher ist eine Übersetzung wie `10% off` kein printf-Token. Doppelte geschweifte Klammern (`` und `}}`) sind literale Klammern und müssen unverändert kopiert werden. Weitere Aufrufformen: [Aufrufe, die übersetzt werden](/de/guide/ui-strings/dotnet#calls-that-translate).
 
 XAML und AXAML:
 

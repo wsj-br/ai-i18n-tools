@@ -12,9 +12,9 @@
     "i18n:cleanup": "node ../../bin/ai-i18n-tools.mjs cleanup"
   },
   "dependencies": {
-    "fumadocs-core": "^17.0.3",
+    "fumadocs-core": "^17.0.4",
     "fumadocs-mdx": "^16.1.6",
-    "fumadocs-ui": "^17.0.3",
+    "fumadocs-ui": "^17.0.4",
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

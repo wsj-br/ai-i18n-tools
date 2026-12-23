@@ -4,7 +4,7 @@ title: Schnellstart
 description: >-
   Erhalten Sie Ihr erstes übersetzte Dokument in unter fünf Minuten mithilfe von
   ai-i18n-tools mit diesem Next.js-Beispielprojekt.
-translation_last_updated: '2026-12-21T23:22:22.839Z'
+translation_last_updated: '2026-12-23T15:37:55.424Z'
 source_file_mtime: '2026-10-03T01:51:02.952Z'
 source_file_hash: 04db03d5c1768b2fc27b7594418322242ccb8daa0eee82bc280e020c89ce6979
 translation_language: de

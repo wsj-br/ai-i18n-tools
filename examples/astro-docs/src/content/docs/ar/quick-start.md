@@ -5,7 +5,7 @@ description: >-
   هذا المثال Astro Starlight.
 sidebar:
   order: 2
-translation_last_updated: '2026-12-21T23:22:14.388Z'
+translation_last_updated: '2026-12-23T15:37:51.014Z'
 source_file_mtime: '2026-09-17T22:21:18.227Z'
 source_file_hash: 8ad7728b78a59c53a69b14c5c5f27a1f87ccfc635bea1f6c68dd612ea8d0f31d
 translation_language: ar
